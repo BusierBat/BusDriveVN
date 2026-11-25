@@ -68,7 +68,9 @@ let gameSettings = {
     interior: 'BED20',        // 'BED20' = 20 phòng VIP | 'BED34' = 34 giường VIP
     keySens: 1.0,             // độ nhạy lái xe bằng bàn phím (A/D)
     audioVolume: 0.6,         // âm lượng (0..1)
-    audioMute: false          // tắt tiếng
+    audioMute: false,         // tắt tiếng
+    // V mặc định 90 km/h — ETA = D / V. Người chơi tự chỉnh ở Settings/console.
+    plannedSpeedKmh: 90
 };
 // GIÁ TRỊ MẶC ĐỊNH (nút "Đặt lại") — 1 nguồn duy nhất để không lệch nhau.
 let currentDirection = "north"; // mặc định: Phú Yên → Sài Gòn
@@ -97,6 +99,7 @@ function sanitizeSettings(raw) {
         godRays: oneOf('godRays', ['off', 'low', 'high'], DEFAULT_SETTINGS.godRays),
         interior: oneOf('interior', ['BED20', 'BED34'], DEFAULT_SETTINGS.interior),
         keySens: number('keySens', 0.5, 2, DEFAULT_SETTINGS.keySens, false),
+        plannedSpeedKmh: number('plannedSpeedKmh', 40, 140, DEFAULT_SETTINGS.plannedSpeedKmh),
         audioVolume: number('audioVolume', 0, 1, DEFAULT_SETTINGS.audioVolume, false),
         audioMute: typeof src.audioMute === 'boolean' ? src.audioMute : DEFAULT_SETTINGS.audioMute
     };
@@ -1192,6 +1195,20 @@ function handleCommand(cmd) {
                 ui.toast(`[icon:check] Đã đặt thời gian thành ${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}`);
             } else { ui.toast("[icon:x] Thời gian không hợp lệ!", true); }
         } else { ui.toast("[icon:x] Cú pháp: time HH/MM", true); }
+    } else if (parts[0] === "speed" && parts[1]) {
+        // V do người chơi chọn: đổi ngay ETA = D / V trong TravelClock.
+        const v = Number(parts[1]);
+        if (!Number.isFinite(v) || v < 40 || v > 140) {
+            ui.toast("[icon:x] Cú pháp: speed 40..140 (km/h)", true);
+        } else if (!travelClock) {
+            ui.toast("[icon:x] Chưa vào game — không thể đổi V!", true);
+        } else {
+            gameSettings.plannedSpeedKmh = travelClock.setPlannedSpeedKmh(v);
+            syncSettingsUI();
+            const eta = travelClock.getETA();
+            const eh = Math.floor(eta / 60) % 24, em = Math.floor(eta % 60);
+            ui.toast(`[icon:check] V = ${v} km/h · ETA ${eh.toString().padStart(2,'0')}:${em.toString().padStart(2,'0')}`);
+        }
     } else if (parts[0] === "traffic") {
         // Lệnh debug giao thông: traffic | traffic check | traffic spawn <n> | traffic info
         const sub = (parts[1] || "").toLowerCase();
@@ -1361,6 +1378,7 @@ function syncSettingsUI() {
     set('setting-fov', gameSettings.fov); txt('val-fov', gameSettings.fov);
     set('setting-render-dist', gameSettings.renderDist); txt('val-render-dist', gameSettings.renderDist);
     set('setting-key-sens', gameSettings.keySens); txt('val-key-sens', Number(gameSettings.keySens).toFixed(1));
+    set('setting-speed', gameSettings.plannedSpeedKmh); txt('val-speed', gameSettings.plannedSpeedKmh);
     set('setting-audio-volume', Math.round(gameSettings.audioVolume * 100));
     txt('val-audio-volume', Math.round(gameSettings.audioVolume * 100) + '%');
     const mute = document.getElementById('setting-audio-mute');
@@ -1417,6 +1435,8 @@ function applySettingsToGame() {
         camera.updateProjectionMatrix();
     }
     map?.setRenderDistance(gameSettings.renderDist);
+    // V đổi ngay ETA; clock tự suy T = D / V từ frame sau.
+    if (travelClock) travelClock.setPlannedSpeedKmh(gameSettings.plannedSpeedKmh);
     applyGraphicsQuality();
     if (lighting) {
         lighting.setQuality(gameSettings.lightingQuality);
@@ -1758,6 +1778,11 @@ function setupMenuEvents() {
     const valRenderDist = document.getElementById('val-render-dist');
     
     // Live update value displays
+    document.getElementById('setting-speed')?.addEventListener('input', (e) => {
+        const v = document.getElementById('val-speed');
+        if (v) v.textContent = e.target.value;
+        settingsDirty = true;
+    });
     rngNpc?.addEventListener('input', () => { if(valNpc) valNpc.textContent = rngNpc.value; settingsDirty = true; });
     rngCamSens?.addEventListener('input', () => { if(valCamSens) valCamSens.textContent = rngCamSens.value; settingsDirty = true; });
     rngFov?.addEventListener('input', () => { if(valFov) valFov.textContent = rngFov.value; settingsDirty = true; });
@@ -1784,6 +1809,7 @@ function setupMenuEvents() {
         btn.addEventListener('click', () => {
             currentDirection = btn.dataset.dir;
             setTravelDirection(currentDirection);
+            travelClock?.setDirection(currentDirection);
             highlightDirectionButton(currentDirection);
             updatePrimaryMenuButton();
         });
@@ -1862,6 +1888,9 @@ function setupMenuEvents() {
 
         const rngKeySens = document.getElementById('setting-key-sens');
         if (rngKeySens) gameSettings.keySens = parseFloat(rngKeySens.value);
+
+        const rngSpeed = document.getElementById('setting-speed');
+        if (rngSpeed) gameSettings.plannedSpeedKmh = parseInt(rngSpeed.value, 10);
 
         const rngAudioVol = document.getElementById('setting-audio-volume');
         if (rngAudioVol) gameSettings.audioVolume = parseInt(rngAudioVol.value) / 100;
@@ -2209,6 +2238,10 @@ async function startGameFromMenu() {
             // He thong chieu sang + thoi gian. Cho phep doi gio trong ngay de test
             // ban ngay/buoi toi (vd: __busvn.lighting.setGameTime(14 * 60)).
             get lighting() { return lighting; },
+            // Dong ho duyet nhat: T = D / V. expose de test clock + ETA tren CDP.
+            get travelClock() { return travelClock; },
+            setPlannedSpeed: (v) => travelClock?.setPlannedSpeedKmh(v),
+            getTrip: () => travelClock?.getStats() || null,
             // HUD cảnh báo CSGT + giới hạn tốc độ (js/csgt.js) — để test
             get csgt() { return csgtManager; },
             // Dựng 1 khung hình thủ công (tab bị ẩn thì requestAnimationFrame
@@ -2228,7 +2261,9 @@ async function startGameFromMenu() {
         };
         if (window.collisionSystem) playerColId = window.collisionSystem.register(bus.group.position.x, bus.group.position.z, 4.0, 'player');
         cameraSystem = new CameraSystem(camera, bus.group, {
-            seats: (gameSettings.interior === 'BED34') ? PASSENGER_SEATS_34 : PASSENGER_SEATS
+            seats: (gameSettings.interior === 'BED34') ? PASSENGER_SEATS_34 : PASSENGER_SEATS,
+            // Camera ghế nào thì ẩn hành khách đang nằm đúng giường đó.
+            onModeChange: (berthIndex, seatPos) => passengerSystem?.setHiddenSeat?.(seatPos, berthIndex)
         });
         cameraSystem.setMode("driver");
         cameraSystem.settings.cameraSensitivity = gameSettings.camSens / 5000;
@@ -2257,8 +2292,14 @@ async function startGameFromMenu() {
         // chạy ngoài đường — lúc đó mới quy về địa hình.
         travelClock = new TravelClock({
             roadGraph,
-            getHeight: (x, z) => map.getHeight(x, z)
+            getHeight: (x, z) => map.getHeight(x, z),
+            initialMinutes: 18 * 60,                 // xuất bến 18:00
+            plannedSpeedKmh: gameSettings.plannedSpeedKmh,
+            direction: currentDirection,
+            routeWaypoints: map.getRouteWaypoints?.() || null
         });
+        // Gom về 1 nguồn thời gian: Lighting chỉ đọc giờ từ TravelClock.
+        lighting.setTravelClock(travelClock);
         npc = createNPC({
             scene, map, seed: 2027, playerBus: bus, direction: currentDirection,
             playerSpawnPos: { x: spawn.x, z: spawn.z }
@@ -2288,6 +2329,9 @@ async function startGameFromMenu() {
         }
         
         passengerSystem = createPassengerSystem({ scene, map, npc, bus, ui, interiorType: gameSettings.interior });
+        // Trường hợp camera đã ở ghế hành khách trước khi hệ thống khách được tạo lại.
+        passengerSystem?.setHiddenSeat?.(cameraSystem?.getHiddenSeatPos?.() || null,
+            cameraSystem?.getHiddenBerthIndex?.() ?? -1);
         await new Promise(r => setTimeout(r, 10));
         
         // CPU trace chốt nguyên nhân cú 1.3-2s giữa chơi: `loop` chạy 1796ms
@@ -2357,19 +2401,16 @@ async function startGameFromMenu() {
 function updateWorld(delta) {
     pruneStaleKeys(performance.now());
     if (!lighting) return;
-    // --- Phase 6: giờ game suy từ lái xe thật ---
-    // TravelClock trả về timeScale (theo tốc độ/độ dốc/loại đường) và
-    // delayMinutes (giao lộ + ùn tắc + dừng bến). Đồng hồ nhận timeScale
-    // qua field sẵn có của LightingSystem nên không phải sửa contract
-    // getGameTime(); delay cộng qua addGameMinutes().
+    // --- ĐỒNG HỒ DUY NHẤT: T = quãng đường / tốc độ thật ---
+    // TravelClock đã tự cộng cả delay dừng đỗ. LightingSystem sẽ ĐỌC
+    // getGameTime() ở cuối frame; không ghi timeScale, không addGameMinutes
+    // thêm nữa (hai nguồn thời gian từng làm đồng hồ chạy 54–180× thực).
     if (travelClock && bus?.group) {
-        const r = travelClock.update(delta, {
+        travelClock.update(delta, {
             x: bus.group.position.x,
             z: bus.group.position.z,
             speedKmh: vehiclePhysics.currentSpeedKmh
         });
-        lighting.timeScale = r.timeScale;
-        if (r.delayMinutes > 0) lighting.addGameMinutes(r.delayMinutes);
     }
     // Đèn đường runtime theo chunk: chỉ đổi danh sách khi xe đi đủ xa (MapLoader
     // đã cache reference), giữ nguyên 6 PointLight + visible=true.
@@ -2625,7 +2666,8 @@ function updateHUD(delta) {
         passengerZones: zones,
         npcZones: npcZones,
         // số liệu hành trình do TravelClock đo, không phải đồng hồ đếm sẵn
-        trip: travelClock ? travelClock.getStats() : null
+        trip: travelClock ? travelClock.getStats() : null,
+        etaMinutes: travelClock ? travelClock.getETA() : null
     });
 }
 

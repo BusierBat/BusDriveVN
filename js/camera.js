@@ -27,6 +27,7 @@ for (let row = 0; row < BED_Z_POSITIONS.length; row++) {
     const camZ = bedZ + 0.2;
     PASSENGER_SEATS.push({
       id: `Seat_${seatId}`,
+      berthIndex: row * 4 + tier + 2,   // side -1 (left) trong passenger.js
       localPos: new THREE.Vector3(-X_OFFSET, camY, camZ),
       side: 'left',
       row: row + 1,
@@ -37,6 +38,7 @@ for (let row = 0; row < BED_Z_POSITIONS.length; row++) {
     seatId++;
     PASSENGER_SEATS.push({
       id: `Seat_${seatId}`,
+      berthIndex: row * 4 + tier,       // side +1 (right)
       localPos: new THREE.Vector3(X_OFFSET, camY, camZ),
       side: 'right',
       row: row + 1,
@@ -62,18 +64,23 @@ export const PASSENGER_SEATS_34 = [];
   // PHẢI khớp CFG34 Z_CENTER_FIRST 3.11 / Z_CENTER_STEP 1.39 (và BED34_MID_Z
   // trong passenger.js) — nếu lệch, camera ghế giữa sẽ nhìn lệch khỏi nệm.
   const CENTER_Z34 = [3.11, 1.72, 0.33, -1.06, -2.45, -3.84, -5.23];
-  const addSeat = (x, z, side, row) => {
-    for (const bedY of TIERS34) {
+  const addSeat = (x, z, side, row, berthBase) => {
+    TIERS34.forEach((bedY, tierIdx) => {
       PASSENGER_SEATS_34.push({
         id: `Seat34_${id}`,
+        berthIndex: berthBase + tierIdx,
         localPos: new THREE.Vector3(x, bedY + 0.4, z + 0.2),
-        side, row, tier: (bedY > 1 ? 2 : 1), bedY, hasWall: true
+        side, row, tier: tierIdx + 1, bedY, hasWall: true
       });
       id++;
-    }
+    });
   };
-  SIDE_Z34.forEach((z, i) => { addSeat(-0.87, z, 'left', i + 1); addSeat(0.87, z, 'right', i + 1); });
-  CENTER_Z34.forEach((z, i) => { addSeat(0.0, z, 'center', i + 1); });
+  SIDE_Z34.forEach((z, i) => {
+    const base = i * 4;
+    addSeat(-0.87, z, 'left', i + 1, base + 2);   // side -1
+    addSeat(0.87, z, 'right', i + 1, base);       // side +1
+  });
+  CENTER_Z34.forEach((z, i) => addSeat(0.0, z, 'center', i + 1, 20 + i * 2));
 }
 
 export class CameraSystem {
@@ -84,6 +91,8 @@ export class CameraSystem {
     // Đổi cấu hình -> setSeatList(), KHÔNG tạo lại CameraSystem (tránh đăng ký
     // trùng listener mousedown/mousemove trên document).
     this.seats = options.seats || PASSENGER_SEATS;
+    // Đổi mode ghế → báo cho PassengerSystem ẩn đúng người đang nằm ở giường đó.
+    this.onModeChange = typeof options.onModeChange === 'function' ? options.onModeChange : null;
     this.settings = {
       cameraSensitivity: 0.0035,
       mouseSensitivity: 0.0035,
@@ -264,6 +273,27 @@ export class CameraSystem {
     this.orbitDistance = Math.max(this.settings.outsideMinDistance, Math.min(this.settings.outsideMaxDistance, this.orbitDistance));
   }
 
+  getCurrentSeat() {
+    const mode = this.modes[this.currentIndex];
+    if (typeof mode !== 'string' || !mode.startsWith('seat_')) return null;
+    const idx = parseInt(mode.split('_')[1], 10);
+    if (!Number.isFinite(idx) || !this.seats?.length) return null;
+    return this.seats[idx % this.seats.length] || null;
+  }
+
+  // Ghế đang nhìn ứng với giường nào (để ẩn đúng hành khách đang nằm đó).
+  // Trả -1 ở mọi mode không phải seat_*.
+  getHiddenBerthIndex() {
+    const seat = this.getCurrentSeat();
+    return seat && Number.isFinite(seat.berthIndex) ? seat.berthIndex : -1;
+  }
+
+  // Tọa độ mắt ghế là nguồn đối chiếu chính với hệ thống hành khách.
+  getHiddenSeatPos() {
+    const seat = this.getCurrentSeat();
+    return seat?.localPos || null;
+  }
+
   setMode(mode) {
     const idx = this.modes.indexOf(mode);
     if (idx === -1) return;
@@ -278,8 +308,9 @@ export class CameraSystem {
     // MẮT NGƯỜI THẬT theo interior.js (cabin nâng +0.64m): LHD — ghế tài xế x=+0.65 z=4.5.
     // Quy ước: đầu xe +z, phải xe = -x (TrafficAI._frame.r = (-uz, ux)) ⇒ +x = TRÁI xe.
     // TAY LÁI TRÁI (LHD, đúng xe Việt): tài xế + vô-lăng bên TRÁI (+0.65), ghế phụ bên PHẢI (-0.35).
-    if (mode === 'driver') this.targetPos = new THREE.Vector3(0.65, 2.56, 4.86);
-    else if (mode === 'copilot') this.targetPos = new THREE.Vector3(-0.35, 2.56, 4.86);
+    // frontSeats.position.z = 0.45 (kéo gần táp-lô) nên camera dời theo.
+    if (mode === 'driver') this.targetPos = new THREE.Vector3(0.65, 2.56, 5.01);
+    else if (mode === 'copilot') this.targetPos = new THREE.Vector3(-0.35, 2.56, 5.01);
     else if (mode === 'cabin') this.targetPos = new THREE.Vector3(0, 2.64, 3.2);
     else if (mode === 'outside') { /* nhanh orbit: update() dung orbitYaw/Pitch/Distance, khong dung targetPos */ }
     else if (mode.startsWith('seat_')) {
@@ -296,6 +327,7 @@ export class CameraSystem {
       this.bedLookYaw = this.seatPivotYaw;
       this.bedLookPitch = -0.08;
     }
+    this.onModeChange?.(this.getHiddenBerthIndex(), this.getHiddenSeatPos());
   }
 
   /**

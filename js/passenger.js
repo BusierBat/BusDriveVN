@@ -6,7 +6,7 @@ const _tmpV = new THREE.Vector3();
 export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType = "BED20" }) {
     if (!scene || !bus || !npc) {
         console.error("PassengerSystem thiếu dependency quan trọng!");
-        return { update: () => {}, pickUpPassengers: () => 0, dropOffPassengers: () => 0, getPassengerCount: () => ({ waiting: 0, onboard: 0, max: 0 }), getLoadDistribution: () => null, savePassengers: () => false, restorePassengers: () => 0, snapshotPassengers: () => ({ on: [], v: 1 }), getActiveZones: () => [], onboardPassengers: [] };
+        return { update: () => {}, pickUpPassengers: () => 0, dropOffPassengers: () => 0, getPassengerCount: () => ({ waiting: 0, onboard: 0, max: 0 }), getLoadDistribution: () => null, setHiddenBerth: () => {}, setHiddenSeat: () => -1, getHiddenBerth: () => -1, savePassengers: () => false, restorePassengers: () => 0, snapshotPassengers: () => ({ on: [], v: 1 }), getActiveZones: () => [], onboardPassengers: [] };
     }
 
     const passengerGroup = new THREE.Group();
@@ -40,9 +40,14 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
         // trước rõ rệt; tăng tốc → ngả lưng. Cộng dồn với lean theo pitch.
         // Dùng rotation offset nhỏ — không được làm mất tư thế ngồi
         const nodTarget = Math.max(-0.12, Math.min(0.15, -accelLong * 0.012));
-        const targetRotX = -pitch * 0.8 + nodTarget;   // pitch dương (chúi) → nghiêng trước
+        // Khách nằm giữ tư thế nằm (π/2) làm gốc; chỉ cộng nhẹ rung động.
+        // Clamp cũ ±0.25 sẽ kéo lưng khách nằm về tư thế ngồi ngay frame đầu.
+        const lying = !!p.isLying;
+        const baseRotX = lying ? LIE_ROT_X : 0;
+        const targetRotX = baseRotX + (lying ? 0 : -pitch * 0.8 + nodTarget);
         const targetRotZ = roll * 0.6;     // roll dương → nghiêng theo xe
-        const targetRotY = -Math.sign(lateralAccel) * Math.min(0.2, Math.abs(lateralAccel) * 0.04);
+        const rawRotY = -Math.sign(lateralAccel) * Math.min(0.2, Math.abs(lateralAccel) * 0.04);
+        const targetRotY = lying ? Math.max(-0.08, Math.min(0.08, rawRotY)) : rawRotY;
 
         // Smooth interpolation — không giật
         model.rotation.x += (targetRotX - model.rotation.x) * Math.min(1, dt * 8);
@@ -68,13 +73,56 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
         model.position.y = baseY + targetOffsetY * 0.3;
         model.position.z = baseZ + targetOffsetZ * 0.3;
 
-        // Clamp rotation để không mất tư thế
-        model.rotation.x = Math.max(-0.25, Math.min(0.25, model.rotation.x));
-        model.rotation.z = Math.max(-0.15, Math.min(0.15, model.rotation.z));
+        // Clamp quanh TƯ THẾ GỐC (ngồi = 0, nằm = π/2) để không mất tư thế
+        const rotXLimit = lying ? 0.08 : 0.25;
+        const rotZLimit = lying ? 0.08 : 0.15;
+        model.rotation.x = Math.max(baseRotX - rotXLimit, Math.min(baseRotX + rotXLimit, model.rotation.x));
+        model.rotation.z = Math.max(-rotZLimit, Math.min(rotZLimit, model.rotation.z));
+        if (lying) model.rotation.y = Math.max(-0.08, Math.min(0.08, model.rotation.y));
     }
 
     let waitingPassengers = [];
     let onboardPassengers = [];
+    // Camera ghế hành khách đứng ngay trên giường: ẩn ĐÚNG người chiếm giường
+    // đó để không thấy đầu/lưng che khung hình. -1 = không ẩn ai.
+    let hiddenBerth = -1;
+    function applyHiddenBerth() {
+        for (const p of onboardPassengers) {
+            if (p.model) p.model.visible = (p.berthIndex !== hiddenBerth);
+        }
+    }
+    function setHiddenBerth(index) {
+        hiddenBerth = Number.isFinite(index) ? Math.trunc(index) : -1;
+        applyHiddenBerth();
+    }
+    // Camera gửi cả index ghế LẪN tọa độ mắt. Index là nguồn chính: giường có
+    // thể ĐANG TRỐNG, nhưng khách lên sau vẫn phải bị ẩn. Tọa độ chỉ để đối
+    // chiếu phòng trường hợp đổi cấu hình nội thất giữa chơi — lệch thì rơi
+    // về tìm theo tọa độ, không tìm thấy thì không ẩn ai (an toàn hơn ẩn nhầm).
+    function setHiddenSeat(localPos, berthIndex = -1) {
+        const hasPos = !!localPos && Number.isFinite(localPos.x) &&
+            Number.isFinite(localPos.y) && Number.isFinite(localPos.z);
+        const sx = hasPos ? localPos.x : 0;
+        const sy = hasPos ? localPos.y - 0.35 : 0;
+        const sz = hasPos ? localPos.z - 0.2 : 0;
+        let berth = -1;
+        if (Number.isFinite(berthIndex) && berthIndex >= 0 && berthIndex < MAX_PASSENGERS) {
+            const expected = berthLocalPosition(berthIndex);
+            const expectedY = expected.y + 0.05;
+            if (!hasPos || (Math.abs(expected.x - sx) < 0.06 &&
+                Math.abs(expectedY - sy) < 0.06 &&
+                Math.abs(expected.z - sz) < 0.06)) berth = Math.trunc(berthIndex);
+        }
+        if (berth < 0 && hasPos) {
+            for (const p of onboardPassengers) {
+                if (Math.abs(p.targetX - sx) < 0.06 &&
+                    Math.abs(p.targetY - sy) < 0.06 &&
+                    Math.abs(p.targetZ - sz) < 0.06) { berth = p.berthIndex; break; }
+            }
+        }
+        setHiddenBerth(berth);
+        return berth;
+    }
 
     // =====================================================================
     // HỆ THỐNG GIƯỜNG (berth) — khớp hình học THẬT trong interior.js
@@ -106,6 +154,24 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
         }
         const row = Math.floor(i / 4), tier = i % 2, side = Math.floor((i % 4) / 2) ? -1 : 1;
         return new THREE.Vector3(side * SIDE_X_BED20, tier ? TIER_HIGH : TIER_LOW, BED20_Z[row]);
+    };
+    // Tư thế nằm: quay local +Y (đỉnh đầu) sang +Z (đầu giường), khớp gối
+    // interior.js ở z + bedLen/2. Model đã scale 0.78 → đầu cách gốc ~1.12m.
+    const LIE_ROT_X = Math.PI / 2;
+    const LIE_Y_LIFT = 0.09;         // nâng gốc khỏi mặt nệm (mattress top = bedY + 0.07)
+    const LIE_HEAD_REACH = 1.12;
+    const BED_LEN_CENTER34 = 1.37;   // CFG34.CENTER_BED_L
+    const lyingZFor = (berth) => {
+        const bedZ = berthLocalPosition(berth).z;
+        const bedLen = (isBed34 && berth >= 20) ? BED_LEN_CENTER34 : 1.7;
+        return bedZ + (bedLen / 2 - 0.23) - LIE_HEAD_REACH;   // đầu chạm gối, chân vẫn trong nệm
+    };
+    const placePassengerLying = (p) => {
+        const lyZ = lyingZFor(p.berthIndex);
+        p.model.position.set(p.targetX, p.targetY + LIE_Y_LIFT, lyZ);
+        p.model.rotation.set(LIE_ROT_X, 0, 0);
+        p.isLying = true;
+        p.baseX = p.targetX; p.baseY = p.model.position.y; p.baseZ = lyZ;
     };
     // Neo hình học cửa/cầu thang (bus-local, dùng chung cho boarding/alighting)
     // Cầu thang 3 bậc + chiếu nghỉ, NẰM TRONG XE: tiến thẳng vào trong (+X).
@@ -509,10 +575,37 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
                 m.x = fromX + (p.targetX - fromX) * t;   // tuck ngang khi leo — không xuyên đệm
                 animateWalk(p, false, dt);
                 if (t >= 1) {
-                    // Chốt base SAU khi ngồi xong để applyPassengerFeedback không
+                    // Ngồi xong mới bắt đầu nằm xuống — không teleport sang
+                    // tư thế nằm, tránh đầu/xuyên nệm gối.
+                    p.lieT = 0;
+                    p.lieFromY = m.y;
+                    p.lieFromZ = m.z;
+                    p.lieFromYaw = p.model.rotation.y;
+                    p.state = 'LYING_DOWN'; p.sitT = 0;
+                }
+                continue;
+            }
+            if (state === 'LYING_DOWN') {
+                p.lieT = (p.lieT || 0) + dt;
+                const t = Math.min(1, p.lieT / 0.7);
+                const ease = t * t * (3 - 2 * t);   // smoothstep: nằm xuống mượt
+                const lyZ = lyingZFor(p.berthIndex);
+                const lyY = p.targetY + LIE_Y_LIFT;
+                const fromY = Number.isFinite(p.lieFromY) ? p.lieFromY : lyY;
+                const fromZ = Number.isFinite(p.lieFromZ) ? p.lieFromZ : p.targetZ;
+                const fromYaw = Number.isFinite(p.lieFromYaw) ? p.lieFromYaw : 0;
+                m.x = p.targetX;
+                m.y = fromY + (lyY - fromY) * ease;
+                m.z = fromZ + (lyZ - fromZ) * ease;
+                p.model.rotation.x = LIE_ROT_X * ease;   // đỉnh đầu quay về +Z (gối)
+                p.model.rotation.y = fromYaw * (1 - ease);
+                animateWalk(p, false, dt);
+                if (t >= 1) {
+                    // Chốt base SAU khi nằm xong để applyPassengerFeedback không
                     // lấy nhầm null (pickup) hay vị trí lối đi làm gốc.
-                    p.baseX = p.targetX; p.baseY = p.targetY; p.baseZ = p.targetZ;
-                    p.state = 'SEATED'; p.sitT = 0;
+                    p.isLying = true;
+                    p.baseX = p.targetX; p.baseY = lyY; p.baseZ = lyZ;
+                    p.state = 'SEATED'; p.lieT = 0;
                 }
                 continue;
             }
@@ -521,13 +614,25 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
             if (state === 'STANDING_UP') {
                 if (!Number.isFinite(p.standFromX)) p.standFromX = m.x;
                 if (!Number.isFinite(p.standFromY)) p.standFromY = m.y;
+                if (!Number.isFinite(p.standFromZ)) p.standFromZ = m.z;
+                if (!Number.isFinite(p.standFromRotX)) p.standFromRotX = p.model.rotation.x;
+                if (!Number.isFinite(p.standFromRotY)) p.standFromRotY = p.model.rotation.y;
                 p.standT = (p.standT || 0) + dt;
                 const t = Math.min(1, p.standT / 0.5);
                 const aisleX = aisleXFor(p.targetX);
+                const aisleYaw = p.targetX < 0 ? Math.PI / 2 : -Math.PI / 2;
                 m.y = p.standFromY + (AISLE_Y - p.standFromY) * t;
                 m.x = p.standFromX + (aisleX - p.standFromX) * t;   // rút ra lối đi khi đứng dậy
+                m.z = p.standFromZ + (p.targetZ - p.standFromZ) * t; // trả từ đầu giường về tâm giường
+                p.model.rotation.x = p.standFromRotX * (1 - t);     // nằm → ngồi/đứng
+                p.model.rotation.y = p.standFromRotY + (aisleYaw - p.standFromRotY) * t;
                 animateWalk(p, false, dt);
-                if (t >= 1) { p.standT = 0; p.standFromX = undefined; p.standFromY = undefined; p.state = 'COLLECTING_LUGGAGE'; }
+                if (t >= 1) {
+                    p.standT = 0; p.standFromX = undefined; p.standFromY = undefined;
+                    p.standFromZ = undefined; p.standFromRotX = undefined; p.standFromRotY = undefined;
+                    p.isLying = false;
+                    p.state = 'COLLECTING_LUGGAGE';
+                }
                 continue;
             }
             if (state === 'COLLECTING_LUGGAGE') {
@@ -697,6 +802,9 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
             });
             picked++;
         }
+        // Đang ngồi camera ghế này mà khách mới chiếm đúng giường đó → phải ẩn
+        // ngay từ lúc tạo, không đợi người chơi bấm C lần nữa.
+        if (picked > 0) applyHiddenBerth();
         if (picked > 0) ui?.toast(`[icon:check] Đón ${picked} khách! (${onboardPassengers.length}/${MAX_PASSENGERS})`);
         else if (inRange.length === 0) ui?.toast("[icon:x] Không có khách ở gần!");
         else ui?.toast("[icon:warn] Xe đã đầy! (không còn giường trống)");
@@ -710,7 +818,7 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
             // Chỉ đưa vào pipeline xuống khi đang ngồi/đứng yên trong xe —
             // khách đang lối đi tự hoàn thành đường đi của mình trước.
             if (destination === "ALL" || p.destination === destination) {
-                if (p.state === 'SEATED' || p.state === 'SITTING') {
+                if (p.state === 'SEATED' || p.state === 'SITTING' || p.state === 'LYING_DOWN') {
                     p.state = 'STANDING_UP';
                     p.sitFromY = Number.isFinite(p.model.position.y) ? p.model.position.y : p.targetY;
                     p.standT = 0;
@@ -798,9 +906,7 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
             const bodySpace = bus?.motionGroup || bus?.group;
             if (!bodySpace) { releaseBerth(berth); continue; }
             bodySpace.add(model);
-            model.position.copy(target);
             model.scale.set(0.78, 0.78, 0.78);
-            model.rotation.y = target.x < 0 ? Math.PI / 2 : -Math.PI / 2;
             onboardPassengers.push({
                 id: typeof rec?.id === 'string' ? rec.id : `restored_${restored}`,
                 model, destination: typeof rec?.dest === 'string' ? rec.dest : '',
@@ -809,8 +915,11 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
                 state: 'SEATED', walkPhase: 0,
                 baseX: target.x, baseY: target.y, baseZ: target.z,
             });
+            // Khôi phục từ save cũng phải nằm ngay (không đứng trên nệm).
+            placePassengerLying(onboardPassengers[onboardPassengers.length - 1]);
             restored++;
         }
+        if (restored > 0) applyHiddenBerth();
         return restored;
     }
     window.addEventListener('beforeunload', savePassengers);
@@ -835,6 +944,9 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
             _passengerScanTimer = 0;
             loadPassengers();
         }
+        // Khách mới lên/đổi cấu hình khi camera đang ở một ghế: cập nhật ẩn
+        // đúng người chiếm ghế đó (setHiddenBerth đã apply ngay lúc đổi mode).
+        if (hiddenBerth >= 0) applyHiddenBerth();
         // PHASE 4: Passenger physical feedback — body reacts to vehicle motion
         for (const p of onboardPassengers) {
             if (p.state === 'SEATED' && p.model) {
@@ -866,6 +978,7 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
 
     return {
         update, pickUpPassengers, dropOffPassengers, dropOffAtRouteDestination, getPassengerCount, getLoadDistribution,
+        setHiddenBerth, setHiddenSeat, getHiddenBerth: () => hiddenBerth,
         savePassengers, restorePassengers, snapshotPassengers,
         dispose, passengerGroup,
         waitingPassengers, onboardPassengers, getActiveZones: () => waitingPassengers.filter(p => !p.picked)
