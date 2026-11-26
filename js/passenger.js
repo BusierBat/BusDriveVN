@@ -6,7 +6,7 @@ const _tmpV = new THREE.Vector3();
 export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType = "BED20" }) {
     if (!scene || !bus || !npc) {
         console.error("PassengerSystem thiếu dependency quan trọng!");
-        return { update: () => {}, pickUpPassengers: () => 0, dropOffPassengers: () => 0, getPassengerCount: () => ({ waiting: 0, onboard: 0, max: 0 }), getLoadDistribution: () => null, setHiddenBerth: () => {}, setHiddenSeat: () => -1, getHiddenBerth: () => -1, savePassengers: () => false, restorePassengers: () => 0, snapshotPassengers: () => ({ on: [], v: 1 }), getActiveZones: () => [], onboardPassengers: [] };
+        return { update: () => {}, pickUpPassengers: () => 0, dropOffPassengers: () => 0, getPassengerCount: () => ({ waiting: 0, onboard: 0, max: 0 }), getLoadDistribution: () => null, setHiddenBerth: () => {}, setHiddenSeat: () => -1, setInteriorConfig: () => false, getHiddenBerth: () => -1, savePassengers: () => false, restorePassengers: () => 0, snapshotPassengers: () => ({ on: [], v: 1 }), getActiveZones: () => [], onboardPassengers: [] };
     }
 
     const passengerGroup = new THREE.Group();
@@ -124,6 +124,50 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
         return berth;
     }
 
+    // Đổi nội thất BED20 <-> BED34 ngay trong game: hệ thống khách phải đổi
+    // theo (sức chứa, tọa độ giường, lối đi). Không làm thì khách cũ nằm lơ
+    // lửng trên giường BED20 trong khi xe đã dựng BED34.
+    function setInteriorConfig(configId) {
+        const want34 = configId === 'BED34';
+        if (want34 === isBed34) return false;
+        isBed34 = want34;
+        MAX_PASSENGERS = want34 ? 34 : 20;
+        berthOccupied = new Array(MAX_PASSENGERS).fill(null);
+
+        const keep = onboardPassengers.slice(0, MAX_PASSENGERS);
+        const dropped = onboardPassengers.slice(MAX_PASSENGERS);
+        for (const p of dropped) {
+            p.model?.parent?.remove(p.model);
+            const w = waitingPassengers.find(x => x.id === p.id);
+            if (w) {
+                w.picked = false; w.state = 'WAITING'; w.glow.visible = true;
+                w.model.position.set(w.x, w.y, w.z);
+                // Model được scale 0.78 + quay nằm lúc lên xe. Trả về bến phải
+                // đứng dậy và lại đúng kích thước người đi đường, không để lại
+                // "xác nằm bé thu nhỏ" tại điểm đón sau khi đổi 34p -> 20p.
+                const ry = Number.isFinite(w.baseRotY) ? w.baseRotY : Math.random() * Math.PI * 2;
+                w.model.rotation.set(0, ry, 0);
+                w.model.scale.set(1, 1, 1);
+                w.baseRotY = ry;
+                w.glow.position.set(w.x, w.y, w.z);
+                passengerGroup.add(w.model);
+            }
+        }
+        onboardPassengers.length = 0;
+        for (const p of keep) {
+            const berth = claimBerth();
+            const pos = calculateSeatPosition(berth);
+            p.berthIndex = berth;
+            p.targetX = pos.x; p.targetY = pos.y; p.targetZ = pos.z;
+            p.state = 'SEATED'; p.isLying = true; p.lieT = 0;
+            placePassengerLying(p);
+            onboardPassengers.push(p);
+        }
+        if (hiddenBerth >= MAX_PASSENGERS) setHiddenBerth(-1);
+        else applyHiddenBerth();
+        return true;
+    }
+
     // =====================================================================
     // HỆ THỐNG GIƯỜNG (berth) — khớp hình học THẬT trong interior.js
     // BED20: 6 hàng z × 2 bên (±0.75) × 2 tầng; hành khách dùng 5 hàng đầu
@@ -131,8 +175,10 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
     // BED34: 5 hàng bên (±0.87) × 2 bên × 2 tầng = 20 + 7 dãy giữa × 2 tầng
     //        = 34 giường đúng cấu hình.
     // =====================================================================
-    const isBed34 = interiorType === "BED34" || (window.gameSettings && window.gameSettings.interior === "BED34");
-    const MAX_PASSENGERS = isBed34 ? 34 : 20;
+    // let (không phải const): đổi cấu hình nội thất ngay trong game phải cập nhật
+    // cả hệ thống khách — nếu không, khách vẫn nằm theo giường BED20 cũ.
+    let isBed34 = interiorType === "BED34" || (window.gameSettings && window.gameSettings.interior === "BED34");
+    let MAX_PASSENGERS = isBed34 ? 34 : 20;
     const PICKUP_RANGE = 25;
     const BED20_Z = [1.85, 2.05, 0.25, -1.85, -3.5, -5.15];
     const BED34_SIDE_Z = [3.00, 1.00, -1.00, -3.00, -5.00];
@@ -142,7 +188,7 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
     const SIDE_X_BED20 = 0.75, SIDE_X_BED34 = 0.87;
     // Khớp LOWER_BED_Y/UPPER_BED_Y của js/interior.js (sàn đi bộ = tầng 1)
     const TIER_LOW = 1.76, TIER_HIGH = 2.70;
-    const berthOccupied = new Array(MAX_PASSENGERS).fill(null);
+    let berthOccupied = new Array(MAX_PASSENGERS).fill(null);
     const berthLocalPosition = (i) => {
         if (isBed34) {
             if (i < 20) {
@@ -221,8 +267,9 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
     // → thân người (bán kính 0.17) lọt với ~0.027 m mỗi bên khi rẽ ngang ở
     // z 4.01. Trước đây vách tới z 4.02 nên khe chỉ 0.19 m, thân người lấn
     // xuyên vách 0.08 m.
-    const AISLE_PASS_Z = isBed34 ? 4.01 : 4.02;       // z đã qua khỏi lưng hai ghế
-    const AISLE_TURN_Z = AISLE_PASS_Z;                // giữ tên cũ cho caller/test
+    // Tính theo cấu hình HIỆN TẠI — đổi BED20 <-> BED34 giữa game thì lối đi đổi.
+    const aislePassZ = () => isBed34 ? 4.01 : 4.02;  // z đã qua khỏi lưng hai ghế
+    const AISLE_TURN_Z = aislePassZ;                  // giữ tên cũ cho caller/test
     const claimBerth = () => {
         for (let i = 0; i < berthOccupied.length; i++) if (berthOccupied[i] === null) { berthOccupied[i] = true; return i; }
         return -1;
@@ -543,11 +590,11 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
                     continue;
                 }
                 if (step === 1) {
-                    if (moveToward(p, _tmpV.set(COCKPIT_GAP_X, AISLE_Y, AISLE_PASS_Z), 0.9, dt)) p.aisleStep = 2;
+                    if (moveToward(p, _tmpV.set(COCKPIT_GAP_X, AISLE_Y, aislePassZ()), 0.9, dt)) p.aisleStep = 2;
                     continue;
                 }
                 if (step === 2) {
-                    if (moveToward(p, _tmpV.set(ax, AISLE_Y, AISLE_PASS_Z), 0.9, dt)) p.aisleStep = 3;
+                    if (moveToward(p, _tmpV.set(ax, AISLE_Y, aislePassZ()), 0.9, dt)) p.aisleStep = 3;
                     continue;
                 }
                 if (moveToward(p, _tmpV.set(ax, AISLE_Y, p.targetZ), 1.1, dt)) p.state = 'APPROACHING_BERTH';
@@ -688,11 +735,11 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
                 // Ngược chiều lúc lên: đi dọc làn → toả về khe hai ghế → ra đỉnh thang.
                 const step = p.exitStep | 0;
                 if (step === 0) {
-                    if (moveToward(p, _tmpV.set(ax, AISLE_Y, AISLE_PASS_Z), 1.0, dt)) p.exitStep = 1;
+                    if (moveToward(p, _tmpV.set(ax, AISLE_Y, aislePassZ()), 1.0, dt)) p.exitStep = 1;
                     continue;
                 }
                 if (step === 1) {
-                    if (moveToward(p, _tmpV.set(COCKPIT_GAP_X, AISLE_Y, AISLE_PASS_Z), 0.9, dt)) p.exitStep = 2;
+                    if (moveToward(p, _tmpV.set(COCKPIT_GAP_X, AISLE_Y, aislePassZ()), 0.9, dt)) p.exitStep = 2;
                     continue;
                 }
                 if (step === 2) {
@@ -978,7 +1025,7 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
 
     return {
         update, pickUpPassengers, dropOffPassengers, dropOffAtRouteDestination, getPassengerCount, getLoadDistribution,
-        setHiddenBerth, setHiddenSeat, getHiddenBerth: () => hiddenBerth,
+        setHiddenBerth, setHiddenSeat, setInteriorConfig, getHiddenBerth: () => hiddenBerth,
         savePassengers, restorePassengers, snapshotPassengers,
         dispose, passengerGroup,
         waitingPassengers, onboardPassengers, getActiveZones: () => waitingPassengers.filter(p => !p.picked)

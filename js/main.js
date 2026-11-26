@@ -1416,6 +1416,11 @@ function applyInteriorConfig(configId) {
     if (cameraSystem) {
         cameraSystem.setSeatList(want === 'BED34' ? PASSENGER_SEATS_34 : PASSENGER_SEATS);
     }
+    // 5b) Khách đang ở trên xe phải đổi theo cấu hình mới: max, tọa độ giường,
+    // lối đi. Nếu quên bước này, đổi sang 34p giữa game làm khách đứng/nằm sai.
+    passengerSystem?.setInteriorConfig?.(want);
+    passengerSystem?.setHiddenSeat?.(cameraSystem?.getHiddenSeatPos?.() || null,
+        cameraSystem?.getHiddenBerthIndex?.() ?? -1);
     // 6) Gộp đèn: 38 -> 16 PointLight trong scene (shader nhẹ hơn ~58% trên N5000)
     optimizeInteriorLights(interior);
     // Giữ nguyên trạng thái từng nhóm LED khi dựng interior mới.
