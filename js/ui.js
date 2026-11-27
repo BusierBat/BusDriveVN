@@ -11,7 +11,7 @@ export function createUI({ map = null, callbacks = {} } = {}) {
     let _minimapAngle = 0, _minimapDrawnAngle = 0, _minimapAngleReady = false;
     let _lastMoney = NaN;
     let _lastFuel = NaN;
-    let _lastHud = { fps: NaN, passengers: '', time: '', trip: '', x: '', z: '', warning: '', npcSig: '', zoneSig: '' };
+    let _lastHud = { fps: NaN, passengers: '', time: '', eta: '', trip: '', x: '', z: '', warning: '', npcSig: '', zoneSig: '' };
     const setTextIfChanged = (el, value, key) => {
         if (!el) return;
         if (_lastHud[key] === value) return;
@@ -25,6 +25,7 @@ export function createUI({ map = null, callbacks = {} } = {}) {
         mainMoney: document.getElementById('main-money-value'),
         passengers: document.getElementById('hud-passengers'),
         time: document.getElementById('hud-time'),
+        eta: document.getElementById('hud-eta'),
         trip: document.getElementById('hud-trip'),
         x: document.getElementById('hud-x'),
         z: document.getElementById('hud-z'),
@@ -35,6 +36,7 @@ export function createUI({ map = null, callbacks = {} } = {}) {
         notification: document.getElementById('hud-notification'),
         fuelText: document.getElementById('hud-fuel-text'),
         fuelBar: document.getElementById('hud-fuel-bar'),
+        fuelPct: document.getElementById('hud-fuel-pct'),
         loadingScreen: document.getElementById('loading-screen'),
         mainMenu: document.getElementById('main-menu'),
         console: document.getElementById('command-console'),
@@ -262,75 +264,106 @@ export function createUI({ map = null, callbacks = {} } = {}) {
 
     function drawSpeedometer(speedKmh, speedLimit = null) {
         if (!speedoCtx) return;
-        const ctx = speedoCtx, cx = 90, cy = 90, r = 70;
-        ctx.clearRect(0, 0, 180, 180);
-        
-        ctx.beginPath(); ctx.arc(cx, cy, r, 0.75 * Math.PI, 2.25 * Math.PI);
-        ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.stroke();
+        const cv = els.speedometer;
+        const S = cv.width || 168;
+        const k = S / 168;                       // scale theo kích thước canvas
+        const cx = S / 2, cy = S / 2, r = 70 * k;
+        const light = document.documentElement.dataset.theme === 'light';
+        const ink = light ? '#0f172a' : '#ffffff';
+        const faint = light ? 'rgba(15,23,42,0.16)' : 'rgba(255,255,255,0.14)';
+        const ctx = speedoCtx;
+        ctx.clearRect(0, 0, S, S);
 
-        const lim = (typeof speedLimit === 'number' && speedLimit > 0) ? Math.min(speedLimit, 120) : null;
+        const A0 = 0.75 * Math.PI, A1 = 2.25 * Math.PI;
+        const MAX = 120;
+
+        // rãnh nền
+        ctx.beginPath(); ctx.arc(cx, cy, r, A0, A1);
+        ctx.lineWidth = 8 * k; ctx.strokeStyle = faint; ctx.lineCap = 'round'; ctx.stroke();
+
+        // vùng vượt giới hạn
+        const lim = (typeof speedLimit === 'number' && speedLimit > 0) ? Math.min(speedLimit, MAX) : null;
         if (lim) {
-            const limAngle = 0.75 * Math.PI + (lim / 120) * 1.5 * Math.PI;
-            ctx.beginPath();
-            ctx.arc(cx, cy, r, limAngle, 2.25 * Math.PI);
-            ctx.lineWidth = 8;
-            ctx.strokeStyle = 'rgba(239, 68, 68, 0.45)';
+            const limAngle = A0 + (lim / MAX) * (A1 - A0);
+            ctx.beginPath(); ctx.arc(cx, cy, r, limAngle, A1);
+            ctx.lineWidth = 8 * k;
+            ctx.strokeStyle = light ? 'rgba(220, 38, 38, 0.35)' : 'rgba(239, 68, 68, 0.45)';
             ctx.stroke();
-
-            ctx.save();
-            ctx.translate(cx, cy);
-            ctx.rotate(limAngle);
-            ctx.beginPath();
-            ctx.moveTo(0, -r + 8);
-            ctx.lineTo(0, -r - 4);
-            ctx.lineWidth = 3;
-            ctx.strokeStyle = '#ef4444';
-            ctx.stroke();
-            ctx.restore();
-
-            const badgeX = 145, badgeY = 35, badgeR = 18;
-            ctx.beginPath();
-            ctx.arc(badgeX, badgeY, badgeR, 0, Math.PI * 2);
-            ctx.fillStyle = '#ffffff';
-            ctx.fill();
-            ctx.lineWidth = 3.5;
-            ctx.strokeStyle = '#dc2626';
-            ctx.stroke();
-            ctx.fillStyle = '#0f172a';
-            ctx.font = 'bold 13px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(Math.round(lim), badgeX, badgeY);
-            ctx.textBaseline = 'alphabetic';
         }
 
+        // vạch chia 0..120
         ctx.save(); ctx.translate(cx, cy);
         for (let i = 0; i <= 12; i++) {
-            ctx.rotate((1.5 * Math.PI) / 12);
-            ctx.beginPath(); ctx.moveTo(0, -r + 5); ctx.lineTo(0, -r);
-            ctx.lineWidth = 2; ctx.strokeStyle = i % 4 === 0 ? '#fff' : 'rgba(255,255,255,0.3)'; ctx.stroke();
+            ctx.rotate((A1 - A0) / 12);
+            ctx.beginPath();
+            ctx.moveTo(0, -r + 6 * k);
+            ctx.lineTo(0, -r + (i % 4 === 0 ? 0 : 3 * k));
+            ctx.lineWidth = (i % 4 === 0 ? 2.2 : 1.4) * k;
+            ctx.strokeStyle = i % 4 === 0 ? ink : faint;
+            ctx.stroke();
         }
         ctx.restore();
 
         const currentSpeed = Math.abs(speedKmh || 0);
-        const speed = Math.min(currentSpeed, 120);
-        const isOverLimit = lim && (currentSpeed > lim);
-        const angle = 0.75 * Math.PI + (speed / 120) * 1.5 * Math.PI;
+        const isOver = lim && currentSpeed > lim;
+        const shown = Math.min(currentSpeed, MAX);
+        const angle = A0 + (shown / MAX) * (A1 - A0);
+
+        // kim
         ctx.save(); ctx.translate(cx, cy); ctx.rotate(angle);
-        ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(0, -r + 15); ctx.lineTo(10, 0);
-        ctx.fillStyle = isOverLimit ? '#ef4444' : '#ff4d4d';
-        ctx.shadowColor = isOverLimit ? 'rgba(239, 68, 68, 0.8)' : 'transparent';
-        ctx.shadowBlur = isOverLimit ? 10 : 0;
+        ctx.beginPath();
+        ctx.moveTo(-7 * k, 0); ctx.lineTo(0, -r + 16 * k); ctx.lineTo(7 * k, 0);
+        ctx.fillStyle = isOver ? '#ef4444' : (light ? '#1d4ed8' : '#ff5a5a');
+        ctx.shadowColor = isOver ? 'rgba(239,68,68,0.85)' : 'transparent';
+        ctx.shadowBlur = isOver ? 12 * k : 0;
         ctx.fill();
         ctx.restore();
 
-        ctx.fillStyle = isOverLimit ? '#f87171' : '#fff';
-        ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(Math.round(currentSpeed), cx, cy + 40);
-        ctx.font = '10px sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fillText('km/h', cx, cy + 55);
+        // chấm tâm
+        ctx.beginPath(); ctx.arc(cx, cy, 4 * k, 0, Math.PI * 2);
+        ctx.fillStyle = light ? '#0f172a' : '#e2e8f0'; ctx.fill();
+
+        // số km/h + đơn vị
+        ctx.textAlign = 'center';
+        ctx.fillStyle = isOver ? '#ef4444' : ink;
+        ctx.font = `bold ${Math.round(30 * k)}px 'Segoe UI', sans-serif`;
+        ctx.fillText(String(Math.round(currentSpeed)), cx, cy + 40 * k);
+        ctx.fillStyle = light ? 'rgba(15,23,42,0.55)' : 'rgba(255,255,255,0.55)';
+        ctx.font = `${Math.round(11 * k)}px 'Segoe UI', sans-serif`;
+        ctx.fillText('km/h', cx, cy + 56 * k);
+
+        // biển giới hạn tốc độ
+        if (lim) {
+            const bx = cx + 52 * k, by = cy - 52 * k, br = 17 * k;
+            ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff'; ctx.fill();
+            ctx.lineWidth = 3.5 * k; ctx.strokeStyle = '#dc2626'; ctx.stroke();
+            ctx.fillStyle = '#0f172a';
+            ctx.font = `bold ${Math.round(13 * k)}px 'Segoe UI', sans-serif`;
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(Math.round(lim)), bx, by + 0.5 * k);
+            ctx.textBaseline = 'alphabetic';
+        }
     }
 
-    let toastTimer = null;
+    // FPS 5 ngưỡng (yêu cầu gốc): <15 đỏ · 15-24 cam · 25-39 vàng ·
+    // 40-59 xanh lá · >=60 xanh dương. Đổi class, không ghi style mỗi frame.
+    let _lastFpsClass = '';
+    function updateFpsColor(value) {
+        const v = Number(value);
+        const cls = !Number.isFinite(v) || v < 15 ? 'fps-crit'
+            : v < 25 ? 'fps-low'
+                : v < 40 ? 'fps-mid'
+                    : v < 60 ? 'fps-good'
+                        : 'fps-best';
+        if (cls === _lastFpsClass) return;
+        _lastFpsClass = cls;
+        if (!els.fps) return;
+        els.fps.classList.remove('fps-crit', 'fps-low', 'fps-mid', 'fps-good', 'fps-best', 'fps-bad');
+        els.fps.classList.add(cls);
+    }
+
+    let toastTimer = null, toastFadeTimer = null;
     // Toast dùng icon SVG/CSS qua marker nội bộ "[icon:name]" — không nhận HTML
     // từ caller ( év injection ), vẫn giữ nguyên chữ ký toast(msg, isError).
     function toast(msg, isError = false) {
@@ -349,8 +382,18 @@ export function createUI({ map = null, callbacks = {} } = {}) {
         els.notification.appendChild(document.createTextNode(body));
         els.notification.style.color = isError ? '#ff4d4d' : '#00ff99';
         els.notification.style.display = 'flex';
+        // Tip hiện 3s rồi FADE 300ms mới ẩn — không phải tắt đột ngột.
+        // Toast mới hủy timer của toast cũ để không bị class is-fading dính lại.
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => { els.notification.style.display = 'none'; }, 3000);
+        clearTimeout(toastFadeTimer);
+        els.notification.classList.remove('is-fading');
+        toastTimer = setTimeout(() => {
+            els.notification.classList.add('is-fading');
+            toastFadeTimer = setTimeout(() => {
+                els.notification.style.display = 'none';
+                els.notification.classList.remove('is-fading');
+            }, 300);
+        }, 3000);
     }
 
     // HUD tiền: MỘT nguồn định dạng duy nhất là formatMoney() (js/utils.js).
@@ -366,7 +409,9 @@ export function createUI({ map = null, callbacks = {} } = {}) {
     }
 
     // HUD nhiên liệu: mức lít hiện tại / bình đầy. Cache để không vẽ 10 lần/giây
-    // khi mức không đổi. Màu: xanh >50% · vàng 20-50% · đỏ <20% (sắp hết).
+    // khi mức không đổi. Mức xăng DÂNG TỪ ĐÁY khung vuông lên (đọc như bình).
+    // Màu: xanh >50% · vàng 20-50% · đỏ <20% (sắp hết).
+    let _lastFuelPct = NaN;
     function setFuelDisplay(value) {
         const v = Number(value);
         if (!Number.isFinite(v)) return;
@@ -377,37 +422,52 @@ export function createUI({ map = null, callbacks = {} } = {}) {
         const text = `${Math.floor(v)}/${FUEL_CAPACITY}L`;
         if (els.fuelText) els.fuelText.textContent = text;
         if (els.fuelBar) {
-            els.fuelBar.style.width = `${Math.max(0, pct).toFixed(1)}%`;
+            els.fuelBar.style.height = `${pct.toFixed(1)}%`;
             els.fuelBar.style.background = pct > 50
-                ? 'linear-gradient(90deg, #10b981, #34d399)'
+                ? 'linear-gradient(0deg, rgba(16,185,129,0.9), rgba(52,211,153,0.45))'
                 : pct > 20
-                    ? 'linear-gradient(90deg, #f59e0b, #fbbf24)'
-                    : 'linear-gradient(90deg, #ef4444, #f87171)';
+                    ? 'linear-gradient(0deg, rgba(245,158,11,0.9), rgba(251,191,36,0.45))'
+                    : 'linear-gradient(0deg, rgba(239,68,68,0.9), rgba(248,113,113,0.45))';
+        }
+        const pctRounded = Math.round(pct);
+        if (pctRounded !== _lastFuelPct) {
+            _lastFuelPct = pctRounded;
+            if (els.fuelPct) els.fuelPct.textContent = `${pctRounded}%`;
         }
     }
 
     function update(state = {}) {
+        updateFpsColor(state.fps || 0);
         setTextIfChanged(els.fps, Math.round(state.fps || 0), 'fps');
         setMoneyDisplay(state.money);
         setFuelDisplay(state.fuel);
         setTextIfChanged(els.passengers, `${state.passengers ?? 0}/${state.passengerCapacity ?? 24}`, 'passengers');
         setTextIfChanged(els.time, formatTime(state.timeMinutes || 0), 'time');
+        if (els.eta) {
+            const eta = state.etaMinutes;
+            const etaText = Number.isFinite(eta)
+                ? `${formatTime(eta)}${eta >= 1440 ? ' (+1)' : ''}` : '—';
+            setTextIfChanged(els.eta, etaText, 'eta');
+        }
         if (els.trip && state.trip) {
             const t = state.trip;
             // độ dốc có dấu: lên (↑) / xuống (↓), làm tròn 0.1%
             const g = Math.round(t.gradePct * 10) / 10;
             const grade = Math.abs(g) < 0.1 ? '' : ` · dốc ${g > 0 ? '↑' : '↓'}${Math.abs(g)}%`;
-            // `avgKmh` là km/h THỰC; `gameAvgKmh` là km trên giờ game (nhỏ hơn
-            // nhiều vì đồng hồ game chạy nhanh thực). Ghi nhầm hai cái này ra
-            // "1.1 km/h" khi xe đang chạy 70 km/h.
+            // Đồng hồ không còn là "phút game / giây thực": T = D / V, xe đứng
+            // thì đồng hồ đứng. avgKmh là tốc độ thật, timeScale chỉ là tỉ lệ
+            // v hiện tại / V kế hoạch để người chơi thấy mình chạy nhanh/hậm.
             const tripText =
                 `${t.distanceKm.toFixed(1)} km · TB ${t.avgKmh.toFixed(0)} km/h` +
                 ` · ${t.roadClass.toLowerCase()}${grade}`;
             const tripTitle =
-                `Đồng hồ game chạy ${t.timeScale.toFixed(2)}x thực\n` +
-                `Quãng đường / giờ game: ${t.gameAvgKmh.toFixed(1)} km\n` +
-                `Thời gian thực đã chạy: ${Math.round(t.elapsedRealS)}s | ` +
-                `giờ game đã trôi: ${t.gameMinutes.toFixed(1)} phút\n` +
+                `T = D / V · ${(t.routeKm ?? 0).toFixed(1)} km / ` +
+                `${(t.plannedSpeedKmh ?? 0).toFixed(0)} km/h\n` +
+                `Còn lại: ${(t.remainingKm ?? 0).toFixed(1)} km · ` +
+                `ETA ${formatTime(t.etaMinutes ?? state.etaMinutes ?? 0)}\n` +
+                `V thực TB: ${t.avgKmh.toFixed(0)} km/h | tỉ lệ V/VKế hoạch: ${t.timeScale.toFixed(2)}\n` +
+                `Thời gian thực: ${Math.round(t.elapsedRealS)}s | ` +
+                `thời gian mô phỏng: ${t.gameMinutes.toFixed(1)} phút\n` +
                 `Giao lộ đã qua: ${t.junctionsPassed}\n` +
                 `Bến đã ghé: ${t.stationsServed}` +
                 (t.dwellReason ? `\nĐang dừng: ${t.dwellReason}` : '');
@@ -476,8 +536,58 @@ export function createUI({ map = null, callbacks = {} } = {}) {
         hideConsole() { if (els.console) els.console.style.display = 'none'; els.consoleInput.value = ''; els.consoleInput.blur?.(); },
         showSettings() { if (els.settingsPanel) els.settingsPanel.style.display = 'block'; },
         hideSettings() { if (els.settingsPanel) els.settingsPanel.style.display = 'none'; },
-        setLoading(t, p) { if(els.loadingScreen) { els.loadingScreen.style.display = p < 1 ? 'flex' : 'none'; const bar = document.getElementById('loading-progress-bar'); if(bar) bar.style.width = `${p*100}%`; const tip = document.getElementById('loading-tip'); if(tip) tip.textContent = t; } },
-        hideLoading() { if(els.loadingScreen) els.loadingScreen.style.display = 'none'; }
+    // ===== MÀN HÌNH TẢI: tiến độ THẬT + tip đổi mỗi 3s (mờ dần) =====
+    // Tip chạy bằng timer RIÊNG, không chặn tiến trình tải: bar/status vẫn cập
+    // nhật theo p thật, tip chỉ là lớp trang trí phía trên.
+    const LOADING_TIPS = [
+        'Mẹo: giữ đúng làn phải, chỉ vượt khi đường cho phép.',
+        'Mẹo: xe khách giường nằm cần phanh sớm hơn xe con.',
+        'Mẹo: ban đêm 18:00–05:00 bật đèn chiếu sáng.',
+        'Mẹo: vào cua ở Đèo Cả thì giảm tốc, đừng thắng gấp.',
+        'Mẹo: dừng đón khách đúng bến, tránh dừng giữa đường.',
+        'Mẹo: nhiên liệu dưới 20% nên tấp vào cây xăng gần nhất.',
+        'Mẹo: giữ khoảng cách an toàn với xe tải phía trước.',
+        'Mẹo: nhấn ESC để mở menu tạm dừng bất cứ lúc nào.',
+        'Mẹo: đổi màu neon và đồng hồ LED trong phần Cài đặt.',
+        'Mẹo: đường cao tốc và QL1A là hai hệ thống riêng — chú ý biển báo.',
+    ];
+    let tipTimer = null, tipFadeTimer = null, tipIndex = -1;
+    function showNextTip() {
+        const tipEl = document.getElementById('loading-tip');
+        if (!tipEl) return;
+        tipEl.classList.add('is-fading');
+        clearTimeout(tipFadeTimer);
+        tipFadeTimer = setTimeout(() => {
+            let next = Math.floor(Math.random() * LOADING_TIPS.length);
+            if (next === tipIndex) next = (next + 1) % LOADING_TIPS.length;
+            tipIndex = next;
+            tipEl.textContent = LOADING_TIPS[next];
+            tipEl.classList.remove('is-fading');
+        }, 320);
+    }
+    function startLoadingTips() {
+        if (tipTimer) return;
+        showNextTip();
+        tipTimer = setInterval(showNextTip, 3000);
+    }
+    function stopLoadingTips() {
+        clearInterval(tipTimer); tipTimer = null;
+        clearTimeout(tipFadeTimer); tipFadeTimer = null;
+    }
+
+    function setLoading(t, p) {
+        if (!els.loadingScreen) return;
+        els.loadingScreen.style.display = p < 1 ? 'flex' : 'none';
+        const bar = document.getElementById('loading-progress-bar');
+        if (bar) bar.style.width = `${Math.max(0, Math.min(1, p)) * 100}%`;
+        const status = document.getElementById('loading-status');
+        if (status) status.textContent = t;
+        if (p < 1) startLoadingTips(); else stopLoadingTips();
+    }
+    function hideLoading() {
+        if (els.loadingScreen) els.loadingScreen.style.display = 'none';
+        stopLoadingTips();
+    }
         // Persistence thuộc về main.js (saveSettingsToStorage) — không giả vờ
         // "saveSettings()" ở đây: bản cũ chỉ trả object rác, không ghi gì cả.
     };

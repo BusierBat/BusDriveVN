@@ -1,18 +1,14 @@
 // tools/test_travel_clock.mjs
 // =====================================================================
-// KIỂM CHỨNG js/TravelClock.js — chạy NGOÀI trình duyệt, đọc đúng file
-// generator vừa sinh ra (generated/maps/*.json). Không dùng dữ liệu giả.
+// KIỂM CHỨNG THỜI GIAN MÔ PHỎNG — chạy NGOÀI trình duyệt, đọc đúng dữ liệu
+// generated/maps/*.json thật. Không dùng dữ liệu giả, không sửa map để pass.
 //
 // Chạy: node tools/test_travel_clock.mjs
 //
-// Mục đích: TravelClock là logic thời gian game. Nếu chỉ nhìn code thì không
-// biết đồng hồ có thật sự chạy nhanh hơn trên cao tốc, chậm hơn khi leo đèo,
-// và cộng phút khi dừng bến. Script lái một "xe ảo" theo graph THẬT, in ra số
-// đo, và FAIL nếu số đo vô lý.
-//
-// KHÔNG dùng try/except để nuốt lỗi: mọi assert phải in ra và exit 1.
-// Dùng template literal, KHÔNG printf-style: `console.log` của Node tự ăn
-// `%s`/`%d` trong tham số đầu, và `"x %s" % y` trong JS ra `NaN`.
+// Semantics mới (khác bản cũ vốn chạy 54–180× thực):
+//   T = D / V  ·  D suy từ waypoint tuyến  ·  V mặc định 90 km/h
+//   xe đứng => đồng hồ đứng  ·  dừng bến/giao lộ cộng MỘT LẦN
+//   ETA = 18:00 + D / V  ·  không ép mốc 03:00
 // =====================================================================
 import { readFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -26,322 +22,213 @@ const { RuntimeRoadGraph } = await import(
     pathToFileURL(path.join(ROOT, "js", "RuntimeRoadGraph.js")).href);
 const { TravelClock } = await import(
     pathToFileURL(path.join(ROOT, "js", "TravelClock.js")).href);
+const { TimeSystem } = await import(
+    pathToFileURL(path.join(ROOT, "js", "time_system.js")).href);
 
 const j = (f) => JSON.parse(readFileSync(path.join(MAPS, f), "utf8"));
+const routes = j("routes.json");
 const roads = j("roads.json");
 const stations = j("stations.json");
+const graph = new RuntimeRoadGraph({ roads, stations, routes });
 
-const graph = new RuntimeRoadGraph({
-    roads: roads,
-    stations: stations,
-    routes: j("routes.json")
-});
-
-console.log("=== TEST TRAVEL CLOCK ===");
-console.log(`  nodes=${graph.nodes.length} segs=${graph.segments.length} ` +
-    `pois=${graph.pois.length}`);
+console.log("=== TEST TRAVEL CLOCK / TIME SYSTEM ===");
+console.log(`  nodes=${graph.nodes.length} segs=${graph.segments.length} pois=${graph.pois.length}`);
 
 const fails = [];
 const ok = (cond, msg) => {
     console.log(`  [${cond ? " OK " : "FAIL"}] ${msg}`);
     if (!cond) fails.push(msg);
 };
-const f2 = (v) => (Math.round(v * 100) / 100).toFixed(2);
+const near = (a, b, eps) => Number.isFinite(a) && Math.abs(a - b) <= eps;
 
-// ---------------------------------------------------------------- 1. dựng
-const clock = new TravelClock({ roadGraph: graph, getHeight: () => 0 });
-ok(!!clock, "TravelClock dựng được với road graph thật");
-ok(graph.pois.length > 0, "có POI để kiểm tra station delay");
-
-// ------------------------------------------------- 2. tìm một đoạn theo class
-function segByClass(cls) {
-    return graph.segments.find((s) => s.class === cls);
+// ------------------------------------------------------- 1. D từ dữ liệu thật
+const route = routes[0];
+const waypoints = graph.getRouteWaypoints();
+let D = 0;
+for (let i = 1; i < waypoints.length; i++) {
+    D += Math.hypot(waypoints[i].x - waypoints[i - 1].x,
+        waypoints[i].z - waypoints[i - 1].z);
 }
-function midpointOf(seg) {
-    const a = graph.getNode(seg.from), b = graph.getNode(seg.to);
-    return { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, a, b };
+const Dkm = D / 1000;
+ok(waypoints.length > 1000, `tuyến có ${waypoints.length} waypoint thật`);
+ok(near(D, route.length, 1),
+    `D tính từ waypoint ${D.toFixed(1)}m khớp route.length ${route.length.toFixed(1)}m`);
+ok(Dkm > 500 && Dkm < 550, `D=${Dkm.toFixed(3)} km (không phải hardcode 810 km)`);
+
+// ------------------------------------------------------------ 2. ETA = 18+D/V
+function makeClock(opts = {}) {
+    return new TravelClock({
+        roadGraph: graph,
+        getHeight: () => 0,
+        initialMinutes: 18 * 60,
+        plannedSpeedKmh: 90,
+        direction: "north",
+        routeWaypoints: waypoints,
+        ...opts
+    });
 }
 
-// Dọc đường dọc 1 đoạn rồi ĐẢO CHIỀU (ping-pong) — KHÔNG quay về đầu cũ.
-// Nếu `% len` thì xe "dịch chuyển tức thời" giữa 2 đầu đoạn, TravelClock đếm
-// bước nhảy vài trăm mét là đi được mấy km -> phép so sánh sai hết.
-function drive(segId, seconds, speedKmh) {
-    const seg = graph.getSegment(segId);
-    const a = graph.getNode(seg.from), b = graph.getNode(seg.to);
-    const len = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+const clock = makeClock();
+const eta90 = clock.getETA();
+const expected90 = 18 * 60 + Dkm / 90 * 60;
+ok(near(eta90, expected90, 0.5),
+    `ETA@90 = ${eta90.toFixed(2)}' = 18:00 + ${Dkm.toFixed(1)}/90 (${expected90.toFixed(2)}')`);
+ok(near(clock.getRouteLengthM(), D, 1), "clock đọc đúng D từ graph (không gõ tay)");
+ok(near(clock.getRemainingM(), D, 1), "north bắt đầu ở Phú Yên: còn lại đúng D");
+ok(near(Math.floor(eta90 / 60) % 24, 23, 0) && near(eta90 % 60, 59, 1),
+    `ETA rơi vào ~23:59, không bị ép 03:00`);
+
+clock.setPlannedSpeedKmh(60);
+ok(near(clock.getETA(), 18 * 60 + Dkm / 60 * 60, 0.5),
+    "đổi V=60 -> ETA tự đổi theo D/V");
+clock.setPlannedSpeedKmh(90);
+
+const south = makeClock({ direction: "south" });
+ok(south.direction === "south" && near(south.getRemainingM(), D, 1),
+    "south bắt đầu ở Miền Đông Mới: còn lại đúng D");
+
+// ------------------------------------- 3. chọn đoạn "sạch" (không giao lộ/bến)
+const deg = new Map();
+for (const s of graph.segments) {
+    deg.set(s.from, (deg.get(s.from) || 0) + 1);
+    deg.set(s.to, (deg.get(s.to) || 0) + 1);
+}
+let clean = null;
+for (const s of graph.segments) {
+    const a = graph.getNode(s.from), b = graph.getNode(s.to);
+    if (!a || !b) continue;
+    const len = Math.hypot(b.x - a.x, b.z - a.z);
+    if (len < 40 || deg.get(s.from) !== 2 || deg.get(s.to) !== 2) continue;
+    const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2;
+    if (graph.pois.some(p => Math.hypot(p.position.x - mx, p.position.z - mz) < 100)) continue;
+    clean = { a, b, len };
+    break;
+}
+ok(!!clean, "tìm được đoạn thật không giao lộ/bến để đo T = D/V");
+
+// Ping-pong trên 1 đoạn — không teleport (teleport bị TravelClock chặn).
+function driveOn(c, seg, seconds, speedKmh, standStill = false) {
     const dt = 1 / 30;
     const n = Math.round(seconds / dt);
-    const speed = speedKmh / 3.6;              // m/s
-    let travelled = 0, dir = 1, minutes = 0;
+    let travelled = 0, dir = 1;
+    const startDist = c.distanceM;
     for (let i = 0; i < n; i++) {
-        travelled += speed * dt * dir;
-        if (travelled >= len) { travelled = len - 1e-3; dir = -1; }
-        else if (travelled <= 0) { travelled = 1e-3; dir = 1; }
-        const t = travelled / len;
-        const r = clock.update(dt, {
-            x: a.x + (b.x - a.x) * t,
-            z: a.z + (b.z - a.z) * t,
-            speedKmh
-        });
-        minutes += dt * r.timeScale + r.delayMinutes;
-    }
-    return minutes;
-}
-
-// Đoạn phẳng nhất trong graph — mốc so sánh cho đoạn dốc.
-function flattestSegment(minRun = 20) {
-    let best = null, bestSlope = Infinity;
-    for (const s of graph.segments) {
-        const a = graph.getNode(s.from), b = graph.getNode(s.to);
-        const run = Math.hypot(b.x - a.x, b.z - a.z);
-        if (run < minRun) continue;
-        const sl = Math.abs((b.y - a.y) / run);
-        if (sl < bestSlope) { bestSlope = sl; best = s; }
-    }
-    return { seg: best, slope: bestSlope };
-}
-function steepestSegment(minRun = 5) {
-    let best = null, bestSlope = 0;
-    for (const s of graph.segments) {
-        const a = graph.getNode(s.from), b = graph.getNode(s.to);
-        const run = Math.hypot(b.x - a.x, b.z - a.z);
-        if (run < minRun) continue;
-        const sl = Math.abs((b.y - a.y) / run);
-        if (sl > bestSlope) { bestSlope = sl; best = s; }
-    }
-    return { seg: best, slope: bestSlope };
-}
-
-// ---------------------------------------------------------- 3. CAO TOC > LOCAL
-console.log("\n  -- 60s chạy ở TỐC ĐỘ THIẾT KẾ của từng loại đường --");
-const tests = [
-    ["EXPRESSWAY", 88],
-    ["NATIONAL", 66],
-    ["ARTERIAL", 45],
-    ["LOCAL", 28],
-    ["RURAL_LOCAL", 28],
-    ["ALLEY", 18],
-    ["STATION_ACCESS", 24],
-    ["INTER_VILLAGE", 33],
-    ["INDUSTRIAL_ACCESS", 42],
-    ["RESIDENTIAL", 24],
-    ["COMMERCIAL", 33],
-    ["AGRICULTURAL", 24]
-];
-const perClass = {};
-for (const [cls, kmh] of tests) {
-    const seg = segByClass(cls);
-    if (!seg) { console.log(`  [SKIP] không có segment ${cls}`); continue; }
-    clock.reset();
-    const min = drive(seg.id, 60, kmh);
-    perClass[cls] = min;
-    console.log(`  ${cls.padEnd(18)} ${String(kmh).padStart(5)} km/h ` +
-        `-> ${f2(min).padStart(8)} phút game / 60s thực`);
-}
-ok((perClass.EXPRESSWAY || 0) > (perClass.NATIONAL || 0),
-    `cao toc (${f2(perClass.EXPRESSWAY || 0)}') nhanh hon QL1 ` +
-    `(${f2(perClass.NATIONAL || 0)}')`);
-ok((perClass.NATIONAL || 0) > (perClass.LOCAL || 0),
-    `QL1 (${f2(perClass.NATIONAL || 0)}') nhanh hon duong pho ` +
-    `(${f2(perClass.LOCAL || 0)}')`);
-ok((perClass.LOCAL || 0) > (perClass.ALLEY || 0),
-    `duong pho (${f2(perClass.LOCAL || 0)}') nhanh hon ngo ` +
-    `(${f2(perClass.ALLEY || 0)}')`);
-
-// ---------------------------------------- 4. DUNG: cung tai toc, gio chay lai
-console.log("\n  -- cùng 60s thực, cùng đoạn đường, 2 mức tốc độ --");
-{
-    const seg = segByClass("NATIONAL");
-    clock.reset();
-    const fast = drive(seg.id, 60, 70);
-    clock.reset();
-    const slow = drive(seg.id, 60, 25);
-    console.log(`  70 km/h -> ${f2(fast)}' | 25 km/h -> ${f2(slow)}'`);
-    ok(fast > slow * 2,
-        "chạy nhanh gấp đôi => đồng hồ chạy gấp đôi (không phải 1:1)");
-}
-
-// ------------------------------------------------- 5. ĐỨNG YÊN => đồng hồ đứng
-console.log("\n  -- 60s đứng yên GIỮA ĐƯỜNG QL1 --");
-{
-    const seg = segByClass("NATIONAL");
-    const mid = midpointOf(seg);
-    clock.reset();
-    const dt = 1 / 30;
-    let minutes = 0;
-    for (let i = 0; i < 30 * 60; i++) {
-        const r = clock.update(dt, { x: mid.x, z: mid.z, speedKmh: 0 });
-        minutes += dt * r.timeScale + r.delayMinutes;
-    }
-    console.log(`  class khi đứng = ${clock.roadClass} | scale=${f2(clock.timeScale)}` +
-        ` | 60s thực -> ${f2(minutes)}' game | lý do: ${clock.dwellReason}`);
-    ok(clock.roadClass === "NATIONAL",
-        `xe đứng giữa QL1 phải nhận ra class NATIONAL (thấy ${clock.roadClass})`);
-    ok(minutes < 25,
-        `đứng yên 1 phút thực không đốt hơn 25 phút game (đang ${f2(minutes)})`);
-    ok(/kẹt xe/.test(clock.dwellReason),
-        `đứng yên ngoài bến phải bị tính là URBAN DELAY (kẹt xe): ` +
-        clock.dwellReason);
-}
-
-// -------------------------------------------------------- 6. DỪNG BẾN có tính
-console.log("\n  -- dừng 40s trong sân bến xe --");
-{
-    const st = graph.pois.find((p) => p.type === "BUS_STATION");
-    if (!st) ok(false, "không tìm thấy BUS_STATION để test");
-    else {
-        clock.reset();
-        const dt = 1 / 30;
-        let minutes = 0;
-        for (let i = 0; i < 30 * 40; i++) {
-            const r = clock.update(dt, {
-                x: st.position.x, z: st.position.z, speedKmh: 0
-            });
-            minutes += dt * r.timeScale + r.delayMinutes;
+        let x = seg.a.x, z = seg.a.z;
+        if (!standStill) {
+            travelled += (speedKmh / 3.6) * dt * dir;
+            if (travelled >= seg.len) { travelled = seg.len - 1e-3; dir = -1; }
+            else if (travelled <= 0) { travelled = 1e-3; dir = 1; }
+            const t = travelled / seg.len;
+            x += (seg.b.x - seg.a.x) * t;
+            z += (seg.b.z - seg.a.z) * t;
+        } else {
+            x = (seg.a.x + seg.b.x) / 2;
+            z = (seg.a.z + seg.b.z) / 2;
         }
-        console.log(`  bến '${st.name}' (${st.busBays.length} bay): 40s đứng -> ` +
-            `${f2(minutes)}' game | lý do: ${clock.dwellReason}`);
-        ok(minutes > 30,
-            "đứng 40s trong bến phải cộng hơn 30 phút game (dựng khách)");
-        ok(/đứng tại|rời/.test(clock.dwellReason),
-            "lý do dừng phải nhắc bến: " + clock.dwellReason);
+        c.update(dt, { x, z, speedKmh: standStill ? 0 : speedKmh });
     }
+    return c.distanceM - startDist;
 }
 
-// --------------------------------------------- 6b. BẾN XOAY: hộp phải xoay
-console.log("\n  -- bến có góc quay: phải nhận ra khi đứng lệch sang góc --");
-{
-    const rotated = graph.pois.filter((p) => p.type === "BUS_STATION"
-        && Math.abs(p.rotation) > 0.3);
-    if (rotated.length === 0) {
-        ok(true, "không có bến nào xoay >0.3 rad (bỏ qua bước này)");
-    } else {
-        const st = rotated[0];
-        clock.reset();
-        clock.update(1 / 30, { x: st.position.x, z: st.position.z, speedKmh: 0 });
-        const insideAtCentre = /đứng tại|rời/.test(clock.dwellReason);
-        // điểm ở GÓC hộp xoay: nằm trong hộp nếu không xoay, ngoài hộp nếu
-        // dùng hộp không xoay -> phải KHÔNG nhận là đang ở bến
-        const hw = st.size.width / 2, hd = st.size.depth / 2;
-        const c = Math.cos(st.rotation), s = Math.sin(st.rotation);
-        const cornerLocal = [hw * 0.9, hd * 0.9];
-        clock.reset();
-        for (let i = 0; i < 5; i++) {
-            clock.update(1 / 30, {
-                x: st.position.x + cornerLocal[0] * c - cornerLocal[1] * s,
-                z: st.position.z + cornerLocal[0] * s + cornerLocal[1] * c,
-                speedKmh: 0
-            });
-        }
-        const insideAtCorner = /đứng tại|rời/.test(clock.dwellReason);
-        console.log(`  bến '${st.name}' rot=${st.rotation.toFixed(2)} rad: ` +
-            `ở tâm=${insideAtCentre} | ở góc hộp xoay=${insideAtCorner}`);
-        ok(insideAtCentre, "đứng đúng tâm sân bến phải nhận ra đang ở bến");
-        ok(insideAtCorner, "đứng ở góc sân xoay vẫn phải nhận ra đang ở bến");
-    }
+if (clean) {
+    const c = makeClock();
+    const moved = driveOn(c, clean, 60, 90);
+    const expectedMin = (moved / 1000) / 90 * 60;
+    ok(near(c.elapsedMinutes, expectedMin, 0.01),
+        `60s @90km/h: đi ${(moved / 1000).toFixed(3)}km -> ${c.elapsedMinutes.toFixed(3)}' (T=D/V)`);
+    ok(!(c.elapsedMinutes > expectedMin * 2),
+        "không còn hệ số 0.9 phút/giây thực nhân thêm");
+
+    const beforeStop = c.elapsedMinutes;
+    driveOn(c, clean, 45, 0, true);
+    ok(near(c.elapsedMinutes, beforeStop, 1e-6),
+        `đứng yên 45s: đồng hồ KHÔNG chạy (${c.elapsedMinutes.toFixed(3)}')`);
 }
 
-// ---------------------------------------------------------- 7. GIAO LỘ tính
-console.log("\n  -- đi qua một nút giao thật (bậc >= 3) --");
-{
-    const deg = new Map();
-    for (const s of graph.segments) {
-        deg.set(s.from, (deg.get(s.from) || 0) + 1);
-        deg.set(s.to, (deg.get(s.to) || 0) + 1);
+// --------------------------------------- 4. dừng bến: cộng MỘT LẦN, không lặp
+const station = graph.pois.find(p => p.type.includes("BUS_STATION") && p.busBays?.length);
+if (station) {
+    function visit(holdS) {
+        const c = makeClock();
+        const pos = { x: station.position.x, z: station.position.z, speedKmh: 0 };
+        for (let i = 0; i < holdS * 30; i++) c.update(1 / 30, pos);
+        const beforeLeave = c.elapsedMinutes;
+        // Ra khỏi sân bến -> mới tính là kết thúc phục vụ.
+        c.update(1 / 30, { x: pos.x + 250, z: pos.z + 250, speedKmh: 60 });
+        return { c, beforeLeave, charge: c.elapsedMinutes - beforeLeave };
     }
-    let target = null;
-    for (const s of graph.segments) {
-        if ((deg.get(s.from) || 0) >= 3) { target = s; break; }
-    }
-    if (!target) ok(false, "không tìm thấy node bậc >=3");
-    else {
-        const n = graph.getNode(target.from);
-        clock.reset();
-        const dt = 1 / 30;
-        const before = clock.junctionsPassed;
-        const a = graph.getNode(target.from), b = graph.getNode(target.to);
-        const dx = b.x - a.x, dz = b.z - a.z;
-        const l = Math.hypot(dx, dz) || 1;
-        const ux = dx / l, uz = dz / l;
-        for (let i = 0; i < 30 * 4; i++) {
-            const dist = -40 + i * 0.02 * 22;
-            clock.update(dt, { x: a.x + ux * dist, z: a.z + uz * dist, speedKmh: 80 });
-        }
-        console.log(`  node ${target.from} (bậc ${deg.get(target.from)}): ` +
-            `giao lộ đã qua ${clock.junctionsPassed} (trước ${before}) | ` +
-            `lý do: ${clock.dwellReason}`);
-        ok(clock.junctionsPassed > before,
-            "đi qua nút giao phải được đếm + cộng phút chờ");
-    }
-}
-
-// --------------------------------------------------------- 8. ĐỘ DỐC có ảnh
-console.log("\n  -- độ dốc đo được (đèo) --");
-{
-    const hill = steepestSegment();
-    const flat = flattestSegment();
-    if (!hill.seg || !flat.seg) ok(false, "không tìm thấy đoạn để so sánh dốc/bằng");
-    else {
-        const pct = hill.slope * 100;
-        const flatPct = flat.slope * 100;
-        console.log(`  dốc nhất ${hill.seg.id}: ${f2(pct)}% | ` +
-            `bằng nhất ${flat.seg.id}: ${f2(flatPct)}%`);
-        ok(pct > 0.5,
-            `map phải có đoạn dốc thật (>0.5%) để đo được (đang ${f2(pct)}%)`);
-
-        // CÙNG tốc độ, CÙNG thời gian thực. Đoạn dốc phải "đốt" ít phút game
-        // hơn đoạn bằng, vì đồng hồ chạy theo tốc độ hiệu dụng sau đèo.
-        clock.reset();
-        const flatMin = drive(flat.seg.id, 60, 70);
-        const flatScale = clock.timeScale;
-        clock.reset();
-        const hillMin = drive(hill.seg.id, 60, 70);
-        const hillScale = clock.timeScale;
-        console.log(`  70km/h trong 60s: dốc ${f2(pct)}% -> ${f2(hillMin)}' ` +
-            `(scale ${f2(hillScale)}) | bằng ${f2(flatPct)}% -> ${f2(flatMin)}' ` +
-            `(scale ${f2(flatScale)})`);
-        ok(hillScale < flatScale,
-            `leo dốc ${hill.seg.id} phải làm đồng hồ chạy CHẬM hơn đoạn bằng ${flat.seg.id}`);
-        ok(hillMin < flatMin,
-            `cùng 60s thực, đoạn dốc đốt ít phút game hơn (${f2(hillMin)} < ${f2(flatMin)})`);
-    }
-}
-
-// --------------------------------------------------- 9. thống kê hành trình
-console.log("\n  -- getStats(): GIỜ THỰC và GIỜ GAME phải tách biệt --");
-{
-    clock.reset();
-    const seg = segByClass("NATIONAL");
-    const min = drive(seg.id, 60, 70);
-    const st = clock.getStats();
-    console.log(`  distanceKm=${f2(st.distanceKm)} elapsedRealS=${f2(st.elapsedRealS)}` +
-        ` gameMinutes=${f2(st.gameMinutes)}\n` +
-        `  avgKmh(THỰC)=${f2(st.avgKmh)} gameAvgKmh(GAME)=${f2(st.gameAvgKmh)}` +
-        ` class=${st.roadClass} design=${st.designKmh} junctions=${st.junctionsPassed}`);
-    ok(Math.abs(st.distanceKm - clock.distanceM / 1000) < 1e-6,
-        "distanceKm phải bằng distanceM/1000");
-    ok(Math.abs(st.elapsedRealS - 60) < 0.2,
-        `elapsedRealS phải bằng 60s (đang ${f2(st.elapsedRealS)})`);
-    ok(Math.abs(st.gameMinutes - min) < 1e-6,
-        "gameMinutes phải khớp tổng phút đã đo trong vòng chạy");
-    // BUG ĐÃ GẶP: avgKmh chia cho GIỜ GAME thay vì GIỜ THỰC -> 1.1 km/h
-    // trong khi xe chạy 70 km/h. Chặn lại bằng assert số.
-    ok(Math.abs(st.avgKmh - 70) < 12,
-        `avgKmh phải là tốc độ THỰC (~70 km/h, đang ${f2(st.avgKmh)})`);
-    ok(st.gameAvgKmh < st.avgKmh,
-        `gameAvgKmh phải NHỎ hơn avgKmh vì đồng hồ game chạy nhanh thực ` +
-        `(${f2(st.gameAvgKmh)} < ${f2(st.avgKmh)})`);
-    ok(st.gameAvgKmh > 0 && st.gameAvgKmh < 200,
-        `gameAvgKmh phải hợp lệ (đang ${f2(st.gameAvgKmh)})`);
-}
-
-// ---------------------------------------------------------------- 10. KẾT LUẬN
-console.log("");
-if (fails.length === 0) {
-    console.log("TRAVEL CLOCK: PASS");
-    process.exit(0);
+    const short = visit(5);
+    const long = visit(90);
+    ok(near(short.beforeLeave, long.beforeLeave, 1e-6),
+        "đứng bến 90s không cộng thêm phút so với đứng 5s");
+    ok(short.c.stationsServed === 1 && long.c.stationsServed === 1,
+        "mỗi lần ghé bến chỉ tính 1 lần (không lặp mỗi 12s)");
+    const bayCharge = 2.0 + 0.35 * Math.max(1, station.busBays.length);
+    ok(short.charge >= bayCharge - 0.5 && short.charge <= bayCharge + 3,
+        `phút rời bến suy từ số bay (${bayCharge.toFixed(2)}' + giao lộ nếu có)`);
 } else {
-    console.log(`TRAVEL CLOCK: FAIL (${fails.length})`);
+    ok(false, "không tìm thấy bến xe có baySlots trong dữ liệu thật");
+}
+
+// -------------------------------------------------- 5. qua 00:00 (rollover)
+const late = new TimeSystem({ initialMinutes: 23 * 60 + 50 });
+late.setAbsoluteMinutes(24 * 60 + 15);
+ok(near(late.getGameTime(), 15, 1e-6), "00:15 sau nửa đêm -> HUD vẫn hiện 00:15");
+ok(near(late.getAbsoluteMinutes(), 1455, 1e-6), "giờ tuyệt đối giữ 1455' để ETA/đếm ngày không mất");
+const cLate = makeClock();
+cLate.setGameTime(23 * 60 + 55);
+cLate.addGameMinutes(20);
+ok(cLate.getGameTime() > 1440, "TravelClock giữ giờ >1440 khi qua 00:00");
+
+// ---------------------------------- 6. sweep màu 24h: liên tục, không nhảy
+const t = new TimeSystem({ initialMinutes: 0 });
+const COLOR_GETTERS = [
+    "getSkyColor", "getFogColor", "getHorizonColor",
+    "getZenithColor", "getSunColor", "getMoonColor"
+];
+const SCALAR_GETTERS = [
+    "getSunIntensity", "getMoonIntensity", "getAmbientIntensity",
+    "getNightFactor", "getExposure", "getFogNear", "getFogFar"
+];
+const prev = new Map();
+const maxDelta = new Map();
+let nan = 0;
+for (let m = 0; m <= 1440; m++) {
+    t.setAbsoluteMinutes(m);
+    for (const name of COLOR_GETTERS) {
+        const c = t[name]();
+        if (!Number.isFinite(c.r + c.g + c.b)) nan++;
+        const old = prev.get(name);
+        if (old) {
+            const d = Math.max(Math.abs(c.r - old.r),
+                Math.abs(c.g - old.g), Math.abs(c.b - old.b));
+            if (!(maxDelta.get(name) > d)) maxDelta.set(name, d);
+        }
+        prev.set(name, { r: c.r, g: c.g, b: c.b });
+    }
+    for (const name of SCALAR_GETTERS) {
+        const v = t[name]();
+        if (!Number.isFinite(v)) nan++;
+        const old = prev.get(name);
+        if (old) {
+            const d = Math.abs(v - old);
+            if (!(maxDelta.get(name) > d)) maxDelta.set(name, d);
+        }
+        prev.set(name, v);
+    }
+}
+ok(nan === 0, "sweep 24h không phát sinh NaN/Infinity");
+for (const name of COLOR_GETTERS) {
+    ok((maxDelta.get(name) || 0) < 0.05,
+        `${name}: delta màu lớn nhất/phút = ${(maxDelta.get(name) || 0).toFixed(4)} (<0.05)`);
+}
+ok((maxDelta.get("getSunIntensity") || 0) < 0.06,
+    `sunIntensity mượt: ${(maxDelta.get("getSunIntensity") || 0).toFixed(4)}/phút`);
+ok((maxDelta.get("getNightFactor") || 0) < 0.06,
+    `nightFactor mượt: ${(maxDelta.get("getNightFactor") || 0).toFixed(4)}/phút`);
+
+console.log(`\nKẾT QUẢ: ${fails.length === 0 ? "PASS" : `FAIL (${fails.length})`}`);
+if (fails.length) {
     for (const f of fails) console.log(`  - ${f}`);
     process.exit(1);
 }

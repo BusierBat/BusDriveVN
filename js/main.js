@@ -4,7 +4,7 @@ import { MapLoader, preloadBillboardTexture } from "./map.js";
 import { createUI } from "./ui.js";
 import { createNPC } from "./npc.js";
 import { createBus, loadNpcSkinList, preloadNpcSkinTextures, BUS_DIMENSIONS } from "./bus.js";
-import { createBusInterior, createBusInterior34, optimizeInteriorLights, migrateInteriorCockpit } from "./interior.js";
+import { createBusInterior, createBusInterior34, optimizeInteriorLights, migrateInteriorCockpit, setInteriorLedColor } from "./interior.js";
 import { CameraSystem, PASSENGER_SEATS, PASSENGER_SEATS_34 } from "./camera.js";
 import { createAudioSystem } from "./audio.js";
 import { createMusicPlayer } from "./music.js";
@@ -35,11 +35,23 @@ let renderReady = false;
 // onFirstUse() -> getProgramInfoLog()/getShaderInfoLog() và chặn main thread
 // 0.4-1.9s trên N5000 (đo bằng CPU trace). Ép first-use ngay lúc loading/chunk
 // prep — giữ nguyên checkShaderErrors, không giấu lỗi shader.
-function finalizeShaderPrograms(rendererInstance) {
+// Incremental: chỉ finalize program mới (tránh quét toàn bộ list mỗi chunk).
+// Budgeted để tránh stall vài trăm ms khi nhiều shader mới xuất hiện cùng lúc.
+let _lastFinalizedProgramCount = 0;
+function finalizeShaderPrograms(rendererInstance, opts = {}) {
     const programs = rendererInstance?.info?.programs;
     if (!programs) return 0;
+    const forceAll = opts.forceAll === true;
+    const budgetMs = Number.isFinite(opts.budgetMs) ? Math.max(0, opts.budgetMs) : Infinity;
+    const maxCount = Number.isFinite(opts.maxCount) ? Math.max(0, opts.maxCount | 0) : Infinity;
+    const start = forceAll ? 0 : Math.max(0, Math.min(_lastFinalizedProgramCount, programs.length));
+    const t0 = performance.now();
     let finalized = 0;
-    for (const program of programs) {
+    let i = start;
+    for (; i < programs.length; i++) {
+        if (finalized >= maxCount) break;
+        if (budgetMs !== Infinity && finalized > 0 && (performance.now() - t0) >= budgetMs) break;
+        const program = programs[i];
         try {
             program.getUniforms?.();
             program.getAttributes?.();
@@ -47,6 +59,10 @@ function finalizeShaderPrograms(rendererInstance) {
         } catch (e) {
             // Giữ program lại; lỗi shader sẽ vẫn do three.js báo ở first-draw.
         }
+    }
+    // Chỉ tiến con trỏ khi đã quét hết; nếu dừng vì budget, lần sau quét tiếp.
+    if (i >= programs.length && programs.length > _lastFinalizedProgramCount) {
+        _lastFinalizedProgramCount = programs.length;
     }
     return finalized;
 }
@@ -66,6 +82,9 @@ let gameSettings = {
     lightingQuality: 'MEDIUM', godRays: 'high',
     // --- Cấu hình mới (mọi giá trị đều có tác dụng THẬT) ---
     interior: 'BED20',        // 'BED20' = 20 phòng VIP | 'BED34' = 34 giường VIP
+    neonColor: '#2fb6ff',     // màu neon tùy chỉnh (dải LED cabin + dải ngoài thân xe)
+    clockColor: '#5cffd6',    // màu 2 đồng hồ LED 7 đoạn trong cabin (chỉ 2 đồng hồ)
+    theme: 'dark',            // 'dark' | 'light' — lưu chung busdrivevn_settings
     keySens: 1.0,             // độ nhạy lái xe bằng bàn phím (A/D)
     audioVolume: 0.6,         // âm lượng (0..1)
     audioMute: false,         // tắt tiếng
@@ -89,6 +108,10 @@ function sanitizeSettings(raw) {
         const clamped = Math.min(max, Math.max(min, v));
         return integer ? Math.round(clamped) : clamped;
     };
+    const hexColor = (key, fallback) => {
+        const m = /^#?([0-9a-fA-F]{6})$/.exec(String(src[key] ?? '').trim());
+        return m ? `#${m[1].toLowerCase()}` : fallback;
+    };
     return {
         graphics: oneOf('graphics', ['low', 'medium', 'high'], DEFAULT_SETTINGS.graphics),
         renderDist: number('renderDist', 1, 4, DEFAULT_SETTINGS.renderDist),
@@ -98,6 +121,9 @@ function sanitizeSettings(raw) {
         lightingQuality: oneOf('lightingQuality', ['LOW', 'MEDIUM', 'HIGH'], DEFAULT_SETTINGS.lightingQuality),
         godRays: oneOf('godRays', ['off', 'low', 'high'], DEFAULT_SETTINGS.godRays),
         interior: oneOf('interior', ['BED20', 'BED34'], DEFAULT_SETTINGS.interior),
+        neonColor: hexColor('neonColor', DEFAULT_SETTINGS.neonColor),
+        clockColor: hexColor('clockColor', DEFAULT_SETTINGS.clockColor),
+        theme: oneOf('theme', ['dark', 'light'], DEFAULT_SETTINGS.theme),
         keySens: number('keySens', 0.5, 2, DEFAULT_SETTINGS.keySens, false),
         plannedSpeedKmh: number('plannedSpeedKmh', 40, 140, DEFAULT_SETTINGS.plannedSpeedKmh),
         audioVolume: number('audioVolume', 0, 1, DEFAULT_SETTINGS.audioVolume, false),
@@ -123,6 +149,9 @@ try {
         }
     }
 } catch(e) {}
+
+// Theme phải có hiệu lực NGAY khi còn ở menu (trước khi vào game).
+document.documentElement.dataset.theme = gameSettings.theme;
 
 if (isMobile || isLowEnd) {
     gameSettings.renderDist = 1;
@@ -201,6 +230,7 @@ let wheelSpinAngle = 0;   // rad — góc quay cộng dồn của bánh (theo qu
 const KEY_BY_NAME = new Map();
 const LEGACY_BY_KEYCODE = new Map();
 const keysPressed = new Map();
+let shiftHeldPhysical = false; // bám e.shiftKey để Shift+W không phụ thuộc thứ tự phím
 let ledChordUsed = false;   // L+1..4 đã xử lý trong lần giữ L này chưa
 const steerReleaseAt = new Map();
 const physicalSteerKeys = new Set();
@@ -396,6 +426,7 @@ function pruneStaleKeys(now) {
 
 function clearPressedKeys() {
     keysPressed.clear();
+    shiftHeldPhysical = false;
     ledChordUsed = false;
     steerReleaseAt.clear();
     physicalSteerKeys.clear();
@@ -518,7 +549,7 @@ function updateVehiclePhysics(dt) {
     // ArrowDown là phím lùi dự phòng: trước đây chỉ được map/preventDefault rồi
     // bỏ rơi ở physics — bấm ↓ không có ga lùi, không đếm kẹt, không cứu hộ.
     const isBrake = keysPressed.has("KeyS") || keysPressed.has("ArrowDown") || mobileInput.brake > 0;
-    const isShift = keysPressed.has("ShiftLeft") || keysPressed.has("ShiftRight");
+    const isShift = shiftHeldPhysical || keysPressed.has("ShiftLeft") || keysPressed.has("ShiftRight");
     const isAlt = keysPressed.has("AltLeft") || keysPressed.has("AltRight");
     
     // ===== DẠT GA / PHANH (D-03, D-04) =====
@@ -992,6 +1023,7 @@ function initInput() {
         // Shift/Alt không auto-repeat khi phím khác được nhấn -> sync từ state vật lý.
         // e.shiftKey/e.altKey vẫn đúng khi IME đang gộp chữ, nên KHÔNG bỏ qua
         // block này lúc composing — nếu không Shift+W+A mất boost ngay khi bật UniKey.
+        shiftHeldPhysical = !!e.shiftKey;
         if (e.shiftKey) {
             if (!keysPressed.has("ShiftLeft") && !keysPressed.has("ShiftRight")) keysPressed.set("ShiftLeft", _now);
         } else if (!code.startsWith("Shift")) {
@@ -1053,6 +1085,10 @@ function initInput() {
     window.addEventListener("keyup", (e) => {
         const code = resolveEventCode(e);
         keyDiagPush("U", e);
+        shiftHeldPhysical = !!e.shiftKey;
+        if (!shiftHeldPhysical && !code?.startsWith("Shift")) {
+            keysPressed.delete("ShiftLeft"); keysPressed.delete("ShiftRight");
+        }
         if (code) {
             const upTime = performance.now();
             if (code === "KeyA" || code === "KeyD") {
@@ -1373,6 +1409,9 @@ function syncSettingsUI() {
     set('setting-lighting', String(gameSettings.lightingQuality).toLowerCase());
     set('setting-godrays', gameSettings.godRays);
     set('setting-interior', gameSettings.interior);
+    set('setting-neon-color', gameSettings.neonColor);
+    set('setting-clock-color', gameSettings.clockColor);
+    set('setting-theme', gameSettings.theme);
     set('setting-npc-density', gameSettings.npcDensity); txt('val-npc-density', gameSettings.npcDensity);
     set('setting-cam-sens', gameSettings.camSens); txt('val-cam-sens', gameSettings.camSens);
     set('setting-fov', gameSettings.fov); txt('val-fov', gameSettings.fov);
@@ -1433,6 +1472,7 @@ function applySettingsToGame() {
     // Điểm áp dụng cuối cùng cũng sanitize: dù debug console hay caller cũ có
     // gán sai kiểu, renderer/camera vẫn nhận số hợp lệ.
     gameSettings = sanitizeSettings(gameSettings);
+    document.documentElement.dataset.theme = gameSettings.theme;
     if (cameraSystem) {
         cameraSystem.settings.cameraSensitivity = gameSettings.camSens / 5000;
         cameraSystem.settings.fov = gameSettings.fov;
@@ -1452,6 +1492,12 @@ function applySettingsToGame() {
     }
     if (trafficManager) trafficManager.maxVehicles = gameSettings.npcDensity;
     applyInteriorConfig(gameSettings.interior);
+    // Neon là material module-level (interior) + material xe (bus) — đổi màu
+    // KHÔNG cần dựng lại interior, áp được cả lúc đang chơi.
+    setInteriorLedColor(gameSettings.neonColor);
+    bus?.setNeonColor?.(gameSettings.neonColor);
+    // Màu 2 đồng hồ LED 7 đoạn — CHỈ 2 đồng hồ này, không đụng neon khác.
+    bus?.setClockColor?.(gameSettings.clockColor);
     if (audioSystem) {
         audioSystem.setVolume(gameSettings.audioVolume);
         audioSystem.setMuted(gameSettings.audioMute);
@@ -1804,6 +1850,9 @@ function setupMenuEvents() {
         settingsDirty = true;
     });
     document.getElementById('setting-interior')?.addEventListener('change', () => { settingsDirty = true; });
+    document.getElementById('setting-neon-color')?.addEventListener('input', () => { settingsDirty = true; });
+    document.getElementById('setting-clock-color')?.addEventListener('input', () => { settingsDirty = true; });
+    document.getElementById('setting-theme')?.addEventListener('change', () => { settingsDirty = true; });
     document.getElementById('setting-graphics')?.addEventListener('change', () => { settingsDirty = true; });
     document.getElementById('setting-lighting')?.addEventListener('change', () => { settingsDirty = true; });
     document.getElementById('setting-godrays')?.addEventListener('change', () => { settingsDirty = true; });
@@ -1885,6 +1934,12 @@ function setupMenuEvents() {
 
         const selInterior = document.getElementById('setting-interior');
         if (selInterior) gameSettings.interior = selInterior.value;
+        const neonInput = document.getElementById('setting-neon-color');
+        if (neonInput) gameSettings.neonColor = neonInput.value;
+        const clockColorInput = document.getElementById('setting-clock-color');
+        if (clockColorInput) gameSettings.clockColor = clockColorInput.value;
+        const themeSel = document.getElementById('setting-theme');
+        if (themeSel) gameSettings.theme = themeSel.value === 'light' ? 'light' : 'dark';
 
         if (rngNpc) gameSettings.npcDensity = parseInt(rngNpc.value);
         if (rngCamSens) gameSettings.camSens = parseInt(rngCamSens.value);
@@ -2156,7 +2211,10 @@ async function startGameFromMenu() {
             // sang lúc chuẩn bị chunk, không để first-draw stall giữa chuyến xe.
             try {
                 return Promise.resolve(renderer.compileAsync(group, camera, scene))
-                    .then(() => finalizeShaderPrograms(renderer), () => finalizeShaderPrograms(renderer));
+                    .then(
+                        () => finalizeShaderPrograms(renderer, { budgetMs: 2, maxCount: 8 }),
+                        () => finalizeShaderPrograms(renderer, { budgetMs: 2, maxCount: 8 })
+                    );
             } catch (e) { return null; }
         };
         // Render distance: slider là GIỚI HẠN trên, FPS thấp vẫn tự co về
@@ -2213,7 +2271,8 @@ async function startGameFromMenu() {
         // Ensure steering/cockpit sync on init
     bus.setSteering?.(0);
     bus.setCockpitSteering?.(0);
-    bus.setDriverTelemetry?.(vehiclePhysics.currentSpeedKmh || 0, vehiclePhysics.engineRPM || 800, 1, 0);
+    bus.setDriverTelemetry?.(vehiclePhysics.currentSpeedKmh || 0, vehiclePhysics.engineRPM || 800, 1, 0,
+        getFuel(), lighting?.getGameTime?.() || 0);
     if (PHYSICS_STATE) {
         PHYSICS_STATE.surfaceRoughness = 0.15;
         PHYSICS_STATE.tireGrip = 1.0;
@@ -2368,7 +2427,7 @@ async function startGameFromMenu() {
             const tCompile = performance.now();
             if (renderer.compileAsync) await renderer.compileAsync(scene, camera);
             else renderer.compile(scene, camera);
-            const finalized = finalizeShaderPrograms(renderer);
+            const finalized = finalizeShaderPrograms(renderer, { forceAll: true, budgetMs: 8, maxCount: 9999 });
             console.log(`[PERF] precompile shaders ${(performance.now() - tCompile).toFixed(0)}ms, programs ${renderer.info.programs?.length || 0}, first-use ${finalized}`);
         } catch (e) {
             console.warn('[PERF] precompile shaders skipped:', e?.message || e);
@@ -2456,7 +2515,7 @@ function updateWorld(delta) {
     // tính đại lượng cho camera/nội thất/âm thanh: roll/pitch/heave/sway,
     // nhíp 4 bánh, RPM/hộp số — KHÔNG chạy hệ lái thứ hai song song.
     const accelActivePhys = keysPressed.has("KeyW") || mobileInput.accel > 0;
-    const boostActivePhys = (keysPressed.has("ShiftLeft") || keysPressed.has("ShiftRight")) && accelActivePhys;
+    const boostActivePhys = (shiftHeldPhysical || keysPressed.has("ShiftLeft") || keysPressed.has("ShiftRight")) && accelActivePhys;
     const throttleVal = boostActivePhys ? 1 : (accelActivePhys ? 0.3 : 0);
     const brakeVal = keysPressed.has("Space") ? -1 :
         (keysPressed.has("KeyS") || mobileInput.brake > 0 || keysPressed.has("AltLeft") || keysPressed.has("AltRight") ? -0.75 : 0);
@@ -2508,7 +2567,9 @@ function updateWorld(delta) {
     // đồng thời là chu kỳ redraw cockpit (script update/BSOD 1s/lần).
     bus.update?.(delta);
     // tốc độ xe thật (kmh có dấu) → đồng hồ tài xế
-    bus.setDriverTelemetry?.(vehiclePhysics.currentSpeedKmh, vehiclePhysics.engineRPM, vehiclePhysics.isReversing ? -1 : vehiclePhysics.gear, vehiclePhysics.enginePowerKW);
+    bus.setDriverTelemetry?.(vehiclePhysics.currentSpeedKmh, vehiclePhysics.engineRPM,
+        vehiclePhysics.isReversing ? -1 : vehiclePhysics.gear, vehiclePhysics.enginePowerKW,
+        getFuel(), lighting?.getGameTime?.() || 0);
     // Tiếng máy bám TUA + TẢI thật (physics_step) — js/audio.js
     if (audioSystem?.isStarted()) audioSystem.setSpeed(vehiclePhysics.currentSpeedKmh, PHYSICS_STATE.engineRPM, PHYSICS_STATE.engineLoad);
     cameraSystem?.update(delta);
@@ -2775,7 +2836,10 @@ function loop() {
             const t0 = performance.now();
             renderer.render(scene, camera);
             if (gameState === "playing" && lighting?.atmosphereSystem) {
-                lighting.atmosphereSystem.renderGodRays(renderer, scene, camera);
+                const frameCost = performance.now() - frameStart;
+                const tris = renderer.info?.render?.triangles ?? 0;
+                const godRaysOk = frameCost < 28 && tris < 900000;
+                if (godRaysOk) lighting.atmosphereSystem.renderGodRays(renderer, scene, camera);
             }
             perfSection.render += performance.now() - t0;
         }

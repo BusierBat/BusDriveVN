@@ -41,6 +41,50 @@ const CABIN_END_Z = 4.8;
 // CanvasTexture khi đổi cấu hình nội thất 20 phòng <-> 34 giường).
 let _welcomePlateShared = { tex: null };
 
+// Prop cầm tay trong buồng lái: cache texture dùng chung cho 20/34 giường —
+// đổi cấu hình không tạo lại CanvasTexture (tránh rò rỉ GPU trên N5000).
+let _rubikTexShared = null;
+let _trustNoteTexShared = null;
+
+function getRubikTexture() {
+    if (_rubikTexShared || typeof document === 'undefined') return _rubikTexShared;
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 96;
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#101014'; ctx.fillRect(0, 0, 96, 96);
+    const faces = ['#eef2f4', '#ffd23f', '#e8413a', '#f6f7f8', '#2fb6ff', '#f6f7f8',
+        '#ff9f1c', '#eef2f4', '#39c46b'];
+    for (let i = 0; i < 9; i++) {
+        const x = (i % 3) * 32, y = Math.floor(i / 3) * 32;
+        ctx.fillStyle = faces[i];
+        ctx.fillRect(x + 3, y + 3, 26, 26);
+        ctx.fillStyle = 'rgba(255,255,255,0.18)';
+        ctx.fillRect(x + 3, y + 3, 26, 4);
+    }
+    _rubikTexShared = new THREE.CanvasTexture(cv);
+    _rubikTexShared.colorSpace = THREE.SRGBColorSpace;
+    return _rubikTexShared;
+}
+
+function getTrustNoteTexture() {
+    if (_trustNoteTexShared || typeof document === 'undefined') return _trustNoteTexShared;
+    const cv = document.createElement('canvas');
+    cv.width = 256; cv.height = 128;
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#f3ead5'; ctx.fillRect(0, 0, 256, 128);
+    ctx.strokeStyle = '#c9b99a'; ctx.lineWidth = 3; ctx.strokeRect(5, 5, 246, 118);
+    ctx.fillStyle = '#2c241b';
+    ctx.font = 'bold 34px Comic Sans MS, Segoe UI, Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('trust me bro', 128, 62);
+    ctx.font = '17px Segoe UI, Arial';
+    ctx.fillStyle = '#5b4a35';
+    ctx.fillText('PentiumStudio - da doc quy chuan duong', 128, 98);
+    _trustNoteTexShared = new THREE.CanvasTexture(cv);
+    _trustNoteTexShared.colorSpace = THREE.SRGBColorSpace;
+    return _trustNoteTexShared;
+}
+
 const BED_WIDTH = 0.7;
 const BED_LENGTH = 1.7;
 const BED_Z_POSITIONS = [1.85, 2.05, 0.25, -1.85, -3.5, -5.15];
@@ -101,6 +145,39 @@ const matLEDWhite = new THREE.MeshStandardMaterial({
     emissive: 0xffffff,
     emissiveIntensity: 1.1
 });
+
+// ===== NEON TÙY CHỈNH (Phase 3) =====
+// Material LED là module-level dùng chung cho 20/34 giường — đổi màu 1 lần là
+// ăn cả hai cấu hình, không cần dựng lại interior khi đổi setting.
+const NEON_DEFAULT = 0x2fb6ff;
+let _neonColor = NEON_DEFAULT;
+const _neonLights = new Set();
+
+function _parseNeonHex(value) {
+    const hex = typeof value === 'string'
+        ? Number.parseInt(value.trim().replace(/^#/, ''), 16)
+        : Number(value);
+    return Number.isFinite(hex) && hex >= 0 && hex <= 0xffffff ? hex : null;
+}
+
+/** Đổi màu dải LED nội thất + đèn LED. Trả false nếu giá trị không hợp lệ. */
+export function setInteriorLedColor(value) {
+    const hex = _parseNeonHex(value);
+    if (hex === null) return false;
+    _neonColor = hex;
+    for (const m of [matLEDBlue, matLEDBlueTrim, matLEDNude, matLEDRib]) {
+        m.emissive.setHex(hex);
+        m.needsUpdate = true;
+    }
+    for (const light of _neonLights) {
+        light.color.setHex(hex);
+    }
+    return true;
+}
+
+export function getInteriorLedColor() {
+    return `#${_neonColor.toString(16).padStart(6, '0')}`;
+}
 
 const matAisle = new THREE.MeshStandardMaterial({ color: 0xcc6a6a, roughness: 0.6, metalness: 0.1 });
 const matDivider = new THREE.MeshStandardMaterial({ color: 0xc8c0b0, roughness: 0.9 });
@@ -170,6 +247,13 @@ function makeInteriorLedApplier(groups, options = {}) {
         .map(name => groups.Lights?.getObjectByName(name));
     const stripLights = groups.ledStripLights || [];
     const stripFactors = [0.7, 0.9, 1.0, 1.0, 1.0, 0.9, 0.7];
+    // Đăng ký để setInteriorLedColor() đổi màu ánh sáng ngay cả khi đã đổi
+    // cấu hình 20 <-> 34 (light object vẫn sống dù bị optimize gỡ khỏi scene).
+    for (const pl of [...named, ...stripLights]) {
+        if (!pl) continue;
+        pl.color.setHex(_neonColor);
+        _neonLights.add(pl);
+    }
 
     // Mỗi nhóm LED có ĐÈN RIÊNG. Không dùng max() chung như trước — bật L+2
     // mà đèn trần cũng sáng lên chính là lỗi cần sửa ở đây.
@@ -187,6 +271,8 @@ function makeInteriorLedApplier(groups, options = {}) {
             pl.userData.base = def.base;
             groups.Lights.add(pl);
         }
+        pl.color.setHex(_neonColor);
+        _neonLights.add(pl);
         return pl;
     });
 
@@ -494,13 +580,30 @@ function buildCabin(groups) {
         // nút 5.82, panel công tắc bus.js 5.823) đều nằm SAU lưng tấm đó → nhìn
         // từ mắt tài xế chỉ thấy lưng panel. Dời 2 tấm đứng ra sau 0.09 (z 5.85..5.90)
         // để mọi chi tiết lộ ra trước mặt; firewall z 6.352 vẫn bịt khoang sau.
-        dashPiece(2.26, 0.38, 0.05, matDashboard, 0, 2.066, 5.875, Dashboard, 0);           // mặt trước
+        // Mặt trước TÁP-LÔ CONG THẬT (Phase 3): cung tròn R=16m thay vì tấm
+        // Box phẳng. Đỉnh cung ở giữa z=5.875 (sau lưng màn/cluster 5.855),
+        // mép hai đầu lùi thêm ~40mm — đúng kiểu mặt táp-lô xe khách cong ôm
+        // khoang lái, không phải 1 box nghiêng gọi là "cong".
+        // CylinderGeometry: x=R*sin(theta), z=R*cos(theta); theta=PI cho đỉnh
+        // cung hướng về phía tài xế (-z). Giữ nguyên mọi mesh findMesh của bus.js.
+        {
+            const R = 16, HALF_W = 1.13;
+            const alpha = Math.asin(HALF_W / R);
+            const fascia = new THREE.Mesh(
+                new THREE.CylinderGeometry(R, R, 0.38, 24, 1, true, Math.PI - alpha, alpha * 2),
+                matDashboard);
+            fascia.position.set(0, 2.066, 5.875 + R);
+            fascia.updateMatrix();
+            fascia.matrixAutoUpdate = false;
+            Dashboard.add(fascia);
+        }
         dashPiece(2.26, 0.37, 0.05, matDashboard, 0, 1.691, 5.875, Dashboard, 0);           // kick panel
         // KHÔNG dựng vách bên -x (cửa lên xe): tấm vách đứng y 0.51..1.24
         // z 4.84..5.76 sẽ bịt lối vào người đi lên cầu thang (panel che lối
         // vào → loại theo Mission 2). Chỉ giữ vách bên +x (ghế lái).
         dashPiece(0.05, 0.45, 0.89, matDashboard, 1.115, 1.855, 5.315, Dashboard, 0);        // vách phải (ghế lái) — hạ theo mặt táp-lô mới (đỉnh 2.08)
-        dashPiece(0.45, 0.25, 0.18, matDashboard, 0.65, 1.82, 5.65, Dashboard, 0);          // knee console ghế lái
+        // ĐÃ BỎ knee console/bàn dưới vô lăng: chừa khoang chân tài xế thoáng,
+        // vô lăng gắn trực tiếp lên táp-lô (bus.js cockpitWheel).
 
 
         // THACO Mobihome style infotainment (giữ kích thước cho bus.js)
@@ -578,12 +681,8 @@ function buildCabin(groups) {
         dashPiece(0.014, 0.22, 0.014, matDark, 0.28, 1.77, 4.90, DriverArea, 0); // thân cần số (1.66..1.88)
         dashPiece(0.06, 0.04, 0.06, matDashboard, 0.28, 1.66, 4.90, DriverArea, 0); // đế cần số (đáy 1.64)
 
-        // --- Hộp đựng đồ + tủ lạnh nhỏ (THACO style) ---
-        // Ngăn kéo cũ ở (x -0.82..-0.48, y 1.80..1.98, z 5.61..5.79) nằm ĐÚNG
-        // trên đỉnh cầu thang (x -0.76, z 5.66) → khách leo lên xuyên qua hộp.
-        // Dời sang khoang chân tài xế dưới táp-lô (x 0.03..0.38), vẫn đủ chỗ để
-        // chân đạp pedal (pedal y ≤ 1.58) và không cấn lối vào.
-        dashPiece(0.35, 0.18, 0.18, matDashboard, 0.20, 1.73, 5.70, Dashboard, 0);  // ngăn kéo dưới táp-lô
+        // --- Hộp đựng đồ nhỏ: chỉ giữ khoang bên phải, KHÔNG đặt dưới vô lăng ---
+        // Ngăn kéo/bàn dưới vô lăng bị bỏ theo yêu cầu: khoang chân tài xế thoáng.
         dashPiece(0.30, 0.12, 0.10, matDashboard, 0.85, 1.99, 5.75, Dashboard, 0);  // khoang nhỏ (phía lái)
 
         // --- Sàn lái (thấp hơn khoang hành khách, có bậc chuyển tiếp) ---
@@ -609,10 +708,10 @@ function buildCabin(groups) {
         dashPiece(2.26, 0.05, FRONT_Z - 5.76, matDashboardPanel, 0, 2.283, (5.76 + FRONT_Z) / 2, Dashboard, 0);
 
         // Hai ghế trước kéo sát táp-lô/kính để nhìn đường rõ hơn; vô lăng trong
-        // bus.js dời cùng 0.30m, camera tài xế trong camera.js cũng dời theo.
+        // bus.js dời cùng delta, camera tài xế trong camera.js cũng dời theo.
         const frontSeats = new THREE.Group();
         frontSeats.name = 'frontSeats';
-        frontSeats.position.z = 0.30;
+        frontSeats.position.z = 0.45;
         DriverArea.add(frontSeats);
 
         // --- Ghế tài xế (nâng cấp: đệm, tựa lưng, tựa đầu, chân ghế) ---
@@ -646,13 +745,8 @@ function buildCabin(groups) {
         box(0.45, 0.45, 0.06, matSeatCushion, -0.35, 1.96, 4.48, frontSeats);    // tựa lưng ghế phụ
         box(0.25, 0.12, 0.04, matSeatCushion, -0.35, 2.19, 4.49, frontSeats);    // tựa đầu ghế phụ
 
-        // Tủ đựng đồ phụ: trước đây lơ lửng ở (x -1.10..-0.60, y 1.74..1.94,
-        // z 4.97..5.22) giữa lối vào, không có mặt đỡ; lần sửa trước dời xuống
-        // (x -0.55..-0.05, z 5.58..5.76) nhưng lại CHẮN thân người từ đỉnh cầu
-        // thang (-0.52, z 5.50) rẽ vào khe hai ghế. Nay đặt trên chiếu nghỉ sát
-        // mép -x (x -0.76..-0.46, z 4.85..5.15) — ngoài đường đi, có mặt đỡ thật.
-        dashPiece(0.30, 0.30, 0.30, matDashboard, -0.61, 1.79, 5.00, Dashboard, 0);      // thân tủ
-        dashPiece(0.34, 0.04, 0.34, matDashboardPanel, -0.61, 1.96, 5.00, Dashboard, 0); // mặt trên tủ
+        // Tủ đựng đồ phụ cũ ở mép -x bị bỏ để khoang lái gọn, không có "bàn" lửng
+        // chắn chân/nhìn. Khoang nhỏ phía lái (x 0.85) vẫn giữ ở trên.
 
         // ===== HOÀN THIỆN BUỒNG LÁI (không đổi kích thước mesh bus.js tìm) =====
         // Viền màn/đồng hồ là 4 thanh MỎNG nằm NGOÀI bounds cũ (screen 0.5×0.25,
@@ -682,6 +776,68 @@ function buildCabin(groups) {
         // Dây an toàn vắt nhẹ qua tựa lưng (nghiêng trong mặt XY).
         dashPiece(0.035, 0.55, 0.012, matDark, 0.65, 2.02, 4.385, frontSeats, 0, 0.38);
         dashPiece(0.030, 0.44, 0.012, matDark, -0.35, 1.96, 4.445, frontSeats, 0, -0.34);
+
+        // ===== PROP 3D RIÊNG (Phase 3) =====
+        // Không phải chữ dán trong CanvasTexture BSOD: Rubik/sổ/điện thoại/
+        // bút/giấy "trust me bro" là mesh riêng, có khối + texture riêng.
+        // Đặt trên mặt táp-lô pad (y≈2.31) PHÍA PHỤ XE (x<0) — raycast từ
+        // mắt tài xế (0.65,2.56,5.01) xác nhận 6 prop đều nằm trong FRUSTUM
+        // và không bị vô-lăng/táp-lô che. (Vị trí cũ x>0/z<5.5 nằm sau góc
+        // nhìn hoặc dưới táp-lô nên có mesh nhưng tài xế không thấy.)
+        // Texture cache dùng chung 20 <-> 34 giường.
+        {
+            const rubikMat = new THREE.MeshStandardMaterial({
+                map: getRubikTexture(), color: 0xffffff, roughness: 0.55, metalness: 0.05
+            });
+            const cube = box(0.085, 0.085, 0.085, rubikMat, -0.75, 2.40, 5.88, Dashboard);
+            cube.name = 'driverRubikCube';
+            cube.rotation.y = 0.35;
+            cube.updateMatrix();
+
+            const phone = box(0.075, 0.012, 0.15,
+                new THREE.MeshStandardMaterial({ color: 0x101018, roughness: 0.35, metalness: 0.2 }),
+                -0.88, 2.40, 5.94, Dashboard);
+            phone.name = 'driverPhone';
+            const phoneScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.062, 0.13),
+                new THREE.MeshBasicMaterial({ color: 0x2fb6ff, side: THREE.DoubleSide, toneMapped: false }));
+            phoneScreen.name = 'driverPhoneScreen';
+            phoneScreen.rotation.x = -Math.PI / 2;
+            phoneScreen.position.set(-0.88, 2.407, 5.94);
+            phoneScreen.updateMatrix();
+            phoneScreen.matrixAutoUpdate = false;
+            Dashboard.add(phoneScreen);
+
+            const logbook = box(0.24, 0.026, 0.30, matDark, -1.00, 2.34, 6.02, Dashboard);
+            logbook.name = 'driverPaxLogbook';
+            box(0.22, 0.008, 0.28, matCream, -1.00, 2.357, 6.02, Dashboard);
+            const noteLines = [];
+            for (let i = 0; i < 5; i++) {
+                const g = new THREE.BoxGeometry(0.17, 0.002, 0.006);
+                g.translate(-1.00, 2.363, 5.92 + i * 0.045);
+                noteLines.push(g);
+            }
+            addMergedDetail(Dashboard, noteLines, matFabricDark, 'driverLogbookLines');
+            const pen = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.16, 8), matDashboardPanel);
+            pen.name = 'driverPen';
+            pen.position.set(-1.02, 2.36, 5.98);
+            pen.rotation.z = Math.PI / 2;
+            pen.updateMatrix();
+            pen.matrixAutoUpdate = false;
+            Dashboard.add(pen);
+
+            const noteTex = getTrustNoteTexture();
+            if (noteTex) {
+                const note = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.09),
+                    new THREE.MeshBasicMaterial({ map: noteTex, side: THREE.DoubleSide, toneMapped: false }));
+                note.name = 'driverTrustNote';
+                note.rotation.x = -Math.PI / 2;
+                note.rotation.z = 0.12;
+                note.position.set(-0.95, 2.36, 6.04);
+                note.updateMatrix();
+                note.matrixAutoUpdate = false;
+                Dashboard.add(note);
+            }
+        }
     }
 
     const steerGroup = new THREE.Group();
@@ -974,7 +1130,7 @@ function buildPassengerCabin(groups) {
     }
 
     // ---------- GIƯỜNG 24 CÁI ----------
-    const pillowOffset = BED_LENGTH / 2 - 0.25;
+    const pillowOffset = -(BED_LENGTH / 2 - 0.25);
     const dividerThick = 0.02;
     const dividerWidth = BED_WIDTH + 0.04;
     const deckBottom = upperFloorY - floorThick / 2;
@@ -1013,7 +1169,7 @@ function buildPassengerCabin(groups) {
             pillowLow.matrixAutoUpdate = false;
             Beds.add(pillowLow);
             const blanketLow = new THREE.Mesh(new THREE.BoxGeometry(BED_WIDTH * 0.85, 0.04, BED_LENGTH * 0.45), matBrownLeatherDark);
-            blanketLow.position.set(xPos, yLow + 0.08, z - BED_LENGTH * 0.12);
+            blanketLow.position.set(xPos, yLow + 0.08, z + BED_LENGTH * 0.12);
             blanketLow.updateMatrix();
             blanketLow.matrixAutoUpdate = false;
             Beds.add(blanketLow);
@@ -1036,7 +1192,7 @@ function buildPassengerCabin(groups) {
             pillowUp.matrixAutoUpdate = false;
             Beds.add(pillowUp);
             const blanketUp = new THREE.Mesh(new THREE.BoxGeometry(BED_WIDTH * 0.85, 0.04, BED_LENGTH * 0.45), matBrownLeatherDark);
-            blanketUp.position.set(xPos, yUp + 0.08, z - BED_LENGTH * 0.12);
+            blanketUp.position.set(xPos, yUp + 0.08, z + BED_LENGTH * 0.12);
             blanketUp.updateMatrix();
             blanketUp.matrixAutoUpdate = false;
             Beds.add(blanketUp);
@@ -1393,8 +1549,8 @@ function buildPassengerCabin34(groups) {
     const buildBed = (x, z, y, bedLen, bedW, framePadZ = 0.04) => {
         pushBox(bedFrameGeo, bedW + 0.04, 0.08, bedLen + framePadZ, x, y - 0.12, z);
         pushBox(bedMatGeo, bedW, 0.14, bedLen, x, y, z);
-        pushBox(bedPillowGeo, bedW * 0.64, 0.10, 0.28, x, y + 0.10, z + bedLen / 2 - 0.22);
-        pushBox(bedBlanketGeo, bedW * 0.85, 0.04, bedLen * 0.45, x, y + 0.08, z - bedLen * 0.12);
+        pushBox(bedPillowGeo, bedW * 0.64, 0.10, 0.28, x, y + 0.10, z - bedLen / 2 + 0.22);
+        pushBox(bedBlanketGeo, bedW * 0.85, 0.04, bedLen * 0.45, x, y + 0.08, z + bedLen * 0.12);
         // Gờ ôm/nếp chăn — nằm TRONG bề rộng nệm, không lấn khe 0.02m của dãy giữa.
         for (const sx of [-1, 1]) {
             pushBox(bedBolsterGeo, 0.05, 0.085, bedLen * 0.92, x + sx * (bedW / 2 - 0.025), y + 0.042, z);

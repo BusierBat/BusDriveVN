@@ -484,3 +484,231 @@ canvas {
         transition: none !important;
     }
 }
+
+/* =====================================================================
+   PHASE 4 — LIQUID GLASS + FLUENT + macOS
+   Append CUỐI FILE để đè inline style cũ mà KHÔNG xoá/sửa inline của menu.
+   Mọi giá trị đều đi qua CSS variable -> Dark/Light đổi 1 chỗ, lưu bằng
+   gameSettings.theme trong main.js (không tạo localStorage riêng).
+   ===================================================================== */
+:root {
+    --glass-bg: rgba(15, 23, 42, 0.74);
+    --glass-border: rgba(148, 163, 184, 0.30);
+    --glass-text: #f1f5f9;
+    --glass-muted: #94a3b8;
+    --fluent-a: #3b82f6;
+    --fluent-b: #06b6d4;
+    --menu-art: url("assets/ui/background.png");
+    --shadow-glass: 0 18px 48px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+:root[data-theme="light"] {
+    --glass-bg: rgba(248, 250, 252, 0.80);
+    --glass-border: rgba(15, 23, 42, 0.16);
+    --glass-text: #0f172a;
+    --glass-muted: #475569;
+    --fluent-a: #2563eb;
+    --fluent-b: #0891b2;
+    --shadow-glass: 0 18px 48px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* Menu chính: dùng asset background.png thật, phủ lớp mờ để chữ đọc được. */
+#main-menu {
+    background-image: linear-gradient(135deg, rgba(2, 6, 23, 0.74), rgba(15, 23, 42, 0.84)), var(--menu-art) !important;
+    background-size: cover !important;
+    background-position: center !important;
+    backdrop-filter: blur(10px) saturate(130%) !important;
+    -webkit-backdrop-filter: blur(10px) saturate(130%) !important;
+}
+:root[data-theme="light"] #main-menu {
+    background-image: linear-gradient(135deg, rgba(248, 250, 252, 0.84), rgba(226, 232, 240, 0.88)), var(--menu-art) !important;
+}
+
+/* Liquid glass cho mọi panel nổi + thẻ HUD (đè inline gradient cũ). */
+#settings-panel, #uv-skin-panel, #route-picker-panel, #pause-menu, #confirm-dialog,
+#hud-top-left > div, #hud-top-right, #hud-speed-limit, #hud-fuel, #hud-notification,
+#hud-speedometer-container, #hud-minimap-container {
+    background: var(--glass-bg) !important;
+    border: 1px solid var(--glass-border) !important;
+    box-shadow: var(--shadow-glass) !important;
+    backdrop-filter: blur(18px) saturate(150%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
+    color: var(--glass-text) !important;
+}
+
+/* macOS window dots — 3 chấm đỏ/vàng/xanh ở góc panel cài đặt. */
+#settings-panel, #uv-skin-panel {
+    border-radius: 18px !important;
+    padding-top: 38px !important;
+}
+#settings-panel::before, #uv-skin-panel::before {
+    content: "";
+    position: absolute;
+    top: 12px;
+    left: 16px;
+    width: 42px;
+    height: 12px;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 6px 6px, #ff5f56 5px, transparent 6px),
+        radial-gradient(circle at 21px 6px, #ffbd2e 5px, transparent 6px),
+        radial-gradient(circle at 36px 6px, #27c93f 5px, transparent 6px);
+}
+
+/* Fluent accent cho nút hành động chính, nút phụ giữ kính mờ. */
+#btn-new-game, #btn-play-now, #btn-apply-settings, #btn-pause-resume,
+#btn-choose-skin, #confirm-save {
+    background: linear-gradient(135deg, var(--fluent-a), var(--fluent-b)) !important;
+    color: #fff !important;
+    border: none !important;
+    box-shadow: 0 10px 28px rgba(37, 99, 235, 0.36) !important;
+}
+#btn-settings-main, #btn-uv-skin, #btn-pause-settings, #btn-pause-uvskin,
+#btn-back-to-menu, #btn-pause-menu {
+    background: var(--glass-bg) !important;
+    color: var(--glass-text) !important;
+    border: 1px solid var(--glass-border) !important;
+}
+#main-menu button, #btn-apply-settings, #btn-play-now, #btn-pause-resume {
+    border-radius: 14px !important;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease !important;
+}
+#main-menu button:hover, #btn-apply-settings:hover, #btn-play-now:hover, #btn-pause-resume:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.06);
+}
+
+/* =====================================================================
+   HUD ĐÁY GIỮA: tốc kế tròn + nhiên liệu vuông, canh giữa đúng tâm màn hình.
+   Không đè kính lái / mặt đường vì cụm nằm sát mép đáy, cao 168px.
+   ===================================================================== */
+#hud-bottom-cluster {
+    position: fixed;
+    left: 50%;
+    bottom: 8px;
+    transform: translateX(-50%);
+    z-index: 100;
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    pointer-events: none;
+    max-width: calc(100vw - 24px);
+}
+#hud-speedometer-container {
+    position: relative;
+    width: 168px;
+    height: 168px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--hud-glass-bg, rgba(2, 6, 23, 0.72));
+    border: 1px solid var(--hud-glass-border, rgba(148, 163, 184, 0.28));
+    box-shadow: 0 10px 30px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(10px) saturate(1.2);
+    -webkit-backdrop-filter: blur(10px) saturate(1.2);
+}
+#hud-minimap-container { border-radius: 50% !important; }
+#hud-speedometer, #hud-minimap { border-radius: 50% !important; }
+
+/* Khung nhiên liệu VUÔNG: mức xăng dâng từ đáy lên (đọc như bình chứa). */
+#hud-fuel {
+    position: relative;
+    width: 132px;
+    height: 132px;
+    border-radius: 20px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 10px 12px;
+    background: var(--hud-glass-bg, rgba(2, 6, 23, 0.72));
+    border: 1px solid var(--hud-glass-border, rgba(148, 163, 184, 0.28));
+    box-shadow: 0 10px 30px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(10px) saturate(1.2);
+    -webkit-backdrop-filter: blur(10px) saturate(1.2);
+    color: var(--hud-text, #f1f5f9);
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+}
+.hud-fuel-track {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: rgba(255, 255, 255, 0.05);
+}
+#hud-fuel-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 100%;
+    background: linear-gradient(0deg, rgba(16, 185, 129, 0.85), rgba(52, 211, 153, 0.45));
+    transition: height 0.35s ease, background 0.35s ease;
+}
+.hud-fuel-head, .hud-fuel-foot {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+.hud-fuel-head { font-size: 0.95rem; font-weight: 800; letter-spacing: 0.2px; }
+.hud-fuel-head .ui-icon { width: 16px; height: 16px; }
+.hud-fuel-foot { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.4px; opacity: 0.9; }
+.hud-fuel-cap { opacity: 0.7; font-weight: 600; }
+
+/* Light theme: khung kính sáng, chữ tối. */
+:root[data-theme="light"] {
+    --hud-glass-bg: rgba(255, 255, 255, 0.72);
+    --hud-glass-border: rgba(15, 23, 42, 0.14);
+    --hud-text: #0f172a;
+}
+:root[data-theme="light"] .hud-fuel-track { background: rgba(15, 23, 42, 0.06); }
+
+/* FPS 5 ngưỡng: <15 đỏ · 15-24 cam · 25-39 vàng · 40-59 xanh lá · >=60 xanh dương */
+#hud-fps.fps-crit { color: #ff3b30 !important; }
+#hud-fps.fps-low  { color: #ff9f0a !important; }
+#hud-fps.fps-mid  { color: #ffd60a !important; }
+#hud-fps.fps-good { color: #34d399 !important; }
+#hud-fps.fps-best { color: #0a84ff !important; }
+/* tương thích class cũ nếu còn nơi khác dùng */
+#hud-fps.fps-bad { color: #ff3b30 !important; }
+
+@media (max-width: 560px) {
+    #hud-bottom-cluster { gap: 8px; bottom: 6px; }
+    #hud-speedometer-container { width: 124px; height: 124px; }
+    #hud-fuel { width: 100px; height: 100px; padding: 8px 9px; border-radius: 16px; }
+    .hud-fuel-head { font-size: 0.8rem; }
+}
+
+/* Tip 3s: mờ dần trong 300ms rồi ẩn (ui.js thêm class is-fading). */
+#hud-notification {
+    opacity: 1;
+    transition: opacity 0.3s ease, transform 0.3s ease !important;
+}
+#hud-notification.is-fading {
+    opacity: 0 !important;
+    transform: translateX(-50%) translateY(-8px) !important;
+}
+
+/* Light theme: sửa các màu inline đời cũ vẫn còn trong Settings/HUD. */
+:root[data-theme="light"] #hud-top-right,
+:root[data-theme="light"] #hud-top-left,
+:root[data-theme="light"] #main-menu,
+:root[data-theme="light"] #settings-panel,
+:root[data-theme="light"] #settings-panel label,
+:root[data-theme="light"] #settings-panel p,
+:root[data-theme="light"] #settings-panel div,
+:root[data-theme="light"] #settings-panel h2,
+:root[data-theme="light"] #main-menu button:not(#btn-new-game) {
+    color: var(--glass-text) !important;
+}
+:root[data-theme="light"] #settings-panel select,
+:root[data-theme="light"] #settings-panel input[type="range"],
+:root[data-theme="light"] #settings-panel input[type="color"] {
+    color: var(--glass-text) !important;
+    background-color: rgba(255, 255, 255, 0.75) !important;
+    border-color: var(--glass-border) !important;
+}
+:root[data-theme="light"] #hud-speed-limit span,
+:root[data-theme="light"] #hud-top-right > div { color: var(--glass-text) !important; }

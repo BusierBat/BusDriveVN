@@ -61,7 +61,9 @@ const VEHICLE_TYPE_TOTAL = VEHICLE_TYPE_TABLE.reduce((a, b) => a + b.w, 0);
 // nhanh + bám sát. speedFactor nhân thêm cho xe tải (đường VN: xe tải chạy
 // 60-70 km/h trên QL, container 50-60).
 const VEHICLE_DRIVER = {
-    [NPC_VEHICLE_KIND.BUS]: { personality: null, speedScale: 1.0 },
+    // Xe khách có FSM tấp lề riêng (67%, 20s) — không đưa vào bảng 4 nhóm
+    // tài xế đường thường, nếu không xe khách sẽ mất hành vi bến.
+    [NPC_VEHICLE_KIND.BUS]: { personality: 'BUS_DRIVER', speedScale: 1.0 },
     [NPC_VEHICLE_KIND.CAR]: { personality: 'FAST', speedScale: 1.06 },
     [NPC_VEHICLE_KIND.VAN16]: { personality: 'NORMAL', speedScale: 0.94 },
     [NPC_VEHICLE_KIND.TRUCK]: { personality: 'CAUTIOUS', speedScale: 0.82 },
@@ -111,17 +113,15 @@ function _narrowOverlap(ai, hit, playerRot) {
 // Lấy LOOKAHEAD từ TrafficAI (tránh duplicate constant)
 const LOOKAHEAD = 90;
 
-// Phân bố nhân cách (VN: phần lớn bình thường, thỉnh thoảng có ông thần).
-// GDCD_SKIPPER ~3%: "học sinh cá biệt trốn tiết thực hành GDCD" — hiếm,
-// mỗi con lưng lục đúng 1 tình huống (hit-run / vượt bất chấp / "đường
-// bố tao xây"). Không cộng dồn thành "hàng loạt tai nạn" — spawn cả làng.
+// Phân bố nhân cách CONTROLLED cho xe đường thường: đúng 20/45/25/10.
+// GDCD_SKIPPER là BIỂN THỂ HIẾM của nhóm AGGRESSIVE (30% của 10% = 3% tổng),
+// vẫn nằm trong nhóm "Hung hăng" nên không làm lệch 4 mốc trên. Xe khách
+// dùng BUS_DRIVER riêng ở VEHICLE_DRIVER (FSM bến), không tính vào bảng này.
 const PERSONALITY_TABLE = [
-    { p: 'CAUTIOUS', w: 0.18 },
-    { p: 'NORMAL', w: 0.35 },
-    { p: 'FAST', w: 0.17 },
-    { p: 'AGGRESSIVE', w: 0.10 },
-    { p: 'BUS_DRIVER', w: 0.10 },
-    { p: 'GDCD_SKIPPER', w: 0.03 }
+    { p: 'CAUTIOUS', w: 0.20 },
+    { p: 'NORMAL', w: 0.45 },
+    { p: 'FAST', w: 0.25 },
+    { p: 'AGGRESSIVE', w: 0.10 }
 ];
 const PERSONALITY_TOTAL = PERSONALITY_TABLE.reduce((a, b) => a + b.w, 0);
 
@@ -165,6 +165,9 @@ export class TrafficManager {
         // (t) => ui.toast(t). Throttle trong _emitDialogue để không spam HUD.
         this.onDialogue = null;
         this._dlgT = 0;
+        // Đèn NPC theo giờ game: 18:00–04:59 BẬT, 05:00–17:59 TẮT.
+        // Chỉ ghi material khi trạng thái ĐỔI, không ghi mỗi frame.
+        this._npcLightsOn = null;
         // vị trí bãi ĐÃ đỗ — chung với BusStationManager (npc.js), xem
         // `isBayFree`/`markBayBusy` ở dưới.
         this._bayBusy = [];
@@ -273,7 +276,11 @@ export class TrafficManager {
         let r = this.random() * PERSONALITY_TOTAL;
         for (const row of PERSONALITY_TABLE) {
             r -= row.w;
-            if (r <= 0) return row.p;
+            if (r > 0) continue;
+            // 30% của nhóm Hung hăng -> "học sinh cá biệt" (3% tổng số xe).
+            // Vẫn là window = AGGRESSIVE, không thêm nhánh spawn thứ 5.
+            if (row.p === 'AGGRESSIVE' && this.random() < 0.30) return 'GDCD_SKIPPER';
+            return row.p;
         }
         return 'NORMAL';
     }
@@ -353,6 +360,7 @@ export class TrafficManager {
             }
             this.scene.add(vehicle.group);
         }
+        this._applyNpcLights(vehicle);
 
         // Nhân cách lái xe theo loại xe (xe tải chậm hơn, ô tô con nhanh hơn).
         const drv = VEHICLE_DRIVER[kind] || VEHICLE_DRIVER[NPC_VEHICLE_KIND.BUS];
@@ -535,6 +543,7 @@ export class TrafficManager {
             vehicle = createNpcBus({ skinPath: pickNpcSkinPath(), ledColor: pickLedColor() });
             this.scene.add(vehicle.group);
         }
+        this._applyNpcLights(vehicle);
 
         const ai = new TrafficAI({
             vehicle, roadGraph: this.roadGraph, personality: 'BUS_DRIVER',
@@ -564,6 +573,22 @@ export class TrafficManager {
         this._gridInsert(ai);   // xe tĩnh phải thấy được ngay
     }
 
+    // ---------------------------------------------------------------- đèn NPC
+    _applyNpcLights(vehicle) {
+        if (this._npcLightsOn == null || !vehicle) return;
+        vehicle.setHeadlights?.(this._npcLightsOn);
+        vehicle.setTaillights?.(this._npcLightsOn);
+    }
+
+    _updateNpcLights() {
+        const mins = globalThis.__busvn?.lighting?.getGameTime?.();
+        if (typeof mins !== 'number' || !Number.isFinite(mins)) return;
+        const on = mins >= 18 * 60 || mins < 5 * 60;
+        if (on === this._npcLightsOn) return;
+        this._npcLightsOn = on;
+        for (let i = 0; i < this.aiVehicles.length; i++) this._applyNpcLights(this.aiVehicles[i].vehicle);
+    }
+
     // ---------------------------------------------------------------- player
     // Player không phải AI nhưng là "participant": NPC cần biết tốc độ và
     // hướng của player để nhường / không cắt mặt. Tốc độ ước đo từ quãng
@@ -589,6 +614,7 @@ export class TrafficManager {
     update(deltaTime, playerPos) {
         if (!playerPos || !this.isGraphMode) return;
         this.lastPlayerPos = playerPos;
+        this._updateNpcLights();
         const dt = Math.min(deltaTime, 0.1);
         this._frameNo++;                    // stamp cho các mảng reuse mỗi frame
         this._updatePlayerActor(deltaTime);

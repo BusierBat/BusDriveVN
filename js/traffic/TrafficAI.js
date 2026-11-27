@@ -26,7 +26,7 @@ import { createSeededRandom, lerpAngle, clamp } from "../utils.js";
 import { deriveLaneMeta } from "../RuntimeRoadGraph.js";
 import { hypot2 } from "../utils.js";
 import { BUS_DIMENSIONS } from "../bus.js";
-import { computeYawRate, computeVehicleForces, makeSimpleMassInfo, integrateBodyMotion, getSurfaceProperties, selectGear } from "../physics_step.js";
+import { computeYawRate, computeVehicleForces, makeSimpleMassInfo, integrateBodyMotion, getSurfaceProperties, selectGear, rectContactMTV } from "../physics_step.js";
 
 const TWO_PI = Math.PI * 2;
 const DEF_BUS_LEN = (BUS_DIMENSIONS && BUS_DIMENSIONS.length) || 12.8;
@@ -84,13 +84,16 @@ export const AI_STATE = {
     ACCELERATING: 'ACCELERATING', OVERTAKING: 'OVERTAKING',
     LANE_CHANGING: 'LANE_CHANGING', STOPPING: 'STOPPING', MERGING: 'MERGING',
     EMERGENCY_BRAKING: 'EMERGENCY_BRAKING',
-    // Trạng thái phụ
+    // Trạng thái phụ. Xe khách tấp lề đi đúng chuỗi:
+    // DRIVING → DECELERATING → PULLING_OVER → STOPPED → MERGING → DRIVING.
+    DECELERATING: 'DECELERATING', PULLING_OVER: 'PULLING_OVER',
     PARKED: 'PARKED', TURNING: 'TURNING', YIELDING: 'YIELDING',
     STOPPED: 'STOPPED', RECOVERING: 'RECOVERING',
     // Trốn hiện trường sau va chạm (chỉ đúng cho GDCD_SKIPPER case 1)
     FLEEING: 'FLEEING',
     // Alias cũ (API đọc ngoài: AI_STATE.DRIVING / SLOWING / ...) trỏ về tên mới
-    DRIVING: 'CRUISING', SLOWING: 'ACCELERATING', CHANGING_LANE: 'LANE_CHANGING',
+    // Giữ CRUISING làm tên cũ; state thực tế sau khi nhập làn là DRIVING.
+    DRIVING: 'DRIVING', SLOWING: 'ACCELERATING', CHANGING_LANE: 'LANE_CHANGING',
     BUS_STOPPING: 'STOPPING', BUS_MERGING: 'MERGING'
 };
 
@@ -136,7 +139,7 @@ export class TrafficAI {
         if (this.profile.gdcd) this.gdcdCase = 1 + Math.floor(this.random() * 3);
 
         this.isStatic = isStatic;
-        this.state = isParked ? AI_STATE.PARKED : AI_STATE.CRUISING;
+        this.state = isParked ? AI_STATE.STOPPED : AI_STATE.DRIVING;
         this.parkTimer = parkTimer;
         this.speed = 0;
         this.targetSpeed = 0;        // v0 mong muốn (m/s)
@@ -194,7 +197,11 @@ export class TrafficAI {
         this.overtakeCooldown = 0;
         this._emergencyTimer = 0;
         // --- FSM tấp lề (PULL_OVER/PARKED/MERGE_CHECK/MERGE_IN) ---
-        this.stop = { phase: 'IDLE', timer: 0, hold: 0, offset: 0 };
+        this.stop = { phase: 'IDLE', timer: 0, hold: 0, offset: 0, station: null };
+        // Quyết định tấp lề 67% được bốc MỘT LẦN cho mỗi lần tiếp cận bến —
+        // không phải tung đồng xu mỗi frame (100% sẽ dừng, 0% sẽ sót bến).
+        this._busStopNodeId = null;
+        this._busStopGo = false;
         // --- Hành vi VN theo xác suất (traffic memory: cooldown thật) ---
         this.vn = { tailgateTimer: 0, boostTimer: 0 };
         // --- NPC "học sinh cá biệt GDCD" (spawn hiếm, xem GDCD_SKIPPER) ---
@@ -357,7 +364,8 @@ export class TrafficAI {
         this.turning = false;
         this.turnTimer = 0;
         this.lc.phase = 'IDLE'; this.lc.kind = null; this.lc.cooldown = 0;
-        this.stop.phase = 'IDLE'; this.stop.hold = 0;
+        this.stop.phase = 'IDLE'; this.stop.hold = 0; this.stop.station = null;
+        this._busStopNodeId = null; this._busStopGo = false;
         // Reset state "học sinh cá biệt" khi xe tái thu hồi từ pool: fleeing
         // sót lại sẽ khiến xe mới spawn bị despawn ngay frame kế (pop ảo).
         this.fleeing = false; this.fleeT = 0; this._gdcdT = 0;
@@ -578,46 +586,74 @@ export class TrafficAI {
         this._updateStateLabel();
     }
 
-    // v0 = tốc độ giới hạn của đoạn * nhân cách (không vượt 1.2 lần limit).
+    // V_NPC = min(V_desired, V_road, V_safe).
+    //  - V_desired: mong muốn theo nhân cách (có thể > giới hạn).
+    //  - V_road: limit THẬT của đoạn — không cho phép nhân cách phóng quá tốc độ.
+    //  - V_safe: tốc độ dự báo theo khoảng cách + headway + TTC của xe dẫn,
+    //            cộng thêm cổng va chạm OBB thật (không phải bán kính tròn giả).
     _updateDesiredSpeed() {
         const meta = this.meta;
-        let v0 = meta ? meta.speedMs * this.profile.speedFactor : 8;
-        if (this.vn.boostTimer > 0) v0 *= 1.12;
-        if (meta) v0 = Math.min(v0, meta.speedMs * 1.2);
+        const roadV = meta ? meta.speedMs : 8;
+        let vDesired = roadV * this.profile.speedFactor;
+        if (this.vn.boostTimer > 0) vDesired *= 1.12;
 
         const f = this._frame;
         if (this.turning) {
-            v0 *= 0.35;                              // ôm cua / rẽ
+            vDesired *= 0.35;                        // ôm cua / rẽ
         } else if (f) {
             const remain = f.len - this.progress * f.len;
             // PHASE (junction reservation): còn <40m tới node cuối đoạn (đi
             // qua ngã) -> xe đang ở vùng ngã tư. Dùng để chặn mở làn/vượt.
             this._inJunction = this._endNodeDegree() >= 3 && remain < 40;
             if (remain < 25 && this._endNodeDegree() >= 3) {
-                v0 *= 0.55 + 0.45 * clamp(remain / 25, 0, 1);   // chậm lại trước ngã
+                vDesired *= 0.55 + 0.45 * clamp(remain / 25, 0, 1);
             }
         }
-        // PHASE (junction reservation, refine): trong vùng ngã tư mà còn
-        // leader đi trước trên đường dẫn -> giữ tốc độ (yield), không phóng
-        // qua. Bổ sung cho hold-overlap: trước khi đè lấn, giữ trước khi phóng.
-        if (this._inJunction && this.scan && this.scan.leaderGap < 50) {
-            v0 = 0;
+
+        let vSafe = Infinity;
+        const s = this.scan;
+        if (s && s.leaderGap < Infinity) {
+            const gap = Math.max(0, s.leaderGap);
+            const leadV = Math.max(0, s.leaderSpeed || 0);
+            const horizon = Math.max(0.2, this.profile.timeGap + this.profile.reactionTime);
+            // Dự báo: sau s0 mét đứng an toàn, phần còn lại chia cho headway.
+            vSafe = leadV + Math.max(0, gap - this.profile.followingDistance) / horizon;
+            // TTC thấp = đang đóng quá nhanh -> siết thêm, không đợi IDM phanh.
+            if (s.ttc > 0 && s.ttc < Infinity) {
+                vSafe = Math.min(vSafe, leadV + gap / Math.max(s.ttc, 0.2));
+            }
         }
-        // PHASE (junction reservation): nếu đang đè lên xe khác (qua ngã
-        // tư, cắt, hoặc va chạm chưa tách) -> giữ tốc độ mục tiêu ở mức 0
-        // cho tới frame sau khi hết đè (giải bởi IDM/stuck-escape khi khe hở).
+
+        // Chồng xe THẬT (OBB theo heading) mới được ép dừng. Bản cũ dùng
+        // bán kính (vehLen/2)*2 ≈ 12.85m: xe ở làn kế cách ngang 3.75m cũng
+        // bị coi là đè -> 27/27 NPC đứng im cả đoạn. SAT dùng chung với
+        // player/collisionSystem nên không tạo luật vật lý thứ hai.
         const vehs = this._lastVehicles;
         if (vehs) {
-            const lim = (this.vehLen + this.vehLen) * 0.5 + 0.05;
+            const ux = f ? f.ux : Math.sin(this.heading);
+            const uz = f ? f.uz : Math.cos(this.heading);
             for (let i = 0; i < vehs.length; i++) {
                 const o = vehs[i];
-                if (!o || o === this || !o.collider || o.isStatic) continue;
+                if (!o || o === this || !o.collider) continue;
+                if (Math.abs(o.collider.y - this.collider.y) >= JUNCTION_Y_EPS) continue;
                 const dx = o.collider.x - this.collider.x;
                 const dz = o.collider.z - this.collider.z;
-                if (dx * dx + dz * dz < lim * lim) { v0 = 0; break; }
+                const oLen = (typeof o.vehLen === 'number' && o.vehLen > 0) ? o.vehLen : DEF_BUS_LEN;
+                const oWid = (typeof o.vehWid === 'number' && o.vehWid > 0) ? o.vehWid : DEF_BUS_W;
+                const reach = this.vehHalfLen + oLen * 0.5 + 1;
+                if (dx * dx + dz * dz > reach * reach) continue;
+                if (!rectContactMTV(
+                    this.collider.x, this.collider.z, this.heading,
+                    this.vehHalfLen, this.vehHalfWid,
+                    o.collider.x, o.collider.z,
+                    typeof o.heading === 'number' ? o.heading : 0,
+                    oLen * 0.5, oWid * 0.5, 0.05)) continue;
+                // Chỉ xe nằm TRƯỚC (hoặc đang đè ngay mũi) mới khóa ga. Xe
+                // sau/làn kế va chạm nhẹ thì để IDM + _stuckEscape xử lý.
+                if (dx * ux + dz * uz > -0.5) { vSafe = 0; break; }
             }
         }
-        this.targetSpeed = Math.max(0, v0);
+        this.targetSpeed = Math.max(0, Math.min(vDesired, roadV, vSafe));
     }
 
     _endNodeDegree() {
@@ -684,17 +720,20 @@ export class TrafficAI {
         const v = this.speed;
         const s = this.scan;
 
-        if (v0 <= 0.05 && v < 0.05) { this.speed = 0; this.accel = 0; this._brakePending = false; return; }
-
         // Đang trườn ra giải cứu kẹt: IDM bị gác (khoảng cách vẫn âm -> IDM
         // chỉ phanh mãi), giữ tốc độ trườn ≤1.5 m/s tới khi hở ra là
         // _updateStuckEscape tự tắt.
+        // PHẢI đứng TRƯỚC cổng `v0=0 && v=0`: chồng xe thì targetSpeed bị
+        // cổng OBB ở _updateDesiredSpeed ép về 0, return sớm xưa kia làm nhánh
+        // trườn chết trước khi kịp chạy -> 109 giây vẫn đứng im (đo bằng CDP).
         if (this._stuckCreep) {
             this.accel = v < 1.5 ? 1.2 : -3;
             this._brakePending = false;
             this._emergencyTimer = 0;
             return;
         }
+
+        if (v0 <= 0.05 && v < 0.05) { this.speed = 0; this.accel = 0; this._brakePending = false; return; }
 
         let want;
         if (s.leaderGap === Infinity || s.leaderGap > LOOKAHEAD) {
@@ -746,7 +785,7 @@ export class TrafficAI {
 
         const p = this.profile, s = this.scan;
         if (s.leaderGap === Infinity || s.leaderGap > LOOKAHEAD) {
-            this.state = this.accel > 0.5 ? AI_STATE.ACCELERATING : AI_STATE.CRUISING;
+            this.state = this.accel > 0.5 ? AI_STATE.ACCELERATING : AI_STATE.DRIVING;
             return;
         }
         const rel = this.speed - s.leaderSpeed;
@@ -756,7 +795,7 @@ export class TrafficAI {
         } else if (s.leaderGap < p.followingDistance * 3.5) {
             this.state = AI_STATE.FOLLOWING;
         } else {
-            this.state = this.accel > 0.5 ? AI_STATE.ACCELERATING : AI_STATE.CRUISING;
+            this.state = this.accel > 0.5 ? AI_STATE.ACCELERATING : AI_STATE.DRIVING;
         }
     }
 
@@ -919,33 +958,85 @@ export class TrafficAI {
         // nhập lại (MERGE_CHECK) không bao giờ mở -> deadlock nguyên con dốc.
         if (!(this.scan.rearGap === Infinity || this.scan.rearGap > 20)) return;
         if (this.speed < 3) return;
-        // BUS_DRIVER: ưu tiên dừng gần bến (node bus_station phía trước)
+        // BUS_DRIVER: 67% xe khách tấp lề khi có bến phía trước. Quyết định
+        // bốc MỘT LẦN/bến (latch), không tung đồng xu mỗi frame. Bến thật
+        // nằm ở POI (14 bến + 3 bến lớn + 69 điểm dừng), không chỉ ở node
+        // `bus_station` — node đó thường nằm trên đường nội bộ, không có lề.
         let nearStation = false;
-        if (this.profile.isBus && remain < 120) {
-            const node = this._getNode(this.direction === 0 ? f.seg.to : f.seg.from);
-            if (node && node.type === 'bus_station') nearStation = true;
+        let stationRef = null;
+        if (this.profile.isBus && remain < 260) {
+            const station = this._upcomingBusStop(remain, f);
+            if (station && station.ahead < 160) {
+                nearStation = true;
+                stationRef = station.ref;
+                if (this._busStopNodeId !== station.id) {
+                    this._busStopNodeId = station.id;
+                    this._busStopGo = this.random() < 0.67;
+                }
+                if (!this._busStopGo) return;
+            }
         }
-        const chance = nearStation ? Math.max(0.25 * dt, this.profile.roadsideStopChance * dt)
-            : this.profile.roadsideStopChance * dt;
+        const chance = nearStation ? 1 : this.profile.roadsideStopChance * dt;
         if (this.random() > chance) return;
 
         const parkOffset = Math.max(this._laneCenter(0) + 0.4, meta.half - Math.max(0.9, this.vehHalfWid));
-        this.stop.phase = 'PULL_OVER';
+        this.stop.phase = 'DECELERATING';
         this.stop.offset = clamp(parkOffset, this._laneCenter(0), this._maxOffset());
         this.stop.timer = 0;
         this.stop.hold = 0;
-        this.targetLaneOffset = this.stop.offset;
-        this.targetSpeed = 0;
-        this.state = AI_STATE.STOPPING;
-        if (nearStation) this.busStopNode = this._getNode(this.direction === 0 ? f.seg.to : f.seg.from);
+        this.stop.station = stationRef ? (stationRef.id || null) : null;
+        this.targetLaneOffset = this._laneCenter(this.lane);
+        this.targetSpeed = Math.min(this.targetSpeed, 6);
+        this.state = AI_STATE.DECELERATING;
+        if (stationRef) this.busStopNode = stationRef;
+    }
+
+    // Bến phía trước theo POI thật của map (ưu tiên node bus_station nếu có).
+    // Không cấp phát mảng mới; chỉ đọc dữ liệu graph đã load sẵn.
+    _upcomingBusStop(remain, f) {
+        const node = this._getNode(this.direction === 0 ? f.seg.to : f.seg.from);
+        if (node && (node.type === 'bus_station' || node.type === 'BUS_STATION')) {
+            return { id: node.id, ref: node, ahead: remain };
+        }
+        const pois = this.roadGraph && this.roadGraph.pois;
+        if (!pois || !pois.length) return null;
+        let best = null;
+        for (let i = 0; i < pois.length; i++) {
+            const p = pois[i];
+            const type = p && p.type;
+            if (type !== 'BUS_STATION' && type !== 'MAJOR_BUS_TERMINAL' && type !== 'BUS_STOP') continue;
+            const pos = p.position;
+            if (!pos) continue;
+            const dx = pos.x - this.collider.x, dz = pos.z - this.collider.z;
+            const ahead = dx * f.ux + dz * f.uz;
+            if (ahead < -8 || ahead > remain + 80) continue;
+            if (Math.abs(dx * f.rx + dz * f.rz) > 35) continue;
+            if (!best || ahead < best.ahead) {
+                best = { id: p.id || `${pos.x.toFixed(1)},${pos.z.toFixed(1)}`, ref: p, ahead };
+            }
+        }
+        return best;
     }
 
     _stopFSM(dt) {
         const st = this.stop, meta = this.meta;
         if (!meta) { st.phase = 'IDLE'; return; }
 
+        if (st.phase === 'DECELERATING') {
+            this.state = AI_STATE.DECELERATING;
+            this.targetLaneOffset = this._laneCenter(this.lane);
+            this.targetSpeed = Math.min(this.targetSpeed, 6);
+            const fNow = this._frame;
+            const remain = fNow ? fNow.len - this.progress * fNow.len : 999;
+            if (this.speed < 6 || remain < 45) {
+                st.phase = 'PULL_OVER';
+                st.timer = 0;
+            }
+            return;
+        }
+
         if (st.phase === 'PULL_OVER') {
-            this.state = AI_STATE.STOPPING;
+            this.state = AI_STATE.PULLING_OVER;
             this.targetLaneOffset = st.offset;
             this.targetSpeed = 0;
             if (this.scan.leaderGap < 12 && this.speed > 6) {
@@ -957,8 +1048,8 @@ export class TrafficAI {
             if (this.speed < 0.4) {
                 this.speed = 0; this.accel = 0;
                 st.phase = 'PARKED';
-                st.timer = 15 + this.random() * 10;       // ~20 giây
-                this.state = AI_STATE.PARKED;
+                st.timer = 20;                            // đúng 20 giây
+                this.state = AI_STATE.STOPPED;
                 this.parkTimer = st.timer;
             }
             return;
@@ -967,7 +1058,7 @@ export class TrafficAI {
         if (st.phase === 'PARKED') {
             this.speed = 0; this.accel = 0;
             this.targetSpeed = 0;
-            this.state = AI_STATE.PARKED;
+            this.state = AI_STATE.STOPPED;
             st.timer -= dt;
             this.parkTimer = st.timer;
             if (st.timer <= 0) {
@@ -1015,9 +1106,10 @@ export class TrafficAI {
             this.targetSpeed = (this.meta ? this.meta.speedMs * this.profile.speedFactor : 6) * 0.7;
             if (Math.abs(this.laneOffset - this.targetLaneOffset) < 0.15 &&
                 this.speed > this.targetSpeed * 0.5) {
-                st.phase = 'IDLE'; st.hold = 0;
+                st.phase = 'IDLE'; st.hold = 0; st.station = null;
+                this.busStopNode = null;
                 this.lane = 0;
-                this.state = AI_STATE.CRUISING;
+                this.state = AI_STATE.DRIVING;
             }
         }
     }
@@ -1447,7 +1539,8 @@ export class TrafficAI {
         this._entryWait = 0;
         // Qua ngã: hủy mọi FSM dở dang (không đổi làn/tấp lề qua giao lộ)
         this.lc.phase = 'IDLE'; this.lc.kind = null;
-        this.stop.phase = 'IDLE'; this.stop.hold = 0;
+        this.stop.phase = 'IDLE'; this.stop.hold = 0; this.stop.station = null;
+        this._busStopNodeId = null; this._busStopGo = false;
         this._updateFrame();
         if (this.meta) this.lane = clamp(this.lane, 0, this.meta.lanesPerDir - 1);
         this.targetLaneOffset = this._laneCenter(this.lane);
@@ -1531,7 +1624,7 @@ export class TrafficAI {
         // Không teleport về chỗ random khi GRAPH còn lành lặn — chỉ đặt lại
         // khi thực sự mất đoạn hiện tại (frame không tính được).
         this.placeOnSegment(seg.id, dir, 0.1 + this.random() * 0.3, null);
-        this.state = AI_STATE.CRUISING;
+        this.state = AI_STATE.DRIVING;
     }
 
     // ---------------------------------------------------------- chuyển động
@@ -1548,7 +1641,7 @@ export class TrafficAI {
             if (p >= 1) {
                 this.turning = false;
                 this.heading = this.targetHeading;
-                if (this.state === AI_STATE.TURNING) this.state = AI_STATE.CRUISING;
+                if (this.state === AI_STATE.TURNING) this.state = AI_STATE.DRIVING;
             }
             return;
         }

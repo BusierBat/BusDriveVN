@@ -55,14 +55,21 @@ const WP = (() => {
     }
 
     // ------------------------------------------------- 1) GRIDING (1 diem)
-    // busY = getTerrainHeight + 0.5 (main.js) -> so sanh voi mat duong node.y
+    // busY = getTerrainHeight + 0.5 (main.js) -> so sanh voi mat duong node.y.
+    // QUAN TRỌNG: ở chỗ đường CHỒNG tầng (cầu vượt/ramp trên QL1), `nearestSeg`
+    // chọn nhầm nhánh dưới cùng trong khi xe chạy nhánh TRÊN — từng cho 4 sample
+    // "sink 1-4m" GIẢ (đo p82: surface thật khớp busY, chỉ lệch đúng roadLift).
+    // Dùng chính bề mặt xe sẽ đứng (`getDriveableSurface`, cùng yHint=null với
+    // `getTerrainHeight`) làm chuẩn; `nearestSeg` chỉ làm fallback khi không có.
     function sampleAt(x, z) {
         const map = G().map;
         const ns = nearestSeg(map, x, z);
         const terrain = map.world.getElevation(x, z);
         const ground = map.getTerrainHeight(x, z);
+        const surf = map.getDriveableSurface ? map.getDriveableSurface(x, z) : null;
+        const lift = (map.world && map.world.roadLift) || 0.12;
         const onRoadHalf = ns ? ns.seg.width * 0.5 : 0;
-        const roadSurface = ns ? (() => {
+        const roadSurface = surf ? surf.y + lift : ns ? (() => {
             const dx = ns.p2.x - ns.p1.x, dz = ns.p2.z - ns.p1.z;
             const l2 = dx * dx + dz * dz;
             let t = l2 > 0 ? ((x - ns.p1.x) * dx + (z - ns.p1.z) * dz) / l2 : 0;
@@ -71,9 +78,9 @@ const WP = (() => {
         })() : null;
         return {
             x: Math.round(x), z: Math.round(z),
-            onRoad: !!ns && ns.d <= onRoadHalf,
-            dRoad: ns ? +ns.d.toFixed(1) : null,
-            roadClass: ns ? ns.seg.class : null,
+            onRoad: !!surf || (!!ns && ns.d <= onRoadHalf),
+            dRoad: surf ? +surf.dist.toFixed(1) : (ns ? +ns.d.toFixed(1) : null),
+            roadClass: surf ? surf.seg.class : (ns ? ns.seg.class : null),
             roadY: roadSurface === null ? null : +roadSurface.toFixed(2),
             terrainY: +terrain.toFixed(2),
             busY: +(ground + 0.5).toFixed(2),
@@ -212,10 +219,59 @@ const WP = (() => {
     function structures() {
         const map = G().map;
         const rg = map.roadGraph;
+        // "co duong ra duong chinh" phai do bang KET NOI, khong phai khoang
+        // cach thang: trạm nằm sâu 300m trong KDC nhưng có SERVICE -> QL1 vẫn
+        // hợp lệ. Gan nhãn thành phần cho từng node mot lan duy nhat.
+        const adj = new Map();
+        for (const n of rg.nodes) adj.set(n.id, []);
+        const majors = new Set();
+        for (const g of rg.segments) {
+            if (["NATIONAL", "EXPRESSWAY", "ARTERIAL", "COLLECTOR"].includes(g.class)) {
+                majors.add(g.from); majors.add(g.to);
+            }
+            if (adj.has(g.from) && adj.has(g.to)) {
+                adj.get(g.from).push(g.to); adj.get(g.to).push(g.from);
+            }
+        }
+        const compOf = new Map();
+        const compHasMajor = [];
+        for (const n of rg.nodes) {
+            if (compOf.has(n.id)) continue;
+            const cid = compHasMajor.length;
+            compHasMajor.push(false);
+            const q = [n.id];
+            compOf.set(n.id, cid);
+            while (q.length) {
+                const u = q.pop();
+                for (const v of adj.get(u) || []) {
+                    if (compOf.has(v)) continue;
+                    compOf.set(v, cid); q.push(v);
+                }
+            }
+        }
+        for (const nid of majors) {
+            const cid = compOf.get(nid);
+            if (cid !== undefined) compHasMajor[cid] = true;
+        }
         const out = [];
         for (const s of map.stationsData) {
             const isBus = s.type === "BUS_STATION" || s.type === "MAJOR_BUS_TERMINAL";
             const ns = nearestSeg(map, s.x, s.z);
+            // `nearestSeg` thay chon chinh duong INTERNAL cua san bến => khong the
+            // dung no de ket luan "ben nam tren duong". Phai quet rieng cac loai
+            // duong CONG CONG co the cat qua san (rule 14).
+            const PUBLIC = ["NATIONAL", "EXPRESSWAY", "ARTERIAL", "COLLECTOR", "RAMP", "TUNNEL", "RESIDENTIAL"];
+            let publicCross = null;
+            for (const g of rg.segments) {
+                if (!PUBLIC.includes(g.class)) continue;
+                const p1 = rg.getNode(g.from), p2 = rg.getNode(g.to);
+                if (!p1 || !p2) continue;
+                const d = segDist(s.x, s.z, p1, p2);
+                if (d >= g.width * 0.5) continue;
+                if (!publicCross || d < publicCross.d) {
+                    publicCross = { d: +d.toFixed(1), cls: g.class, id: g.id };
+                }
+            }
             // dem doan INTERNAL/STATION_ACCESS nam trong san
             let internal = 0, access = 0, reach = null;
             const R = Math.max(s.w || 180, s.d || 130);
@@ -239,6 +295,19 @@ const WP = (() => {
                 if (!maj || d < maj.d) maj = { d: +d.toFixed(1), cls: g.class, w: g.width, name: g.name };
             }
             if (maj) reach = maj.d;
+            // Diểm chạm vào mạng: endpoint gần nhất của đoạn road gần cơ sở.
+            // Cùng thành phần với bất kỳ node đường lớn nào = có đường vào thật.
+            let accessNode = null, accessViaNetwork = false;
+            if (ns) {
+                const p1 = rg.getNode(ns.seg.from), p2 = rg.getNode(ns.seg.to);
+                if (p1 && p2) {
+                    accessNode = Math.hypot(p1.x - s.x, p1.z - s.z) <=
+                                 Math.hypot(p2.x - s.x, p2.z - s.z)
+                                 ? ns.seg.from : ns.seg.to;
+                    const cid = compOf.get(accessNode);
+                    accessViaNetwork = cid !== undefined && compHasMajor[cid] === true;
+                }
+            }
             out.push({
                 id: s.id, name: s.name, type: s.type, isBus,
                 bays: (s.baySlots || []).length,
@@ -246,11 +315,12 @@ const WP = (() => {
                 dNearestRoad: ns ? +ns.d.toFixed(1) : null,
                 nearestClass: ns ? ns.seg.class : null,
                 dMainRoad: reach, mainClass: maj ? maj.cls : null,
+                accessNode, accessViaNetwork,
                 w: s.w, d: s.d,
-                // vi pham rule 14: ben nam TREN duong
-                onRoad: ns ? ns.d < ns.seg.width * 0.5 : false,
+                // vi pham rule 14: ben nam TREN duong CONG CONG
+                onRoad: !!publicCross, publicCross,
                 // vi pham rule 11/63: khong co duong ra duong chinh
-                noMainAccess: maj ? maj.d > 260 : true
+                noMainAccess: !accessViaNetwork
             });
         }
         return out;

@@ -43,8 +43,6 @@ export class ShadowSystem {
         this._tmpMat4 = new THREE.Matrix4();
         this._tmpVec3 = new THREE.Vector3();
         this._tmpVec4 = new THREE.Vector4();
-        this._lightViewMatrix = new THREE.Matrix4();
-        this._lightProjMatrix = new THREE.Matrix4();
         this._frustumCorners = new Array(8).fill().map(() => new THREE.Vector3());
 
         // Debug
@@ -52,6 +50,14 @@ export class ShadowSystem {
         this.showDebug = false;
 
         this._shadowRotIndex = 0;
+
+        // Cascade RT riêng từng có thiết kế dùng cho custom shader, nhưng hiện
+        // `getCascadeData()` KHÔNG có caller nào (grep toàn repo). Shadow thật
+        // là `sunLight.shadow` của Three.js, vẫn được cập nhật qua
+        // `_updateCascades()` -> `sunLight.shadow.camera.copy(...)`. Đo bằng
+        // readPixels trước/sau khi bỏ pass này: pixel hash giống hệt. Để cờ này
+        // ở đây nếu sau này có shader tiêu thụ map thì bật lại mà không sửa API.
+        this.renderCascadeMaps = false;
 
         this._initShadowLights();
         this._initCascades();
@@ -91,10 +97,16 @@ export class ShadowSystem {
         this._shadowMaterials = [];
 
         for (let i = 0; i < this.cascadeCount; i++) {
-            // Tạo shadow map cho mỗi cascade
+            // Tạo shadow map cho mỗi cascade. `_shadowMaterials` dùng
+            // MeshDepthMaterial + RGBADepthPacking => đích phải là color RGBA8.
+            // Khai báo DepthFormat/FloatType cho COLOR attachment làm WebGL báo
+            // `texImage2D: invalid internalformat` rồi framebuffer incomplete
+            // (attachment zero size) mỗi lần setRenderTarget — đo được shadow
+            // pass 76-464ms/frame trên N5000. Giữ nguyên depthBuffer để depth
+            // test trong pass; packed depth nằm ở texture như thiết kế.
             const shadowMap = new THREE.WebGLRenderTarget(res, res, {
-                type: THREE.FloatType,
-                format: THREE.DepthFormat,
+                type: THREE.UnsignedByteType,
+                format: THREE.RGBAFormat,
                 minFilter: THREE.NearestFilter,
                 magFilter: THREE.NearestFilter,
                 generateMipmaps: false,
@@ -264,61 +276,57 @@ export class ShadowSystem {
         const camera = this.cameraRef;
         if (!camera) return;
 
-        // Lấy 8 corners của frustum slice này
-        const sliceCorners = [];
-        for (let i = 0; i < 8; i++) {
-            const corner = this._frustumCorners[i].clone();
-            // Interpolate giữa near/far plane
-            const t = i < 4 ? 0 : 1;
-            const z = THREE.MathUtils.lerp(splitNear, splitFar, t);
-            corner.z = -z; // camera space: -Z là forward
-            // Convert từ camera space sang world space
-            corner.applyMatrix4(camera.matrixWorld);
-            sliceCorners.push(corner);
-        }
+        // `_frustumCorners` ĐÃ LÀ world space (xem _getFrustumCorners). Bản cũ
+        // lấy x/y ở đó rồi gán `corner.z = -z` (camera space) và apply
+        // camera.matrixWorld — trộn 2 hệ tọa độ. Hệ quả: ortho light camera ra
+        // near = -8008m, far = 20280m, render ~2000 draw call cho vùng 28km
+        // dù cascade chỉ cần 25-250m. Giờ nội suy ĐÚNG giữa 4 cặp góc
+        // near/far của main camera theo tỉ lệ split.
+        const depth = Math.max(1e-3, camera.far - camera.near);
+        const tNear = clamp((splitNear - camera.near) / depth, 0, 1);
+        const tFar = clamp((splitFar - camera.near) / depth, 0, 1);
 
-        // Tính bounding sphere của slice corners trong light space
-        const lightView = this._lightViewMatrix;
-        lightView.lookAt(this.playerPosition, this.playerPosition.clone().add(lightDir), new THREE.Vector3(0, 1, 0));
+        // Đặt light camera lùi về phía mặt trời để mọi góc slice nằm phía
+        // trước (-Z) — near/far vì thế luôn dương, đúng quy ước Three.js.
+        const cam = cascade.camera;
+        cam.position.copy(this.playerPosition).addScaledVector(lightDir, Math.max(50, splitFar + 50));
+        cam.up.set(0, 1, 0);
+        cam.lookAt(this.playerPosition);
+        cam.updateMatrixWorld(true);
+        const lightView = cam.matrixWorldInverse;
 
         let minX = Infinity, maxX = -Infinity;
         let minY = Infinity, maxY = -Infinity;
         let minZ = Infinity, maxZ = -Infinity;
-
-        for (const corner of sliceCorners) {
-            this._tmpVec3.copy(corner).applyMatrix4(lightView);
-            minX = Math.min(minX, this._tmpVec3.x);
-            maxX = Math.max(maxX, this._tmpVec3.x);
-            minY = Math.min(minY, this._tmpVec3.y);
-            maxY = Math.max(maxY, this._tmpVec3.y);
-            minZ = Math.min(minZ, this._tmpVec3.z);
-            maxZ = Math.max(maxZ, this._tmpVec3.z);
+        for (let i = 0; i < 4; i++) {
+            const a = this._frustumCorners[i];
+            const b = this._frustumCorners[i + 4];
+            for (let k = 0; k < 2; k++) {
+                this._tmpVec3.copy(a).lerp(b, k === 0 ? tNear : tFar).applyMatrix4(lightView);
+                if (this._tmpVec3.x < minX) minX = this._tmpVec3.x;
+                if (this._tmpVec3.x > maxX) maxX = this._tmpVec3.x;
+                if (this._tmpVec3.y < minY) minY = this._tmpVec3.y;
+                if (this._tmpVec3.y > maxY) maxY = this._tmpVec3.y;
+                if (this._tmpVec3.z < minZ) minZ = this._tmpVec3.z;
+                if (this._tmpVec3.z > maxZ) maxZ = this._tmpVec3.z;
+            }
         }
 
-        // Padding để tránh shadow acne ở mép
+        // Padding chống shadow acne ở mép cascade.
         const padding = 10;
-        minX -= padding; maxX += padding;
-        minY -= padding; maxY += padding;
-        minZ -= padding; maxZ += padding;
-
-        // Orthographic camera cho cascade
-        const cam = cascade.camera;
-        cam.left = minX;
-        cam.right = maxX;
-        cam.top = maxY;
-        cam.bottom = minY;
-        cam.near = -maxZ;
-        cam.far = -minZ;
+        cam.left = minX - padding;
+        cam.right = maxX + padding;
+        cam.bottom = minY - padding;
+        cam.top = maxY + padding;
+        cam.near = Math.max(1, -maxZ - padding);
+        cam.far = Math.max(cam.near + 1, -minZ + padding);
         cam.updateProjectionMatrix();
-
-        // World matrix của light camera
-        cam.matrixWorld.copy(lightView).invert();
-        cam.matrixWorldInverse.copy(lightView);
         cascade.splitDepth = splitFar;
     }
 
     // Render shadow maps (gọi trước render scene chính)
     renderShadows() {
+        if (!this.renderCascadeMaps) return;
         if (!this.sunLight || this.sunLight.intensity <= 0) return;
 
         const renderer = this.renderer;

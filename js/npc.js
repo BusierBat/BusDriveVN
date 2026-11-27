@@ -342,35 +342,71 @@ function setBaseY(npc) {
 }
 
 export class BusStationManager {
-    // Trần xe tĩnh spawn cùng lúc. Xem giải thích tại chỗ gán
-    // `maxStaticBuses` trong constructor.
+    // Trần xe tĩnh thường: đủ lấp 15 bãi Nam Tuy Hòa, không làm máy yếu ngạt.
     static MAX_STATIC_BUSES = 18;
+    // Bến Miền Đông Mới có 50 baySlots trong stations.json. Cho phép lấp FULL
+    // 50 bãi khi người chơi tới gần; cộng xe người chơi -> >50 xe trong khu.
+    // Không apply trần này cho mọi bến (sẽ spawn cả trăm xe cùng lúc).
+    static MAJOR_TERMINAL_CAP = 50;
 
     constructor(scene, map, parkingSlots, playerSpawnPos) {
-        this.scene = scene; this.map = map; this.parkingSlots = parkingSlots || [];
+        this.scene = scene; this.map = map;
         this.playerSpawnPos = playerSpawnPos || null;
         this.stationBuses = [];
         this.busGroup = new THREE.Group();
         this.scene.add(this.busGroup);
-        // Số xe tĩnh PHẢI theo dữ liệu generator (baySlots), không gõ cứng:
-        // `nam_tuy_hoa` có 15 bãi, `mien_dong_moi` có 50 (đo trong
-        // stations.json). Trước đây gõ cứng 12 nên 15 bãi ở Nam Tuy Hòa
-        // không bao giờ đầy, và bến Miền Đông Mới chỉ dùng 12/50 bãi.
-        //
-        // Trần vẫn phải có: mỗi xe là ~6 mesh, draw call đã 1396 ở
-        // renderRadius=1 trên N5000/4GB — 50 xe tĩnh cùng lúc sẽ giết máy.
-        // Đây là TRẦN HIỆN THỰC, không phải con số bịa: muốn nâng thì phải
-        // đo FPS trước, không tăng theo cảm tính.
-        this.maxStaticBuses = Math.min(this.parkingSlots.length || 0,
-                                       BusStationManager.MAX_STATIC_BUSES);
         this.spawnTimer = 0;
         this.spawnQueue = [];
         this.spawnCandidates = [];
+        this._stationCheckT = 0;
         // ref TrafficManager — dùng để hỏi bãi CHUNG (isBayFree/markBayBusy).
         // main.js gán sau khi createNPC() xong, nên `traffic` còn null lúc
         // constructor chạy.
         this.traffic = null;
+        this._adoptSlots(parkingSlots);
+    }
+
+    _adoptSlots(slots) {
+        // Slots mới từ map.getParkingSlots(pos): đã chọn đúng bến gần nhất.
+        // Đổi bến thì phải dọn xe/collider/bay-busy của bến cũ trước khi spawn
+        // bến mới — nếu không Miền Đông Mới vẫn là bãi trống dù player đỗ xe.
+        this._clearBuses();
+        this.parkingSlots = slots || [];
+        this.stationId = this.parkingSlots[0]?.station || null;
+        const cap = this.stationId === "mien_dong_moi"
+            ? BusStationManager.MAJOR_TERMINAL_CAP
+            : BusStationManager.MAX_STATIC_BUSES;
+        this.maxStaticBuses = Math.min(this.parkingSlots.length || 0, cap);
+        this.spawnTimer = 0;
         this.prepareStationSpawns();
+    }
+
+    _clearBuses() {
+        // Xe cũ đã dọn (collider + bay) thì slot phải được TRẢ LẠI. Nếu quên,
+        // đổi bến rồi quay lại là prepareStationSpawns() lọc hết slot occupied
+        // -> bến đứng im dù đang có chỗ.
+        for (const s of (this.parkingSlots || [])) {
+            if (!s) continue;
+            s.occupied = false;
+            s._spawnRetries = 0;
+        }
+        if (window.collisionSystem) {
+            for (const sb of this.stationBuses) {
+                const id = sb.bus && sb.bus.userData && sb.bus.userData.colId;
+                if (id !== undefined) window.collisionSystem.remove(id);
+            }
+        }
+        if (this.traffic) {
+            for (const sb of this.stationBuses) {
+                const p = sb.bus && sb.bus.group && sb.bus.group.position;
+                if (p) this.traffic.releaseBay(p.x, p.z);
+            }
+        }
+        this.stationBuses.length = 0;
+        this.spawnQueue.length = 0;
+        if (this.busGroup.parent) this.busGroup.parent.remove(this.busGroup);
+        this.busGroup = new THREE.Group();
+        this.scene.add(this.busGroup);
     }
 
     setTrafficManager(tm) {
@@ -403,7 +439,16 @@ export class BusStationManager {
             chosen = this.spawnCandidates.find(s => s.position === free) || slot;
         }
         if (chosen.occupied || !this.traffic.isBayFree(chosen.position.x, chosen.position.z)) {
-            slot.occupied = true;
+            // Bay có thể đang bị xe traffic đi ngang / đỗ tạm chiếm. Khoá slot
+            // vĩnh viễn ở đây làm bến lớn (50 bay) mãi không đầy dù bãi đã trống
+            // lại. Đẩy ra cuối queue, có giới hạn để không quay vòng vô hạn.
+            const tries = (slot._spawnRetries || 0) + 1;
+            if (!slot.occupied && tries <= 6) {
+                slot._spawnRetries = tries;
+                this.spawnQueue.push(slot);
+            } else {
+                slot.occupied = true;
+            }
             return;
         }
         this.traffic.markBayBusy(chosen.position.x, chosen.position.z);
@@ -435,7 +480,21 @@ export class BusStationManager {
         }
         this.stationBuses.push({ bus, state: 'PARKED' });
     }
-    update(dt) {
+    update(dt, playerPos = null) {
+        // Đổi bến theo vị trí người chơi (1 lần/giây). getParkingSlots() đã
+        // chọn bến gần nhất trong 900m; không refresh khi ở ngoài bến để tránh
+        // dọn/spawn liên tục giữa các bến trên cung đường dài.
+        if (playerPos && this.map.getParkingSlots) {
+            this._stationCheckT += dt;
+            if (this._stationCheckT >= 1.0) {
+                this._stationCheckT = 0;
+                const next = this.map.getParkingSlots(playerPos) || [];
+                const nextId = next[0]?.station || null;
+                if (next.length && nextId && nextId !== this.stationId) {
+                    this._adoptSlots(next);
+                }
+            }
+        }
         if (this.spawnQueue.length > 0) {
             this.spawnTimer += dt;
             if (this.spawnTimer >= 0.5) { this.spawnTimer = 0; this._spawnOneBus(this.spawnQueue.shift()); }
@@ -443,18 +502,7 @@ export class BusStationManager {
     }
     dispose() {
         // Bug 8: hủy colliders của các xe bãi tĩnh đã đăng ký (_spawnOneBus).
-        if (window.collisionSystem) {
-            for (const sb of this.stationBuses) {
-                const id = sb.bus && sb.bus.userData && sb.bus.userData.colId;
-                if (id !== undefined) window.collisionSystem.remove(id);
-            }
-        }
-        if (this.traffic) {
-            for (const sb of this.stationBuses) {
-                const p = sb.bus && sb.bus.group && sb.bus.group.position;
-                if (p) this.traffic.releaseBay(p.x, p.z);
-            }
-        }
+        this._clearBuses();
         if (this.busGroup.parent) this.busGroup.parent.remove(this.busGroup);
     }
 }
@@ -846,7 +894,7 @@ export function createNPC({ scene, map, seed = 2027, playerBus = null, playerSpa
         const hasPlayer = getPlayerPos(); let heading = 0;
         if (hasPlayer && playerRef && playerRef.group) heading = playerRef.group.rotation.y;
         spawnManager.update(dt, hasPlayer ? { x: playerScratch.x, z: playerScratch.z } : null, heading);
-        if (stationManager) stationManager.update(dt);
+        if (stationManager) stationManager.update(dt, hasPlayer ? { x: playerScratch.x, z: playerScratch.z } : null);
         updatePedestrians(dt);
     }
     
@@ -863,6 +911,7 @@ export function createNPC({ scene, map, seed = 2027, playerBus = null, playerSpa
     
     return {
         group, update, dispose, getWaitingPassengers: () => waitingPassengers,
+        getStationManager: () => stationManager,
         getMovingVehicleCount: () => (trafficManagerRef ? trafficManagerRef.getMovingCount() : spawnManager.getActiveCount()),
         setTrafficManager(tm) {
             trafficManagerRef = tm || null;

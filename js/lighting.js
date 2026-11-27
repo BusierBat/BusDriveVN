@@ -69,7 +69,10 @@ export class LightingSystem {
 
         // Game time (synced with TimeSystem)
         this.gameTimeMinutes = options.initialMinutes ?? 360;
+        this.absoluteGameMinutes = options.initialMinutes ?? 360;
         this.timeScale = options.timeScale ?? 1.0;
+        // Khi có xe, TravelClock là NGUỒN THỜI GIAN DUY NHẤT. Lighting chỉ đọc.
+        this.travelClock = null;
 
         // Light references (for backward compatibility)
         this.lights = {
@@ -280,19 +283,40 @@ export class LightingSystem {
         }
     }
 
+    // ===== THỜI GIAN: 1 NGUỒN DUY NHẤT =====
+    /** Gắn đồng hồ thật. Từ đây Lighting KHÔNG tự tick TimeSystem nữa. */
+    setTravelClock(clock) {
+        this.travelClock = clock || null;
+        if (clock) {
+            const t = clock.getGameTime();
+            this.timeSystem.setAbsoluteMinutes(t);
+            this.absoluteGameMinutes = t;
+            this.gameTimeMinutes = this.timeSystem.gameTimeMinutes;
+        }
+    }
+
     // ===== MAIN UPDATE =====
     update(deltaTime, busGroup = null) {
         if (!deltaTime) return;
 
-        // Sync timeScale from TravelClock (main.js sets lighting.timeScale directly)
+        // timeScale chỉ còn ý nghĩa với menu/legacy (chưa có xe). Có TravelClock
+        // thì giờ được ĐẨY vào, không nhân thêm delta*timeScale ở đây.
         this.timeSystem.timeScale = this.timeScale;
 
         // Update FPS counter
         this._updateFPS();
 
-        // 1. Update time
-        this.timeSystem.update(deltaTime);
-        this.gameTimeMinutes = this.timeSystem.gameTimeMinutes;
+        // 1. Update time — TravelClock là nguồn duy nhất; fallback cho menu.
+        if (this.travelClock) {
+            const absolute = this.travelClock.getGameTime();
+            this.timeSystem.setAbsoluteMinutes(absolute);
+            this.absoluteGameMinutes = absolute;
+            this.gameTimeMinutes = this.timeSystem.gameTimeMinutes;
+        } else {
+            this.timeSystem.update(deltaTime);
+            this.absoluteGameMinutes = this.timeSystem.getAbsoluteMinutes();
+            this.gameTimeMinutes = this.timeSystem.gameTimeMinutes;
+        }
 
         // 2. Update atmosphere (sky, fog, celestial bodies)
         this.atmosphereSystem.update(deltaTime);
@@ -448,6 +472,25 @@ export class LightingSystem {
         // Throttle shadow updates based on quality and player movement
         this._shadowFrameCounter++;
 
+        // Moon shadow = full-scene depth pass rất nặng trên iGPU. Mặt trăng di chuyển
+        // chậm nên cập nhật thưa hơn không làm mất cảm giác đồ họa, nhưng cắt hitch.
+        if (moonOn) {
+            const moonInterval = this.quality === "LOW" ? 90 : this.quality === "MEDIUM" ? 45 : 24;
+            let movedEnough = true;
+            if (busGroup) {
+                const dx = busGroup.position.x - this._lastShadowPlayerPos.x;
+                const dz = busGroup.position.z - this._lastShadowPlayerPos.z;
+                movedEnough = (dx * dx + dz * dz) >= (this._shadowPosThreshold * this._shadowPosThreshold);
+            }
+            if (!movedEnough && (this._shadowFrameCounter % moonInterval) !== 0) return;
+            if ((this._shadowFrameCounter % Math.max(6, Math.floor(moonInterval / 3))) !== 0 && !movedEnough) return;
+            // Khi di chuyển nhiều, vẫn không render mỗi frame: tối thiểu 6 frame.
+            if (movedEnough && (this._shadowFrameCounter % 6) !== 0) return;
+            if (busGroup) this._lastShadowPlayerPos.copy(busGroup.position);
+            this.shadowSystem.renderMoonShadow();
+            return;
+        }
+
         // LOW: nặng nhất trên iGPU yếu (N5000) — chỉ render shadow mỗi 3 frame,
         // và nếu xe gần đứng yên thì dãn thêm để giảm pass shadow thừa.
         if (this.quality === "LOW") {
@@ -478,8 +521,11 @@ export class LightingSystem {
             }
         }
 
-        if (sunOn) this.shadowSystem.renderShadows();
-        else this.shadowSystem.renderMoonShadow();
+        if (sunOn) {
+            // Shadow thật đi qua renderer.shadowMap (sunLight.shadow). API renderShadows()
+            // của ShadowSystem hiện là pass cascade RT legacy (renderCascadeMaps=false).
+            this.renderer.shadowMap.needsUpdate = true;
+        }
     }
 
     // ===== HEADLIGHT CONTROL =====
@@ -497,14 +543,25 @@ export class LightingSystem {
 
     // ===== TIME API (backward compatible) =====
     getGameTime() { return this.gameTimeMinutes; }
+    /** Giờ tuyệt đối (không wrap 24h) — dùng để kiểm tra rollover qua 00:00. */
+    getAbsoluteGameTime() {
+        return this.travelClock ? this.travelClock.getGameTime() : this.timeSystem.getAbsoluteMinutes();
+    }
+    getETA() { return this.travelClock ? this.travelClock.getETA() : null; }
 
     setGameTime(minutes) {
-        this.timeSystem.setGameTime(minutes);
+        // Console `time HH/MM` phải đổi CẢ nguồn thời gian, không chỉ TimeSystem
+        // rồi bị clock ghi đè ở frame sau.
+        if (this.travelClock) this.travelClock.setGameTime(minutes);
+        this.timeSystem.setAbsoluteMinutes(minutes);
+        this.absoluteGameMinutes = minutes;
         this.gameTimeMinutes = this.timeSystem.gameTimeMinutes;
     }
 
     addGameMinutes(minutes) {
+        if (this.travelClock) this.travelClock.addGameMinutes(minutes);
         this.timeSystem.addGameMinutes(minutes);
+        this.absoluteGameMinutes = this.timeSystem.getAbsoluteMinutes();
         this.gameTimeMinutes = this.timeSystem.gameTimeMinutes;
     }
 

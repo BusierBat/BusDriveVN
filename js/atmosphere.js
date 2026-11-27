@@ -131,9 +131,9 @@ export class AtmosphereSystem {
                 uSunDirection: { value: new THREE.Vector3(0, 1, 0) },
                 uSunColor: { value: new THREE.Color(0xFFFFFF) },
                 uSunIntensity: { value: 1.0 },
-                // Night factor theo GIỜ (1 - sunIntensity), không theo sunAltitude:
-                // lúc 18:00 mặt trời vẫn còn +2.8° trên chân trời (mùa hè VN)
-                // nhưng lighting đã chuyển đêm -> nếu dùng altitude, trời vẫn xanh.
+                // NightFactor lấy trực tiếp từ bảng OKLab của TimeSystem — cùng
+                // một nguồn với sky/fog/sun/ambient. Không suy từ sunAltitude:
+                // lúc 18:00 mặt trời vẫn dương ở VN nhưng trời đã vào đêm.
                 uNightFactor: { value: 0.0 },
                 uSkyColor: { value: new THREE.Color(0x87CEEB) },
                 uHorizonColor: { value: new THREE.Color(0xE0E0FF) },
@@ -206,10 +206,10 @@ export class AtmosphereSystem {
                     float dayFactor = 1.0 - clamp(uNightFactor, 0.0, 1.0);
                     skyBase = mix(uNightColor, skyBase, dayFactor);
 
-                    // Đêm: không để giá trị nào đẩy trời xám lại lên.
-                    if (uNightFactor > 0.5) {
-                        skyBase = min(skyBase, vec3(0.02));
-                    }
+                    // Đêm: không để scatter đẩy trời xám lại lên. Chuyển tiếp
+                    // bằng smoothstep thay vì if/else để không nhảy ở ngưỡng 0.5.
+                    float nightClamp = smoothstep(0.5, 1.0, uNightFactor);
+                    skyBase = mix(skyBase, min(skyBase, vec3(0.02)), nightClamp);
 
                     // Atmospheric scattering
                     vec3 scatter = atmosphereScattering(viewDir, uSunDirection, altitude);
@@ -563,47 +563,31 @@ export class AtmosphereSystem {
         const moonDir = time.getMoonDirection();
         const sunIntensity = time.getSunIntensity() * this.weatherMix.sunMul;
         const moonIntensity = time.getMoonIntensity();
+        const nightFactor = time.getNightFactor();
         // exposure no longer needed in sky shader - renderer handles tone mapping
 
-        // Update sky material
+        // Update sky material — MỌI màu đều đến từ một bảng OKLab liên tục của
+        // TimeSystem. Không còn nhánh sunDeg > 10 / > 0 / > -6 / else gây nhảy.
         if (this.skyMaterial) {
-            this.skyMaterial.uniforms.uSunDirection.value.copy(sunDir);
-            this.skyMaterial.uniforms.uSunColor.value.copy(time.getSunColor());
-            this.skyMaterial.uniforms.uSunIntensity.value = sunIntensity;
-            this.skyMaterial.uniforms.uNightFactor.value = 1 - Math.min(1, Math.max(0, sunIntensity));
-            this.skyMaterial.uniforms.uSkyColor.value.copy(time.getSkyColor());
-            this.skyMaterial.uniforms.uExposure.value = time.getExposure() * this.weatherMix.exposure;
-
-            // Horizon/zenith colors based on time
-            if (sunDeg > 10) {
-                this.skyMaterial.uniforms.uHorizonColor.value.setHSL(0.55, 0.3, 0.85);
-                this.skyMaterial.uniforms.uZenithColor.value.setHSL(0.55, 0.7, 0.5);
-            } else if (sunDeg > 0) {
-                const t = sunDeg / 10;
-                this.skyMaterial.uniforms.uHorizonColor.value.setHSL(lerp(0.04, 0.55, t), lerp(0.6, 0.3, t), lerp(0.6, 0.85, t));
-                this.skyMaterial.uniforms.uZenithColor.value.setHSL(0.55, lerp(0.4, 0.7, t), lerp(0.4, 0.5, t));
-            } else if (sunDeg > -6) {
-                const t = (sunDeg + 6) / 6;
-                this.skyMaterial.uniforms.uHorizonColor.value.setHSL(lerp(0.02, 0.04, t), lerp(0.8, 0.6, t), lerp(0.3, 0.6, t));
-                this.skyMaterial.uniforms.uZenithColor.value.setHSL(0.62, 0.4, lerp(0.2, 0.4, t));
-            } else {
-                // Đêm: bầu trời đen thui. Chỉ giữ chút sắc xanh tím ở chân trời
-                // để ranh giới trời/đất không bị đen đặc một khối.
-                this.skyMaterial.uniforms.uHorizonColor.value.setHSL(0.70, 0.40, 0.012);
-                this.skyMaterial.uniforms.uZenithColor.value.setHSL(0.72, 0.45, 0.004);
-                this.skyMaterial.uniforms.uNightColor.value.setHSL(0.71, 0.42, 0.004);
-            }
+            const u = this.skyMaterial.uniforms;
+            u.uSunDirection.value.copy(sunDir);
+            u.uSunColor.value.copy(time.getSunColor());
+            u.uSunIntensity.value = sunIntensity;
+            u.uNightFactor.value = nightFactor;
+            u.uSkyColor.value.copy(time.getSkyColor());
+            u.uHorizonColor.value.copy(time.getHorizonColor());
+            u.uZenithColor.value.copy(time.getZenithColor());
+            u.uNightColor.value.copy(time.getNightColor());
+            u.uGroundColor.value.copy(time.getGroundColor());
+            u.uExposure.value = time.getExposure() * this.weatherMix.exposure;
         }
 
-        // Update stars visibility
+        // Sao mờ dần theo nightFactor (smoothstep), không bật/tắt ở sunDeg = -6.
         if (this.starsMesh && this.starsMaterial) {
-            if (sunDeg < -6) {
-                const t = clamp((-sunDeg - 6) / 12, 0, 1);
-                const moonFactor = Math.max(0, Math.sin(time.getMoonPhase())) * 0.5 + 0.5;
-                this.starsMaterial.opacity = lerp(0, 1, t) * (1.0 - moonFactor * 0.5);
-            } else {
-                this.starsMaterial.opacity = 0;
-            }
+            const t = clamp((nightFactor - 0.45) / 0.45, 0, 1);
+            const smooth = t * t * (3 - 2 * t);
+            const moonFactor = Math.max(0, Math.sin(time.getMoonPhase())) * 0.5 + 0.5;
+            this.starsMaterial.opacity = smooth * (1.0 - moonFactor * 0.5);
         }
 
         // Update sun disc
@@ -643,9 +627,13 @@ export class AtmosphereSystem {
             this.scene.fog.far = this.fogFar;
         }
 
-        if (this.godRaysEnabled && sunDeg > -2 && sunDeg < 30 && sunIntensity > 0.3) {
-            this.godRaysIntensity = clamp(sunIntensity * (1.0 - sunDeg / 30) * 0.5, 0, 0.4);
-            this.godRaysColor.copy(time.getSunColor());
+        // God Rays tắt dần bằng cửa sổ mượt (không if/else bật tắt đột ngột).
+        if (this.godRaysEnabled) {
+            const rise = clamp((sunDeg + 2) / 8, 0, 1);
+            const set = clamp((30 - sunDeg) / 10, 0, 1);
+            const fade = rise * set * (1 - nightFactor * 0.5);
+            this.godRaysIntensity = clamp(sunIntensity * fade * 0.5, 0, 0.4);
+            if (this.godRaysIntensity > 0) this.godRaysColor.copy(time.getSunColor());
         } else {
             this.godRaysIntensity = 0;
         }

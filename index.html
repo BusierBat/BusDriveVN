@@ -165,10 +165,20 @@
             <button id="btn-close-settings" style="width:36px; height:36px; border:none; border-radius:10px; background:rgba(239,68,68,0.15); color:#ef4444; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:1.25rem; transition:all 0.2s ease;" title="Đóng (Esc)"><span class="ui-icon ui-icon--close"></span></button>
         </div>
         <div style="padding:24px; max-height:70vh; overflow-y:auto;">
+            <!-- Giao diện sáng/tối (Phase 4 — lưu cùng Settings) -->
+            <div class="setting-group" style="margin-bottom:24px;">
+                <label for="setting-theme" style="display:block; margin-bottom:10px; color:#e2e8f0; font-size:0.875rem; font-weight:600;"><span class="ui-icon ui-icon--palette"></span>Giao diện (Dark / Light)</label>
+                <select id="setting-theme" aria-label="Giao diện sáng hoặc tối" style="width:100%; padding:12px 16px; background:rgba(15,23,42,0.8); border:1px solid rgba(148,163,184,0.2); border-radius:10px; color:#fff; font-size:1rem; cursor:pointer; appearance:none; background-image:url('data:image/svg+xml;utf8,<svg fill="%2394a3b8" height="20" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>'); background-repeat:no-repeat; background-position:right 12px center; padding-right:40px;">
+                    <option value="dark" selected>Tối (Dark)</option>
+                    <option value="light">Sáng (Light)</option>
+                </select>
+                <p style="margin:8px 0 0; color:#64748b; font-size:0.75rem;">Lưu vào cài đặt — áp dụng ngay cả ở menu chính</p>
+            </div>
+
             <!-- Chất lượng đồ họa tổng thể -->
             <div class="setting-group" style="margin-bottom:24px;">
-                <label style="display:block; margin-bottom:10px; color:#e2e8f0; font-size:0.875rem; font-weight:600;"><span class="ui-icon ui-icon--gear"></span>Chất lượng đồ họa tổng thể</label>
-                <select id="setting-graphics" style="width:100%; padding:12px 16px; background:rgba(15,23,42,0.8); border:1px solid rgba(148,163,184,0.2); border-radius:10px; color:#fff; font-size:1rem; cursor:pointer; appearance:none; background-image:url('data:image/svg+xml;utf8,<svg fill="%2394a3b8" height="20" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>'); background-repeat:no-repeat; background-position:right 12px center; padding-right:40px;">
+                <label for="setting-graphics" style="display:block; margin-bottom:10px; color:#e2e8f0; font-size:0.875rem; font-weight:600;"><span class="ui-icon ui-icon--gear"></span>Chất lượng đồ họa tổng thể</label>
+                <select id="setting-graphics" aria-label="Chất lượng đồ họa" style="width:100%; padding:12px 16px; background:rgba(15,23,42,0.8); border:1px solid rgba(148,163,184,0.2); border-radius:10px; color:#fff; font-size:1rem; cursor:pointer; appearance:none; background-image:url('data:image/svg+xml;utf8,<svg fill="%2394a3b8" height="20" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>'); background-repeat:no-repeat; background-position:right 12px center; padding-right:40px;">
                     <option value="low">Thấp (Performance)</option>
                     <option value="medium" selected>Trung bình (Balanced)</option>
                     <option value="high">Cao (Quality)</option>
@@ -177,8 +187,8 @@
 
             <!-- Chất lượng Lighting/Shadow -->
             <div class="setting-group" style="margin-bottom:24px;">
-                <label style="display:block; margin-bottom:10px; color:#e2e8f0; font-size:0.875rem; font-weight:600;"><span class="ui-icon ui-icon--light"></span>Chất lượng ánh sáng & Bóng đổ</label>
-                <select id="setting-lighting" style="width:100%; padding:12px 16px; background:rgba(15,23,42,0.8); border:1px solid rgba(148,163,184,0.2); border-radius:10px; color:#fff; font-size:1rem; cursor:pointer; appearance:none; background-image:url('data:image/svg+xml;utf8,<svg fill="%2394a3b8" height="20" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>'); background-repeat:no-repeat; background-position:right 12px center; padding-right:40px;">
+                <label for="setting-lighting" style="display:block; margin-bottom:10px; color:#e2e8f0; font-size:0.875rem; font-weight:600;"><span class="ui-icon ui-icon--light"></span>Chất lượng ánh sáng & Bóng đổ</label>
+                <select id="setting-lighting" aria-label="Chất lượng ánh sáng" style="width:100%; padding:12px 16px; background:rgba(15,23,42,0.8); border:1px solid rgba(148,163,184,0.2); border-radius:10px; color:#fff; font-size:1rem; cursor:pointer; appearance:none; background-image:url('data:image/svg+xml;utf8,<svg fill="%2394a3b8" height="20" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>'); background-repeat:no-repeat; background-position:right 12px center; padding-right:40px;">
                     <option value="low">Thấp (512, 2 cascade, no god rays)</option>
                     <option value="medium" selected>Trung bình (1024, 3 cascade, god rays)</option>
                     <option value="high">Cao (2048, 4 cascade, god rays + post)</option>
@@ -187,8 +197,8 @@
 
             <!-- God Rays -->
             <div class="setting-group" style="margin-bottom:24px;">
-                <label style="display:block; margin-bottom:10px; color:#e2e8f0; font-size:0.875rem; font-weight:600;">God Rays (Tia sáng thể tích)</label>
-                <select id="setting-godrays" style="width:100%; padding:12px 16px; background:rgba(15,23,42,0.8); border:1px solid rgba(148,163,184,0.2); border-radius:10px; color:#fff; font-size:1rem; cursor:pointer; appearance:none; background-image:url('data:image/svg+xml;utf8,<svg fill="%2394a3b8" height="20" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>'); background-repeat:no-repeat; background-position:right 12px center; padding-right:40px;">
+                <label for="setting-godrays" style="display:block; margin-bottom:10px; color:#e2e8f0; font-size:0.875rem; font-weight:600;">God Rays (Tia sáng thể tích)</label>
+                <select id="setting-godrays" aria-label="Hiệu ứng tia sáng" style="width:100%; padding:12px 16px; background:rgba(15,23,42,0.8); border:1px solid rgba(148,163,184,0.2); border-radius:10px; color:#fff; font-size:1rem; cursor:pointer; appearance:none; background-image:url('data:image/svg+xml;utf8,<svg fill="%2394a3b8" height="20" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>'); background-repeat:no-repeat; background-position:right 12px center; padding-right:40px;">
                     <option value="off">Tắt</option>
                     <option value="low">Thấp (256px, 16 samples)</option>
                     <option value="high" selected>Cao (512px, 32 samples)</option>
@@ -199,41 +209,41 @@
 
             <!-- Mật độ NPC -->
             <div class="setting-group" style="margin-bottom:24px;">
-                <label style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; color:#e2e8f0; font-size:0.875rem; font-weight:600;">
+                <label for="setting-npc-density" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; color:#e2e8f0; font-size:0.875rem; font-weight:600;">
                     <span class="ui-icon ui-icon--bus"></span>Mật độ xe NPC
                     <span id="val-npc-density" style="background:linear-gradient(135deg, #3b82f6, #06b6d4); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; font-size:1.25rem;">5</span>
                 </label>
-                <input type="range" id="setting-npc-density" min="0" max="20" value="15" style="width:100%; accent-color:#3b82f6; cursor:pointer;">
+                <input type="range" id="setting-npc-density" aria-label="Mật độ phương tiện" min="0" max="20" value="15" style="width:100%; accent-color:#3b82f6; cursor:pointer;">
                 <p style="margin:8px 0 0; color:#64748b; font-size:0.75rem;">Số lượng xe AI spawn quanh người chơi (0-20)</p>
             </div>
 
             <!-- Độ nhạy Camera -->
             <div class="setting-group" style="margin-bottom:24px;">
-                <label style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; color:#e2e8f0; font-size:0.875rem; font-weight:600;">
+                <label for="setting-cam-sens" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; color:#e2e8f0; font-size:0.875rem; font-weight:600;">
                     <span class="ui-icon ui-icon--gear"></span>Độ nhạy Camera
                     <span id="val-cam-sens" style="background:linear-gradient(135deg, #3b82f6, #06b6d4); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; font-size:1.25rem;">30</span>
                 </label>
-                <input type="range" id="setting-cam-sens" min="10" max="50" value="30" style="width:100%; accent-color:#3b82f6; cursor:pointer;">
+                <input type="range" id="setting-cam-sens" aria-label="Độ nhạy camera" min="10" max="50" value="30" style="width:100%; accent-color:#3b82f6; cursor:pointer;">
                 <p style="margin:8px 0 0; color:#64748b; font-size:0.75rem;">Độ nhạy xoay camera chuột/touch (10-50)</p>
             </div>
 
             <!-- FOV -->
             <div class="setting-group" style="margin-bottom:24px;">
-                <label style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; color:#e2e8f0; font-size:0.875rem; font-weight:600;">
+                <label for="setting-fov" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; color:#e2e8f0; font-size:0.875rem; font-weight:600;">
                     Field of View (FOV)
                     <span id="val-fov" style="background:linear-gradient(135deg, #3b82f6, #06b6d4); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; font-size:1.25rem;">70</span>
                 </label>
-                <input type="range" id="setting-fov" min="50" max="100" value="70" style="width:100%; accent-color:#3b82f6; cursor:pointer;">
+                <input type="range" id="setting-fov" aria-label="Góc nhìn" min="50" max="100" value="70" style="width:100%; accent-color:#3b82f6; cursor:pointer;">
                 <p style="margin:8px 0 0; color:#64748b; font-size:0.75rem;">Góc nhìn camera (50-100°)</p>
             </div>
 
             <!-- Render Distance -->
             <div class="setting-group" style="margin-bottom:24px;">
-                <label style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; color:#e2e8f0; font-size:0.875rem; font-weight:600;">
+                <label for="setting-render-dist" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; color:#e2e8f0; font-size:0.875rem; font-weight:600;">
                     Render Distance
                     <span id="val-render-dist" style="background:linear-gradient(135deg, #3b82f6, #06b6d4); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; font-size:1.25rem;">2</span>
                 </label>
-                <input type="range" id="setting-render-dist" min="1" max="4" value="2" step="1" style="width:100%; accent-color:#3b82f6; cursor:pointer;">
+                <input type="range" id="setting-render-dist" aria-label="Khoảng cách render" min="1" max="4" value="2" step="1" style="width:100%; accent-color:#3b82f6; cursor:pointer;">
                 <p style="margin:8px 0 0; color:#64748b; font-size:0.75rem;">Số chunk render quanh xe (1=Low, 4=Ultra)</p>
             </div>
 
@@ -241,33 +251,57 @@
 
             <!-- Cấu hình nội thất xe khách -->
             <div class="setting-group" style="margin-bottom:24px;">
-                <label style="display:block; margin-bottom:10px; color:#e2e8f0; font-size:0.875rem; font-weight:600;">Cấu hình nội thất xe khách</label>
-                <select id="setting-interior" style="width:100%; padding:12px 16px; background:rgba(15,23,42,0.8); border:1px solid rgba(148,163,184,0.2); border-radius:10px; color:#fff; font-size:1rem; cursor:pointer; appearance:none; background-image:url('data:image/svg+xml;utf8,<svg fill="%2394a3b8" height="20" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>'); background-repeat:no-repeat; background-position:right 12px center; padding-right:40px;">
+                <label for="setting-interior" style="display:block; margin-bottom:10px; color:#e2e8f0; font-size:0.875rem; font-weight:600;">Cấu hình nội thất xe khách</label>
+                <select id="setting-interior" aria-label="Nội thất xe" style="width:100%; padding:12px 16px; background:rgba(15,23,42,0.8); border:1px solid rgba(148,163,184,0.2); border-radius:10px; color:#fff; font-size:1rem; cursor:pointer; appearance:none; background-image:url('data:image/svg+xml;utf8,<svg fill="%2394a3b8" height="20" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>'); background-repeat:no-repeat; background-position:right 12px center; padding-right:40px;">
                     <option value="BED20">20 phòng VIP (2 dãy · 1 lối đi)</option>
                     <option value="BED34">34 giường VIP (3 dãy · 2 lối đi)</option>
                 </select>
                 <p style="margin:8px 0 0; color:#64748b; font-size:0.75rem;">Đổi cấu hình sẽ dựng lại khoang hành khách (giường + dải LED trần)</p>
             </div>
 
+            <!-- Màu neon tùy chỉnh (Phase 3) -->
+            <div class="setting-group" style="margin-bottom:24px;">
+                <label for="setting-neon-color" style="display:block; margin-bottom:10px; color:#e2e8f0; font-size:0.875rem; font-weight:600;">Màu neon nội thất</label>
+                <input type="color" id="setting-neon-color" aria-label="Màu neon xe" value="#2fb6ff" style="width:100%; height:44px; padding:4px; background:rgba(15,23,42,0.8); border:1px solid rgba(148,163,184,0.2); border-radius:10px; cursor:pointer;">
+                <p style="margin:8px 0 0; color:#64748b; font-size:0.75rem;">Áp dụng ngay cho dải LED cabin + dải LED thân xe, lưu cùng cài đặt</p>
+            </div>
+
+            <!-- Màu neon RIÊNG cho 2 đồng hồ LED 7 đoạn trong cabin -->
+            <div class="setting-group" style="margin-bottom:24px;">
+                <label for="setting-clock-color" style="display:block; margin-bottom:10px; color:#e2e8f0; font-size:0.875rem; font-weight:600;">Màu đồng hồ LED số</label>
+                <input type="color" id="setting-clock-color" aria-label="Màu neon đồng hồ LED" value="#5cffd6" style="width:100%; height:44px; padding:4px; background:rgba(15,23,42,0.8); border:1px solid rgba(148,163,184,0.2); border-radius:10px; cursor:pointer;">
+                <p style="margin:8px 0 0; color:#64748b; font-size:0.75rem;">Chỉ đổi màu 2 đồng hồ LED 7 đoạn trong cabin (20 phòng / 34 giường), không đổi đèn neon khác</p>
+            </div>
+
             <!-- Độ nhạy bàn phím -->
             <div class="setting-group" style="margin-bottom:24px;">
-                <label style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; color:#e2e8f0; font-size:0.875rem; font-weight:600;">
+                <label for="setting-key-sens" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; color:#e2e8f0; font-size:0.875rem; font-weight:600;">
                     Độ nhạy bàn phím
                     <span id="val-key-sens" style="background:linear-gradient(135deg, #3b82f6, #06b6d4); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; font-size:1.25rem;">1.0</span>
                 </label>
-                <input type="range" id="setting-key-sens" min="0.5" max="2" step="0.1" value="1" style="width:100%; accent-color:#3b82f6; cursor:pointer;">
+                <input type="range" id="setting-key-sens" aria-label="Độ nhạy phím" min="0.5" max="2" step="0.1" value="1" style="width:100%; accent-color:#3b82f6; cursor:pointer;">
                 <p style="margin:8px 0 0; color:#64748b; font-size:0.75rem;">Tốc độ phản hồi lái xe bằng A/D (không ảnh hưởng bộ gõ tiếng Việt)</p>
+            </div>
+
+            <!-- Vận tốc kế hoạch V — đồng hồ chạy theo T = D / V -->
+            <div class="setting-group" style="margin-bottom:24px;">
+                <label for="setting-speed" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; color:#e2e8f0; font-size:0.875rem; font-weight:600;">
+                    Vận tốc kế hoạch (ETA)
+                    <span id="val-speed" style="background:linear-gradient(135deg, #3b82f6, #06b6d4); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; font-size:1.25rem;">90</span>
+                </label>
+                <input type="range" id="setting-speed" aria-label="Vận tốc kế hoạch" min="40" max="140" step="5" value="90" style="width:100%; accent-color:#3b82f6; cursor:pointer;">
+                <p style="margin:8px 0 0; color:#64748b; font-size:0.75rem;">km/h · xuất bến 18:00 · giờ đến nơi = 18:00 + quãng đường / V</p>
             </div>
 
             <!-- Âm thanh -->
             <div class="setting-group" style="margin-bottom:24px;">
-                <label style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; color:#e2e8f0; font-size:0.875rem; font-weight:600;">
+                <label for="setting-audio-volume" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; color:#e2e8f0; font-size:0.875rem; font-weight:600;">
                     <span class="ui-icon ui-icon--horn"></span>Âm lượng
                     <span id="val-audio-volume" style="background:linear-gradient(135deg, #3b82f6, #06b6d4); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; font-size:1.25rem;">60%</span>
                 </label>
-                <input type="range" id="setting-audio-volume" min="0" max="100" step="5" value="60" style="width:100%; accent-color:#3b82f6; cursor:pointer;">
+                <input type="range" id="setting-audio-volume" aria-label="Âm lượng" min="0" max="100" step="5" value="60" style="width:100%; accent-color:#3b82f6; cursor:pointer;">
                 <label style="display:flex; align-items:center; gap:8px; margin-top:12px; color:#94a3b8; font-size:0.85rem; cursor:pointer;">
-                    <input type="checkbox" id="setting-audio-mute" style="accent-color:#3b82f6; width:16px; height:16px; cursor:pointer;"> Tắt tiếng
+                    <input type="checkbox" id="setting-audio-mute" aria-label="Tắt tiếng" style="accent-color:#3b82f6; width:16px; height:16px; cursor:pointer;"> Tắt tiếng
                 </label>
                 <p style="margin:8px 0 0; color:#64748b; font-size:0.75rem;">Tiếng máy (xe) + còi xe</p>
             </div>
@@ -357,16 +391,6 @@
                 <canvas id="hud-money-icon" width="22" height="22" style="flex-shrink:0;"></canvas>
                 <span id="hud-money-value" style="color:#34d399; font-family:monospace; font-size:1rem; font-weight:700; letter-spacing:0.5px;">9.000.000 ₫</span>
             </div>
-            <!-- Nhiên liệu -->
-            <div id="hud-fuel" style="background:linear-gradient(135deg, rgba(2,6,23,0.9) 0%, rgba(15,23,42,0.95) 100%); border:1px solid rgba(59,130,246,0.3); border-radius:10px; padding:10px 14px; display:flex; flex-direction:column; gap:4px; min-width:140px; backdrop-filter:blur(4px); box-shadow:0 4px 16px rgba(0,0,0,0.4);">
-                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                    <span style="color:#94a3b8; font-size:0.75rem; font-weight:600; display:flex; align-items:center; gap:6px;"><span class="ui-icon ui-icon--fuel"></span>NHIÊN LIỆU</span>
-                    <span id="hud-fuel-text" style="color:#fff; font-family:monospace; font-size:0.85rem; font-weight:700;">300/300L</span>
-                </div>
-                <div style="height:6px; background:rgba(255,255,255,0.1); border-radius:3px; overflow:hidden;">
-                    <div id="hud-fuel-bar" style="width:100%; height:100%; background:linear-gradient(90deg, #10b981, #34d399); border-radius:3px; transition:width 0.3s ease, background 0.3s ease;"></div>
-                </div>
-            </div>
         </div>
         
         <div id="hud-top-right" style="position:fixed; top:16px; right:16px; z-index:100; display:flex; flex-direction:column; gap:8px; align-items:flex-end;">
@@ -375,6 +399,7 @@
                 <span id="hud-speed-limit-value" style="color:#fbbf24; font-family:monospace; font-size:1.1rem; font-weight:800;">80 km/h</span>
             </div>
             <div style="display:flex; align-items:center; gap:6px;"><span class="ui-icon ui-icon--pin"></span>TUYẾN: <span id="hud-next-dest">Phú Yên → TP. HCM</span></div>
+            <div style="display:flex; align-items:center; gap:6px;"><span class="ui-icon ui-icon--clock"></span>DỰ KIẾN: <span id="hud-eta" style="font-family:monospace; color:#fbbf24;">—</span></div>
             <div style="display:flex; align-items:center; gap:6px;"><span class="ui-icon ui-icon--bus"></span>KHÁCH: <span id="hud-passengers">0/24</span></div>
             <div style="display:flex; align-items:center; gap:6px;"><span class="ui-icon ui-icon--map"></span>X: <span id="hud-x">0</span> | Z: <span id="hud-z">0</span></div>
             <div style="display:flex; align-items:center; gap:6px;"><span class="ui-icon ui-icon--clock"></span><span id="hud-time">06:30</span> | FPS: <span id="hud-fps">0</span></div>
@@ -382,7 +407,19 @@
         </div>
         
         <div id="hud-minimap-container" style="position:fixed; bottom:16px; left:16px; z-index:100;"><canvas id="hud-minimap" width="200" height="200"></canvas></div>
-        <div id="hud-speedometer-container" style="position:fixed; bottom:16px; right:16px; z-index:100;"><canvas id="hud-speedometer" width="180" height="180"></canvas></div>
+
+        <!-- Cụm đồng hồ trung tâm đáy màn hình: tốc kế (tròn) + nhiên liệu (vuông) -->
+        <div id="hud-bottom-cluster">
+            <div id="hud-speedometer-container"><canvas id="hud-speedometer" width="168" height="168"></canvas></div>
+            <div id="hud-fuel" class="hud-glass-square">
+                <div class="hud-fuel-head">
+                    <span class="ui-icon ui-icon--fuel" aria-hidden="true"></span>
+                    <span id="hud-fuel-text">300/300L</span>
+                </div>
+                <div class="hud-fuel-track"><div id="hud-fuel-bar"></div></div>
+                <div class="hud-fuel-foot"><span id="hud-fuel-pct">100%</span><span class="hud-fuel-cap">BÌNH</span></div>
+            </div>
+        </div>
         
         <!-- CSGT Warning -->
         <div id="hud-csgt-warning" style="position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); z-index:200; display:none; max-width:480px; pointer-events:none;"></div>
@@ -396,7 +433,7 @@
         <div id="console-header">COMMAND CONSOLE <span style="float:right;">ESC ĐÓNG</span></div>
         <div id="console-output"></div>
         <div id="console-input-line">
-            <span style="color:#3b82f6;">> </span><input type="text" id="console-input" autocomplete="off" placeholder="time 14/35" />
+            <span style="color:#3b82f6;">> </span><input type="text" id="console-input" aria-label="Lệnh console" autocomplete="off" placeholder="time 14/35" />
         </div>
     </div>
 

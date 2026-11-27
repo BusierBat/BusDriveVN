@@ -1348,6 +1348,7 @@ export class MapLoader {
             this._buildSurfaceBoxes();
             this._buildRoadIndex();
             this._buildJunctionIndex();
+            this._buildDashPhaseIndex();
             this._initRuntimeStreetLights();
             this._buildRoadCollisionBoxes();
             this._buildRoadGroup();
@@ -2036,6 +2037,85 @@ export class MapLoader {
         }
     }
 
+    // ---------------------------------------------------------------------
+    // PHASE VẠCH ĐỨT LIÊN TỤC QUA CHUỖI ĐƯỜNG (rule 13)
+    // Generator đã subdivide đường cong thành đoạn ngắn, nhưng bản cũ đặt
+    // `dd = dzs0` ở MỖI segment ⇒ nhịp dash (3.2/5.2) reset tại mọi node:
+    // vạch đứt cục bộ ngay cả khi mặt đường cong mượt. Ở đây precompute
+    // phase tích lũy theo chiều dài chuỗi, chỉ đi qua node BẬC 2 CÙNG LOẠI
+    // vạch (bend) — giao lỡ >=3 nhánh là điểm reset hợp lệ (vạch đã bị trim
+    // khỏi sàn giao lỡ). Completely additive: không đổi graph/material/API.
+    // ---------------------------------------------------------------------
+    _buildDashPhaseIndex() {
+        const PERIOD = 3.2 + 5.2;
+        this._dashPhase = new Map();
+        const graph = this.roadGraph;
+        if (!graph || !graph.segments || typeof graph.neighbors !== "function") return;
+
+        // Chỉ các class có `laneDividerOffsets` trong _addChunkRoadsBuild mới
+        // cần dash: EXPRESSWAY (2 chiều táchmedian) + QL/phố chính >=11m.
+        const sigOf = (seg) => {
+            const cls = seg.class || "";
+            const w = seg.width || 12;
+            if (cls === "EXPRESSWAY") return "E";
+            if ((cls === "ARTERIAL" || cls === "NATIONAL") && w >= 11) return "C";
+            return "";
+        };
+        const lenOf = (seg) => {
+            const a = graph.getNode(seg.from), b = graph.getNode(seg.to);
+            return a && b ? hypot2(b.x - a.x, b.z - a.z) : 0;
+        };
+        const compatibleAt = (nodeId, sig) => graph.neighbors(nodeId).filter((e) => {
+            const s = graph.getSegment(e.seg);
+            return s && sigOf(s) === sig && e.len > 0.05;
+        });
+
+        // Không dùng cap cố định: cao tốc dài hơn 256 segment bị cắt chuỗi ở
+        // ranh giới ⇒ phase reset giữa chừng. Vòng xuyến vẫn an toàn vì `chain`
+        // chặn segment đã đi, `visited` chặn chuỗi khác — tổng O(E).
+        const MAX_CHAIN = graph.segments.length + 1;
+        const visited = new Set();
+        for (const start of graph.segments) {
+            if (visited.has(start.id)) continue;
+            const sig = sigOf(start);
+            if (!sig) { visited.add(start.id); continue; }
+
+            const chain = new Set([start.id]);
+            const mod = (v) => ((v % PERIOD) + PERIOD) % PERIOD;
+            const put = (seg, atFrom) => {
+                this._dashPhase.set(seg.id, mod(atFrom));
+                visited.add(seg.id);
+            };
+            put(start, 0);
+
+            // `sNode` = cao độ tích lũy TẠI NODE đang xét (không phụ thuộc chiều
+            // traversal). Với mọi segment: S(to) = S(from) + len — đúng định
+            // nghĩa tọa độ dọc chuỗi, bất kể generator lưu from/to chiều nào.
+            const walk = (nodeId, sNode) => {
+                for (let step = 0; step < MAX_CHAIN; step++) {
+                    const all = compatibleAt(nodeId, sig);
+                    if (all.length !== 2) break;           // giao lỡ/cụt: reset phase
+                    const next = all.find((e) => !chain.has(e.seg) && !visited.has(e.seg));
+                    if (!next) break;                      // vòng xuyến: dừng trước khi lặp
+                    const seg = graph.getSegment(next.seg);
+                    let atFrom, nextNode, nextS;
+                    if (seg.to === nodeId) {
+                        atFrom = sNode - next.len;         // node đang xét là `to`
+                        nextNode = seg.from; nextS = atFrom;
+                    } else {                               // node đang xét là `from`
+                        atFrom = sNode;
+                        nextNode = seg.to; nextS = atFrom + next.len;
+                    }
+                    put(seg, atFrom);
+                    chain.add(seg.id);
+                    nodeId = nextNode; sNode = nextS;
+                }
+            };
+            walk(start.from, 0);
+            walk(start.to, lenOf(start));
+        }
+    }
+
     // Đăng ký 1 đa giác (sàn giao lỡ / miếng vá góc cua) vào MỌI chunk mà
     // bounds của nó chạm — để `_addChunkRoads` vẽ đúng chunk.
     _registerJunctionChunk(nid, poly) {
@@ -2423,15 +2503,18 @@ export class MapLoader {
                                    seg.class === "INDUSTRIAL_ACCESS" || seg.class === "COMMERCIAL" ||
                                    seg.class === "INTER_VILLAGE";
             // PHÂN LOẠI VẠCH theo hình dạng mặt đường THẬT (không máy móc):
-            //  - NATIONAL (QL1 15m): 2 chiều + lề -> vạch LIỀN giữa duy nhất.
+            //  - NATIONAL (QL1 15m) / ARTERIAL (phố chính 14m): 1 mặt đường,
+            //    2 chiều, 2 làn mỗi chiều -> vạch LIỀN giữa + vạch ĐỨT tại ±w/4.
             //  - EXPRESSWAY (24m): mặt 1 đoạn có DẢI PHÂN CÁCH giữa (median 1.6m
             //    + lề khẩn 2.6m mỗi bên, được vẽ ở block median phía trên với
             //    CÙNG bộ hằng số) -> KHÔNG vẽ vạch giữa (median đã chiếm chỗ),
             //    chỉ vạch ĐỨT chia 2 làn CÙNG CHIỀU tại mỗi phía median.
-            //  - ARTERIAL (phố chính 14m): 2 chiều + 2 làn mỗi chiều -> vạch
-            //    liền giữa + vạch ĐỨT tại ±w/4.
             const dualCarriageway = seg.class === "EXPRESSWAY";
-            const cityFourLane = seg.class === "ARTERIAL" && w >= 11;
+            // QL1A (NATIONAL, 15m/4 làn) và phố chính (ARTERIAL, 14m/4 làn)
+            // đều là 1 mặt đường, 2 chiều: vạch LIỀN giữa + vạch ĐỨT chia
+            // 2 làn CÙNG CHIỀU. Trước đây chỉ ARTERIAL có vạch đứt nên QL1
+            // 4 làn trông như 2 làn rộng — sai spec xe khách Việt Nam.
+            const cityFourLane = (seg.class === "ARTERIAL" || seg.class === "NATIONAL") && w >= 11;
 
             function wlinePoly(offset, x0, x1) {
                 // dải vạch dọc đoạn từ mét x0..x1 (tính theo trục, x0 từ p1),
@@ -2472,10 +2555,15 @@ export class MapLoader {
                 // vạch đứt (dash 3.2 / gap 5.2) — hợp loai QCVN-ish, gọn draw
                 // call (toàn bộ dash gộp chung 1 acc "__LDASH__" = 1 mesh/mảnh
                 // chunk). Hai side lệch nhau nửa chu kỳ (đúng thói quen vạch VN).
+                // PHASE: `dd` giờ căn theo chiều dài TÍCH LŨY của chuỗi (_dashPhase)
+                // thay vì reset ở từng segment — hết đứt nhịp tại node bend.
+                // Fallback phase=0 trả đúng nhịp cũ (`dd = dzs0 + ...`).
                 const dash = 3.2, gap = 5.2, period = dash + gap;
+                const phaseFrom = this._dashPhase ? (this._dashPhase.get(seg.id) || 0) : 0;
                 let sideIdx = 0;
                 for (const off of laneDividerOffsets) {
-                    let dd = dzs0 + (sideIdx === 1 ? dash * 0.5 : 0);
+                    let dd = dzs0 + ((period - ((phaseFrom + dzs0) % period)) % period);
+                    if (sideIdx === 1) dd += dash * 0.5;
                     let k = 0;
                     while (dd < dzs1 - 1.5 && k < 600) {
                         const x0 = dd, x1 = Math.min(dd + dash, dzs1);
@@ -2866,11 +2954,12 @@ export class MapLoader {
         const cDirt = new THREE.Color(0x8a6b46);
         const tmp = new THREE.Color();
         // 1 vòng: height + màu (dùng chung kết quả quét corridor/bờ) — cắt lát
-        // theo deadline: mỗi 32 đỉnh mới kiểm 1 lần, quá hạn -> false, frame sau
-        // chạy tiếp đúng st.i (vòng chỉ têu ngân sách chung chứ không vượt).
+        // theo deadline: mỗi 8 đỉnh kiểm 1 lần (đo N5000: 32 đỉnh/lần để overshoot
+        // 20.9ms > ngân sách 8ms vì getElevationInfo có cú 8.7ms/đỉnh ở vùng núi),
+        // quá hạn -> false, frame sau chạy tiếp đúng st.i.
         for (; st.i < pos.count; st.i++) {
             const i = st.i;
-            if ((i & 31) === 0 && performance.now() >= deadline) return false;
+            if ((i & 7) === 0 && performance.now() >= deadline) return false;
             const wx = pos.getX(i) + originX;
             const wz = originZ - pos.getY(i);   // TRƯỚC rotateX(-PI/2): local Y -> -world Z
             const info = this.world.getElevationInfo(wx, wz);
@@ -5259,7 +5348,17 @@ export class MapLoader {
         const g = entry.group;
         if (!g.parent) this.chunkRoot.add(g);
         this.freezeStaticMeshes(g);
-        g.boundingBox = new THREE.Box3().setFromObject(g);
+        // Conservative bbox: tránh setFromObject() traverse toàn chunk (hitch spike).
+        // Frustum culling chỉ cần bbox bao đủ; dư chút không ảnh hưởng đúng/sai.
+        const minX = entry.cx * CHUNK_SIZE;
+        const maxX = minX + CHUNK_SIZE;
+        const minZ = entry.cz * CHUNK_SIZE;
+        const maxZ = minZ + CHUNK_SIZE;
+        const seaFloor = (this.world && Number.isFinite(this.world.seaFloor)) ? this.world.seaFloor : -11;
+        g.boundingBox = new THREE.Box3(
+            new THREE.Vector3(minX - 8, seaFloor - 8, minZ - 8),
+            new THREE.Vector3(maxX + 8, 420, maxZ + 8)
+        );
         entry.built = true;
         entry.building = false;
         entry.attached = true;
@@ -5330,6 +5429,9 @@ export class MapLoader {
                 task.roads = null;
                 task.stage = 2;
             } else if (task.stage === 2) {
+                // Stage nặng, không cắt lát nội bộ: chỉ chạy khi còn đủ dư địa.
+                // Tránh bắt đầu lúc sắp hết budget rồi phình frame.
+                if ((t0 + budgetMs) - performance.now() < 4) return;
                 if (e.data) {
                     // FAR-LOD giong _tryBuildChunk: >1100m bo cay/cot/ruong,
                     // >900m bo chi tiet nho cua nha
@@ -5337,10 +5439,13 @@ export class MapLoader {
                 }
                 task.stage = 3;
             } else if (task.stage === 3) {
+                if ((t0 + budgetMs) - performance.now() < 4) return;
                 if (e.data) this._addChunkObjects(e.data.objects, g, dist > 1100, e);
                 // Sinh đèn từ roadGraph sau khi đã có buildings/objects để chặn
                 // cột cắm vào nhà/cây/cột điện. Chạy trong budget có sẵn.
-                this._addRuntimeStreetLights(e.cx, e.cz, g, e, dist > 1100);
+                if ((t0 + budgetMs) - performance.now() >= 2) {
+                    this._addRuntimeStreetLights(e.cx, e.cz, g, e, dist > 1100);
+                }
                 task.stage = 4;
             } else {
                 // Giai doan cuoi: gan vao scene + bounding box cho frustum culling.

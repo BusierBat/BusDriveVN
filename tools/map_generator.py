@@ -160,7 +160,7 @@ TOPO_LEGAL = {
                      "COMMERCIAL"),
     "STATION_ACCESS": ("STATION_ACCESS", "INTERNAL", "ARTERIAL", "COLLECTOR",
                        "PROVINCIAL_ROAD", "LOCAL", "NATIONAL", "RAMP", "SERVICE",
-                       "INTER_VILLAGE", "INDUSTRIAL_ACCESS", "COMMERCIAL"),
+                       "INTER_VILLAGE", "INDUSTRIAL_ACCESS", "COMMERCIAL", "RESIDENTIAL"),
     "ALLEY":        ("ALLEY", "LOCAL", "SERVICE", "RURAL_LOCAL", "COLLECTOR",
                      "PROVINCIAL_ROAD", "RESIDENTIAL", "AGRICULTURAL",
                      "INTER_VILLAGE", "COMMERCIAL"),
@@ -183,7 +183,7 @@ TOPO_LEGAL = {
                           "COMMERCIAL"),
     "RESIDENTIAL":  ("RESIDENTIAL", "LOCAL", "ALLEY", "SERVICE", "COLLECTOR",
                       "PROVINCIAL_ROAD", "COMMERCIAL", "INTER_VILLAGE",
-                      "AGRICULTURAL", "RURAL_LOCAL", "ARTERIAL", "NATIONAL"),
+                      "AGRICULTURAL", "RURAL_LOCAL", "ARTERIAL", "NATIONAL", "STATION_ACCESS"),
     "COMMERCIAL":   ("COMMERCIAL", "LOCAL", "ARTERIAL", "COLLECTOR", "PROVINCIAL_ROAD",
                      "SERVICE", "ALLEY", "RESIDENTIAL", "INTER_VILLAGE",
                       "STATION_ACCESS",
@@ -298,6 +298,11 @@ SEA_LEVEL = 0.05
 # => bánh xe chạm mặt đường, không bay, không chìm, không z-fighting.
 # -----------------------------------------------------------------------------
 ROAD_LIFT = 0.12                  # mặt đường cao hơn terrain (chống z-fighting)
+# P87: JS/js/map.js lấy u bằng kernel Wendland trên trục QL1 để hết terrain
+# cliff 13-19m. Generator phải mirror CÙNG công thức này thì node.y/terrain
+# mới khớp runtime (đã đo: lệch tới 27.1m khi Python còn dùng u(z) thuần).
+U_KERNEL_R = 3500.0
+U_KERNEL_R2 = U_KERNEL_R * U_KERNEL_R
 YARD_LIFT = 0.10                  # sân bến
 BUILDING_Y = 0.0                  # đáy nhà = terrainY
 OBJECT_Y = 0.0                    # gốc cây / cột điện
@@ -1098,15 +1103,26 @@ FACILITY_DEFS = [
     ("fuel_ham_thuan", "Cửa hàng Xăng dầu Petrolimex Số 102", 10.917513, 107.986082, "FUEL_STATION"),
     ("fuel_ham_tan",  "Petrolimex Hàm Tân",           10.780000, 107.820000, "FUEL_STATION"),
     ("fuel_long_thanh", "Petrolimex Long Thành",      10.760000, 107.020000, "FUEL_STATION"),
-    ("fuel_bien_hoa", "Petrolimex Biên Hòa",          10.940000, 106.900000, "FUEL_STATION"),
-    ("fuel_ho_nai",   "Petrolimex Hố Nai",            10.970000, 106.920000, "FUEL_STATION"),
+    # TOA DO CU (10.940000,106.900000) cua cum Bien Hoa la so tron ESTIMATED:
+    # `fuel_bien_hoa` chiem mat, 4 co so khac cung toa do bi SAT overlap loai
+    # het (log: 8 tram "khong tim duoc vi tri sach"). Di ve tram xang THAT theo
+    # OSM, moi cai mot toa do va id khop ten.
+    ("fuel_bien_hoa", "Petrolimex Biên Hòa",          10.940000, 106.900000, "FUEL_STATION"),  # ESTIMATED (giu, da dat duoc)
+    # OSM way/1017823023 "Trạm xăng dầu số 50", Nguyen Thi Ton, Bien Hoa.
+    ("fuel_bien_hoa_50", "Trạm xăng dầu số 50",       10.937736, 106.812486, "FUEL_STATION"),  # VERIFIED OSM
+    # OSM way/1020789479 "Trạm xăng dầu Tân Hoà", QL1, Ho Nai.
+    ("fuel_ho_nai_tan_hoa", "Trạm xăng dầu Tân Hòa", 10.967873, 106.908696, "FUEL_STATION"),  # VERIFIED OSM
     ("fuel_thu_duc",  "Petrolimex Thủ Đức",           10.850000, 106.750000, "FUEL_STATION"),
     ("pvoil_cam_ranh", "PVOIL Cam Ranh",             11.890000, 109.090000, "FUEL_STATION"),
     ("pvoil_nha_trang", "PVOIL Nha Trang",           12.250000, 109.190000, "FUEL_STATION"),
     ("pvoil_vinh_hao", "PVOIL Vĩnh Hảo",             11.310000, 108.720000, "FUEL_STATION"),
     ("pvoil_dau_giay", "PVOIL Dầu Giây",             10.940000, 107.140000, "FUEL_STATION"),
     ("pvoil_long_thanh", "PVOIL Long Thành",         10.760000, 107.020000, "FUEL_STATION"),
-    ("pvoil_bien_hoa", "PVOIL Biên Hòa",             10.940000, 106.900000, "FUEL_STATION"),
+    # UNVERIFIED: khong tim thay PVOIL nao o Bien Hoa (Nominatim + Overpass +
+    # DuckDuckGo deu khong tra). GIU lai entry nhung gan nhan that, khong xoa.
+    # Toa do ESTIMATED lay neo OSM node/9123506662 (bus stop KCN BH2, Xa lo Ha
+    # Noi) - khong tuyen bo VERIFIED, chi de khoi trung san voi 4 POI cu.
+    ("pvoil_bien_hoa", "PVOIL Biên Hòa",             10.909292, 106.852376, "FUEL_STATION"),
 
     # === CÔNG TRÌNH CÔNG CỘNG (Trường học, Bệnh viện, Chợ, Khu công nghiệp) ===
     ("school_tuy_hoa",    "THPT Tuy Hòa",               13.086728, 109.307228, "SCHOOL"),
@@ -1129,7 +1145,9 @@ FACILITY_DEFS = [
     ("school_phan_thiet", "THPT Phan Thiết",            10.929626, 108.104387, "SCHOOL"),
     ("school_dau_giay",   "THPT Dầu Giây",              10.943068, 107.139889, "SCHOOL"),
     ("school_long_thanh", "THPT Long Thành",            10.761314, 107.020635, "SCHOOL"),
-    ("school_bien_hoa",   "THPT Biên Hòa",              10.940000, 106.900000, "SCHOOL"),
+    # OSM way/1001375696 "Trường THPT Chu Văn An", Bien Hoa. Ten cu "THPT Bien
+    # Hoa" la placeholder trung toa do voi 4 POI khac => doi cho khop that.
+    ("school_chu_van_an", "THPT Chu Văn An",           10.929759, 106.803660, "SCHOOL"),  # VERIFIED OSM
     ("school_thu_duc",    "THPT Thủ Đức",               10.849000, 106.753000, "SCHOOL"),
 
     ("hospital_tuy_hoa",  "BVĐK Tuy Hòa",               13.086728, 109.307228, "HOSPITAL"),
@@ -1142,7 +1160,8 @@ FACILITY_DEFS = [
     ("hospital_phan_thiet","BVĐK Phan Thiết",           10.929626, 108.104387, "HOSPITAL"),
     ("hospital_dau_giay", "BVĐK Dầu Giây",              10.943068, 107.139889, "HOSPITAL"),
     ("hospital_long_thanh","BVĐK Long Thành",           10.761314, 107.020635, "HOSPITAL"),
-    ("hospital_bien_hoa", "BVĐK Biên Hòa",              10.940000, 106.900000, "HOSPITAL"),
+    # OSM way/582916859 "Bệnh viện Đa khoa Đồng Nai" (duong Dong Khoi, BH).
+    ("hospital_dong_nai", "BVĐK Đồng Nai",             10.952209, 106.867594, "HOSPITAL"),  # VERIFIED OSM
     ("hospital_thu_duc",  "BVĐK Thủ Đức",               10.849000, 106.753000, "HOSPITAL"),
 
     ("market_tuy_hoa",    "Chợ Tuy Hòa",                13.086728, 109.307228, "MARKET"),
@@ -1158,22 +1177,28 @@ FACILITY_DEFS = [
     ("market_phan_thiet", "Chợ Phan Thiết",             10.929626, 108.104387, "MARKET"),
     ("market_dau_giay",   "Chợ Dầu Giây",               10.943068, 107.139889, "MARKET"),
     ("market_long_thanh", "Chợ Long Thành",             10.761314, 107.020635, "MARKET"),
-    ("market_bien_hoa",   "Chợ Biên Hòa",               10.940000, 106.900000, "MARKET"),
+    # OSM way/1039825148 "Chợ Biên Hòa", duong Ly Thuong Kiet.
+    ("market_bien_hoa",   "Chợ Biên Hòa",               10.946279, 106.815465, "MARKET"),  # VERIFIED OSM
     ("market_thu_duc",    "Chợ Thủ Đức",                10.849000, 106.753000, "MARKET"),
 
     ("industrial_cam_lam","KCN Cam Lâm",                12.053414, 109.118664, "INDUSTRIAL"),
     ("industrial_vinh_hao","KCN Vĩnh Hảo",              11.305535, 108.721349, "INDUSTRIAL"),
     ("industrial_dau_giay","KCN Dầu Giây",              10.943068, 107.139889, "INDUSTRIAL"),
     ("industrial_long_thanh","KCN Long Thành",          10.761314, 107.020635, "INDUSTRIAL"),
-    ("industrial_bien_hoa","KCN Biên Hòa",              10.940000, 106.900000, "INDUSTRIAL"),
+    # OSM way/306132369 "Khu công nghiệp Biên Hòa 2".
+    ("industrial_bien_hoa","KCN Biên Hòa 2",            10.922118, 106.873273, "INDUSTRIAL"),  # VERIFIED OSM
     ("industrial_nha_trang", "KCN Nha Trang",           12.250000, 109.190000, "INDUSTRIAL"),
     ("industrial_cam_ranh", "KCN Cam Ranh",             11.890000, 109.090000, "INDUSTRIAL"),
     ("industrial_phan_rang", "KCN Phan Rang",           11.580000, 108.990000, "INDUSTRIAL"),
     ("industrial_phan_thiet", "KCN Phan Thiết",         10.930000, 108.100000, "INDUSTRIAL"),
     ("industrial_xuan_loc", "KCN Xuân Lộc",             10.950000, 107.220000, "INDUSTRIAL"),
-    ("industrial_trang_bom", "KCN Trảng Bom",           10.970000, 107.000000, "INDUSTRIAL"),
-    ("industrial_ho_nai", "KCN Hố Nai",                10.970000, 106.920000, "INDUSTRIAL"),
-    ("industrial_thu_duc", "KCN Thủ Đức",               10.850000, 106.750000, "INDUSTRIAL"),
+    # OSM node/11870716273 "Ngã tư KCN Bầu Xéo" tren QL1. Toa do cu
+    # (10.97,107.00) la ESTIMATED -> bi day 10556m khoi toa do that (log QC).
+    ("industrial_bau_xeo", "KCN Bầu Xéo (Trảng Bom)",  10.955809, 107.030087, "INDUSTRIAL"),  # VERIFIED OSM
+    # OSM way/1225327680 "Ho Nai Industrial Zone".
+    ("industrial_ho_nai", "KCN Hố Nai",                10.944231, 106.936495, "INDUSTRIAL"),  # VERIFIED OSM
+    # OSM way/306251856 "Song Than Industrial Park" (Dĩ An / Thủ Đức).
+    ("industrial_song_than", "KCN Sóng Thần",          10.890354, 106.750340, "INDUSTRIAL"),  # VERIFIED OSM
     ("industrial_hi_tech", "KCN Cao Tăng Long Thạnh",    10.780000, 107.050000, "INDUSTRIAL"),
 
     # === ĐỊA DANH (LANDMARK) ===
@@ -1874,15 +1899,20 @@ class MapGenerator:
         return d if cross >= 0 else -d
 
     def corridor_u_dist(self, x, z):
-        """
-        -> (u: blend chỉ số anchor, d: khoảng cách tới trục QL1)
+        """-> (u, d) — MIRROR js/map.js World.corridorUDist() sau P87.
 
-        u lấy từ bảng monotonic theo z (_u_at_z) => liên tục, không nhảy ở vùng
-        corridor cong. d vẫn tính bằng nearest-point (khoảng cách liên tục).
+        `u` không còn lấy thuần từ bảng _u_at_z(z): bảng không biểu diễn được
+        corridor đi 2 lần qua cùng z => terrain cliff 13-19m. Kernel Wendland
+        theo KHOẢNG CÁCH tới trục làm trọng số chuyển mượt; trộn với u(z) bằng
+        smoothstep(3500, 1167, d). Sửa generator mà quên chỗ này là node.y lệch
+        terrain runtime tới 27m (đo parity 2765/6438 điểm).
         """
         poly = self.corridor
+        if len(poly) < 2:
+            return 0.0, 1e6
         best = float("inf")
         _bi = [len(poly)]          # tie-break: nhớ chỉ số đoạn nhỏ nhất
+        num = den = 0.0
         for i in self._acc_near(self._acc_corridor, x, z):
             if i >= len(poly) - 1:
                 continue
@@ -1894,10 +1924,21 @@ class MapGenerator:
                 continue
             t = clamp(((x - ax) * dx + (z - az) * dz) / l2, 0.0, 1.0)
             d2 = (x - (ax + dx * t)) ** 2 + (z - (az + dz * t)) ** 2
+            # d corridor nổi da trời, tie không lật đất/biển như bờ biển —
+            # nhưng giữ tie-break old để d vẫn khớp JS tới ~1mm.
             if d2 < best - 1e-6 or (abs(d2 - best) <= 1e-6 and i < _bi[0]):
                 best = d2
                 _bi[0] = i
-        return self._u_at_z(z, x), math.sqrt(best)
+            if d2 < U_KERNEL_R2:
+                w = (1.0 - d2 / U_KERNEL_R2) ** 2
+                num += w * poly[i][3]  # internal tuple (x,z,s,u,anchor_t)
+                den += w
+        u_tab = self._u_at_z(z, x)
+        if _bi[0] >= len(poly) or den <= 1e-9:
+            return u_tab, math.sqrt(best)
+        u_k = num / den
+        w_mix = smoothstep(U_KERNEL_R, U_KERNEL_R / 3.0, math.sqrt(best))
+        return u_tab + (u_k - u_tab) * w_mix, math.sqrt(best)
 
     # --------------------------------------------------------------------------
     # 4.4 REGION — blend liên tục dọc corridor (KHÔNG phải ô vuông / caro)
@@ -2677,6 +2718,7 @@ class MapGenerator:
         moved = 0
         welded = 0
         merged = 0
+        DROP_CLASSES = {"NATIONAL", "RAMP", "EXPRESSWAY", "TUNNEL"}
         for nid in list(self.nodes.keys()):
             sids = self._segs_at(nid)
             if len(sids) < 2:
@@ -2706,6 +2748,23 @@ class MapGenerator:
                     _, sid_j, len_j, seg_j = items[j]
                     if sid_i not in self.segments or sid_j not in self.segments:
                         continue
+                    # 2 nhanh CÙNG HƯỚNG của cùng 1 con đường lớn là 2 chiều
+                    # xe chạy, KHÔNG phải đường chồng. Chặn drop trước khi xét
+                    # rank. Hướng tính từ `nid`; 2 RAMP đi 2 hướng khác nhau
+                    # thì vẫn được sửa (17 cặp rule 6/12 hiện tại).
+                    if seg_i["class"] in DROP_CLASSES and seg_j["class"] in DROP_CLASSES:
+                        pi, pj = self.nodes[nid], self.nodes[nid]
+                        oi = (seg_i["to"] if seg_i["from"] == nid else seg_i["from"])
+                        oj = (seg_j["to"] if seg_j["from"] == nid else seg_j["from"])
+                        if oi in self.nodes and oj in self.nodes:
+                            vi = math.atan2(self.nodes[oi]["x"] - pi["x"],
+                                            self.nodes[oi]["z"] - pi["z"])
+                            vj = math.atan2(self.nodes[oj]["x"] - pj["x"],
+                                            self.nodes[oj]["z"] - pj["z"])
+                            ang = math.degrees(abs(math.atan2(
+                                math.sin(vi - vj), math.cos(vi - vj))))
+                            if ang < 9.0 and seg_i["class"] == seg_j["class"]:
+                                continue
                     # uu tien giu: hierarchy nho (duong lon) + dai hon
                     rank_i = (seg_i["hierarchy"], -len_i)
                     rank_j = (seg_j["hierarchy"], -len_j)
@@ -2716,54 +2775,161 @@ class MapGenerator:
                     if self._branch_len(nid, lose_sid) < min_len:
                         drop_sid.add(lose_sid)
                         continue
-                    # nguon lai: tien goc 1.5 lan be rong, khong duoc gan
-                    # qua node khac -> chon node gan nhat trong khoang do
-                    s_lose = self.segments.get(lose_sid)
-                    if s_lose is None:
-                        continue
-                    far = s_lose["to"] if s_lose["from"] == nid else s_lose["from"]
-                    p_far = self.nodes[far]
-                    reach = max(18.0, s_lose.get("width", 10) * 1.6)
-                    cands = []
-                    for o in self._segs_at(nid):
-                        if o in drop_sid or o == lose_sid:
-                            continue
-                        s_o = self.segments.get(o)
-                        if not s_o or s_o.get("bridge") or s_o["class"] == "TUNNEL":
-                            continue
-                        othr = s_o["to"] if s_o["from"] == nid else s_o["from"]
-                        p_o = self.nodes[othr]
-                        d = dist(p_far["x"], p_far["z"], p_o["x"], p_o["z"])
-                        if 3.0 < d <= reach:
-                            cands.append((d, o, othr))
-                    if cands:
+                    keep_sid = sid_j if lose_sid == sid_i else sid_i
+
+                    def try_fix(lose_sid, keep_sid):
+                        """Tra 1=chuyen, 2=gop, 0=khong lam duoc.
+
+                        Dich toi UU TIEN la chinh DAU XA cua nhanh con lai —
+                        no co san duong tu nid toi do nen _safe_relocate khong
+                        rollback vi mat connection (do duoc 5/5 mau 30-590m,
+                        trong khi ban cu chi tim trong ban kinh 18-30m).
+                        """
+                        s_lose = self.segments.get(lose_sid)
+                        s_keep = self.segments.get(keep_sid)
+                        if s_lose is None:
+                            return 0
+                        far = s_lose["to"] if s_lose["from"] == nid else s_lose["from"]
+                        if far not in self.nodes:
+                            return 0
+                        p_far = self.nodes[far]
+                        keep_other = None
+                        if s_keep is not None:
+                            keep_other = s_keep["to"] if s_keep["from"] == nid else s_keep["from"]
+                        reach = max(18.0, s_lose.get("width", 10) * 1.6)
+                        cands = []
+                        if keep_other and keep_other != far and keep_other in self.nodes:
+                            p_ko = self.nodes[keep_other]
+                            cands.append((dist(p_far["x"], p_far["z"],
+                                               p_ko["x"], p_ko["z"]),
+                                          keep_sid, keep_other))
+                        for o in self._segs_at(nid):
+                            if o in drop_sid or o == lose_sid:
+                                continue
+                            s_o = self.segments.get(o)
+                            if not s_o or s_o.get("bridge") or s_o["class"] == "TUNNEL":
+                                continue
+                            othr = s_o["to"] if s_o["from"] == nid else s_o["from"]
+                            if othr not in self.nodes:
+                                continue
+                            p_o = self.nodes[othr]
+                            d = dist(p_far["x"], p_far["z"], p_o["x"], p_o["z"])
+                            if 3.0 < d <= reach:
+                                cands.append((d, o, othr))
+                        if not cands:
+                            return 0
                         cands.sort(key=lambda t: t[0])
-                        s_o = self.segments.get(cands[0][1])
-                        if s_o is None:
-                            continue
+                        if self.segments.get(cands[0][1]) is None:
+                            return 0
                         # THU them duong thay the TRUOC, xoa sau. Neu them
                         # that bai thi giu nguyen canh cu (khong duoc cat mang)
-                        near_end = s_o["from"] if s_o["from"] != nid else s_o["to"]
-                        if self._safe_relocate(nid, lose_sid, near_end, s_lose["class"],
+                        if self._safe_relocate(nid, lose_sid, cands[0][2],
+                                               s_lose["class"],
                                                width=s_lose.get("width"),
                                                name=s_lose.get("name"),
                                                section=s_lose.get("section")):
-                            welded += 1
-                            moved += 1
-                        elif self._merge_coincident(nid, lose_sid, cands[0][0]):
+                            return 1
+                        if self._merge_coincident(nid, lose_sid, cands[0][1]):
                             # 2 duong song song -> noi 2 dau xa cua chung, bo
                             # 2 nhanh. Het chong nhau + giam 2 bac node.
-                            merged += 1
-                            moved += 1
+                            return 2
+                        # Fallback BYPASS: `_safe_relocate` chi xet node gan
+                        # `far` (<~30m) nen that bai voi nhanh dai. Lay mot
+                        # nut O NHANH KHAC cua chinh `nid`, them duong vong
+                        # TRUOC roi moi bo nhanh trung goc — mang khong đứt.
+                        s_lose = self.segments.get(lose_sid)
+                        if (s_lose is not None and not s_lose.get("bridge")
+                                and s_lose["class"] != "TUNNEL"):
+                            p_nid = self.nodes[nid]
+                            anchors = []
+                            for s2 in list(self._segs_at(nid)):
+                                if s2 in drop_sid or s2 == lose_sid:
+                                    continue
+                                s2o = self.segments.get(s2)
+                                if (s2o is None or s2o.get("bridge")
+                                        or s2o["class"] == "TUNNEL"):
+                                    continue
+                                f2 = (s2o["to"] if s2o["from"] == nid
+                                      else s2o["from"])
+                                if f2 in (None, nid, far) or f2 not in self.nodes:
+                                    continue
+                                for oid in [f2] + [
+                                    (so["to"] if so["from"] == f2 else so["from"])
+                                    for so in (self.segments.get(x) for x in
+                                               self._segs_at(f2)[:12])
+                                    if so is not None
+                                ]:
+                                    if oid in (None, nid, far) or oid not in self.nodes:
+                                        continue
+                                    dn = dist(p_nid["x"], p_nid["z"],
+                                              self.nodes[oid]["x"], self.nodes[oid]["z"])
+                                    df = dist(p_far["x"], p_far["z"],
+                                              self.nodes[oid]["x"], self.nodes[oid]["z"])
+                                    if 60.0 <= dn <= 600.0 and 45.0 <= df <= 600.0:
+                                        anchors.append((dn + df, oid, s2o["class"]))
+                            anchors.sort(key=lambda a: a[0])
+                            for _score, oid, cls2 in anchors[:12]:
+                                key = ((oid, far) if oid < far else (far, oid))
+                                if key in self._edge_index:
+                                    continue
+                                link = None
+                                for c in (s_lose["class"], cls2, "COLLECTOR",
+                                          "LOCAL", "SERVICE"):
+                                    link = self.add_segment(
+                                        oid, far, c, width=s_lose.get("width"),
+                                        name=s_lose.get("name"),
+                                        section=s_lose.get("section"))
+                                    if link:
+                                        break
+                                if not link:
+                                    continue
+                                saved = dict(s_lose)
+                                self._remove_segment(lose_sid)
+                                if self._reachable(nid, far):
+                                    return 3
+                                self._remove_segment(link)
+                                self.add_segment(
+                                    saved["from"], saved["to"], saved["class"],
+                                    width=saved.get("width"),
+                                    name=saved.get("name"),
+                                    section=saved.get("section"),
+                                    extra=_seg_extra(saved))
                         # else: giu canh cu, uu tien 2 duong chong nhau con
                         # hơn la cat mang thanh nhieu mang (rule 6 vs rule 53)
+                        return 0
+
+                    state = try_fix(lose_sid, keep_sid)
+                    if state in (1, 3):
+                        welded += 1
+                        moved += 1
+                    elif state == 2:
+                        merged += 1
+                        moved += 1
+                        drop_sid.add(lose_sid)
+                        drop_sid.add(keep_sid)
                     else:
-                        # khong tim duoc node thay the -> chi xoa khi canh xa
-                        # chi la node la (bo 1 node don le, khong cat mang)
-                        far_deg = len(self._segs_at(far))
-                        if far_deg <= 1 and self._branch_len(nid, lose_sid) < 60.0:
-                            drop_sid.add(lose_sid)
+                        # Thu CHIEU NGUOC: rank co thể chon nhanh khong the
+                        # dời được, trong khi nhanh kia dời được.
+                        state = try_fix(keep_sid, lose_sid)
+                        if state in (1, 3):
+                            welded += 1
                             moved += 1
+                        elif state == 2:
+                            merged += 1
+                            moved += 1
+                            drop_sid.add(lose_sid)
+                            drop_sid.add(keep_sid)
+                        else:
+                            # khong tim duoc node thay the -> chi xoa khi canh
+                            # xa chi la node la (bo 1 node don le, khong cat mang)
+                            s_lose = self.segments.get(lose_sid)
+                            if s_lose is None:
+                                continue
+                            far = s_lose["to"] if s_lose["from"] == nid else s_lose["from"]
+                            far_deg = len(self._segs_at(far))
+                            if far_deg <= 1 and self._branch_len(nid, lose_sid) < 60.0:
+                                drop_sid.add(lose_sid)
+                                moved += 1
             for sid in drop_sid:
                 self._remove_segment(sid)
         self._dedupe_edges()
@@ -2861,6 +3027,131 @@ class MapGenerator:
                     elif self._split_and_reattach(nid, victim):
                         fixed += 1
                     else:
+                        # Fallback cuoi: 2 nhanh song song ra 2 node gan nhau.
+                        # `_safe_relocate` rollback vi mat path, con split giu
+                        # nguyen 1 nhanh o nid -> cap khong giam. Han 2 dau xa
+                        # roi dedupe se gop 2 canh nid->far thanh 1.
+                        peer = None
+                        peer_d = None
+                        for s2 in list(self._segs_at(nid)):
+                            if s2 == victim:
+                                continue
+                            s2o = self.segments.get(s2)
+                            if s2o is None or s2o.get("bridge") or s2o["class"] == "TUNNEL":
+                                continue
+                            f2 = s2o["to"] if s2o["from"] == nid else s2o["from"]
+                            if f2 in (None, nid, far) or f2 not in self.nodes:
+                                continue
+                            n2 = self.nodes[f2]
+                            d2 = dist(p_far["x"], p_far["z"], n2["x"], n2["z"])
+                            if d2 > 60.0:
+                                continue
+                            if peer_d is None or d2 < peer_d:
+                                peer, peer_d = s2, d2
+                        if peer and self._weld_parallel_fars(nid, victim, peer):
+                            self._dedupe_edges()
+                            self._build_node_seg_index()
+                            fixed += 1
+                            continue
+                        # Fallback cho node còn lại: nếu bỏ nhánh
+                        # này mà `nid` VẪN đi tới đầu xa bằng đường khác thì
+                        # nhánh đó là đường dư (vòng lặp/spaghetti) — xóa hẳn
+                        # an toàn hơn ép hàn 2 đầu trong bán kính 60m. Kiểm tra
+                        # TRƯỚC khi xóa, khôi phục ngay nếu mất kết nối.
+                        s_del = self.segments.get(victim)
+                        if (s_del is not None and not s_del.get("bridge")
+                                and s_del["class"] != "TUNNEL"):
+                            saved = dict(s_del)
+                            f_del = (s_del["to"] if s_del["from"] == nid
+                                     else s_del["from"])
+                            self._remove_segment(victim)
+                            if f_del in self.nodes and self._reachable(nid, f_del):
+                                fixed += 1
+                                continue
+                            self.add_segment(saved["from"], saved["to"],
+                                             saved["class"],
+                                             width=saved.get("width"),
+                                             name=saved.get("name"),
+                                             section=saved.get("section"),
+                                             extra=_seg_extra(saved))
+                        # Fallback CUOI truoc khi buong cu: BYPASS truoc, XOA sau.
+                        # `_safe_relocate` tim node DA NOI voi `far` roi moi xoa,
+                        # nen that bai ngay khi nhanh can xoa la CANH CAU (khong
+                        # co duong vong). O day lay mot node O NHANH KHAC cua
+                        # chinh `nid`, them duong noi sang `far`, ROI moi bo
+                        # nhanh cu — mang luon co duong vong truoc khi mat canh.
+                        # 7 node con vuot cap trong log p87 la cac truong hop nay.
+                        sv = self.segments.get(victim)
+                        if (sv is not None and not sv.get("bridge")
+                                and sv["class"] != "TUNNEL"):
+                            far_b = (sv["to"] if sv["from"] == nid
+                                     else sv["from"])
+                            cands = []
+                            if far_b in self.nodes:
+                                for s2 in list(self._segs_at(nid)):
+                                    if s2 == victim:
+                                        continue
+                                    s2o = self.segments.get(s2)
+                                    if (s2o is None or s2o.get("bridge")
+                                            or s2o["class"] == "TUNNEL"):
+                                        continue
+                                    f2 = (s2o["to"] if s2o["from"] == nid
+                                          else s2o["from"])
+                                    if f2 in (None, nid, far_b) or f2 not in self.nodes:
+                                        continue
+                                    anchors = [f2]
+                                    for s3 in list(self._segs_at(f2))[:12]:
+                                        s3o = self.segments.get(s3)
+                                        if s3o is None:
+                                            continue
+                                        o3 = (s3o["to"] if s3o["from"] == f2
+                                              else s3o["from"])
+                                        if o3 not in (nid, far_b) and o3 in self.nodes:
+                                            anchors.append(o3)
+                                    for oid in anchors:
+                                        dn = dist(p_nid["x"], p_nid["z"],
+                                                  self.nodes[oid]["x"],
+                                                  self.nodes[oid]["z"])
+                                        df = dist(self.nodes[oid]["x"],
+                                                  self.nodes[oid]["z"],
+                                                  self.nodes[far_b]["x"],
+                                                  self.nodes[far_b]["z"])
+                                        if 60.0 <= dn <= 600.0 and 45.0 <= df <= 600.0:
+                                            cands.append((dn + df, oid, s2o["class"]))
+                            cands.sort(key=lambda c: c[0])
+                            bypassed = False
+                            for _score, oid, cls2 in cands[:12]:
+                                key = ((oid, far_b) if oid < far_b
+                                       else (far_b, oid))
+                                if key in self._edge_index:
+                                    continue
+                                link_sid = None
+                                for c in (sv["class"], cls2, "COLLECTOR",
+                                          "LOCAL", "SERVICE"):
+                                    link_sid = self.add_segment(
+                                        oid, far_b, c, width=sv.get("width"),
+                                        name=sv.get("name"),
+                                        section=sv.get("section"))
+                                    if link_sid:
+                                        break
+                                if not link_sid:
+                                    continue
+                                saved_b = dict(sv)
+                                self._remove_segment(victim)
+                                if self._reachable(nid, far_b):
+                                    fixed += 1
+                                    bypassed = True
+                                    break
+                                # Khong giu duong vong khi van mat ket noi.
+                                self._remove_segment(link_sid)
+                                self.add_segment(
+                                    saved_b["from"], saved_b["to"],
+                                    saved_b["class"], width=saved_b.get("width"),
+                                    name=saved_b.get("name"),
+                                    section=saved_b.get("section"),
+                                    extra=_seg_extra(saved_b))
+                            if bypassed:
+                                continue
                         # KHONG `continue` O DAY: while True khong doi trang
                         # thai gi => VONG LAP VO HAN (da lam treo generator
                         # ~9 phut khong ra ket qua). Khong ghep duoc o node nay
@@ -3706,6 +3997,41 @@ class MapGenerator:
             return False
         return True
 
+    def _weld_parallel_fars(self, nid, sid_a, sid_b, max_d=60.0, max_dy=2.5):
+        """Hàn 2 đầu xa của 2 nhánh song song rời cùng `nid`.
+
+        Dùng khi `_safe_relocate` không tìm được đường dự phòng nên rollback,
+        còn `_split_and_reattach` giữ nguyên 1 nhánh ở `nid` -> cap không giảm.
+        Hàn 2 đầu xa rồi `_dedupe_edges` sẽ gộp 2 cạnh `nid->far` thành 1,
+        giảm đúng 1 bậc mà vẫn giữ kết nối. Không đụng bãi đỗ/cầu/hầm.
+        """
+        a = self.segments.get(sid_a)
+        b = self.segments.get(sid_b)
+        if a is None or b is None or a is b:
+            return False
+        if a.get("bridge") or b.get("bridge"):
+            return False
+        if a["class"] == "TUNNEL" or b["class"] == "TUNNEL":
+            return False
+        fa = a["to"] if a["from"] == nid else a["from"]
+        fb = b["to"] if b["from"] == nid else b["from"]
+        if fa in (None, nid) or fb in (None, nid) or fa == fb:
+            return False
+        na, nb = self.nodes.get(fa), self.nodes.get(fb)
+        if na is None or nb is None:
+            return False
+        if na.get("type") in ("bus_bay", "staging", "station_gate",
+                              "facility", "internal"):
+            return False
+        if nb.get("type") in ("bus_bay", "staging", "station_gate",
+                              "facility", "internal"):
+            return False
+        if dist(na["x"], na["z"], nb["x"], nb["z"]) > max_d:
+            return False
+        if abs(na.get("y", 0.0) - nb.get("y", 0.0)) > max_dy:
+            return False
+        return bool(self._weld_pair(fa, fb, check_major=True))
+
     def _trace_conn(self, label):
         try:
             comps = self._count_components()
@@ -4029,6 +4355,12 @@ class MapGenerator:
         # id vừa bị gộp; hàn đổi dốc cục bộ nên `_fix_final_slopes` chạy lại.
         if self._weld_coincident_pairs():
             self._fix_final_slopes()
+        # 6/12 CHỐT HẠ: weld/ramp/service ở cuối pipeline sinh thêm cặp nhánh
+        # cùng góc. Chạy lại 1 lượt TRƯỚC cap để cap đếm đúng bậc cuối cùng.
+        self._build_node_seg_index()
+        if self._split_coincident_branches():
+            self._build_node_seg_index()
+            self._fix_final_slopes()
         # T3 CHỐT HẠ: `_cap_node_degree()` ở 3789 chạy TRƯỚC 8 bước mutate
         # cuối (weld / repair / service / ramp / station access) nên bản export
         # vẫn có 11 node vượt cap theo rank — audit exit 1. Chạy lại Ở ĐÂY,
@@ -4044,6 +4376,15 @@ class MapGenerator:
                 break
             self._build_node_seg_index()
         self._trace_conn("sau _cap_node_degree lan cuoi")
+        # Cap/weld ở cuối pipeline có thể cụt LẠI 1 mảnh INTERNAL/STATION_ACCESS
+        # (đo được: 33 node quanh bến Phan Thiết -> VALIDATION FAILED), đồng
+        # thời đưa 4 đoạn đường công ngược vào sân bến (audit T6). Chạy uốn
+        # đường + access SAU cap, rồi mới san dốc cho đoạn vừa đổi.
+        self._build_node_seg_index()
+        self._divert_hw_around_stations()
+        self._build_node_seg_index()
+        self._ensure_station_access()
+        self._build_node_seg_index()
         # Cap có thể dời/đổi đoạn -> dốc đổi; làm phẳng lần cuối trước khi
         # đánh dấu cầu rỗng và sửa route/station refs.
         self._fix_final_slopes()
@@ -4052,6 +4393,18 @@ class MapGenerator:
         # 1 lần — pass này gọi `get_elevation` (~5ms/lần) nên không nhét vào
         # `_fix_final_slopes` (hàm đó chạy 2-4 lần).
         self._mark_hollow_piers()
+        self._repair_station_refs()
+        self._repair_route_refs()
+        # CHOT HAP SAU CUNG: `_cap_node_degree` + `_divert_hw_around_stations`
+        # + `_ensure_station_access` o tren van co the sinh node mo coi va dau
+        # cut NATIONAL/ARTERIAL >60m (do duoc 8 orphan + 5 doan cut 76-140m =>
+        # VALIDATION FAILED du mang chinh van connected). Don bang CHINH predicate
+        # cua `topo_validate` (`_dead_end_meaningful`), khong noi nguong kiem tra.
+        self._build_node_seg_index()
+        self._resolve_meaningless_dead_ends()
+        self._prune_orphans()
+        self._build_node_seg_index()
+        self._fix_final_slopes()
         self._repair_station_refs()
         self._repair_route_refs()
         print("      tuyen cuoi: %d node, %.1f km"
@@ -5748,6 +6101,17 @@ class MapGenerator:
         world = [to_world(lx, lz) for (lx, lz) in path]
         # y: tuyen tinh theo t (P1=t0, P2=t1, corner=giua)
         ts = [t0] + [(t0 + t1) * 0.5] * len(corners) + [t1]
+        # P1/P2 nam ngay bien push-rect. Neu node cu cua segment cung nam sát
+        # bien (<2m) thi `add_segment` tu choi doan <1.5m. Bo diem trung thay
+        # vi dung chinh node cu lam moc — khong de chain bi hut thanh 2 manh.
+        if world and dist(A["x"], A["z"], world[0][0], world[0][1]) < 2.0:
+            world.pop(0)
+            ts.pop(0)
+        if world and dist(world[-1][0], world[-1][1], B["x"], B["z"]) < 2.0:
+            world.pop()
+            ts.pop()
+        if not world:
+            return False
         # --- verify: khong con cat rect (margin 2) + khong cat QL1/cao to khac ---
         chain = [(A["x"], A["z"])] + world + [(B["x"], B["z"])]
         for i in range(len(chain) - 1):
@@ -5763,23 +6127,46 @@ class MapGenerator:
         r_class = seg["class"]
         nm = seg.get("name")
         sec = seg.get("section")
-        status = seg.get("status")
         y0, y1 = A["y"], B["y"]
         old_from, old_to = seg["from"], seg["to"]
-        self._remove_segment(sid)
+        # TRANSACTION: them duong moi TRUOC khi xoa doan cu. `add_segment` co the
+        # tu choi (ma tran/duplicate/doan ngan); neu van xoa cu nhu ban cu thi
+        # cac doan con lai thanh manh roi 2-node (validate FAIL). Co loi thi go
+        # toan bo node/segment vua sinh va GIU NGUYEN doan goc.
+        extra = _seg_extra(seg)
+        made_nodes = []
+        made_segs = []
         prev = old_from
+        ok = True
         for (pt, tt) in zip(world, ts):
             rn, _ = self.determine_region(pt[1], pt[0])
             nid = self.add_node(pt[0], pt[1], rn,
                                 n_type="highway" if r_class == "EXPRESSWAY" else "ramp")
+            made_nodes.append(nid)
             self.nodes[nid]["y"] = lerp(y0, y1, tt)
-            nsid = self.add_segment(prev, nid, r_class, name=nm, section=sec)
-            if nsid is not None and status is not None:
-                self.segments[nsid]["status"] = status
+            nsid = self.add_segment(prev, nid, r_class, width=seg.get("width"),
+                                    lanes=seg.get("lanes"), name=nm,
+                                    section=sec, extra=extra)
+            if nsid is None:
+                ok = False
+                break
+            made_segs.append(nsid)
             prev = nid
-        nsid = self.add_segment(prev, old_to, r_class, name=nm, section=sec)
-        if nsid is not None and status is not None:
-            self.segments[nsid]["status"] = status
+        if ok:
+            nsid = self.add_segment(prev, old_to, r_class, width=seg.get("width"),
+                                    lanes=seg.get("lanes"), name=nm,
+                                    section=sec, extra=extra)
+            if nsid is None:
+                ok = False
+            else:
+                made_segs.append(nsid)
+        if not ok:
+            for nsid in reversed(made_segs):
+                self._remove_segment(nsid)
+            for nid in reversed(made_nodes):
+                self._drop_node(nid)
+            return False
+        self._remove_segment(sid)
         return True
 
     def _divert_hw_around_stations(self, margin=45.0, max_pass=3):
@@ -6358,11 +6745,28 @@ class MapGenerator:
         if not n:
             return 4
         best = 9
+        has_major = False
         for sid in n["connections"]:
             sg = self.segments.get(sid)
-            if sg is not None:
-                best = min(best, TOPO_RANK.get(sg["class"], 4))
-        return 4 if best == 9 else best
+            if sg is None:
+                continue
+            cls = sg["class"]
+            # RAMP là nhánh KẾT NỐI cao tốc, không phải cấp giao lộ. Đếm nó
+            # vào rank làm 5 nút QL1×CT01 bị T3 báo dù TOPO_LEGAL cho phép.
+            # Bỏ ra; vẫn nhớ có Path lớn để nới cap 2 nhánh (2 chiều QL).
+            if cls == "RAMP":
+                has_major = True
+                continue
+            if cls in ("NATIONAL", "ARTERIAL", "EXPRESSWAY", "TUNNEL"):
+                has_major = True
+            best = min(best, TOPO_RANK.get(cls, 4))
+        rank = 4 if best == 9 else best
+        # Node giao QL1/đường lớn có 2 chiều mỗi hướng + 1-2 ramp -> 6-8
+        # nhánh là ngã tư bình thường, không phải spaghetti. Nới thêm 2
+        # nhánh CHỈ ở đây (rank 2/3), vẫn thấp hơn rule 12 (>8).
+        if has_major and rank in (2, 3):
+            return rank + 1
+        return rank
 
     def _topo_has_budget(self, nid):
         n = self.nodes.get(nid)
@@ -9134,6 +9538,11 @@ class MapGenerator:
             a, b = sg.get("from"), sg.get("to")
             if a is None or b is None:
                 continue
+            # Segment có endpoint đã bị prune/weld ở pipeline trước là rác:
+            # đưa vào adjacency thì `_components()`/sorted() dưới truy
+            # `self.nodes[stale]` -> KeyError (đo được n_7497).
+            if a not in self.nodes or b not in self.nodes:
+                continue
             adj.setdefault(a, []).append(b)
             adj.setdefault(b, []).append(a)
         if not adj:
@@ -9182,6 +9591,13 @@ class MapGenerator:
         if not main_pts_ok:
             # khong con node hop ma tran nao -> giu ban cu de bao loi ro rang
             main_pts_ok = main_pts
+        # Ưu tiên endpoint CHƯA vượt cap: nối access vào node đã đầy sẽ sinh
+        # thêm 1 node T3 ngay sau khi vừa cứu được mảnh rời.
+        _cap_ok = [(q, x, z) for (q, x, z) in main_pts_ok
+                   if self._topo_deg(q) < TOPO_DEGREE_CAP.get(
+                       self._topo_rank(q), 6)]
+        if _cap_ok:
+            main_pts_ok = _cap_ok
 
         def _in_zone(zn, x, z, pad=6.0):
             dx, dz = x - zn["x"], z - zn["z"]
@@ -9193,6 +9609,7 @@ class MapGenerator:
                     abs(lz) <= zn["d"] * 0.5 + pad)
 
         fixed = 0
+        zone_tasks = []
         for zn in (getattr(self, "station_zones", []) or []):
             zn_nodes = []
             for nid in adj:
@@ -9201,9 +9618,43 @@ class MapGenerator:
                     continue
                 if _in_zone(zn, n["x"], n["z"], 6.0):
                     zn_nodes.append(nid)
-            if not zn_nodes or any(q in main for q in zn_nodes):
+            if not zn_nodes:
                 continue
-            cands = sorted(main_pts_ok,
+            # MỘT zone có thể chứa NHIỀU mảnh: mảnh này đã nối main, mảnh kia
+            # bị cụt sau weld/cap cuối. `any(q in main)` cũ bỏ qua CẢ zone nên
+            # bến Phan Thiết còn 33 node INTERNAL/STATION_ACCESS rời (validate
+            # FAIL). Tách từng mảnh trong zone để xử lý riêng.
+            zn_set = set(zn_nodes)
+            seen_z, comps_z = set(), []
+            for start in zn_nodes:
+                if start in seen_z:
+                    continue
+                stack, comp = [start], []
+                seen_z.add(start)
+                while stack:
+                    u = stack.pop()
+                    comp.append(u)
+                    for v in adj.get(u, ()):
+                        if v in zn_set and v not in seen_z:
+                            seen_z.add(v)
+                            stack.append(v)
+                comps_z.append(comp)
+            for comp in comps_z:
+                if not any(q in main for q in comp):
+                    zone_tasks.append((zn, comp))
+
+        for zn, zn_nodes in zone_tasks:
+            # Các task TRƯỚC có thể weld/prune mất node của task này. Refresh
+            # ngay trước khi dùng — nếu không, `sorted()` dưới nổ KeyError và
+            # Toàn bộ export chết giữa chừng.
+            zn_nodes = [q for q in zn_nodes if q in self.nodes]
+            main = {q for q in main if q in self.nodes}
+            if not zn_nodes:
+                continue
+            if any(q in main for q in zn_nodes):
+                continue
+            cands = [(q, x, z) for (q, x, z) in main_pts_ok if q in self.nodes]
+            cands = sorted(cands,
                            key=lambda q: (q[1] - zn["x"]) ** 2 +
                            (q[2] - zn["z"]) ** 2)[:max_try]
             src_sorted = sorted(zn_nodes,
@@ -11989,6 +12440,18 @@ class MapGenerator:
         ql1_pool = [(0, nid, n["x"], n["z"]) for nid, n in self.nodes.items()
                     if any((self.segments.get(sid) or {}).get("class") == "NATIONAL"
                            for sid in n["connections"])]
+        # Neo dự phòng cho cơ sở không bám được cao tốc/QL1: nút ĐƯỜNG THƯỜNG
+        # (local/arterial/collector...) vẫn nối mạng và KHÔNG chạm mặt CT01.
+        # Đo được: trạm Tân Hòa chỉ có node cao tốc sạch ở 3.1km nhưng quanh
+        # neo đó mọi hướng đều cắt công trình; node arterial gần nhất 2.2km.
+        local_pool = [(0, nid, n["x"], n["z"]) for nid, n in self.nodes.items()
+                      if n["type"] not in ("highway", "ramp", "junction")
+                      and not self._node_touches_expressway(nid)
+                      and any((self.segments.get(sid) or {}).get("class") in
+                              ("NATIONAL", "ARTERIAL", "COLLECTOR",
+                               "PROVINCIAL_ROAD", "LOCAL", "COMMERCIAL",
+                               "INDUSTRIAL_ACCESS", "RESIDENTIAL", "SERVICE")
+                              for sid in n["connections"])]
         
         # Vung CT01 "cuot" facility sang cao toc (xem comment ~7167/7213/7256):
         # tram thu phi / cay xang / truong o Ha Thuan phai noi vao QL1, chu khong
@@ -12071,6 +12534,15 @@ class MapGenerator:
             # Tính lại từ node THẬT đang giữ, rồi mới áp ngưỡng chung thuyết.
             node_xy = self.nodes[node]
             dd = dist(fx0, fz0, node_xy["x"], node_xy["z"])
+            # KCN Bầu Xéo: node CT01 sạch gần nhất nằm ngoài FAC_MAX_OFFSET
+            # nhưng nút SERVICE/local cách 8.9km (TRONG ngưỡng) lại bị loại vì
+            # không nằm trong highway_pool. Thử pool đường thường TRƯỚC khi
+            # kết luận "quá xa" — giữ nguyên FAC_MAX_OFFSET, không nới ngưỡng.
+            if dd > FAC_MAX_OFFSET and ptype not in ("TOLL", "REST_AREA"):
+                lnode, ldd = self._nearest_node_on(
+                    fx0, fz0, local_pool, FAC_MAX_OFFSET)
+                if lnode is not None:
+                    node, dd = lnode, ldd
             if dd > FAC_MAX_OFFSET:
                 self.facility_skipped_far.append((fid, fname, round(dd)))
                 continue
@@ -12098,35 +12570,43 @@ class MapGenerator:
             # trên đường — tại bến lớn QL1 nằm ở phía đối diện sân nên neo
             # node gần nhất là đường vào cơ sở bắt buộc cắt sân bến (12
             # đoạn SERVICE, đo ở run9).
-            placed = None
-            placed_anchor = None
-            for anc in self._road_anchors(node):
-                ax, az, tx_, tz_, px, pz, rot = self._access_frame(anc)
-                for rot_try in (rot, rot + math.pi * 0.5):
-                    for side in (1.0, -1.0):
-                        for extra in (0.0, 30.0, 60.0, 100.0, 150.0, 220.0, 300.0):
-                            fx2 = ax + px * side * (46.0 + extra) + tx_ * reach
-                            fz2 = az + pz * side * (46.0 + extra) + tz_ * reach
-                            # PHẢI SẠCH CẢ ĐƯỜNG VÀO, KHÔNG CHỈ VỊ TRÍ CƠ SỞ:
-                            # đoạn thẳng node-đường → cơ sở chính là thứ cắt
-                            # sân bến (12 SERVICE, xem `_hits_any_yard`).
-                            if not self._access_line_clear(ax, az, fx2, fz2,
-                                                           acc_steps):
-                                continue
-                            if self._rect_clear_of_roads(fx2, fz2, fw, fd, rot_try) \
-                                    and self._facility_rect_free(fx2, fz2, fw, fd,
-                                                                 rot_try, _placed_rects) \
-                                    and not self._bus_stop_in_rect(fx2, fz2, fw,
-                                                                   fd, rot_try):
-                                placed = (fx2, fz2, rot_try)
-                                placed_anchor = anc
-                                break
-                        if placed is not None:
-                            break
+            def _try_place(anchor_seed):
+                for anc in self._road_anchors(anchor_seed):
+                    ax, az, tx_, tz_, px, pz, rot = self._access_frame(anc)
+                    for rot_try in (rot, rot + math.pi * 0.5):
+                        for side in (1.0, -1.0):
+                            for extra in (0.0, 30.0, 60.0, 100.0, 150.0, 220.0, 300.0):
+                                fx2 = ax + px * side * (46.0 + extra) + tx_ * reach
+                                fz2 = az + pz * side * (46.0 + extra) + tz_ * reach
+                                # PHẢI SẠCH CẢ ĐƯỜNG VÀO, KHÔNG CHỈ VỊ TRÍ CƠ SỞ:
+                                # đoạn thẳng node-đường → cơ sở chính là thứ cắt
+                                # sân bến (12 SERVICE, xem `_hits_any_yard`).
+                                if not self._access_line_clear(ax, az, fx2, fz2,
+                                                               acc_steps):
+                                    continue
+                                if self._rect_clear_of_roads(fx2, fz2, fw, fd, rot_try) \
+                                        and self._facility_rect_free(fx2, fz2, fw, fd,
+                                                                     rot_try, _placed_rects) \
+                                        and not self._bus_stop_in_rect(fx2, fz2, fw,
+                                                                       fd, rot_try):
+                                    return (fx2, fz2, rot_try), anc
+                return None, None
+
+            placed, placed_anchor = _try_place(node)
+            if placed is None and ptype not in ("TOLL", "REST_AREA"):
+                # Neo cao tốc/QL1 không có chỗ sạch -> thử vài nút đường thường
+                # gần nhất. Trạm Tân Hòa nằm trong KDC: mọi hướng từ node CT01
+                # đều cắt công trình, nhưng từ arterial 2.2km có chỗ đỗ hợp lệ.
+                _alts = sorted(local_pool,
+                               key=lambda q: dist(fx0, fz0, q[2], q[3]))[:4]
+                for _s, ln, _lx, _lz in _alts:
+                    if ln == node or ln not in self.nodes:
+                        continue
+                    if dist(fx0, fz0, _lx, _lz) > FAC_MAX_OFFSET:
+                        continue
+                    placed, placed_anchor = _try_place(ln)
                     if placed is not None:
                         break
-                if placed is not None:
-                    break
             if placed is None:
                 # Không tìm được vị trí sạch -> bỏ qua trạm này
                 print("      ! tram '%s': khong tim duoc vi tri sach, bo qua" % fname)
@@ -14952,7 +15432,15 @@ def _tool_audit_world(argv=None):
     # --- (h) tran bac node theo RANK ----------------------------------------
     over_rank = 0
     for nid, arr in BA.items():
-        r = min(TOPO_RANK.get(sg.get("class"), 4) for sg in arr)
+        # DÙNG CHUNG `_topo_rank` của generator để audit không tự tính rank
+        # khác với code đã sinh graph (lệch nhau sinh 7 false positive T3).
+        if _mg is not None and hasattr(_mg.MapGenerator, "_topo_rank"):
+            _fake = _mg.MapGenerator.__new__(_mg.MapGenerator)
+            _fake.nodes = {nid: {"connections": [sg["id"] for sg in arr]}}
+            _fake.segments = {sg["id"]: sg for sg in arr}
+            r = _fake._topo_rank(nid)
+        else:
+            r = min(TOPO_RANK.get(sg.get("class"), 4) for sg in arr)
         cap_n = TOPO_DEGREE_CAP.get(r, 6)
         if len(arr) > cap_n:
             over_rank += 1
@@ -15827,10 +16315,26 @@ def _tool_audit_world(argv=None):
         if p is None:
             continue
         d, seg = p
-        if seg.get("class") in _POI_OWN_CLS and (
+        # Một POI có thể nằm ĐỒNG THỜI trên driveway của nó và trên access
+        # của bến khác (market_phan_thiet: SERVICE "Chợ Phan Thiết" 0.0m và
+        # STATION_ACCESS "ben_noi" 0.0m). `road_probe` trả 1 đoạn tuỳ thứ tự
+        # index -> false positive. Kiểm tra MỌI đoạn cùng khoảng cách tối thiểu.
+        own_near = False
+        for sg in near_segs(s["x"], s["z"], 80):
+            a2, b2 = nodes[sg["from"]], nodes[sg["to"]]
+            d2 = seg_dist(s["x"], s["z"], a2, b2)
+            if abs(d2 - d) > 0.5:
+                continue
+            if sg.get("class") in _POI_OWN_CLS and (
+                    sg.get("name") == s.get("name")
+                    or (sg.get("class") == "INTERNAL"
+                        and s.get("type") in ("BUS_STATION", "MAJOR_BUS_TERMINAL"))):
+                own_near = True
+                break
+        if own_near or (seg.get("class") in _POI_OWN_CLS and (
                 seg.get("name") == s.get("name")
                 or (seg.get("class") == "INTERNAL"
-                    and s.get("type") in ("BUS_STATION", "MAJOR_BUS_TERMINAL"))):
+                    and s.get("type") in ("BUS_STATION", "MAJOR_BUS_TERMINAL")))):
             _own_access += 1
             continue
         w = (seg.get("width", 12) or 12) * 0.5
@@ -16628,6 +17132,10 @@ def _tool_verify_parity(argv=None):
             open(os.path.join(tmp, "three.js"), "w", encoding="utf-8").write(THREE_STUB)
             shutil.copy(os.path.join(ROOT, "js", "RuntimeRoadGraph.js"),
                         os.path.join(tmp, "RuntimeRoadGraph.js"))
+            # RuntimeRoadGraph.js (va map.js) deu import ./utils.js. Thieu file
+            # nay lam verify-parity no ERR_MODULE_NOT_FOUND truoc khi kip so sanh.
+            shutil.copy(os.path.join(ROOT, "js", "utils.js"),
+                        os.path.join(tmp, "utils.js"))
             src = open(os.path.join(ROOT, "js", "map.js"), encoding="utf-8").read()
             src = src.replace('from "three"', 'from "./three.js"')
             open(os.path.join(tmp, "map.js"), "w", encoding="utf-8").write(src)

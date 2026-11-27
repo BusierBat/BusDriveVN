@@ -201,16 +201,16 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
         const row = Math.floor(i / 4), tier = i % 2, side = Math.floor((i % 4) / 2) ? -1 : 1;
         return new THREE.Vector3(side * SIDE_X_BED20, tier ? TIER_HIGH : TIER_LOW, BED20_Z[row]);
     };
-    // Tư thế nằm: quay local +Y (đỉnh đầu) sang +Z (đầu giường), khớp gối
-    // interior.js ở z + bedLen/2. Model đã scale 0.78 → đầu cách gốc ~1.12m.
-    const LIE_ROT_X = Math.PI / 2;
+    // Tư thế nằm: quay local +Y (đỉnh đầu) sang -Z (đầu giường), khớp gối
+    // interior.js ở z - bedLen/2. Model đã scale 0.78 → đầu cách gốc ~1.12m.
+    const LIE_ROT_X = -Math.PI / 2;
     const LIE_Y_LIFT = 0.09;         // nâng gốc khỏi mặt nệm (mattress top = bedY + 0.07)
     const LIE_HEAD_REACH = 1.12;
     const BED_LEN_CENTER34 = 1.37;   // CFG34.CENTER_BED_L
     const lyingZFor = (berth) => {
         const bedZ = berthLocalPosition(berth).z;
         const bedLen = (isBed34 && berth >= 20) ? BED_LEN_CENTER34 : 1.7;
-        return bedZ + (bedLen / 2 - 0.23) - LIE_HEAD_REACH;   // đầu chạm gối, chân vẫn trong nệm
+        return bedZ - (bedLen / 2 - 0.23) + LIE_HEAD_REACH;   // đầu chạm gối, chân vẫn trong nệm
     };
     const placePassengerLying = (p) => {
         const lyZ = lyingZFor(p.berthIndex);
@@ -644,7 +644,7 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
                 m.x = p.targetX;
                 m.y = fromY + (lyY - fromY) * ease;
                 m.z = fromZ + (lyZ - fromZ) * ease;
-                p.model.rotation.x = LIE_ROT_X * ease;   // đỉnh đầu quay về +Z (gối)
+                p.model.rotation.x = LIE_ROT_X * ease;   // đỉnh đầu quay về -Z (gối)
                 p.model.rotation.y = fromYaw * (1 - ease);
                 animateWalk(p, false, dt);
                 if (t >= 1) {

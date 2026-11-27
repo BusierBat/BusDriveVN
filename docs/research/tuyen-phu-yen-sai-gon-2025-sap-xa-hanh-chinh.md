@@ -271,7 +271,7 @@ Nguồn: <https://vi.wikipedia.org/wiki/Danh_s%C3%A1ch_%C4%91%E1%BA%A1n_v%E1%BB%
 
 | # | Tên bến xe | Địa chỉ (trước 1/7/2025) | Tỉnh/TP **sau** sáp nhập | Phường/xã **sau** sáp nhập | Toạ độ (OSM) | ĐT | Nguồn | Bậc |
 |---|---|---|---|---|---|---|---|---|
-| 1 | **Bến xe Nam Tuy Hòa** (tên gọi dân dã: **Bến xe Phú Lâm**) | 507 Nguyễn Văn Linh, phường Phú Lâm, TP Tuy Hòa, tỉnh Phú Yên | **TP Tuy Hòa, tỉnh Đắk Lắk** | ⚠️ *phường Phú Lâm đã bị giải thể* — xem C2 | ⚠️ *2 ứng viên* — xem C2 | 0257 3852 288 | [motortrip](https://motortrip.vn/dich-vu/ben-xe-nam-tuy-hoa) + OSM | C + B |
+| 1 | **Bến xe Nam Tuy Hòa** (tên gọi dân dã: **Bến xe Phú Lâm**) | 507 Nguyễn Văn Linh, phường Phú Lâm, TP Tuy Hòa, tỉnh Phú Yên | **TP Tuy Hòa, tỉnh Đắk Lắk** | ⚠️ *phường Phú Lâm đã bị giải thể* — xem C2 | ✅ **13,041118 ; 109,311939** (ứng viên B, way/1472940794) — xem C2 | 0257 3852 288 | [vexe24h](https://vexe24h.vn/ben-xe-nam-tuy-hoa/) + [tuyhoago](https://tuyhoago.com/dia-chi-ben-xe-phu-yen/) + [Nominatim](https://nominatim.openstreetmap.org/search?q=Ben%20xe%20Tuy%20Hoa&format=jsonv2&limit=10&countrycodes=vn) | **VERIFIED** (địa chỉ + OSM) |
 | 2 | Bến xe Nội Thành Tuy Hòa | *(không tìm được địa chỉ chữ)* | Đắk Lắk | phường Tuy Hòa | **13,08770 ; 109,30689** (node/2408415318) | — | OSM | B |
 | 3 | Bến xe Thuận Thảo | *(không tìm được địa chỉ chữ)* | Đắk Lắk | phường Tuy Hòa | **13,09205 ; 109,29435** (node/2407581661) | — | OSM | B |
 | 4 | **Bến xe liên tỉnh phía Nam Nha Trang** | **Km số 6, đường 23 tháng 10, TP Nha Trang** | **Khánh Hòa** | ⚠️ OSM cho **xã Diên Khánh**, đường **Võ Nguyên Giáp** — mâu thuẫn với "đường 23 tháng 10", xem C5 | **12,24365 ; 109,09814** (way/1382446869) | (058) 3894192 – 3894227 | [Báo Khánh Hòa 11/07/2017](https://baokhanhhoa.vn/tau-xe-maybay/201707/cac-tuyen-xe-va-gio-xuat-ben-8046467/) + OSM | **A** + B |
@@ -299,28 +299,25 @@ Nguồn: <https://vi.wikipedia.org/wiki/Danh_s%C3%A1ch_%C4%91%E1%BA%A1n_v%E1%BB%
 | 26 | Bến xe Đức Trọng (Lâm Viên – Đà Lạt) | *(ngoài tuyến chính, đi Đèo Cả/nhánh Đà Lạt)* | Lâm Đồng | phường Đức Trọng | **11,72621 ; 108,36964** (way/542900706) | — | OSM | B |
 | 27 | Bến xe Đơn Dương | *(ngoài tuyến chính)* | Lâm Đồng | phường Đơn Dương | **11,76016 ; 108,48573** (way/1562140522) | — | OSM | B |
 
-### C2. ⚠️ TRANH CHẤP TOẠ ĐỘ BẾN XE NAM TUY HÒA — chưa giải quyết được
+### C2. ✅ ĐÃ XÁC MINH — Bến xe Nam Tuy Hòa là ứng viên B (507 Nguyễn Văn Linh / Phú Lâm)
 
-OpenStreetMap có **hai node cách nhau ~5,6 km, cùng mang tên bến xe liên tỉnh Phú Yên**:
+OpenStreetMap có **hai bến xe cách nhau ~5,6 km** cùng mang tên bến xe liên tỉnh Phú Yên, nhưng đây là hai bến khác nhau:
 
-| Ứng viên | Toạ độ | Object ID | Đường / đơn vị theo Nominatim | Nhận xét |
+| Ứng viên | Toạ độ | Object ID | Đường / tên theo Nominatim | Kết luận |
 |---|---|---|---|---|
-| **A** | **13,092588 ; 109,294210** | node/11818276215 (`amenity=bus_station`, `bus=yes`, `public_transport=station`, tên *"Bến xe Liên tỉnh Phú Yên"*) | **Đại lộ Nguyễn Tất Thành**, thôn Phú Vang, **phường Tuy Hòa** | Ngay cạnh **Ga Tuy Hòa** (13,08812 ; 109,29735) ~500 m. Trong **15 m** còn có node/2407581661 *"Bến xe Thuận Thảo"* và node/4821756934 *"Phuc Thuan Thao"* → 3 POI khác nhau nằm chồng lên nhau = **một khu bến xe duy nhất có nhiều nhà xe** |
-| **B** | **13,041132 ; 109,311895** | way/1472940794 (`amenity=bus_station`, `name=Phu Yen bus station`, `name:vi=Bến Xe Liên Tỉnh Phú Yên`) | **Nguyễn Văn Linh** (OSM gắn `ref=QL.1`), **phường Phú Yên** | Nằm đúng trên đường **Nguyễn Văn Linh** — trùng khớp **địa chỉ "507 Nguyễn Văn Linh"** mà [motortrip](https://motortrip.vn/dich-vu/ben-xe-nam-tuy-hoa) ghi |
+| **A** | **13,092588 ; 109,294210** | node/11818276215 (`amenity=bus_station`, `bus=yes`, `public_transport=station`, tên *"Bến xe Liên tỉnh Phú Yên"*) | **Đại lộ Nguyễn Tất Thành**, thôn Phú Vang, phường Tuy Hòa | **KHÔNG phải Nam Tuy Hòa.** [Tuy Hòa GO](https://tuyhoago.com/dia-chi-ben-xe-phu-yen/) liệt kê riêng *Bến xe liên tỉnh Phú Yên* ở **227 Nguyễn Tất Thành** và *Bến xe Thuận Thảo* cũng ở Nguyễn Tất Thành — đúng cụm 3 POI OSM gần Ga Tuy Hòa. |
+| **B** | **13,041118 ; 109,311939** (centroid OSM way) | way/1472940794 (`amenity=bus_station`, `name=Phu Yen bus station`) | **Nguyễn Văn Linh**, phường Phú Yên (cũ: Phú Lâm) | **✅ Bến xe Nam Tuy Hòa / Bến xe Phú Lâm.** Khớp đồng thời địa chỉ, tên gọi và vị trí "không nằm trong trung tâm". |
 
-**Bằng chứng nghiêng về ứng viên B:**
-* Địa chỉ "507 **Nguyễn Văn Linh**" của nguồn bậc C khớp đúng đường mà ứng viên B nằm trên. Đường Nguyễn Văn Linh chạy từ 13,0364 ; 109,3131 → 13,0660 ; 109,3118 (OSM way/151688170, 231991935, 605830164, 1218400777, 1218400780, 1218400782 — tất cả đều gắn `ref=QL.1`).
-* Cùng nguồn nói rõ: *"Mặc dù **không nằm ngay trung tâm thành phố Tuy Hòa**, nhưng bến xe lại chiếm ưu thế nhờ diện tích rộng lớn"* → ứng viên B cách ga Tuy Hòa ~5,6 km, ứng viên A thì nằm ngay trung tâm.
-* Tên gọi dân dã **"Bến xe Phú Lâm"** — ứng viên B nằm ở **phường Phú Yên** (đơn vị mới), ứng viên A ở **phường Tuy Hòa** (đơn vị mới). Tên "Phú Lâm" không còn tồn tại ở cấp phường.
+**Chuỗi bằng chứng chốt ứng viên B:**
+* [Vexe24h](https://vexe24h.vn/ben-xe-nam-tuy-hoa/): *"Bến xe khách Nam Tuy Hòa nằm ở Số 507 Nguyễn Văn Linh, phường Phú Lâm, TP Tuy Hòa"* — nguồn chữ trực tiếp, có cả lịch trình Phú Yên → Sài Gòn đi từ bến này.
+* [Tuy Hòa GO](https://tuyhoago.com/dia-chi-ben-xe-phu-yen/): *"Bến xe Nam Tuy Hòa… Địa chỉ: 507 Nguyễn Văn Linh, phường Phú Lâm… còn có tên gọi khác là bến xe Phú Lâm… không nằm trong trung tâm thành phố… diện tích chứa được nhiều xe"*. Cùng trang tách riêng *Bến xe liên tỉnh Phú Yên* ở 227 Nguyễn Tất Thành → loại ứng viên A.
+* [Nominatim](https://nominatim.openstreetmap.org/search?q=Ben%20xe%20Tuy%20Hoa&format=jsonv2&limit=10&countrycodes=vn): way/1472940794 tọa độ **13.0411181 ; 109.3119385**, `display_name` chứa **Nguyễn Văn Linh, Phú Yên, Tuy Hoa** — trùng với địa chỉ chữ ở trên.
+* Đường Nguyễn Văn Linh chạy từ 13,0364 ; 109,3131 → 13,0660 ; 109,3118 (OSM way/151688170, 231991935, 605830164, 1218400777, 1218400780, 1218400782 — `ref=QL.1`).
 
-**Bằng chứng nghiêng về ứng viên A:**
-* Gắn thẻ OSM đầy đủ hơn (`bus=yes`, `public_transport=station`) → có thể mới hơn.
-* Sát **Ga Tuy Hòa** — mô hình "bến xe liên tỉnh + ga tàu" là kiểu phổ biến ở Việt Nam.
-
-> **KẾT LUẬN: KHÔNG XÁC MINH ĐƯỢC chắc chắn ứng viên nào là Bến xe Nam Tuy Hòa.**
-> **Đã thử:** OSM API 0.6 (way/151688170+… full geometry), Overpass API (`amenity=bus_station` + `railway=station` trong bán kính 1,2 km quanh cả 2 điểm), Nominatim search/reverse cho 4 truy vấn (tên bến, ga tàu, địa chỉ, phường), Bing/HTML-DDG (bị lọc dấu tiếng Việt hoặc trả kết quả rác), trang motortrip.
-> **Việc cần làm tiếp:** xem ảnh vệ tinh / Street View tại cả 2 toạ độ, hoặc hỏi trực tiếp nhà xe Phú Lâm. Tới lúc đó **không nên hardcode toạ độ bến xe Nam Tuy Hòa vào map.**
-> Tạm khuyến nghị cho game: đặt bến xe trên **đường Nguyễn Văn Linh (QL1) phía tây–nam trung tâm Tuy Hòa**, có lối vào từ QL1, quanh ứng viên B.
+> **KẾT LUẬN: VERIFIED — dùng 13,041118 ; 109,311939 cho `nam_tuy_hoa` trong generator.**
+> Đây là **centroid của way OSM**, không phải tọa độ khảo sát cổng bến; sai số mức phạm vi bến ( mét ), đủ để dựng layout bến trong game.
+> **Đã thử trước đó:** OSM API 0.6, Overpass API, Nominatim search/reverse, Bing/HTML-DDG, motortrip — phần "không xác minh được" cũ chỉ do chưa có nguồn chữ tách biệt 2 bến.
+> **Không còn là tranh chấp:** A là bến Nguyễn Tất Thành, B là bến Nam Tuy Hòa/Phú Lâm. Không trộn hai bến này thành một.
 
 ### C3. Bến xe Miền Đông mới (Suối Tiên) — chi tiết đã xác minh
 
@@ -593,6 +590,30 @@ Nguồn: [en.wikipedia – Ho Chi Minh City–Long Thành–Dầu Giây Expressw
 | **KCN Nhơn Trạch 1 / 2 / 3 / 4** (từng khu riêng) | Chỉ xác minh được **KCN Nhơn Trạch** nói chung. **KHÔNG XÁC MINH ĐƯỢC** ranh giới từng khu |
 | **Trung tâm hành chính các phường mới** (Tuy Hòa, Buôn Ma Thuột, Nha Trang…) | Nominatim (1 truy vấn thử) → không có kết quả. **KHÔNG XÁC MINH ĐƯỢC** |
 
+### E2. Cơ sở ven đường (`FACILITY_DEFS`) — phân loại bằng chứng
+
+> Truy vấn ngày 26/11/2026. Nominatim (OSM) là nguồn bậc B. Overpass công cộng
+> (overpass-api.de / kumi / private.coffee / nchc) trả 406/timeout trong phiên này,
+> nên **không** có nguồn thứ hai để khẳng định các tên không tìm thấy.
+
+| Entry cũ → mới | Toạ độ dùng | Phân loại | Nguồn |
+|---|---|---|---|
+| `fuel_ho_nai` → `fuel_ho_nai_tan_hoa` ("Trạm xăng dầu Tân Hòa") | 10,967873 ; 106,908696 | **VERIFIED** | OSM way/1020789479 (QL1, Hố Nai) |
+| `fuel_bien_hoa_50` (mới) ("Trạm xăng dầu số 50") | 10,937736 ; 106,812486 | **VERIFIED** | OSM way/1017823023 (Nguyễn Thị Tồn, Biên Hòa) |
+| `pvoil_bien_hoa` (giữ lại, tên PVOIL) | 10,909292 ; 106,852376 | **UNVERIFIED** tên / **ESTIMATED** toạ độ | Neo OSM node/9123506662 (trạm xe buýt KCN Biên Hòa 2, Xa lộ Hà Nội). Nominatim + DDG không tìm thấy PVOIL nào ở Biên Hòa |
+| `school_bien_hoa` → `school_chu_van_an` ("THPT Chu Văn An") | 10,929759 ; 106,803660 | **VERIFIED** | OSM way/1001375696 |
+| `hospital_bien_hoa` → `hospital_dong_nai` ("BVĐK Đồng Nai") | 10,952209 ; 106,867594 | **VERIFIED** | OSM way/582916859 |
+| `market_bien_hoa` ("Chợ Biên Hòa") | 10,946279 ; 106,815465 | **VERIFIED** | OSM way/1039825148 |
+| `industrial_bien_hoa` ("KCN Biên Hòa 2") | 10,922118 ; 106,873273 | **VERIFIED** | OSM way/306132369 |
+| `industrial_ho_nai` ("KCN Hố Nai") | 10,944231 ; 106,936495 | **VERIFIED** | OSM way/1225327680 |
+| `industrial_thu_duc` → `industrial_song_than` ("KCN Sóng Thần") | 10,890354 ; 106,750340 | **VERIFIED** | OSM way/306251856 (Dĩ An, trước đây là Thủ Đức) |
+| `industrial_trang_bom` → `industrial_bau_xeo` ("KCN Bầu Xéo (Trảng Bom)") | 10,955809 ; 107,030087 | **VERIFIED** | OSM node/11870716273 (ngã tư QL1). Toạ độ cũ 10,97 ; 107,00 là **ESTIMATED**, bị đặt lệch 10.556 km theo log QC |
+
+> Lý do sửa: 5 entry Biên Hòa + 2 Hố Nai + 1 Thủ Đức dùng **cùng một toạ độ thập
+> phân tròn** với entry khác → bộ lọc SAT của `_build_facilities` loại 8 cơ sở
+> (`không tìm được vị trí sạch, bỏ qua`). Đây là lỗi dữ liệu, không phải lỗi SAT:
+> không hạ ngưỡng, chỉ thay toạ độ giả bằng toạ độ có nguồn.
+
 ---
 
 ## F. THAM CHIẾU THỜI GIAN & QUÃNG ĐƯỜNG
@@ -678,8 +699,8 @@ Từ hai cặp (quãng đường, thời gian) ở F1 + F2, ta tính tốc độ
 
 | Mục | Lý do |
 |---|---|
-| **Toạ độ chính xác Bến xe Nam Tuy Hòa** | OSM có 2 node cách nhau 5,6 km, bằng chứng mâu thuẫn hai chiều (C2) |
-| **Phường/xã chứa Bến xe Nam Tuy Hòa** | "phường Phú Lâm" đã bị giải thể; 2 ứng viên rơi vào 2 đơn vị mới khác nhau |
+| **Toạ độ cổng Bến xe Nam Tuy Hòa (mức ±1 m)** | Đã chốt ứng viên B theo địa chỉ 507 Nguyễn Văn Linh (C2), nhưng OSM chỉ cho centroid way/1472940794 — chưa khảo sát cổng thực địa |
+| **Phường/xã chứa Bến xe Nam Tuy Hòa** | "phường Phú Lâm" đã bị giải thể; ứng viên B rơi vào phường Phú Yên mới (C2) |
 | **Ngày thông xe CT.01 đoạn 26 (Phan Thiết – Dầu Giây)** | Không tìm được nguồn nào fetch được (D4) |
 | **Giới hạn tốc độ xe buýt theo luật** | Nghị định 168/2024 không truy cập được (D7) |
 | **Bến xe Mũi Né, Tân Biên, Ga Tháp Chàm, các bến nhỏ dọc QL1 phía Nam Phan Thiết** | Không có trong OSM, không có nguồn chữ (C4) |
@@ -689,7 +710,7 @@ Từ hai cặp (quãng đường, thời gian) ở F1 + F2, ta tính tốc độ
 
 ### G3. Bước nghiên cứu tiếp theo (theo thứ tự ưu tiên)
 
-1. **Xem ảnh vệ tinh / Street View tại 2 toạ độ ứng viên bến xe Nam Tuy Hòa** (C2) — nhanh nhất, giải quyết được điểm quan trọng nhất.
+1. **Nếu cần tọa độ cổng Nam Tuy Hòa sai số <1 m**: xem ảnh vệ tinh tại way/1472940794 (C2). Không còn cần phân biệt 2 ứng viên — đã chốt B.
 2. **Tải Nghị định 168/2024/NĐ-CP từ Cơ sở dữ liệu quốc gia về văn bản pháp luật** (`vbpl.vn`) hoặc Cổng Thông tin điện tử Chính phủ — lấy bảng giới hạn tốc độ theo loại xe (D7).
 3. **Đào lại lịch sử thông xe CT.01 từ VEC / Son Hai Group / Bộ GTVT** (D4).
 4. **Lấy danh sách hãng xe + tuyến + lịch trình** từ nguồn chính thức: Sở GTVT các tỉnh, hoặc **hiệp hội vận tải hành khách**, hoặc dữ liệu mở của **Vesive** / **Traveloka**. Không dùng trang đặt vé không ghi năm cập nhật.
