@@ -287,16 +287,9 @@ export class LightingSystem {
     }
 
     // ===== THỜI GIAN: 1 NGUỒN DUY NHẤT =====
-    /** Gắn đồng hồ thật. Từ đây Lighting KHÔNG tự tick TimeSystem nữa. */
-    setTravelClock(clock) {
-        this.travelClock = clock || null;
-        if (clock) {
-            const t = clock.getGameTime();
-            this.timeSystem.setAbsoluteMinutes(t);
-            this.absoluteGameMinutes = t;
-            this.gameTimeMinutes = this.timeSystem.gameTimeMinutes;
-        }
-    }
+    // setTravelClock() chỉ có MỘT định nghĩa, nằm ở TIME API cuối class.
+    // Merge stash từng để lại bản thứ hai ở đây; bản sau đè bản đầu trong
+    // prototype nên mọi sửa ở bản đầu vô tác dụng.
 
     // ===== MAIN UPDATE =====
     update(deltaTime, busGroup = null) {
