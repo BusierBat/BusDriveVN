@@ -42,6 +42,13 @@ const NO_SPAWN_CLASS = new Set([
 // / dừng bến 1 phút là grid đóng băng trong khi NPC vẫn chạy tới 25 m/s ->
 // _scan không thấy xe dẫn -> đè đuôi. 0.5s * 25 m/s = 12.5m << cell 100m.
 const GRID_REBUILD_MS = 500;
+// Key số cho ô grid 100m (cùng cơ chế collisionSystem): tránh tạo chuỗi
+// "cx,cz" cho mỗi lần insert/query của từng AI trong mỗi frame.
+const GRID_KEY_OFFSET = 524288;
+const GRID_KEY_MUL = 1048576;
+function vehicleGridKey(cx, cz) {
+    return (cx + GRID_KEY_OFFSET) * GRID_KEY_MUL + (cz + GRID_KEY_OFFSET);
+}
 
 // ===== PHÂN BỔ LOẠI XE NPC =====
 // Giao thông đường VN thực tế: xe khách liên tỉnh + ô tô con chạy xe buýt,
@@ -484,6 +491,14 @@ export class TrafficManager {
         this._bayBusy.push({ x, z });
     }
 
+    // Bay player đang đậu lúc spawn. `markBayBusy()` thường thì do npc.js
+    // tự release khi xe rời đi, nhưng player không đi qua đường đó -> trước
+    // đây bay spawn bị _bayBusy giữ VĨNH VIỄN (1/15 bay của bến chết).
+    markPlayerBay(x, z) {
+        this._playerBay = { x, z };
+        this.markBayBusy(x, z);
+    }
+
     releaseBay(x, z) {
         const busy = this._bayBusy || [];
         for (let i = busy.length - 1; i >= 0; i--) {
@@ -618,6 +633,19 @@ export class TrafficManager {
         const dt = Math.min(deltaTime, 0.1);
         this._frameNo++;                    // stamp cho các mảng reuse mỗi frame
         this._updatePlayerActor(deltaTime);
+        // Nhả bay spawn khi player đã rời khỏi bến (xem markPlayerBay).
+        if (this._playerBay && this.lastPlayerPos) {
+            const pb = this._playerBay;
+            if (hypot2(this.lastPlayerPos.x - pb.x,
+                       this.lastPlayerPos.z - pb.z) > BAY_FREE_RADIUS * 2) {
+                this.releaseBay(pb.x, pb.z);
+                this._playerBay = null;
+            }
+        }
+        // Grid phải có vị trí MỚI TRƯỚC khi xét bay: `isBayFree()` đi qua
+        // `_getNearbyVehicles()`, nếu rebuild sau thì đọc xe ở frame trước
+        // (cách tới 500ms) -> spawn xe tĩnh đè lên xe đang đỗ/đi ngang.
+        this._updateVehicleGrid();
         this.processStationQueue(deltaTime);
 
         const baseMax = Math.max(0, Math.min(this.graphics.settings.maxActiveTraffic || 10, this.maxVehicles || 0));
@@ -627,8 +655,7 @@ export class TrafficManager {
         this._updateZoneCap(deltaTime, playerPos ? playerPos.x : 0, playerPos ? playerPos.z : 0);
         const maxActive = this._zoneCapFor(baseMax);
 
-        // SPATIAL GRID: cập nhật vị trí xe cho query O(1) trong _scan
-        this._updateVehicleGrid();
+        // SPATIAL GRID đã rebuild ngay sau _updatePlayerActor() ở trên.
 
         // danh sách participant (dùng lại mảng, không cấp phát mỗi frame)
         const parts = this._participants;
@@ -656,6 +683,26 @@ export class TrafficManager {
         if (this._bySeg.size > 512) {   // key của seg xa xưa: quét lười khi to
             for (const [k, a] of this._bySeg) if (a._f !== frameNo) this._bySeg.delete(k);
         }
+
+        // A* BUDGET: tối đa 1 lượt findPath / 0.5s cho TOÀN hệ thống.
+        // Ưu tiên xe có path BỊ HOÃN (setGoal đã gán đích nhưng hết budget)
+        // để đích không bị stale. Nếu không ai pending, cấp 1 lượt cho xe
+        // đầu tiên trong vòng update() bên dưới.
+        const nowMs = performance.now();
+        let pathBudget = false;
+        if (nowMs - this._retargetThrottle > 500) {
+            this._retargetThrottle = nowMs;
+            let handled = false;
+            for (let k = 0; k < this.aiVehicles.length; k++) {
+                const q = this.aiVehicles[k];
+                if (!q.active || q.isStatic || !q._pathPending) continue;
+                q.resolvePendingPath();
+                handled = true;
+                break;
+            }
+            pathBudget = !handled;
+        }
+        let pathUsed = false;
 
         for (let i = this.aiVehicles.length - 1; i >= 0; i--) {
             const ai = this.aiVehicles[i];
@@ -699,16 +746,11 @@ export class TrafficManager {
             if (ai.vehicle.setCockpitSteering) ai.vehicle.setCockpitSteering(ai.steerAngle || 0);
             if (ai.vehicle.setCockpitVisible) ai.vehicle.setCockpitVisible(dist < 150);
 
-            // Throttle A* retarget: chỉ cho phép 1 xe retarget mỗi 0.5s
-            // Xe không được retarget sẽ giữ goal cũ (hoặc không goal) — an toàn
-            // vì _handleJunction có fallback nextSegmentToward khi không có path
-            const now = performance.now();
-            if (now - this._retargetThrottle > 500) {
-                this._retargetThrottle = now;
-                ai._canRetarget = true;
-            } else {
-                ai._canRetarget = false;
-            }
+            // Quyền tính A* NGAY trong update(): 1 xe / 0.5s. Các xe còn lại
+            // VẪN được gán đích qua setGoal(), chỉ hoãn findPath (pending) —
+            // vòng pre-pass ở trên sẽ giải quyết ở chu kỳ kế tiếp.
+            ai._canRetarget = pathBudget && !pathUsed;
+            if (ai._canRetarget) pathUsed = true;
 
             // Lấy chỉ xe gần cho _scan (tối ưu O(1) thay vì O(N))
             // Thêm playerActor để AI nhận diện xe người chơi
@@ -885,6 +927,9 @@ export class TrafficManager {
             ai.dispose();
         });
         this.aiVehicles = [];
+        // Xe trong pool đã remove khỏi scene nhưng vẫn giữ geometry LED/seat/tay
+        // — nếu chỉ clear mảng, GPU resource sống qua mỗi lần New Game.
+        for (const item of this.pool) item?.vehicle?.dispose?.();
         this.pool = [];
         this._bySeg.clear();
         this._vehicleGrid.clear();
@@ -909,7 +954,8 @@ export class TrafficManager {
         // (dừng đèn/bến/nghỉ): NPC vẫn chạy, toạ độ cell lệch hàng trăm mét ->
         // _scan mù xe dẫn -> đè đuôi. Đo bằng harness: player đứng 60s thì
         // 76-90% xe nằm sai cell; sau fix = 0%.
-        if (Math.hypot(dx, dz) <= cellSize * 0.5 &&
+        const half2 = cellSize * 0.5;
+        if (dx * dx + dz * dz <= half2 * half2 &&
             now - (this._lastGridRebuildTime || 0) < GRID_REBUILD_MS) return;
         this._lastGridRebuildTime = now;
         this._lastGridRebuildPos.x = playerPos.x;
@@ -936,7 +982,9 @@ export class TrafficManager {
     // trùng lặp vô hại (mỗi xe chỉ tự loại chính nó bằng `o === this`).
     _gridInsert(ai) {
         const cellSize = this._vehicleGridCellSize;
-        const key = Math.floor(ai.collider.x / cellSize) + ',' + Math.floor(ai.collider.z / cellSize);
+        const key = vehicleGridKey(
+            Math.floor(ai.collider.x / cellSize),
+            Math.floor(ai.collider.z / cellSize));
         let arr = this._vehicleGrid.get(key);
         if (!arr) { arr = []; this._vehicleGrid.set(key, arr); }
         if (arr.indexOf(ai) < 0) arr.push(ai);
@@ -955,7 +1003,7 @@ export class TrafficManager {
         out.length = 0;
         for (let dx = -rCells; dx <= rCells; dx++) {
             for (let dz = -rCells; dz <= rCells; dz++) {
-                const key = (cx0 + dx) + ',' + (cz0 + dz);
+                const key = vehicleGridKey(cx0 + dx, cz0 + dz);
                 const arr = this._vehicleGrid.get(key);
                 if (!arr) continue;
                 for (let i = 0; i < arr.length; i++) {

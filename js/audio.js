@@ -17,6 +17,7 @@ export function createAudioSystem() {
     let engineGain = null;       // GainNode tiếng máy
     let engineFilter = null;     // LowpassFilter (mở/đóng theo tốc độ)
     let oscA = null, oscB = null;// 2 oscillator lệch nhau -> tiếng "rất-rất-rồm"
+    let subGain = null;          // gain của oscillator phụ (phải disconnect lúc stop)
     let started = false;
     let muted = false;
     let volume = 0.6;
@@ -60,7 +61,7 @@ export function createAudioSystem() {
             oscB.type = 'square';
             oscB.frequency.value = 43.5;      // lệch nhẹ -> tiếng động cơ
 
-            const subGain = c.createGain();
+            subGain = c.createGain();
             subGain.gain.value = 0.35;         // oscillator phụ nhỏ hơn
             oscA.connect(engineFilter);
             oscB.connect(subGain);
@@ -152,6 +153,13 @@ export function createAudioSystem() {
         if (!started) return;
         try { oscA && oscA.stop(); } catch (e) { }
         try { oscB && oscB.stop(); } catch (e) { }
+        // Chỉ stop() thì node VẪN nối vào master — mỗi lần về menu rồi chơi lại
+        // tạo thêm 1 chuỗi oscillator/filter/gain chạy nền (rò WebAudio, audio
+        // cũ nghe lẫn mới). Ngắt hết rồi thả ref để lần start sau tạo chuỗi sạch.
+        for (const n of [oscA, oscB, subGain, engineFilter, engineGain]) {
+            try { n && n.disconnect(); } catch (e) { }
+        }
+        oscA = oscB = subGain = engineFilter = engineGain = null;
         started = false;
     }
 

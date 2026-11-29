@@ -303,7 +303,7 @@ ROAD_LIFT = 0.12                  # mặt đường cao hơn terrain (chống z-
 # mới khớp runtime (đã đo: lệch tới 27.1m khi Python còn dùng u(z) thuần).
 U_KERNEL_R = 3500.0
 U_KERNEL_R2 = U_KERNEL_R * U_KERNEL_R
-YARD_LIFT = 0.10                  # sân bến
+YARD_LIFT = 0.02                  # sân bến — khớp js/map.js (0.10 làm sân lơ lửng 11cm)
 BUILDING_Y = 0.0                  # đáy nhà = terrainY
 OBJECT_Y = 0.0                    # gốc cây / cột điện
 FIELD_LIFT = -0.05                # ruộng (lún nhẹ dưới terrain, không chìm)
@@ -10235,6 +10235,9 @@ class MapGenerator:
         fixes["cao_toc_noi_dut"] = self._ensure_highway_continuity()
         # 2. RAMP: mỗi cụm phải có đầu cao tốc + đầu đường địa phương
         fixes["ramp_thieu_dau"] = self._fix_ramp_connectivity()
+        # 2b. RAMP: từng đầu bậc-1 còn hở 15m tới cao tốc (cum-level repair
+        #     khong thay vi cụm da chạm cao tốc qua nhánh khác)
+        fixes["ramp_dau_cut"] = self._fix_ramp_dead_ends()
         # 3. CẦU/HẦM: 2 đầu phải nối vào đường thường
         fixes["cau_ham_co_dau"] = self._fix_bridge_tunnel_endpoints()
 
@@ -10351,6 +10354,49 @@ class MapGenerator:
         if n_need:
             print("      ramp: %d cum thieu dau -> noi duoc %d link"
                   % (n_need, made))
+        return made
+
+    def _fix_ramp_dead_ends(self, max_m=50.0):
+        """Noi TUNG dau RAMP bac-1 con ho vao node cao toc gan nhat.
+
+        `_ramp_path()` dung khi diem cuoi cach dich < MIN_SEG_LEN*1.5 (15m)
+        roi goi `add_segment(prev, eid)`. O 4 IC (Dai Lanh / QL55 / TL720 /
+        PT-DG / QL56 / Tan Van / Hoang Huu Nam) doan cuoi khong co trong
+        export: node ramp bac-1 cach node highway dung 15m. Repair theo CUM
+        o `_fix_ramp_connectivity` khong bat duoc vi cum da cham cao toc qua
+        nhanh khac. Guard nay xet rieng tung dau, khong doi ma tran TOPO_LEGAL.
+        """
+        made = 0
+        self._build_node_seg_index()
+        hi_nodes = set()
+        for sg in self.segments.values():
+            if sg["class"] in ("EXPRESSWAY", "TUNNEL"):
+                hi_nodes.add(sg["from"])
+                hi_nodes.add(sg["to"])
+        for nid in list(self.nodes):
+            ss = self._segs_at(nid)
+            if len(ss) != 1:
+                continue
+            sg = self.segments.get(ss[0])
+            if sg is None or sg["class"] != "RAMP":
+                continue
+            n = self.nodes[nid]
+            best = None
+            for oid in hi_nodes:
+                if oid == nid or oid not in self.nodes:
+                    continue
+                o = self.nodes[oid]
+                d = dist(n["x"], n["z"], o["x"], o["z"])
+                if d <= max_m and (best is None or d < best[0]):
+                    best = (d, oid)
+            if best is None:
+                continue
+            if self.add_segment(nid, best[1], "RAMP",
+                                name=sg.get("name") or "IC_RAMP") is not None:
+                made += 1
+        if made:
+            print("      ramp: noi them %d dau ramp bi ho (<=%.0fm)"
+                  % (made, max_m))
         return made
 
     def _connect_ramp_cluster_to_network(self, cluster, need_hi, need_lo,
@@ -12444,14 +12490,21 @@ class MapGenerator:
         # (local/arterial/collector...) vẫn nối mạng và KHÔNG chạm mặt CT01.
         # Đo được: trạm Tân Hòa chỉ có node cao tốc sạch ở 3.1km nhưng quanh
         # neo đó mọi hướng đều cắt công trình; node arterial gần nhất 2.2km.
-        local_pool = [(0, nid, n["x"], n["z"]) for nid, n in self.nodes.items()
-                      if n["type"] not in ("highway", "ramp", "junction")
-                      and not self._node_touches_expressway(nid)
-                      and any((self.segments.get(sid) or {}).get("class") in
-                              ("NATIONAL", "ARTERIAL", "COLLECTOR",
-                               "PROVINCIAL_ROAD", "LOCAL", "COMMERCIAL",
-                               "INDUSTRIAL_ACCESS", "RESIDENTIAL", "SERVICE")
-                              for sid in n["connections"])]
+        def _facility_local_nodes():
+            # Goi lai moi lan fallback: cac co so truoc trong vong lap co the
+            # TAO node SERVICE/facility moi. Dung pool tinh luc dau lam nhung
+            # node do bi loai -> Bau Xeo (8906m) bi ghi nham thanh 9376m roi
+            # skip, du van nam trong FAC_MAX_OFFSET=9000m.
+            return [(0, nid, n["x"], n["z"]) for nid, n in self.nodes.items()
+                    if n["type"] not in ("highway", "ramp", "junction")
+                    and not self._node_touches_expressway(nid)
+                    and any((self.segments.get(sid) or {}).get("class") in
+                            ("NATIONAL", "ARTERIAL", "COLLECTOR",
+                             "PROVINCIAL_ROAD", "LOCAL", "COMMERCIAL",
+                             "INDUSTRIAL_ACCESS", "RESIDENTIAL", "SERVICE")
+                            for sid in n["connections"])]
+
+        local_pool = _facility_local_nodes()
         
         # Vung CT01 "cuot" facility sang cao toc (xem comment ~7167/7213/7256):
         # tram thu phi / cay xang / truong o Ha Thuan phai noi vao QL1, chu khong
@@ -12540,7 +12593,7 @@ class MapGenerator:
             # kết luận "quá xa" — giữ nguyên FAC_MAX_OFFSET, không nới ngưỡng.
             if dd > FAC_MAX_OFFSET and ptype not in ("TOLL", "REST_AREA"):
                 lnode, ldd = self._nearest_node_on(
-                    fx0, fz0, local_pool, FAC_MAX_OFFSET)
+                    fx0, fz0, _facility_local_nodes(), FAC_MAX_OFFSET)
                 if lnode is not None:
                     node, dd = lnode, ldd
             if dd > FAC_MAX_OFFSET:
@@ -17136,6 +17189,11 @@ def _tool_verify_parity(argv=None):
             # nay lam verify-parity no ERR_MODULE_NOT_FOUND truoc khi kip so sanh.
             shutil.copy(os.path.join(ROOT, "js", "utils.js"),
                         os.path.join(tmp, "utils.js"))
+            # map.js import RoadMarkingSystem.js; thieu file nay lam parity
+            # ERR_MODULE_NOT_FOUND (da xuat hien sau khi them vach ke duong).
+            os.makedirs(os.path.join(tmp, "road"), exist_ok=True)
+            shutil.copy(os.path.join(ROOT, "js", "road", "RoadMarkingSystem.js"),
+                        os.path.join(tmp, "road", "RoadMarkingSystem.js"))
             src = open(os.path.join(ROOT, "js", "map.js"), encoding="utf-8").read()
             src = src.replace('from "three"', 'from "./three.js"')
             open(os.path.join(tmp, "map.js"), "w", encoding="utf-8").write(src)

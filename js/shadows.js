@@ -33,6 +33,10 @@ export class ShadowSystem {
         // Player position tracking
         this.playerPosition = new THREE.Vector3();
         this.playerDirection = new THREE.Vector3(0, 0, -1);
+        // Hướng nắng THUẦN (không cộng playerPosition) — cascade fit phải dùng
+        // cái này, không normalize(sunLight.position) (bị +Z spawn chiếm chỗ).
+        this._sunDir = new THREE.Vector3(0, 1, 0);
+        this._moonDir = new THREE.Vector3(0, 1, 0);
         this.cameraRef = null;
 
         // Frustum splitting (PSSM)
@@ -184,7 +188,8 @@ export class ShadowSystem {
         if (this.sunLight) {
 
             const SUN_DIST = 180; // < shadow.camera.far (300), > near (10)
-            this.sunLight.position.copy(direction).multiplyScalar(SUN_DIST).add(this.playerPosition);
+            this._sunDir.copy(direction).normalize();
+            this.sunLight.position.copy(this._sunDir).multiplyScalar(SUN_DIST).add(this.playerPosition);
             this.sunLight.target.position.copy(this.playerPosition);
             // Three.js chi lay light.target khi target nam trong scene.
             if (this.sunLight.target.parent !== this.scene) this.scene.add(this.sunLight.target);
@@ -198,7 +203,8 @@ export class ShadowSystem {
         if (this.moonLight) {
 
             const MOON_DIST = 180; // < shadow.camera.far (300), > near (10)
-            this.moonLight.position.copy(direction).multiplyScalar(MOON_DIST).add(this.playerPosition);
+            this._moonDir.copy(direction).normalize();
+            this.moonLight.position.copy(this._moonDir).multiplyScalar(MOON_DIST).add(this.playerPosition);
             this.moonLight.target.position.copy(this.playerPosition);
 
             if (this.moonLight.target.parent !== this.scene) this.scene.add(this.moonLight.target);
@@ -211,7 +217,9 @@ export class ShadowSystem {
         if (!this.cameraRef) return;
 
         const camera = this.cameraRef;
-        const lightDir = this.sunLight.position.clone().normalize();
+        // Dùng hướng nắng gốc, KHÔNG normalize position: position đã cộng
+        // playerPosition (spawn z≈2053) nên normalize cũ bị lệch về +Z.
+        const lightDir = this._sunDir;
         const distances = this.config.distances;
         const far = distances[distances.length - 1];
         const near = camera.near;
@@ -247,6 +255,9 @@ export class ShadowSystem {
     }
 
     _getFrustumCorners(camera) {
+        // CameraSystem đổi position/quaternion trước khi shadow chạy, nhưng
+        // renderer chưa render → matrixWorldInverse vẫn là của frame trước.
+        camera.updateMatrixWorld(true);
         const proj = camera.projectionMatrix;
         const view = camera.matrixWorldInverse;
         const viewProj = this._tmpMat4.multiplyMatrices(proj, view);
@@ -392,22 +403,50 @@ export class ShadowSystem {
         // tồn tại trong scope -> ReferenceError mỗi frame ban đêm (console
         // "Loop Error: ReferenceError: shadowMap is not defined").
         const shadowMapRT = this.moonLight.shadow.map;
-        if (!shadowMapRT || !shadowMapRT.texture) return;
+        if (!shadowMapRT || !shadowMapRT.texture) {
+            // Lần đầu: renderer.shadowMap.autoUpdate=false (LightingSystem) nên
+            // Three không bao giờ tự cấp phát/cập nhật shadow camera. Bật 1 lần
+            // để nó tạo map + gọi updateMatrices(), rồi các frame sau render tay.
+            renderer.shadowMap.needsUpdate = true;
+            return;
+        }
+        // Các frame sau: autoUpdate vẫn tắt, phải tự cập nhật ma trận light/
+        // target thì camera shadow trăng mới đi theo chiều trăng hiện tại.
+        this.moonLight.target.updateMatrixWorld();
+        this.moonLight.updateMatrixWorld();
+        this.moonLight.shadow.updateMatrices(this.moonLight);
 
         const prevRT = renderer.getRenderTarget();
-        renderer.setRenderTarget(shadowMapRT);
-        renderer.clearDepth();
-
         const prevOverride = scene.overrideMaterial;
-        if (!this._moonDepthMat) {
-            this._moonDepthMat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
-            this._moonDepthMat.userData.isShadowMaterial = true;
+        const prevClear = renderer.getClearColor(new THREE.Color()).clone();
+        const prevAlpha = renderer.getClearAlpha();
+        const hiddenNonCasters = [];
+        try {
+            renderer.setRenderTarget(shadowMapRT);
+            // Shadow map lưu depth PACKED TRONG KÊNH MÀU. Chỉ clearDepth() để
+            // lại pixel cũ -> bóng trăng ma khi caster đi khỏi. Phải clear TRẮNG.
+            renderer.setClearColor(0xffffff, 1);
+            renderer.clear(true, true, false);
+            if (!this._moonDepthMat) {
+                this._moonDepthMat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+                this._moonDepthMat.userData.isShadowMaterial = true;
+            }
+            scene.overrideMaterial = this._moonDepthMat;
+            // Three.projectObject() KHÔNG lọc castShadow. Ẩn tạm mọi renderable
+            // không đổ bóng để kính/vạch/god-ray không thành caster + tốn draw.
+            scene.traverseVisible((o) => {
+                if ((o.isMesh || o.isLine || o.isPoints || o.isSprite) && o.castShadow !== true) {
+                    o.visible = false;
+                    hiddenNonCasters.push(o);
+                }
+            });
+            renderer.render(scene, this.moonLight.shadow.camera);
+        } finally {
+            for (const o of hiddenNonCasters) o.visible = true;
+            scene.overrideMaterial = prevOverride;
+            renderer.setClearColor(prevClear, prevAlpha);
+            renderer.setRenderTarget(prevRT);
         }
-        scene.overrideMaterial = this._moonDepthMat;
-        renderer.render(scene, this.moonLight.shadow.camera);
-        scene.overrideMaterial = prevOverride;
-
-        renderer.setRenderTarget(prevRT);
     }
 
     // Lấy dữ liệu cascade cho shader
@@ -417,7 +456,8 @@ export class ShadowSystem {
             splits: this.splitDepths.slice(0, this.cascadeCount),
             matrices: this.cascades.map(c => c.viewProjMatrix),
             maps: this.cascades.map(c => c.map.texture),
-            sunDirection: this.sunLight.position.clone().normalize(),
+            // position đã cộng playerPosition — trả về hướng gốc, không nhiễm spawn.
+            sunDirection: this._sunDir.clone(),
             sunColor: this.sunLight.color.clone(),
             sunIntensity: this.sunLight.intensity,
         };
@@ -430,7 +470,7 @@ export class ShadowSystem {
                 this.moonLight.shadow.camera.projectionMatrix,
                 this.moonLight.shadow.camera.matrixWorldInverse
             ),
-            direction: this.moonLight.position.clone().normalize(),
+            direction: this._moonDir.clone(),
             color: this.moonLight.color.clone(),
             intensity: this.moonLight.intensity,
         };
@@ -482,15 +522,28 @@ export class ShadowSystem {
     }
 
     dispose() {
-        for (const rt of this.shadowMaps) {
-            rt.dispose();
-        }
-        if (this.moonLight?.shadow?.map) {
-            this.moonLight.shadow.map.dispose();
-        }
+        for (const rt of this.shadowMaps) rt.dispose();
+        for (const m of this._shadowMaterials || []) m.dispose?.();
+        this._moonDepthMat?.dispose?.();
+        // shadowMaps (cascade RT legacy) KHÔNG được dùng khi renderCascadeMaps=false.
+        // Map thật do Three cấp phát nằm ở sunLight.shadow.map — sót cái này là
+        // mỗi lần về menu lại rò một texture shadow (đo: renderer.info.memory).
+        this.sunLight?.shadow?.dispose?.();
+        this.moonLight?.shadow?.dispose?.();
         this._removeDebugHelpers();
-        if (this.sunLight) this.scene.remove(this.sunLight);
-        if (this.moonLight) this.scene.remove(this.moonLight);
+        if (this.sunLight) {
+            if (this.sunLight.target?.parent) this.sunLight.target.parent.remove(this.sunLight.target);
+            this.scene.remove(this.sunLight);
+            this.sunLight.dispose?.();
+        }
+        if (this.moonLight) {
+            if (this.moonLight.target?.parent) this.moonLight.target.parent.remove(this.moonLight.target);
+            this.scene.remove(this.moonLight);
+            this.moonLight.dispose?.();
+        }
+        this.sunLight = null;
+        this.moonLight = null;
+        this.cameraRef = null;
     }
 }
 

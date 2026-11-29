@@ -55,8 +55,12 @@ export function createCSGTManager({ roadGraph, stationsData = [], options = {} }
 
     // Chỉ dùng điểm được dữ liệu đánh dấu rõ là CSGT; trạm thu phí không đồng nghĩa với CSGT.
     const csgtCheckpoints = [];
-    if (Array.isArray(stationsData)) {
-        for (const st of stationsData) {
+    /** Thêm chốt CSGT (từ stationsData lúc tạo, hoặc từ map.getCSGTCheckpoints()
+     *  sau khi dựng xong thế giới). Trả về số chốt hợp lệ để caller kiểm chứng. */
+    function addCheckpoints(list) {
+        if (!Array.isArray(list)) return 0;
+        let added = 0;
+        for (const st of list) {
             if (!st || !["CSGT", "POLICE_CHECKPOINT"].includes(st.type)
                 || !Number.isFinite(st.x) || !Number.isFinite(st.z)) continue;
             csgtCheckpoints.push({
@@ -68,8 +72,11 @@ export function createCSGTManager({ roadGraph, stationsData = [], options = {} }
                 radius: Number.isFinite(st.radius) && st.radius > 0 ? st.radius : cfg.csgtDetectRadius,
                 stopSignal: st.stopSignal === true
             });
+            added++;
         }
+        return added;
     }
+    addCheckpoints(stationsData);
 
     function findNearestSegment(x, z) {
         if (!roadGraph || typeof roadGraph.segmentsNear !== "function") return null;
@@ -241,8 +248,9 @@ export function createCSGTManager({ roadGraph, stationsData = [], options = {} }
     hideWarning();
 
     return {
-        update, reset, dispose,
+        update, reset, dispose, addCheckpoints,
         getLimitKmh: () => limitKmh,
         getViolations: () => violations,
+        getCheckpoints: () => csgtCheckpoints.slice(),
     };
 }

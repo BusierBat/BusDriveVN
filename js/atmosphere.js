@@ -100,9 +100,14 @@ export class AtmosphereSystem {
      *  setQuality() có thể dựng lại material -> so sánh cả giá trị thực trước
      *  khi return để luôn khôi phục đúng lựa chọn của người chơi. */
     setGodRaysQuality(level) {
+        // 'low' = 128px/8 samples cho iGPU yếu; 'medium' (và giá trị cũ không
+        // phải high) = 256px/16; 'high' = 512px/32. Trước đây mọi giá trị
+        // không phải high đều là 256px, nên preset LOW + ý chọn "Cao" bị đè
+        // thành 512px -> render spike 300-400ms trên Pentium N5000.
         const high = level === 'high';
-        const resolution = high ? 512 : 256;
-        const samples = high ? 32 : 16;
+        const low = level === 'low';
+        const resolution = high ? 512 : low ? 128 : 256;
+        const samples = high ? 32 : low ? 8 : 16;
         const appliedSamples = this.godRaysMaterial?.uniforms?.uSamples?.value;
         if (this.godRaysQuality === level && this.godRaysResolution === resolution && appliedSamples === samples) return;
         this.godRaysQuality = level;

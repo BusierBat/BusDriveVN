@@ -112,7 +112,7 @@
     </div>
 
 
-    <div id="pause-menu" style="display:none; position:fixed; inset:0; z-index:950; background:rgba(2,6,23,0.72); backdrop-filter:blur(6px); flex-direction:column; align-items:center; justify-content:center; gap:14px; animation:fadeIn 0.18s ease;">
+    <div id="pause-menu" style="display:none; position:fixed; inset:0; z-index:930; background:rgba(2,6,23,0.72); backdrop-filter:blur(6px); flex-direction:column; align-items:center; justify-content:center; gap:14px; animation:fadeIn 0.18s ease;">
         <h2 style="margin:0 0 10px; font-size:2rem; font-weight:800; color:#fff; letter-spacing:0.5px; text-shadow:0 2px 12px rgba(0,0,0,0.6); display:flex; align-items:center; gap:10px;"><span class="ui-icon ui-icon--pause"></span>TẠM DỪNG</h2>
         <button id="btn-pause-resume" style="width:min(340px,86vw); padding:14px 24px; background:linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color:#fff; border:none; border-radius:12px; cursor:pointer; font-size:1rem; font-weight:700; transition:all 0.2s ease; box-shadow:0 4px 14px rgba(59,130,246,0.4); display:flex; align-items:center; justify-content:center; gap:8px;"><span class="ui-icon ui-icon--play"></span>TIẾP TỤC</button>
         <button id="btn-pause-uvskin" style="width:min(340px,86vw); padding:14px 24px; background:rgba(148,163,184,0.15); color:#e2e8f0; border:1px solid rgba(148,163,184,0.3); border-radius:12px; cursor:pointer; font-size:1rem; font-weight:600; transition:all 0.2s ease; display:flex; align-items:center; justify-content:center; gap:8px;"><span class="ui-icon ui-icon--palette"></span>CHỌN UV SKIN</button>
@@ -200,8 +200,8 @@
                 <label for="setting-godrays" style="display:block; margin-bottom:10px; color:#e2e8f0; font-size:0.875rem; font-weight:600;">God Rays (Tia sáng thể tích)</label>
                 <select id="setting-godrays" aria-label="Hiệu ứng tia sáng" style="width:100%; padding:12px 16px; background:rgba(15,23,42,0.8); border:1px solid rgba(148,163,184,0.2); border-radius:10px; color:#fff; font-size:1rem; cursor:pointer; appearance:none; background-image:url('data:image/svg+xml;utf8,<svg fill="%2394a3b8" height="20" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>'); background-repeat:no-repeat; background-position:right 12px center; padding-right:40px;">
                     <option value="off">Tắt</option>
-                    <option value="low">Thấp (256px, 16 samples)</option>
-                    <option value="high" selected>Cao (512px, 32 samples)</option>
+                    <option value="low">Thấp (128px, 8 samples)</option>
+                    <option value="high" selected>Cao (512px, 32 samples — tự hạ khi máy yếu / ánh sáng Thấp)</option>
                 </select>
             </div>
 
@@ -259,18 +259,18 @@
                 <p style="margin:8px 0 0; color:#64748b; font-size:0.75rem;">Đổi cấu hình sẽ dựng lại khoang hành khách (giường + dải LED trần)</p>
             </div>
 
-            <!-- Màu neon tùy chỉnh (Phase 3) -->
+            <!-- Neon CHỈ cho taplo + cụm đồng hồ HUD (không đụng LED cabin/thân xe) -->
             <div class="setting-group" style="margin-bottom:24px;">
-                <label for="setting-neon-color" style="display:block; margin-bottom:10px; color:#e2e8f0; font-size:0.875rem; font-weight:600;">Màu neon nội thất</label>
-                <input type="color" id="setting-neon-color" aria-label="Màu neon xe" value="#2fb6ff" style="width:100%; height:44px; padding:4px; background:rgba(15,23,42,0.8); border:1px solid rgba(148,163,184,0.2); border-radius:10px; cursor:pointer;">
-                <p style="margin:8px 0 0; color:#64748b; font-size:0.75rem;">Áp dụng ngay cho dải LED cabin + dải LED thân xe, lưu cùng cài đặt</p>
+                <label for="setting-neon-color" style="display:block; margin-bottom:10px; color:#e2e8f0; font-size:0.875rem; font-weight:600;">Màu neon taplo</label>
+                <input type="color" id="setting-neon-color" aria-label="Màu neon taplo" value="#2fb6ff" style="width:100%; height:44px; padding:4px; background:rgba(15,23,42,0.8); border:1px solid rgba(148,163,184,0.2); border-radius:10px; cursor:pointer;">
+                <p style="margin:8px 0 0; color:#64748b; font-size:0.75rem;">Chỉ đổi điểm nhấn trên taplo + cụm đồng hồ HUD; không đổi dải LED cabin, đèn xe hay ánh sáng môi trường</p>
             </div>
 
-            <!-- Màu neon RIÊNG cho 2 đồng hồ LED 7 đoạn trong cabin -->
+            <!-- Màu RIÊNG cho đồng hồ LED 7 đoạn: cabin + HUD -->
             <div class="setting-group" style="margin-bottom:24px;">
                 <label for="setting-clock-color" style="display:block; margin-bottom:10px; color:#e2e8f0; font-size:0.875rem; font-weight:600;">Màu đồng hồ LED số</label>
-                <input type="color" id="setting-clock-color" aria-label="Màu neon đồng hồ LED" value="#5cffd6" style="width:100%; height:44px; padding:4px; background:rgba(15,23,42,0.8); border:1px solid rgba(148,163,184,0.2); border-radius:10px; cursor:pointer;">
-                <p style="margin:8px 0 0; color:#64748b; font-size:0.75rem;">Chỉ đổi màu 2 đồng hồ LED 7 đoạn trong cabin (20 phòng / 34 giường), không đổi đèn neon khác</p>
+                <input type="color" id="setting-clock-color" aria-label="Màu đồng hồ LED số" value="#5cffd6" style="width:100%; height:44px; padding:4px; background:rgba(15,23,42,0.8); border:1px solid rgba(148,163,184,0.2); border-radius:10px; cursor:pointer;">
+                <p style="margin:8px 0 0; color:#64748b; font-size:0.75rem;">Chỉ đổi màu đồng hồ LED 7 đoạn trong cabin và HUD; không đổi dải LED/đèn xe/môi trường</p>
             </div>
 
             <!-- Độ nhạy bàn phím -->
@@ -402,7 +402,12 @@
             <div style="display:flex; align-items:center; gap:6px;"><span class="ui-icon ui-icon--clock"></span>DỰ KIẾN: <span id="hud-eta" style="font-family:monospace; color:#fbbf24;">—</span></div>
             <div style="display:flex; align-items:center; gap:6px;"><span class="ui-icon ui-icon--bus"></span>KHÁCH: <span id="hud-passengers">0/24</span></div>
             <div style="display:flex; align-items:center; gap:6px;"><span class="ui-icon ui-icon--map"></span>X: <span id="hud-x">0</span> | Z: <span id="hud-z">0</span></div>
-            <div style="display:flex; align-items:center; gap:6px;"><span class="ui-icon ui-icon--clock"></span><span id="hud-time">06:30</span> | FPS: <span id="hud-fps">0</span></div>
+            <div class="hud-clock-row" aria-label="Giờ trong game">
+                <span class="ui-icon ui-icon--clock" aria-hidden="true"></span>
+                <canvas id="hud-digital-clock" width="112" height="34" aria-label="Đồng hồ LED 7 đoạn, giờ trong game"></canvas>
+                <span id="hud-time" class="hud-time-text">06:30</span>
+                <span class="hud-fps-label">| FPS: <span id="hud-fps">0</span></span>
+            </div>
             <div id="hud-trip-row" style="display:flex; align-items:center; gap:6px;"><span class="ui-icon ui-icon--road"></span><span id="hud-trip">0.0 km · 0.0 km/h · —</span></div>
         </div>
         

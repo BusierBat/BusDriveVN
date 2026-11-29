@@ -402,6 +402,8 @@ export class BusStationManager {
                 if (p) this.traffic.releaseBay(p.x, p.z);
             }
         }
+        // Xe bãi đổi bến / về menu đều phải trả geometry LED + seat + vô lăng.
+        for (const sb of this.stationBuses) sb.bus?.dispose?.();
         this.stationBuses.length = 0;
         this.spawnQueue.length = 0;
         if (this.busGroup.parent) this.busGroup.parent.remove(this.busGroup);
@@ -439,16 +441,14 @@ export class BusStationManager {
             chosen = this.spawnCandidates.find(s => s.position === free) || slot;
         }
         if (chosen.occupied || !this.traffic.isBayFree(chosen.position.x, chosen.position.z)) {
-            // Bay có thể đang bị xe traffic đi ngang / đỗ tạm chiếm. Khoá slot
-            // vĩnh viễn ở đây làm bến lớn (50 bay) mãi không đầy dù bãi đã trống
-            // lại. Đẩy ra cuối queue, có giới hạn để không quay vòng vô hạn.
-            const tries = (slot._spawnRetries || 0) + 1;
-            if (!slot.occupied && tries <= 6) {
-                slot._spawnRetries = tries;
-                this.spawnQueue.push(slot);
-            } else {
-                slot.occupied = true;
-            }
+            // Bay có thể đang bị xe traffic đi ngang / đỗ tạm chiếm. Không
+            // KHÓA slot ở đây: traffic sẽ releaseBay khi đi qua, trong khi
+            // `slot.occupied = true` làm bến 15/50 bay chết ngất tại 4 xe.
+            // Đẩy ra cuối queue + giãn nhịp 2s (spawnTimer = -1.5) để vẫn thử
+            // lại mà không quay vòng trong cùng frame.
+            slot._spawnRetries = (slot._spawnRetries || 0) + 1;
+            this.spawnQueue.push(slot);
+            this.spawnTimer = -1.5;
             return;
         }
         this.traffic.markBayBusy(chosen.position.x, chosen.position.z);
@@ -551,7 +551,12 @@ export class TrafficSpawnManager {
         while (this.activeVehicles.length < this.targetActive) if (!this._spawn(playerPos, playerHeading)) break;
     }
     getActiveCount() { return this.activeVehicles.length; }
-    dispose() { this.activeVehicles.forEach(v => { if (v.vehicle?.group?.parent) v.vehicle.group.parent.remove(v.vehicle.group); }); }
+    dispose() {
+        const all = [...this.activeVehicles.map(v => v.vehicle), ...this.pool];
+        for (const vehicle of all) vehicle?.dispose?.();
+        this.activeVehicles.length = 0;
+        this.pool.length = 0;
+    }
 }
 
 export function createNPC({ scene, map, seed = 2027, playerBus = null, playerSpawnPos = null, direction = "north" }) {

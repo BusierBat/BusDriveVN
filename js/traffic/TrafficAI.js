@@ -219,6 +219,11 @@ export class TrafficAI {
         this._frameDir = -1;
         this.meta = null;
         this._pathFails = 0;
+        // Budget A* toàn hệ thống: setGoal() vẫn GÁN ĐÍCH khi hết budget,
+        // chỉ hoãn findPath. TrafficManager sẽ gọi resolvePendingPath() ở
+        // chu kỳ kế tiếp thay vì để goal bị stale (đo: 33/43 xe không path).
+        this._canRetarget = true;
+        this._pathPending = false;
         this._recoverCount = 0;
         this._yieldTimer = 0;      // thời gian chờ nhường ngã tư liên tục (s)
         this._stuckT = 0;          // thời gian xe chồng nhau/leaderGap<0 liên tục (s)
@@ -1234,8 +1239,9 @@ export class TrafficAI {
         const f = this._frame;
         if (f) {
             const dy = f.p1.y - f.p0.y;
-            const dxz = Math.hypot(f.p1.x - f.p0.x, f.p1.z - f.p0.z) || 1;
-            gradeRad = Math.atan2(dy, dxz) * (this.direction === 0 ? 1 : -1);
+            // f.len đã là hypot2(p1.x-p0.x, p1.z-p0.z) lúc _updateFrame() —
+            // tính lại Math.hypot ở đây là trùng việc (~5 ms/s khi có nhiều xe).
+            gradeRad = Math.atan2(dy, f.len || 1) * (this.direction === 0 ? 1 : -1);
         }
         // IDM → pedal
         const aDes = this.accel;   // ý định gia tốc (chưa kẹp)
@@ -1330,17 +1336,23 @@ export class TrafficAI {
             this.pathNodes = [];            // path hỏng -> tính lại
         }
 
-        // 2) hết path -> tính lại A* (1 lần, không phải mỗi ngã)
+        // 2) hết path -> tính lại A* (1 lần, không phải mỗi ngã).
+        //    Hết budget thì đánh dấu pending cho manager cấp lượt sau —
+        //    KHÔNG gọi findPath ở đây (N5000: A* 40ms, cấm mỗi ngã).
         if (this.goalNodeId && this.pathNodes.length === 0) {
-            const from2 = this._curNodeId();
-            if (from2 && from2 !== this.goalNodeId &&
-                typeof this.roadGraph.findPath === "function") {
-                const p2 = this.roadGraph.findPath(from2, this.goalNodeId, this.currentSegmentId);
-                if (p2 && p2.length) { this.pathNodes = p2; this.currentPathIndex = 0; this._pathFails = 0; }
-                else {
-                    // A* thất bại (đích bị cô lập) -> đổi đích sau 2 lần liên tiếp
-                    this._pathFails++;
-                    if (this._pathFails >= 2) { this._retarget(); this._pathFails = 0; }
+            if (this._canRetarget === false) {
+                this._pathPending = true;
+            } else {
+                const from2 = this._curNodeId();
+                if (from2 && from2 !== this.goalNodeId &&
+                    typeof this.roadGraph.findPath === "function") {
+                    const p2 = this.roadGraph.findPath(from2, this.goalNodeId, this.currentSegmentId);
+                    if (p2 && p2.length) { this.pathNodes = p2; this.currentPathIndex = 0; this._pathFails = 0; }
+                    else {
+                        // A* thất bại (đích bị cô lập) -> đổi đích sau 2 lần liên tiếp
+                        this._pathFails++;
+                        if (this._pathFails >= 2) { this._retarget(); this._pathFails = 0; }
+                    }
                 }
             }
         }
@@ -1451,20 +1463,44 @@ export class TrafficAI {
     // thông với xe, nếu không A* không ra đường.
     // ⚠ CHỈ CHẠY A* MỘT LẦN ở đây. Các ngã khác đi theo pathNodes; chỉ
     // khi hết path / path hỏng mới tính lại (N5000: A* 40ms là cấm mỗi ngã).
-    // _canRetarget (set bởi TrafficManager): false = không được retarget frame này
+    // Budget A* (do TrafficManager cấp) CHỈ gate việc findPath — KHÔNG được
+    // chặn gán đích. Trước đây `if (_canRetarget===false) return` làm đích
+    // cũ bị stale ở hầu hết xe: đo runtime 20/43 xe false, 33/43 không path
+    // => xe rơi về fallback "rẻ nhất" thay vì route thật.
     setGoal(nodeId) {
-        if (this._canRetarget === false) return;
         this.goalNodeId = nodeId || null;
         this.pathNodes = [];
         this.currentPathIndex = 0;
         this._pathFails = 0;
+        this._pathPending = false;
         const from = this._curNodeId();
-        if (!this.goalNodeId || !from) return;
-        if (typeof this.roadGraph.findPath !== "function") return;
+        if (!this.goalNodeId || !from ||
+            typeof this.roadGraph.findPath !== "function") return;
+        if (this._canRetarget === false) {
+            this._pathPending = true;   // đích đã có, chỉ chờ lượt A*
+            return;
+        }
         const p = this.roadGraph.findPath(from, this.goalNodeId, this.currentSegmentId);
         if (p && p.length) {
             this.pathNodes = p;
             this.currentPathIndex = 0;
+        }
+    }
+
+    // TrafficManager gọi TỐI ĐA 1 lần / 0.5s cho xe có A* bị hoãn.
+    resolvePendingPath() {
+        if (!this._pathPending || !this.active || this.isStatic) return;
+        this._pathPending = false;
+        const from = this._curNodeId();
+        if (!from || !this.goalNodeId ||
+            typeof this.roadGraph.findPath !== "function") return;
+        const p = this.roadGraph.findPath(from, this.goalNodeId, this.currentSegmentId);
+        if (p && p.length) {
+            this.pathNodes = p;
+            this.currentPathIndex = 0;
+            this._pathFails = 0;
+        } else {
+            this._pathFails++;
         }
     }
 
@@ -1619,8 +1655,24 @@ export class TrafficAI {
         this._recoverCount++;
         this._entryWait = 0;
         if (!this.roadGraph.segments?.length) return;
-        const seg = this.roadGraph.segments[Math.floor(this.random() * this.roadGraph.segments.length)];
-        const dir = seg.twoWay ? Math.floor(this.random() * 2) : 0;
+        // Lọc CÙNG rule với spawn hợp lệ: cấm hầm, đường nội bộ bến, ramp,
+        // hẻm/dân cư. Trước đây bốc random từ segments thô -> xe xuất hiện
+        // trong hầm/sân bến rồi mới lo merge. Không có đoạn hợp lệ thì GIỮ
+        // xe chờ despawn, không teleport bừa.
+        const pool = [];
+        for (const s of this.roadGraph.segments) {
+            if ((s.class === 'TUNNEL' || s.type === 'tunnel') ||
+                (s.class === 'INTERNAL' || s.type === 'bus_station_road') ||
+                (s.class === 'RAMP' || s.type === 'highway_ramp') ||
+                s.class === 'ALLEY' || s.class === 'RESIDENTIAL' ||
+                s.class === 'SERVICE' || s.class === 'STATION_ACCESS' ||
+                s.class === 'AGRICULTURAL') continue;
+            if ((s.width || 0) < 4) continue;
+            pool.push(s);
+        }
+        if (!pool.length) return;
+        const seg = pool[Math.floor(this.random() * pool.length)];
+        const dir = seg.twoWay !== false ? Math.floor(this.random() * 2) : 0;
         // Không teleport về chỗ random khi GRAPH còn lành lặn — chỉ đặt lại
         // khi thực sự mất đoạn hiện tại (frame không tính được).
         this.placeOnSegment(seg.id, dir, 0.1 + this.random() * 0.3, null);
@@ -1717,7 +1769,11 @@ export class TrafficAI {
         if (!this.active || this.isStatic) return;
         const dt = Math.min(deltaTime, 0.1);
         if (allVehicles) this._lastVehicles = allVehicles;
-        if (!this._updateFrame()) { this._recover(); this._updateVehicle(dt); return; }
+        if (!this._updateFrame()) {
+            this._recover(); this._updateVehicle(dt);
+            this._lastVehicles = null;
+            return;
+        }
 
         this.decTimer -= dt;
         if (this.decTimer <= 0) {
@@ -1726,6 +1782,10 @@ export class TrafficAI {
         }
         this._integrate(dt);
         this._updateVehicle(dt);
+        // `_nearbyOut` của manager là mảng DÙNG LẠI cho mọi xe trong tick.
+        // Giữ reference tới mảng đó làm mọi AI trỏ chung participant của xe
+        // cuối cùng (mìn nổ chậm cho debug/test). Chỉ dùng trong cùng tick.
+        this._lastVehicles = null;
         this.lastUpdateTime = 0;
     }
 
@@ -1756,6 +1816,10 @@ export class TrafficAI {
 
     dispose() {
         if (this.vehicle?.group?.parent) this.vehicle.group.parent.remove(this.vehicle.group);
+        // createNpcBus() dựng geometry/material riêng cho LED/seat/vô lăng.
+        // Chỉ remove group là GPU resource còn dính sau mỗi lần New Game.
+        this.vehicle?.dispose?.();
+        this.vehicle = null;
         this.active = false;
     }
 }

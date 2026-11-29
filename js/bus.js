@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { applyNightColorFloor } from "./utils.js";
 import { FUEL_CAPACITY } from "./economy.js";
+import { buildDriverHands } from "./cabin/CabinSystem.js";
 
 export const BUS_TEXTURE_URL = "assets/textures/bus/bus_final.png";
 export const NPC_SKIN_DIR = "assets/textures/bus/bus_npc/";
@@ -135,6 +136,20 @@ function createLedStripTexture(color) {
   }
   const texture = new THREE.CanvasTexture(canvas);
   texture.needsUpdate = true;
+  return texture;
+}
+
+// NPC bus spawn/despawn liên tục nhưng LED chỉ có vài màu — tạo CanvasTexture
+// mới mỗi lần spawn tốn ~4.5 ms/s (đo bằng CPU trace). Cache theo màu, dùng
+// chung texture; không đổi material/color/API của xe.
+const LED_STRIP_TEXTURE_CACHE = new Map();
+function getLedStripTexture(color) {
+  const key = Number(color) | 0;
+  let texture = LED_STRIP_TEXTURE_CACHE.get(key);
+  if (!texture) {
+    texture = createLedStripTexture(key);
+    LED_STRIP_TEXTURE_CACHE.set(key, texture);
+  }
   return texture;
 }
 
@@ -483,46 +498,13 @@ function makeControl(a) {
   };
 }
 
-// Tay tài xế — dùng chung cho xe người chơi (cockpit đầy đủ) và NPC (khoang tối giản).
-// 9h/3h grip BÁM VÀNH (R=0.22), ngón cái đè lên trong vành, cẳng tay + bắp tay
-// dài về phía ghế (local −z) thay vì mấy khối cụt 0.1m ở sát hub như bản cũ.
-// KHÔNG dùng skeleton/IK — mesh tĩnh xoay theo vành lái (8 mesh, không tăng draw).
-function buildDriverHands() {
-  const hands = new THREE.Group();
-  const gloveMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.8, metalness: 0.1 });
-  for (let side = 0; side < 2; side++) {
-    const s = side === 0 ? -1 : 1;
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.038, 10, 8), gloveMat);
-    hand.scale.set(0.95, 0.75, 0.65);
-    hand.position.set(s * 0.205, 0, 0.008);
-    hands.add(hand);
-    const thumb = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 6), gloveMat);
-    thumb.position.set(s * 0.19, 0.018, 0.036);
-    hands.add(thumb);
-
-    // Cẳng tay: từ cổ tay (y≈0) chìa xuống/sâu về phía người lái.
-    const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.028, 0.22, 8), gloveMat);
-    forearm.rotation.x = -0.35;
-    forearm.rotation.z = s * 0.18;
-    forearm.position.set(s * 0.215, -0.115, -0.055);
-    hands.add(forearm);
-
-    // Bắp tay nối tiếp cẳng tay — tổng ~0.42m, khớp khoảng cách ghế→vô-lăng 0.52m.
-    const upperarm = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 0.20, 8), gloveMat);
-    upperarm.rotation.x = -0.5;
-    upperarm.rotation.z = s * 0.25;
-    upperarm.position.set(s * 0.23, -0.29, -0.14);
-    hands.add(upperarm);
-  }
-  return hands;
-}
-
+// Tay tài xế cho NPC dùng chung định nghĩa trong CabinSystem.js (import ở đầu file).
 export function createBus({ textureUrl = BUS_TEXTURE_URL } = {}) {
   const texture = loadTextureCached(textureUrl);
   const headOff = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0, roughness: 0.5, metalness: 0.1 });
   const headOn = new THREE.MeshStandardMaterial({ color: 0xe8f2fa, emissive: 0xffffff, emissiveIntensity: .2, roughness: 0.5, metalness: 0.1 });
   const emergencyMat = new THREE.MeshStandardMaterial({ color: 0xff0000, emissive: 0xff0000, emissiveIntensity: 0, transparent: true, opacity: 0 });
-  const ledExtTexture = createLedStripTexture(0x2fb6ff);
+  const ledExtTexture = getLedStripTexture(0x2fb6ff);
 
   const mats = {
     body: new THREE.MeshStandardMaterial({ map: texture, roughness: 0.55, metalness: 0.15 }),
@@ -569,14 +551,19 @@ export function createBus({ textureUrl = BUS_TEXTURE_URL } = {}) {
     mats.indL.emissiveIntensity = ((signalLeft || hazard) && blink) ? 1.8 : 0.05;
     mats.indR.emissiveIntensity = ((signalRight || hazard) && blink) ? 1.8 : 0.05;
     // cockpit tài xế: màn hình TV redraw theo CHU KỲ 1s (không mỗi frame)
-    if (cockpitTickScreen) {
+    if (cabinController) {
       cockpitScreenTimer += dt;
       if (cockpitScreenTimer >= 1) {
         cockpitScreenTimer = 0;
-        cockpitTickScreen(performance.now());
+        cabinController.tickScreen(performance.now());
       }
     }
   }
+
+  // Trạng thái đèn cabin được đồng bộ từ setter thật của xe (không tự random).
+  let cabinController = null;
+  const cabinLights = { headlights: false, left: false, right: false, hazard: false, emergency: false };
+  const syncCabinLights = () => cabinController?.setVehicleLights?.(cabinLights);
 
   function setHeadlights(on) {
     if (on) {
@@ -591,6 +578,8 @@ export function createBus({ textureUrl = BUS_TEXTURE_URL } = {}) {
 
     spotL.visible = true;
     spotR.visible = true;
+    cabinLights.headlights = !!on;
+    syncCabinLights();
   }
 
   function setTaillights(on) {
@@ -598,10 +587,14 @@ export function createBus({ textureUrl = BUS_TEXTURE_URL } = {}) {
     tailGlow.intensity = on ? 6 : 0;
     tailGlow.visible = true;
   }
-  function setSignalLeft(on) { signalLeft = on; }
-  function setSignalRight(on) { signalRight = on; }
-  function setHazard(on) { hazard = on; }
-  function setIndicators(on) { signalLeft = on; signalRight = on; }
+  function setSignalLeft(on) { signalLeft = on; cabinLights.left = !!on; syncCabinLights(); }
+  function setSignalRight(on) { signalRight = on; cabinLights.right = !!on; syncCabinLights(); }
+  function setHazard(on) { hazard = on; cabinLights.hazard = !!on; syncCabinLights(); }
+  function setIndicators(on) {
+    signalLeft = on; signalRight = on;
+    cabinLights.left = !!on; cabinLights.right = !!on;
+    syncCabinLights();
+  }
 
   let interiorRef = null;
   const LED_GROUPS = ["ceiling", "trim", "exterior", "body"];
@@ -651,681 +644,91 @@ export function createBus({ textureUrl = BUS_TEXTURE_URL } = {}) {
   }
   function getLedLevels() { return ledVisualState(); }
 
-  // Neon ngoài thân xe + dải LED nội thất đổi theo setting (giữ default xanh).
-  // Texture dải được tạo lại 1 lần khi đổi màu, dispose bản cũ để không rò rỉ.
+  // Neon cấu hình CHỈ tô điểm taplo + cụm tốc kế HUD (ui.js). Dải LED cabin,
+  // LED thân xe, đèn và ánh sáng môi trường là hệ thống riêng: KHÔNG đổi ở đây.
   let neonColorHex = 0x2fb6ff;
+  const accentHex = () => `#${neonColorHex.toString(16).padStart(6, '0')}`;
   function setNeonColor(value) {
-    const hex = typeof value === 'string'
-      ? Number.parseInt(value.trim().replace(/^#/, ''), 16) : Number(value);
-    if (!Number.isFinite(hex) || hex < 0 || hex > 0xffffff) return false;
-    neonColorHex = hex;
-    mats.led.emissive.setHex(hex);
-    const nextTex = createLedStripTexture(hex);
-    const oldTex = mats.ledExtTexture;
-    mats.ledExtTexture = nextTex;
-    if (Array.isArray(a.extMeshes)) {
-      for (const mesh of a.extMeshes) {
-        if (!mesh.material || !mesh.material.map) continue;
-        mesh.material.map = nextTex;
-        mesh.material.needsUpdate = true;
-      }
-    }
-    oldTex?.dispose?.();
-    applyLedVisuals();
+    const h = typeof value === 'string' ? value.trim().replace(/^#/, '') : '';
+    if (!/^[0-9a-fA-F]{6}$/.test(h)) return false;
+    neonColorHex = Number.parseInt(h, 16);
+    cabinController?.setNeonColor?.(accentHex());
     return true;
   }
-  function getNeonColor() { return `#${neonColorHex.toString(16).padStart(6, '0')}`; }
+  function getNeonColor() { return accentHex(); }
 
-  let cockpitDrawSpeed = null;
-  let cockpitDrawCluster = null;
-  let cockpitDrawClock = null;
-  // Màu neon RIÊNG cho đồng hồ LED 7 đoạn (chỉ 2 đồng hồ cabin, không đụng
-  // dải LED nội thất / thân xe do setNeonColor quản lý).
+  // ===== BUỒNG LÁI REBUILD (js/cabin/CabinSystem.js) =====
+  // Mọi mesh màn hình/đồng hồ/nút/vô lăng do CabinSystem dựng SẴN trong lúc tạo
+  // nội thất. bus.js KHÔNG findMesh theo kích thước nữa — chỉ giữ state cấu hình
+  // và delegate; đổi 20 <-> 34 không bao giờ làm mất cabin.
+  // cabinController đã khai báo ở đầu createBus() để setter đèn dùng được ngay.
+  let cabinTvTexture = null;
+
+  // Màu neon RIÊNG cho đồng hồ LED 7 đoạn (chỉ đồng hồ cabin, không đụng dải LED).
   let cabinClockColor = '#5cffd6';
-  let cabinClockLastMinutes = 18 * 60;
-  let cabinClockDrawnMinutes = -1;
+  const lastTelemetry = { speed: 0, rpm: 800, gear: 1, powerKW: 0, fuel: null };
+  let lastTimeMinutes = 18 * 60;
+
   function setClockColor(value) {
     const hex = typeof value === 'string'
       ? value.trim().replace(/^#/, '')
       : Number(value).toString(16);
     if (!/^[0-9a-fA-F]{6}$/.test(hex)) return false;
     cabinClockColor = `#${hex.toLowerCase()}`;
-    // Đổi màu phải vẽ lại NGAY, kể cả khi phút game chưa đổi.
-    cabinClockDrawnMinutes = -1;
-    if (cockpitDrawClock) cockpitDrawClock(cabinClockLastMinutes);
+    cabinController?.setClockColor(cabinClockColor);
     return true;
   }
+
   // Chữ ký cũ (4 tham số đầu) GIỮ NGUYÊN — caller NPC/main cũ vẫn chạy.
-  // Tham số 5 = nhiên liệu thật (lít), 6 = giờ game (phút) cho đồng hồ 7-segment.
   function setDriverTelemetry(speedKmhSigned, rpm = null, gear = null, powerKW = null, fuelLiters = null, timeMinutes = null) {
-    if (cockpitDrawSpeed) cockpitDrawSpeed(speedKmhSigned, fuelLiters);
-    if (cockpitDrawCluster) cockpitDrawCluster(rpm, gear, powerKW);
-    if (cockpitDrawClock && Number.isFinite(timeMinutes)) cockpitDrawClock(timeMinutes);
+    if (Number.isFinite(speedKmhSigned)) lastTelemetry.speed = speedKmhSigned;
+    if (Number.isFinite(rpm)) lastTelemetry.rpm = rpm;
+    if (Number.isFinite(gear)) lastTelemetry.gear = gear;
+    if (Number.isFinite(powerKW)) lastTelemetry.powerKW = powerKW;
+    if (Number.isFinite(fuelLiters)) lastTelemetry.fuel = fuelLiters;
+    if (Number.isFinite(timeMinutes)) lastTimeMinutes = timeMinutes;
+    cabinController?.setTelemetry(lastTelemetry.speed, lastTelemetry.rpm, lastTelemetry.gear,
+      lastTelemetry.powerKW, lastTelemetry.fuel, lastTimeMinutes);
   }
-  let cockpitTickScreen = null;
-  let cabinTvTexture = null, cabinScreenMaterial = null, cabinSpeedMaterial = null, cabinGaugeMaterial = null;
-  let cabinButtonMaterials = [];
-  let tvMode = 0, tvUntil = 0, lastBsodEnd = 0;
-  const paxTvState = new Map();
-  // Vô-lăng 3D trong cabin (bus.js dựng runtime) — quay theo góc lái thật.
-  let cockpitWheelGroup = null;
-  let driverHandsGroup = null;
-  let prevSteerAngle = 0;  // Cho mượt chuyển động trả lái
 
+  // Vô-lăng cabin quay theo góc lái thật (đã gồm mượt hóa trong CabinSystem).
   function setCockpitSteering(steer) {
-    if (!cockpitWheelGroup || !Number.isFinite(steer)) return;
-    // Mượt hóa: nội suy góc lái để tránh giật khi trả lái
-    const steerLerp = prevSteerAngle + (steer - prevSteerAngle) * 0.3;
-    prevSteerAngle = steerLerp;
-    // Đồng bộ theo góc vô lăng thực tế (tăng cảm giác tự nhiên)
-    cockpitWheelGroup.rotation.z = -steerLerp * 2.6;
-    cockpitWheelGroup.rotation.y = steerLerp * 0.15;
-    if (driverHandsGroup) {
-      driverHandsGroup.rotation.z = -steerLerp * 2.6;
-      driverHandsGroup.rotation.y = steerLerp * 0.15;
-    }
+    cabinController?.setSteering(steer);
   }
 
-  function createDriverCockpit(interiorRoot) {
-    if (!interiorRoot?.isObject3D) return;
-    const findMesh = (pred) => {
-      let hit = null;
-      interiorRoot.traverse(o => {
-        if (hit || !o.isMesh) return;
-        const gp = o.geometry?.parameters;
-        if (gp && pred(gp, o)) hit = o;
-      });
-      return hit;
-    };
-    const findAllMeshes = (pred) => {
-      const hits = [];
-      interiorRoot.traverse(o => {
-        if (!o.isMesh) return;
-        const gp = o.geometry?.parameters;
-        if (gp && pred(gp, o)) hits.push(o);
-      });
-      return hits;
-    };
-    const screenMesh = findMesh((gp, o) =>
-      Math.abs(gp.width - 0.5) < 0.03 && Math.abs(gp.height - 0.25) < 0.03 &&
-      Math.abs(gp.depth - 0.05) < 0.03 && Math.abs(o.position.x) < 0.12 &&
-      o.position.z > 5.3 && o.position.y > 1.9);
-    // LHD: cụm đồng hồ tài xế bên TRÁI (+x) — speedo ở x≈+0.45, gauge phụ x≈-0.45
-    const speedoMesh = findMesh((gp, o) =>
-      Math.abs(gp.width - 0.35) < 0.03 && Math.abs(gp.height - 0.2) < 0.03 &&
-      o.position.x > 0.25 && o.position.x < 0.6 && o.position.z > 5.3);
-    const gaugeMesh = findMesh((gp, o) =>
-      Math.abs(gp.width - 0.25) < 0.03 && Math.abs(gp.height - 0.15) < 0.03 &&
-      o.position.x < -0.25 && o.position.x > -0.6 && o.position.z > 5.3);
-    const btnMeshes = findAllMeshes((gp, o) =>
-      Math.abs(gp.width - 0.04) < 0.02 && Math.abs(gp.height - 0.04) < 0.02 &&
-      Math.abs(gp.depth - 0.04) < 0.02 && o.position.z > 5.3 &&
-      o.position.y > 1.7 && o.position.y < 2.2);
+  const paxTvState = new Map();
 
-    if (cockpitTickScreen && cabinTvTexture) {
-      if (screenMesh && cabinScreenMaterial) {
-        screenMesh.material = cabinScreenMaterial;
-        screenMesh.scale.set(1.2, 1.2, 1); screenMesh.updateMatrix();
-      }
-      if (speedoMesh && cabinSpeedMaterial) {
-        speedoMesh.material = cabinSpeedMaterial;
-        speedoMesh.scale.set(1.05, 1.05, 1); speedoMesh.updateMatrix();
-      }
-      if (gaugeMesh && cabinGaugeMaterial) gaugeMesh.material = cabinGaugeMaterial;
-      btnMeshes.forEach((m, i) => { if (cabinButtonMaterials[i]) m.material = cabinButtonMaterials[i]; });
-      return;
-    }
-
-    if (screenMesh) {
-      const SW = 320, SH = 192, DOT_N = 5, DOT_R = 13;
-      const screenCv = document.createElement('canvas');
-      screenCv.width = SW; screenCv.height = SH;
-      const sctx = screenCv.getContext('2d');
-      const UPDATE_PCT = 37;   // CỐ ĐỊNH theo yêu cầu — không tự tăng, không mô phỏng update thật
-
-      const drawQRPseudo = (x, y, size) => {
-        // QR chỉ là HÌNH — lưới module giả + 3 finder square, không mã hóa gì.
-        const cells = 21, cell = size / (cells + 4);
-        sctx.fillStyle = '#f2f2f2';
-        sctx.fillRect(x, y, (cells + 4) * cell, (cells + 4) * cell);
-        sctx.fillStyle = '#1a1a1a';
-        for (let r = 0; r < cells; r++) {
-          for (let c = 0; c < cells; c++) {
-            const inFinder = (r < 8 && c < 8) || (r < 8 && c >= cells - 8) || (r >= cells - 8 && c < 8);
-            if (inFinder) continue;
-            if (((r * 31 + c * 17 + (r * c) % 23) % 7) < 3) {
-              sctx.fillRect(x + (c + 2) * cell, y + (r + 2) * cell, cell, cell);
-            }
-          }
-        }
-        const finder = (fx, fy) => {
-          const f = 7 * cell;
-          sctx.fillRect(x + (fx + 2) * cell, y + (fy + 2) * cell, f, f);
-          sctx.fillStyle = '#f2f2f2';
-          sctx.fillRect(x + (fx + 3) * cell, y + (fy + 3) * cell, f - 2 * cell, f - 2 * cell);
-          sctx.fillStyle = '#1a1a1a';
-          sctx.fillRect(x + (fx + 4) * cell, y + (fy + 4) * cell, f - 4 * cell, f - 4 * cell);
-        };
-        finder(0, 0); finder(cells - 7, 0); finder(0, cells - 7);
-      };
-
-      const drawUpdateScreen = (nowMs) => {
-        sctx.fillStyle = '#0468c8';
-        sctx.fillRect(0, 0, SW, SH);
-        // vòng xoay chậm — chỉ trang trí, độc lập với phần trăm cố định
-        const spin = ((nowMs % 3000) / 3000) * Math.PI * 2;
-        sctx.fillStyle = '#ffffff';
-        for (let i = 0; i < DOT_N; i++) {
-          const ang = spin - i * ((Math.PI * 2) / DOT_N);
-          sctx.globalAlpha = 1.0 - i * 0.17;
-          sctx.beginPath();
-          sctx.arc(38 + Math.cos(ang) * DOT_R, 44 + Math.sin(ang) * DOT_R, 4.2, 0, Math.PI * 2);
-          sctx.fill();
-        }
-        sctx.globalAlpha = 1;
-        sctx.textAlign = 'left';
-        sctx.font = 'bold 23px Arial';
-        sctx.fillText(`Working on updates ${UPDATE_PCT}%`, 24, 110);
-        sctx.font = '15px Arial';
-        sctx.fillText(`${UPDATE_PCT}% complete`, 24, 137);
-        sctx.font = '13px Arial';
-        sctx.fillText("Don't turn off your computer", 24, 168);
-      };
-
-      const drawBsodScreen = () => {
-        sctx.fillStyle = '#0078d7';
-        sctx.fillRect(0, 0, SW, SH);
-        sctx.fillStyle = '#ffffff';
-        sctx.textAlign = 'left';
-        sctx.font = 'bold 42px Arial';
-        sctx.fillText(':(', 26, 60);
-        sctx.font = '14px Arial';
-        sctx.fillText('Your PC ran into a problem and needs to restart.', 26, 88);
-        sctx.fillText("We're just collecting some error info, and then", 26, 106);
-        sctx.fillText("we'll restart for you.", 26, 124);
-        sctx.font = '11px Arial';
-        sctx.fillText('For more information, visit busdrivevn.local/trustmebro', 26, 150);
-        sctx.font = 'bold 12px Arial';
-        sctx.fillText('STOP code: TRUST_ME_BRO', 26, 168);
-        drawQRPseudo(SW - 66, SH - 78, 46);
-      };
-
-      // ---- VS Code: chrome tối giản + tô màu cú pháp tay (không thêm thư viện) ----
-      const CODE_COLORS = {
-        kw: '#c586c0', fn: '#dcdcaa', str: '#ce9178', num: '#b5cea8', id: '#9cdcfe', plain: '#d4d4d4'
-      };
-      // mỗi dòng = mảng [đoạn text, loại màu] — vẽ tuần tự theo bề rộng đo được
-      const VS_CODE_LINES = [
-        [['import ', 'kw'], ['time', 'id']],
-        [],
-        [['def ', 'kw'], ['khach_len_xe', 'fn'], ['(so_khach):', 'plain']],
-        [['    ', 'plain'], ['do_tre = ', 'plain'], ['int', 'fn'], ['(so_khach) * 0.5', 'num']],
-        [['    time', 'id'], ['.', 'plain'], ['sleep', 'fn'], ['(do_tre)', 'plain']],
-        [['    ', 'plain'], ['return ', 'kw'], ['"Đủ chỗ, chạy thôi!"', 'str']]
-      ];
-      const drawVsCodeScreen = () => {
-        sctx.fillStyle = '#1e1e1e';
-        sctx.fillRect(0, 0, SW, SH);
-        // thanh tiêu đề window + tab file đang mở
-        sctx.fillStyle = '#323233';
-        sctx.fillRect(0, 0, SW, 18);
-        sctx.fillStyle = '#007acc';
-        sctx.fillRect(0, 0, 118, 18);
-        sctx.fillStyle = '#ffffff';
-        sctx.font = '11px Consolas, monospace';
-        sctx.textAlign = 'left';
-        sctx.fillText('khach_len_xe.py', 8, 13);
-        // thanh hoạt động (trái) + vệt sáng tab
-        sctx.fillStyle = '#333333';
-        sctx.fillRect(0, 18, 30, SH - 18);
-        sctx.fillStyle = '#858585';
-        for (let i = 0; i < 5; i++) sctx.fillRect(11, 32 + i * 20, 8, 8);
-        sctx.fillStyle = '#007acc';
-        sctx.fillRect(0, 18, 2, SH - 18);
-        // dòng code + số dòng
-        sctx.font = '10px Consolas, monospace';
-        for (let i = 0; i < VS_CODE_LINES.length; i++) {
-          const y = 42 + i * 15;
-          sctx.fillStyle = '#5a5a5a';
-          sctx.textAlign = 'right';
-          sctx.fillText(String(i + 1), 40, y);
-          sctx.textAlign = 'left';
-          let x = 52;
-          for (const [text, kind] of VS_CODE_LINES[i]) {
-            sctx.fillStyle = CODE_COLORS[kind] || CODE_COLORS.plain;
-            sctx.fillText(text, x, y);
-            x += sctx.measureText(text).width;
-          }
-        }
-      };
-
-      const screenTex = new THREE.CanvasTexture(screenCv);
-      screenTex.colorSpace = THREE.SRGBColorSpace;
-      cabinTvTexture = screenTex;
-      const refreshScreen = (nowMs) => {
-        if (tvMode === 0) {
-          // thoát "update" sang trạng thái khác: BSOD cooldown 90s, VS Code
-          // hiếm hơn; chọn 1 trong 2 — không đổi liên tục gây khó chịu.
-          if (nowMs > tvUntil) {
-            if (nowMs - lastBsodEnd > 90000 && Math.random() < 0.02) {
-              tvMode = 1;
-              tvUntil = nowMs + 12000 + Math.random() * 12000;
-            } else if (Math.random() < 0.015) {
-              tvMode = 2;
-              tvUntil = nowMs + 15000 + Math.random() * 15000;
-            }
-          }
-          drawUpdateScreen(nowMs);
-        } else if (tvMode === 1) {
-          drawBsodScreen();
-          if (nowMs > tvUntil) { tvMode = 0; lastBsodEnd = nowMs; tvUntil = nowMs + 30000; }
-        } else {
-          drawVsCodeScreen();
-          if (nowMs > tvUntil) { tvMode = 0; tvUntil = nowMs + 30000; }
-        }
-        screenTex.needsUpdate = true;
-      };
-      refreshScreen(performance.now());
-      cockpitTickScreen = refreshScreen;
-      cabinScreenMaterial = new THREE.MeshBasicMaterial({ map: screenTex });
-      screenMesh.material = cabinScreenMaterial;
-    }
-
-    // ---- dong ho toc do (cluster trai): SO KMH LAY TU XE THAT ----
-    let spdCtex = null, lastSpdInt = -1, lastSpdRev = null, lastSpdDrawMs = 0, lastFuelInt = -1;
-    if (speedoMesh) {
-      const GW2 = 192, GH2 = 112;   // cao hơn 16px để chứa thang nhiên liệu E→F
-      const spdCv = document.createElement('canvas');
-      spdCv.width = GW2; spdCv.height = GH2;
-      const gctx = spdCv.getContext('2d');
-      spdCtex = new THREE.CanvasTexture(spdCv);
-      spdCtex.colorSpace = THREE.SRGBColorSpace;
-      cabinSpeedMaterial = new THREE.MeshBasicMaterial({ map: spdCtex });
-      speedoMesh.material = cabinSpeedMaterial;
-      // ve lai CHI khi so km/h doi (hoac che do lui doi) — khong tung frame
-      cockpitDrawSpeed = (kmhSigned, fuelLiters) => {
-        const rev = kmhSigned < -0.5;
-        const aint = Math.round(Math.abs(kmhSigned));
-        // E→F: lấy số liệu THẬT từ economy.js (getFuel()), không fake thanh đầy.
-        const fuelInt = Number.isFinite(fuelLiters) ? Math.round(fuelLiters) : -1;
-        const nowMs = performance.now();
-        if (aint === lastSpdInt && rev === lastSpdRev && fuelInt === lastFuelInt &&
-            (nowMs - lastSpdDrawMs) < 3000) return;
-        lastSpdInt = aint; lastSpdRev = rev; lastFuelInt = fuelInt; lastSpdDrawMs = nowMs;
-        gctx.fillStyle = '#020208';
-        gctx.fillRect(0, 0, GW2, GH2);
-        gctx.strokeStyle = '#35ffd0';
-        gctx.lineWidth = 2;
-        gctx.strokeRect(3, 3, GW2 - 6, GH2 - 6);
-        // Thang vạch 0..120 km/h (đồng hồ cũ chỉ có số -> nhìn như cái điều khiển).
-        // Vẽ cùng lúc với số nên KHÔNG tốn thêm lần upload texture mỗi frame.
-        gctx.lineWidth = 1;
-        gctx.strokeStyle = '#2c8a7c';
-        for (let i = 0; i <= 12; i++) {
-          const tx = 12 + i * 14;
-          gctx.beginPath();
-          gctx.moveTo(tx, 84);
-          gctx.lineTo(tx, i % 2 === 0 ? 91 : 88);
-          gctx.stroke();
-        }
-        const needleX = 12 + Math.min(120, aint) / 120 * 168;
-        gctx.fillStyle = '#35ffd0';
-        gctx.fillRect(needleX - 1.5, 82, 3, 11);
-        gctx.fillStyle = '#f2fffb';
-        gctx.textAlign = 'center';
-        gctx.font = 'bold 40px Consolas, monospace';
-        gctx.fillText(String(aint), GW2 / 2, 54);
-        gctx.font = '13px Arial';
-        gctx.fillStyle = '#8fe8d8';
-        gctx.fillText(rev ? 'R' : 'km/h', GW2 / 2, 76);
-        // --- Thang NHIÊN LIỆU E→F: số thật từ getFuel() / FUEL_CAPACITY ---
-        const fuelPct = fuelInt < 0 ? 0 : Math.max(0, Math.min(1, fuelInt / FUEL_CAPACITY));
-        gctx.fillStyle = '#0c2c28';
-        gctx.fillRect(30, 99, 132, 8);
-        gctx.fillStyle = fuelPct < 0.2 ? '#ff5a3c' : '#35ffd0';
-        gctx.fillRect(30, 99, 132 * fuelPct, 8);
-        gctx.strokeStyle = '#2c8a7c'; gctx.lineWidth = 1;
-        gctx.strokeRect(30, 99, 132, 8);
-        gctx.font = 'bold 11px Arial';
-        gctx.fillStyle = '#8fe8d8';
-        gctx.textAlign = 'left'; gctx.fillText('E', 12, 108);
-        gctx.textAlign = 'right'; gctx.fillText('F', 180, 108);
-        gctx.fillStyle = '#d8fff5';
-        gctx.textAlign = 'center'; gctx.fillText(`${fuelInt < 0 ? '--' : fuelInt}L`, 96, 108);
-        spdCtex.needsUpdate = true;
-      };
-      cockpitDrawSpeed(0);
-    } else {
-      console.warn("[cockpit] Khong tim thay cluster toc do trong interior");
-    }
-
-    // ---- dong ho phu (cluster phai): RPM + GEAR + kW — SỐ THẬT từ physics ----
-    if (gaugeMesh) {
-      const aCv = document.createElement('canvas');
-      aCv.width = 160; aCv.height = 96;
-      const actx = aCv.getContext('2d');
-      const aTex = new THREE.CanvasTexture(aCv);
-      aTex.colorSpace = THREE.SRGBColorSpace;
-      cabinGaugeMaterial = new THREE.MeshBasicMaterial({ map: aTex });
-      gaugeMesh.material = cabinGaugeMaterial;
-      let lastClusterDraw = 0, lastRpm = -1, lastGear = -1;
-      cockpitDrawCluster = (rpm, gear, powerKW) => {
-        if (!Number.isFinite(rpm)) return;
-        const nowMs = performance.now();
-        const aint = Math.round(rpm);
-        const gInt = Number.isFinite(gear) ? gear : 1;
-        if (aint === lastRpm && gInt === lastGear && (nowMs - lastClusterDraw) < 90) return;
-        lastRpm = aint; lastGear = gInt; lastClusterDraw = nowMs;
-        // --- RPM bar (0..4500)
-        actx.fillStyle = '#020208'; actx.fillRect(0, 0, 160, 96);
-        actx.strokeStyle = '#2fb6ff'; actx.lineWidth = 2;
-        actx.strokeRect(6, 6, 148, 26);
-        const frac = Math.max(0, Math.min(1, aint / 4500));
-        actx.fillStyle = aint > 3800 ? '#ff5a3c' : '#2fb6ff';
-        actx.fillRect(8, 8, 144 * frac, 22);
-        actx.fillStyle = '#eaf6ff'; actx.font = 'bold 11px Consolas, monospace'; actx.textAlign = 'center';
-        actx.fillText(String(aint) + ' RPM', 80, 23);
-        // --- GEAR (lớn, trái dưới) — R khi lùi
-        actx.textAlign = 'center';
-        actx.fillStyle = '#ffcf3f'; actx.font = 'bold 30px Consolas, monospace';
-        actx.fillText(gInt <= 0 ? 'R' : String(gInt), 40, 74);
-        actx.fillStyle = '#99a'; actx.font = 'bold 10px Arial';
-        actx.fillText('GEAR', 40, 88);
-        // --- P = T·ω (phải dưới)
-        actx.fillStyle = '#99ffd0'; actx.font = 'bold 15px Consolas, monospace';
-        actx.fillText(String(Math.round(powerKW || 0)), 112, 66);
-        actx.fillStyle = '#99a'; actx.font = '10px Arial';
-        actx.fillText('kW', 112, 80);
-        actx.fillText('P=T·ω', 112, 91);
-        aTex.needsUpdate = true;
-      };
-      cockpitDrawCluster(800, 1, 0);
-    }
-
-    // ---- LED 7-segment HH:MM từ game clock (Phase 3) ----
-    // Mesh riêng, dán thẳng vào GỐC interior để migrateInteriorCockpit tự kéo
-    // sang khi đổi 20 <-> 34. Redraw CHỈ khi phút game đổi (không mỗi frame).
-    {
-      const CW = 192, CH = 64;
-      const clockCv = document.createElement('canvas');
-      clockCv.width = CW; clockCv.height = CH;
-      const cctx = clockCv.getContext('2d');
-      const clockTex = new THREE.CanvasTexture(clockCv);
-      clockTex.colorSpace = THREE.SRGBColorSpace;
-      const clockMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.06),
-        new THREE.MeshBasicMaterial({ map: clockTex, side: THREE.DoubleSide, toneMapped: false }));
-      clockMesh.name = 'cabinSevenSegmentClock';
-      clockMesh.position.set(-0.78, 2.055, 5.862);
-      interiorRoot.add(clockMesh);
-
-      // bit 0..6 = a,b,c,d,e,f,g
-      const SEG_MASK = [63, 6, 91, 79, 102, 109, 125, 7, 127, 111];
-      const pad2 = (n) => n < 10 ? `0${n}` : String(n);
-      const drawDigit = (digit, x, on, lit = '#5cffd6', dim = '#123029', glow = '#35ffd0') => {
-        const w = 38, y0 = 3;
-        const rects = [
-          [x + 6, y0, w - 12, 6], [x + w - 8, y0 + 5, 6, 22],
-          [x + w - 8, y0 + 30, 6, 22], [x + 6, y0 + 52, w - 12, 6],
-          [x + 2, y0 + 30, 6, 22], [x + 2, y0 + 5, 6, 22], [x + 6, y0 + 26, w - 12, 6]
-        ];
-        cctx.fillStyle = dim;
-        for (const r of rects) cctx.fillRect(r[0], r[1], r[2], r[3]);
-        if (!on) return;
-        cctx.fillStyle = lit;
-        cctx.shadowColor = glow; cctx.shadowBlur = 7;
-        const mask = SEG_MASK[digit] || 0;
-        for (let i = 0; i < 7; i++) {
-          if (!(mask & (1 << i))) continue;
-          const r = rects[i];
-          cctx.fillRect(r[0], r[1], r[2], r[3]);
-        }
-        cctx.shadowBlur = 0;
-      };
-      let lastClockMin = -1;
-      const parseClockColor = () => {
-        // tách hex thành rgb để tạo glow sáng hơn màu gốc
-        const h = cabinClockColor.replace('#', '');
-        return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
-      };
-      cockpitDrawClock = (minutes) => {
-        const mins = ((Math.floor(minutes) % 1440) + 1440) % 1440;
-        cabinClockLastMinutes = mins;
-        if (mins === lastClockMin && mins === cabinClockDrawnMinutes) return;
-        lastClockMin = mins;
-        cabinClockDrawnMinutes = mins;
-        const [cr, cg, cb] = parseClockColor();
-        const lit = cabinClockColor;
-        const dim = `rgb(${Math.round(cr * 0.12)}, ${Math.round(cg * 0.18)}, ${Math.round(cb * 0.14)})`;
-        const glow = `rgb(${Math.min(255, cr + 40)}, ${Math.min(255, cg + 40)}, ${Math.min(255, cb + 40)})`;
-        const hh = Math.floor(mins / 60), mm = mins % 60;
-        const text = `${pad2(hh)}${pad2(mm)}`;
-        cctx.fillStyle = '#020806'; cctx.fillRect(0, 0, CW, CH);
-        cctx.strokeStyle = dim; cctx.lineWidth = 2; cctx.strokeRect(2, 2, CW - 4, CH - 4);
-        const xs = [6, 50, 106, 150];
-        for (let i = 0; i < 4; i++) drawDigit(Number(text[i]), xs[i], true, lit, dim, glow);
-        cctx.fillStyle = lit;
-        cctx.shadowColor = glow; cctx.shadowBlur = 7;
-        cctx.fillRect(93, 24, 6, 6); cctx.fillRect(93, 42, 6, 6);
-        cctx.shadowBlur = 0;
-        clockTex.needsUpdate = true;
-      };
-      cockpitDrawClock(18 * 60);   // mặc định 18:00 khớp giờ xuất bến
-    }
-
-    // ---- 4 nut bam: PHAN NHOM mau phat sang (gan 1 LAN luc attach ----
-    // nhom: do = dung khan, vang = cua, xanh = LED noi that, trang = den)
-    if (btnMeshes.length) {
-      const groups = [0xff4040, 0xffd23f, 0x2fb6ff, 0xf2f4f0];
-      btnMeshes.forEach((m, i) => {
-        const mat = new THREE.MeshStandardMaterial({
-          color: 0x111118, emissive: groups[i % 4], emissiveIntensity: 1.4
-        });
-        m.material = mat;
-        cabinButtonMaterials[i] = mat;
-      });
-    } else {
-      console.warn("[cockpit] Khong tim thay nut bam tren dashboard interior");
-    }
-
-    buildCockpitShell(interiorRoot, findMesh, findAllMeshes);
+  function setEmergencyBrake(on) {
+    emergencyMaterial.emissiveIntensity = on ? 1.2 : 0;
+    emergencyMaterial.opacity = on ? 1 : 0;
+    cabinLights.emergency = !!on;
+    syncCabinLights();
   }
-
-  // ===== REBUILD TABLO theo anh khoang lai THACO that (anh kem prompt) =====
-  // interior.js la FILE CAM — moi mesh duoi day do bus.js dung PHU quanh dash
-  // san cua interior (dash goc y0.8-1.0 z5.3-5.6, volang x0.35 z5.1) cung he
-  // toa do; khong dong geometry interior. Mesh count nho (~16) — Pentium-safe.
-  // (buildDriverHands là hàm top-level của module — xem trước createBus)
-
-  function buildCockpitShell(interiorRoot, findMesh, findAllMeshes) {
-    const dashDark = new THREE.MeshStandardMaterial({ color: 0x14141c, roughness: 0.4, metalness: 0.25 });
-    const chrome = new THREE.MeshStandardMaterial({ color: 0xd8dce6, roughness: 0.3, metalness: 0.85 });
-    const panelMat = new THREE.MeshStandardMaterial({ color: 0x0c0e12, roughness: 0.7 });
-    // NOTE (táp-lô rebuild): hai mesh dash "phụ" cũ (dashTop/lowerDash) ĐÃ BỊ
-    // XÓA — táp-lô thật giờ được dựng TRONG interior.js (mặt trên nghiêng +
-    // mặt trước + vách hai bên + kick + knee console, khối kín hết bóng "bàn").
-    // Dùng thêm khối dup ở đây chỉ gây z-fighting + tái tạo hình "chân bàn".
-    // Các giáo deco giữ lại MẮT LÊN MẶT DASH MỚI:
-    //   mặt trước dash z≈5.785±0.025 (bề ngoài 5.81) — mọi mesh mặt ở z>5.81.
-    // Cac deco chrome phai nam TREN mat táp-lô (mặt trước z 5.850..5.900):
-    // bản cũ đặt ở z 5.808/5.87/5.86 → trim lơ lửng 42mm trước mặt táp-lô, còn
-    // 2 vòng chrome nằm hẳn TRONG thân panel (không thấy). Dời ra mặt ngoài.
-    // Nep chrome ngang seam mặt trước/kick panel (y seam 1.876)
-    const trim = new THREE.Mesh(new THREE.BoxGeometry(2.24, 0.025, 0.03), chrome);
-    trim.position.set(0, 1.876, 5.845);
-    interiorRoot.add(trim);
-    // Vong chrome quanh cluster (LHD: trai +0.50 theo interior.js) + gauge phu
-    const clusterTrim = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.018, 8, 24), chrome);
-    clusterTrim.position.set(0.50, 2.13, 5.795);
-    interiorRoot.add(clusterTrim);
-    const gaugeTrim = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.014, 8, 20), chrome);
-    gaugeTrim.position.set(-0.45, 2.12, 5.79);
-    interiorRoot.add(gaugeTrim);
-    // Viền màn trung tâm (sau scale 1.2 -> 0.60x0.30 tại 0,2.08,5.83).
-    // Chỉ 2 thanh ngang: thanh dọc phải sẽ cắn cluster trim (x 0.29..0.71).
-    for (const by of [1.916, 2.244]) {
-      const bezel = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.012, 0.014), chrome);
-      bezel.position.set(0, by, 5.862);
-      interiorRoot.add(bezel);
-    }
-
-    const legacySteer = interiorRoot.getObjectByName("legacySteeringWheel");
-    if (legacySteer) legacySteer.traverse((o) => { o.visible = false; });
-    const steerRing = findMesh((gp, o) =>
-      o.geometry?.type === "TorusGeometry" &&
-      Math.abs(o.position.x) < 0.001 && Math.abs(o.position.y) < 0.001 &&
-      Math.abs(o.position.z) < 0.001);
-    if (steerRing?.parent) steerRing.parent.traverse((o) => { o.visible = false; });
-    const wheelGroup = new THREE.Group();
-    wheelGroup.name = "cockpitWheel";
-
-    // LHD: vô lăng trước ghế tài xế bên TRÁI (+0.65). Gắn sát táp-lô (mặt
-    // trước dash z≈5.85) thay vì lơ lửng trước mặt; ghế/camera cũng dời theo.
-    wheelGroup.position.set(0.65, 2.18, 5.62);
-    wheelGroup.scale.setScalar(0.88);
-    // Euler XYZ: Rz quay trong mặt vành, Rx nghiêng; setCockpitSteering chỉ đụng rotation.z.
-    wheelGroup.rotation.x = 0.42;
-    cockpitWheelGroup = wheelGroup;
-    // Tay tài xế — 9h/3h grip bám VÀNH (hàm dùng chung với NPC)
-    driverHandsGroup = buildDriverHands();
-    wheelGroup.add(driverHandsGroup);
-    // Vành bọc da dày + 3 chấu + hub chrome + logo LED + nút bấm
-    const wheelLeather = new THREE.MeshStandardMaterial({ color: 0x1a1a22, roughness: 0.92, metalness: 0.04 });
-    const wRing = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.045, 12, 24), wheelLeather);
-    wheelGroup.add(wRing);   // torus mặc định nằm mặt XY; group đã nghiêng
-    // Viền chrome mảnh mép ngoài vành
-    const wRingTrim = new THREE.Mesh(new THREE.TorusGeometry(0.243, 0.006, 6, 24), chrome);
-    wheelGroup.add(wRingTrim);
-    for (let i = 0; i < 3; i++) {
-      const wAngle = (i / 3) * Math.PI * 2;
-      const wSpoke = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.028, 0.028), dashDark);
-      wSpoke.position.set(Math.sin(wAngle) * 0.12, Math.cos(wAngle) * 0.12, 0);
-      wSpoke.rotation.z = -wAngle;
-      wheelGroup.add(wSpoke);
-    }
-    // Hub trung tâm + viền chrome + logo
-    const wHub = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.072, 0.045, 16), chrome);
-    wHub.rotation.x = Math.PI / 2;
-    wHub.position.z = 0.018;
-    wheelGroup.add(wHub);
-    const wHubTrim = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.012, 8, 20), chrome);
-    wHubTrim.rotation.x = 0;   // vòng quanh hub trục +z phải nằm mặt XY (group đã nghiêng)
-    wHubTrim.position.z = 0.024;
-    wheelGroup.add(wHubTrim);
-    const wLogo = new THREE.Mesh(new THREE.CircleGeometry(0.026, 12),
-      new THREE.MeshStandardMaterial({ color: 0x4fd8ff, emissive: 0x1f7fbf, emissiveIntensity: 1.8, roughness: 0.35, side: THREE.DoubleSide }));
-    wLogo.position.z = 0.045;
-    wheelGroup.add(wLogo);
-    // Nút bấm 2 bên chấu giữa
-    for (const bx of [-0.1, 0.1]) {
-      const wBtn = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.02, 0.014),
-        new THREE.MeshStandardMaterial({ color: 0x111118, emissive: bx < 0 ? 0x2fb6ff : 0xff4040, emissiveIntensity: 1.8 }));
-      wBtn.position.set(bx, -0.035, 0.04);
-      wheelGroup.add(wBtn);
-    }
-    // Cột vô lăng ngắn, ăn thẳng vào mặt táp-lô (không tạo "bàn" phía dưới).
-    const wColumn = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.034, 0.34, 8), panelMat);
-    wColumn.position.set(0, -0.02, 0.18);
-    wColumn.rotation.x = -Math.PI / 2 + 0.06;
-    wheelGroup.add(wColumn);
-    const wColumnBezel = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.03, 12), chrome);
-    wColumnBezel.rotation.x = Math.PI / 2;
-    wColumnBezel.position.set(0, -0.02, 0.34);
-    wheelGroup.add(wColumnBezel);
-    const driverArea = interiorRoot.getObjectByName("DriverArea") || interiorRoot;
-    driverArea.add(wheelGroup);
-    for (const vx of [-0.95, -0.62]) {
-      const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.035, 14), chrome);
-      ring.rotation.x = Math.PI / 2;
-      ring.position.set(vx, 2.14, 5.826);
-      interiorRoot.add(ring);
-      const core = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.03, 12), panelMat);
-      core.rotation.x = Math.PI / 2;
-      core.position.set(vx, 2.14, 5.831);
-      interiorRoot.add(core);
-    }
-    // Can so: DA CO san trong interior.js (0.28, y 1.66..1.90, z 4.90 — dat
-    // dung mat chieu nghi 1.64). Ban dung them o day (-0.5, 1.89/2.01, 4.7)
-    // tao ra CAN SO THU HAI lo lung 0.13m tren dem ghe phu -> bo.
-    // Panel cong tac ben trai — montag len mat truoc dash moi (z>5.81)
-    const switchPanel = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.03), panelMat);
-    switchPanel.position.set(-0.75, 1.94, 5.823);
-    interiorRoot.add(switchPanel);
-    // ===== CAI THIEN KHOANG LAI (THACO, bus.js-only, khong dup mesh interior) =====
-    // LƯU Ý: 3 chi tiết dưới đây (clusterBrow/gaugeBrow/grabHandle) được canh
-    // theo mặt táp-lô CŨ (mặt trên y 2.315, z 4.87..5.97). Mặt trên nay hạ
-    // xuống 2.05 và chỉ phủ khoang chân (x ≥ 0.30) nên bản cũ LƠ LỬNG giữa
-    // trời. Canh lại theo mặt táp-lô ĐỨNG mới: mặt 5.850..5.900, cạnh trên 2.256.
-    // 1) Brow/but tap-lo trên cluster tốc độ (LHD bên trái +0.50)
-    const clusterBrow = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.04, 0.09), dashDark);
-    clusterBrow.position.set(0.50, 2.236, 5.80);
-    clusterBrow.rotation.x = 0.22;   // nghiêng theo mặt táp-lô
-    interiorRoot.add(clusterBrow);
-    // 2) Brow nhỏ bên trái (gauge phụ)
-    const gaugeBrow = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.03, 0.09), dashDark);
-    gaugeBrow.position.set(-0.45, 2.20, 5.80);
-    gaugeBrow.rotation.x = 0.22;
-    interiorRoot.add(gaugeBrow);
-    // 3) Tay nắm phụ trên mặt táp-lô bên ghế phụ (x=-0.62) — grab handle THACO
-    const grabHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.34, 10), chrome);
-    grabHandle.rotation.z = Math.PI / 2;
-    grabHandle.position.set(-0.62, 2.185, 5.84);
-    interiorRoot.add(grabHandle);
-    for (const gx of [-0.78, -0.46]) {
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.055, 8), chrome);
-      post.position.set(gx, 2.15, 5.835);
-      post.rotation.x = 0.3;
-      interiorRoot.add(post);
-    }
-    // 4) Thảm chân vùng lái — phân biệt sàn lái thấp hơn sàn khách — LHD TRÁI
-    // Sàn lái (interior.js) mặt trên = 1.21 → thảm đặt sát mặt (1.21..1.222);
-    // bản cũ y 1.268 lơ lửng 5cm trên sàn.
-    const footMat = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.012, 0.5), panelMat);
-    footMat.position.set(0.65, 1.216, 5.72);
-    interiorRoot.add(footMat);
-    // 5) Giá treo bàn đạp: 3 pedal (interior.js, y 1.45..1.55) trước đây treo
-    // lơ lửng dưới knee console (đáy 1.695) — thêm 1 tấm nối pedal lên console.
-    const pedalBracket = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.14, 0.04), panelMat);
-    pedalBracket.position.set(0.47, 1.62, 5.72);
-    interiorRoot.add(pedalBracket);
-    // ===== GHE TAI XE + PHU XE: boc CAM/DEN khau thoi theo anh THACO =====
-    // Man trung tam + cluster: scale RUNTIME (man goc 0.5x0.25 & cluster
-    // 0.35x0.2 la quá nho tu mat nguoi ngi z4.95 y1.22 nhìn; theo ảnh màn
-    // trung tâm = lớn màn dấu giữa dash. Gi nguyên vi tri, không doi file cấm.
-    const bigScreen = findMesh((gp, o) =>
-      Math.abs(gp.width - 0.5) < 0.03 && Math.abs(gp.height - 0.25) < 0.03 &&
-      Math.abs(gp.depth - 0.05) < 0.03 && Math.abs(o.position.x) < 0.12 &&
-      o.position.z > 5.3 && o.position.y > 1.9);
-    // QUAN TRỌNG: mesh của interior qua helper box() bị đóng băng matrix
-    // (matrixAutoUpdate=false + matrix cache sẵn) — scale.set() thật mà KHÔNG
-    // gọi updateMatrix() thì matrix không bao giờ được tính lại = scale chết.
-    // Man trung tam + cluster: scale RUNTIME. Tran scale bi gioi han boi dai
-    // chrome y 2.245 (man 1.2 -> dinh 2.23) va canh cluster moi (x 0.316):
-    // ban 1.4/1.25 khien man (nua rong 0.35) long vao cluster 47mm.
-    if (bigScreen) { bigScreen.scale.set(1.2, 1.2, 1); bigScreen.updateMatrix(); }
-    const bigCluster = findMesh((gp, o) =>
-      Math.abs(gp.width - 0.35) < 0.03 && Math.abs(gp.height - 0.2) < 0.03 &&
-      o.position.x > 0.25 && o.position.x < 0.6 && o.position.z > 5.3);
-    if (bigCluster) { bigCluster.scale.set(1.05, 1.05, 1); bigCluster.updateMatrix(); }
-    const seatMeshes = findAllMeshes((gp, o) =>
-      (Math.abs(gp.width - 0.5) < 0.03 || Math.abs(gp.width - 0.45) < 0.03 ||
-       Math.abs(gp.width - 0.3) < 0.03 || Math.abs(gp.width - 0.25) < 0.03) &&
-      o.position.z < 4.96 && o.position.z > 4.20 &&
-      o.position.y > 1.3 && o.position.y < 2.3 &&
-      (Math.abs(o.position.x + 0.35) < 0.05 || Math.abs(o.position.x - 0.65) < 0.05));
-    const seatCam = new THREE.MeshStandardMaterial({ color: 0xd97b1f, roughness: 0.9, metalness: 0.05 });
-    const seatBlack = new THREE.MeshStandardMaterial({ color: 0x17171e, roughness: 0.85, metalness: 0.05 });
-    seatMeshes.forEach((m) => {
-      const headrestLike = m.geometry.parameters.width <= 0.32;
-      m.material = headrestLike ? seatBlack : seatCam;
-    });
+  function dispose() {
+    // Skin (loadTextureCached) và dải LED (LED_STRIP_TEXTURE_CACHE) là cache
+    // dùng chung với xe NPC -> KHÔNG dispose. Chỉ dọn resource per-instance
+    // của chiếc xe người chơi; restart không được rải texture/material lại.
+    const ownedMaterials = new Set([headOff, headOn, emergencyMat, ...Object.values(mats)]);
+    ownedMaterials.delete(mats.ledExtTexture);   // texture, không phải material
+    for (const m of ownedMaterials) m?.dispose?.();
+    a.extMat?.dispose?.();
+    for (const mesh of a.extMeshes || []) mesh.material?.dispose?.();
+    // ledGeo tạo riêng cho 4 dải LED ngoại thất (không nằm trong getShared()).
+    a.extMeshes?.[0]?.geometry?.dispose?.();
+    // Texture/material màn hình cabin do CabinSystem dựng riêng cho xe này.
+    cabinController?.dispose?.();
+    cabinController = null;
+    cabinTvTexture = null;
+    interiorRef = null;
   }
-
-  function setEmergencyBrake(on) { emergencyMaterial.emissiveIntensity = on ? 1.2 : 0; emergencyMaterial.opacity = on ? 1 : 0; }
-  function dispose() {}
 
   function bindPaxTvs(interior) {
     const paxTv = interior?.paxTv;
     if (!paxTv || !cabinTvTexture) return;
+    // createPaxTvs() dựng material màu gần đen để TV tắt trông như kính đen.
+    // Khi đã gắn texture TV taplo thì phải về trắng, nếu không texture bị nhân
+    // với 0x05060a -> khoang khách thấy màn hình đen dù đang chiếu cùng nội dung.
+    paxTv.material.color.set(0xffffff);
     paxTv.material.map = cabinTvTexture;
     paxTv.material.needsUpdate = true;
     for (let i = 0; i < paxTv.count; i++) paxTv.setOn(i, paxTvState.get(i) !== false);
@@ -1358,7 +761,9 @@ export function createBus({ textureUrl = BUS_TEXTURE_URL } = {}) {
     areLightsOn: false, doorOpen: false,
     get interiorLedOn() { return interiorLedOn; },
     getCabinTvTexture: () => cabinTvTexture,
-    getCabinTvState: () => ({ mode: tvMode, until: tvUntil, lastBsodEnd, now: performance.now() }),
+    getCabinTvState: () => cabinController?.getTvState?.() ||
+      { mode: 0, until: 0, lastBsodEnd: 0, now: performance.now() },
+    getCabinLights: () => ({ ...cabinLights }),
     getPassengerTvCount: () => interiorRef?.paxTv?.count || 0,
     getPassengerTvState: () => {
       const p = interiorRef?.paxTv;
@@ -1394,10 +799,16 @@ export function createBus({ textureUrl = BUS_TEXTURE_URL } = {}) {
     get skinPath() { return skinPath; },
     setInteriorReference: (interior) => {
       interiorRef = interior;
-      if (!interior?.isObject3D) return;
-      const legacySteer = interior.getObjectByName("legacySteeringWheel");
-      if (legacySteer) legacySteer.traverse((o) => { o.visible = false; });
-      createDriverCockpit(interior);
+      cabinController = interior?.cabin || null;
+      if (!interior?.isObject3D || !cabinController) return;
+      cabinTvTexture = cabinController.getTvTexture?.() || null;
+      // Re-apply mọi state hiện có — controller mới dựng lại từ đầu khi đổi cấu hình.
+      cabinController.setNeonColor?.(accentHex());
+      cabinController.setClockColor?.(cabinClockColor);
+      cabinController.setLedState?.(ledVisualState());
+      cabinController.setTelemetry?.(lastTelemetry.speed, lastTelemetry.rpm, lastTelemetry.gear,
+        lastTelemetry.powerKW, lastTelemetry.fuel, lastTimeMinutes);
+      syncCabinLights();
       bindPaxTvs(interior);
     }
   };
@@ -1504,13 +915,30 @@ export function pickLedColor() {
   return [0x39ff6e, 0x2fb6ff, 0xffffff, 0xff9a2f, 0xff4fd8, 0xffd23f, 0x9d4fff, 0x35ffd0][(Math.random() * 8) | 0];
 }
 
+/** Dọn resource PER-INSTANCE của một xe NPC. Geometry/material dùng chung
+ *  (SHARED + 4 material bánh/gương) phải giữ lại — dispose nhầm là restart sau
+ *  dựng xe với geometry đã chết. Texture skin/LED cũng là cache chung, không đụng. */
+function disposeNpcBusInstance(a, mats) {
+  const keepGeos = new Set(Object.values(getShared()));
+  const keepMats = new Set([sharedDark, sharedMetal, sharedTire, sharedPlate]);
+  const geos = new Set(), materials = new Set();
+  if (a.extMat) materials.add(a.extMat);
+  a.root.traverse((o) => {
+    if (o.geometry && !keepGeos.has(o.geometry)) geos.add(o.geometry);
+    const list = Array.isArray(o.material) ? o.material : (o.material ? [o.material] : []);
+    for (const m of list) if (m && !keepMats.has(m)) materials.add(m);
+  });
+  for (const g of geos) g.dispose?.();
+  for (const m of materials) m.dispose?.();
+}
+
 export function createNpcBus({ skinPath = null, ledColor = 0x2fb6ff } = {}) {
   const finalSkinPath = skinPath || pickNpcSkinPath();
 
   const texture = loadTextureCached(finalSkinPath);
   const headOff = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0, roughness: 0.5, metalness: 0.1 });
   const emergencyMat = new THREE.MeshStandardMaterial({ color: 0xff0000, emissive: 0xff0000, emissiveIntensity: 0, transparent: true, opacity: 0 });
-  const ledExtTexture = createLedStripTexture(ledColor);
+  const ledExtTexture = getLedStripTexture(ledColor);
 
   const mats = {
     body: new THREE.MeshStandardMaterial({ map: texture, roughness: 0.55, metalness: 0.15 }),
@@ -1562,6 +990,7 @@ export function createNpcBus({ skinPath = null, ledColor = 0x2fb6ff } = {}) {
     mats.door.map = t; mats.door.needsUpdate = true;
   }
 
+  let disposed = false;
   return {
     group: a.root,
     dimensions: BUS_DIMENSIONS,
@@ -1586,6 +1015,13 @@ export function createNpcBus({ skinPath = null, ledColor = 0x2fb6ff } = {}) {
       npcWheelGroup.rotation.y = npcSteerLerp * 0.15;
     },
     setCockpitVisible: (v) => { npcWheelGroup.visible = v; },
+    // xe bãi + traffic cùng gọi khi teardown; guard để không dispose đôi.
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      if (a.root.parent) a.root.parent.remove(a.root);
+      disposeNpcBusInstance(a, mats);
+    },
     // userData PHẢI luôn sẵn: npc.js (BusStationManager/traffic) đăng ký
     // collision colId vào đây — trước đây còn thiếu -> loop error
     // "Cannot read properties of undefined (reading 'colId')" tại trạm bến lớn.

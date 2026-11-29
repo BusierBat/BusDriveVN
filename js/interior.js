@@ -16,6 +16,7 @@ function wallBoxSide(w, h, d, mat, x, y, zCenter, group, side, doorCut) {
 }
 
 import * as THREE from "three";
+import { createDriverCabin } from "./cabin/CabinSystem.js";
 
 // ===== QUY ƯỚC TỌA ĐỘ BUỒNG LÁI (đọc KỸ trước khi dời ghế/vô-lăng) =====
 // Đầu xe = local +z (NOSE_Z ≈ 6.40). Với hướng đi +z, vectơ PHẢI xe = (-z, +x)
@@ -41,50 +42,6 @@ const CABIN_END_Z = 4.8;
 // CanvasTexture khi đổi cấu hình nội thất 20 phòng <-> 34 giường).
 let _welcomePlateShared = { tex: null };
 
-// Prop cầm tay trong buồng lái: cache texture dùng chung cho 20/34 giường —
-// đổi cấu hình không tạo lại CanvasTexture (tránh rò rỉ GPU trên N5000).
-let _rubikTexShared = null;
-let _trustNoteTexShared = null;
-
-function getRubikTexture() {
-    if (_rubikTexShared || typeof document === 'undefined') return _rubikTexShared;
-    const cv = document.createElement('canvas');
-    cv.width = cv.height = 96;
-    const ctx = cv.getContext('2d');
-    ctx.fillStyle = '#101014'; ctx.fillRect(0, 0, 96, 96);
-    const faces = ['#eef2f4', '#ffd23f', '#e8413a', '#f6f7f8', '#2fb6ff', '#f6f7f8',
-        '#ff9f1c', '#eef2f4', '#39c46b'];
-    for (let i = 0; i < 9; i++) {
-        const x = (i % 3) * 32, y = Math.floor(i / 3) * 32;
-        ctx.fillStyle = faces[i];
-        ctx.fillRect(x + 3, y + 3, 26, 26);
-        ctx.fillStyle = 'rgba(255,255,255,0.18)';
-        ctx.fillRect(x + 3, y + 3, 26, 4);
-    }
-    _rubikTexShared = new THREE.CanvasTexture(cv);
-    _rubikTexShared.colorSpace = THREE.SRGBColorSpace;
-    return _rubikTexShared;
-}
-
-function getTrustNoteTexture() {
-    if (_trustNoteTexShared || typeof document === 'undefined') return _trustNoteTexShared;
-    const cv = document.createElement('canvas');
-    cv.width = 256; cv.height = 128;
-    const ctx = cv.getContext('2d');
-    ctx.fillStyle = '#f3ead5'; ctx.fillRect(0, 0, 256, 128);
-    ctx.strokeStyle = '#c9b99a'; ctx.lineWidth = 3; ctx.strokeRect(5, 5, 246, 118);
-    ctx.fillStyle = '#2c241b';
-    ctx.font = 'bold 34px Comic Sans MS, Segoe UI, Arial';
-    ctx.textAlign = 'center';
-    ctx.fillText('trust me bro', 128, 62);
-    ctx.font = '17px Segoe UI, Arial';
-    ctx.fillStyle = '#5b4a35';
-    ctx.fillText('PentiumStudio - da doc quy chuan duong', 128, 98);
-    _trustNoteTexShared = new THREE.CanvasTexture(cv);
-    _trustNoteTexShared.colorSpace = THREE.SRGBColorSpace;
-    return _trustNoteTexShared;
-}
-
 const BED_WIDTH = 0.7;
 const BED_LENGTH = 1.7;
 const BED_Z_POSITIONS = [1.85, 2.05, 0.25, -1.85, -3.5, -5.15];
@@ -106,14 +63,9 @@ const matWhite = new THREE.MeshStandardMaterial({ color: 0xf2f4f0, roughness: 0.
 const matFabric = new THREE.MeshStandardMaterial({ color: 0x8a7a6a, roughness: 1.0 });
 const matFabricDark = new THREE.MeshStandardMaterial({ color: 0x5a4a3a, roughness: 1.0 });
 const matGlass = new THREE.MeshStandardMaterial({ color: 0x0a1420, transparent: true, opacity: 0.55, roughness: 0.1, metalness: 0.4, depthWrite: false });
-const matGlassClear = new THREE.MeshStandardMaterial({ color: 0x1a2a3a, transparent: true, opacity: 0.25, roughness: 0.05, metalness: 0.3, depthWrite: false, side: THREE.DoubleSide });
 const matShell = new THREE.MeshStandardMaterial({ color: 0xc8c0b0, roughness: 0.9 });
 const matDark = new THREE.MeshStandardMaterial({ color: 0x2a2a2a, roughness: 0.7 });
 const matBlack = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.8 });
-const matDashboard = new THREE.MeshStandardMaterial({ color: 0x252540, roughness: 0.55, metalness: 0.2 });
-const matDashboardPanel = new THREE.MeshStandardMaterial({ color: 0x2e2e46, roughness: 0.4, metalness: 0.3 });
-const matCluster = new THREE.MeshStandardMaterial({ color: 0x0a0a14, emissive: 0x35ffd0, emissiveIntensity: 0.6, roughness: 0.3 });
-const matSteeringWheel = new THREE.MeshStandardMaterial({ color: 0x222228, roughness: 0.7 });
 const matSeat = new THREE.MeshStandardMaterial({ color: 0x2a2a2a, roughness: 0.8 });
 const matSeatCushion = new THREE.MeshStandardMaterial({ color: 0x3a3a3a, roughness: 0.9 });
 
@@ -182,9 +134,7 @@ export function getInteriorLedColor() {
 const matAisle = new THREE.MeshStandardMaterial({ color: 0xcc6a6a, roughness: 0.6, metalness: 0.1 });
 const matDivider = new THREE.MeshStandardMaterial({ color: 0xc8c0b0, roughness: 0.9 });
 const matUpperFloor = new THREE.MeshStandardMaterial({ color: 0xd0c8b8, roughness: 0.8 });
-const matBtn = new THREE.MeshStandardMaterial({ color: 0x333344 });
 const matFloorPax = new THREE.MeshStandardMaterial({ color: 0x3a2a1a, roughness: 0.9 });
-const matScreen = new THREE.MeshStandardMaterial({ color: 0x0a0a1a, emissive: 0x2f6fbf, emissiveIntensity: 0.5 });
 
 // ===== TEXTURE VẢI/DA DÙNG CHUNG =====
 // Cabin cũ phẳng vì mọi bề mặt chỉ có `color` + roughness: nệm, rèm, ghế đều
@@ -287,7 +237,7 @@ function makeInteriorLedApplier(groups, options = {}) {
         matLEDNude.emissiveIntensity = ceiling * 5.5;
         matLEDRib.emissiveIntensity = ceiling * 3.5;
         // Cụm đồng hồ là đèn nền táp-lô, không nằm trong 4 nhóm LED — chỉ nghe master.
-        matCluster.emissiveIntensity = state.master === false ? 0.1 : 1.0;
+        groups.cabin?.setLedState?.(state);
 
         // 5 đèn trần + dải LED + đèn phụ CHỈ nghe L+1.
         if (named[0]) named[0].intensity = ceiling * 6.0;
@@ -397,6 +347,14 @@ function addMergedDetail(group, geos, mat, name) {
     return mesh;
 }
 
+// Đẩy box đã nằm đúng toạ độ THẾ GIỚI vào bucket để gộp 1 mesh/material.
+// Trước đây mỗi chi tiết giường/rèm là 1 Mesh riêng -> hàng trăm draw call.
+function pushBoxGeom(list, w, h, d, x, y, z) {
+    const g = new THREE.BoxGeometry(w, h, d);
+    g.translate(x, y, z);
+    list.push(g);
+}
+
 // Trần có hốc: dải dọc + gờ ngang tạo bóng quanh dải LED. LED giữ nguyên tên
 // và material nên setLedGroups vẫn điều khiển như cũ (không thêm PointLight).
 function addCeilingCoffers(group, z0, z1, ribXs) {
@@ -435,436 +393,12 @@ function addBedComfortDetails(group, beds) {
     addMergedDetail(group, pipingGeos, matCream, 'bedPiping');
 }
 
-// Dùng cho táp-lô rebuild: như box() nhưng hỗ trợ nghiêng quanh trục X
-// (mặt trên táp-lô nghiêng nhẹ về kính trước) — rotate TRƯỚC updateMatrix
-// vì mesh bị freeze matrix (matrixAutoUpdate=false).
-function dashPiece(w, h, d, mat, x, y, z, group, rotX, rotZ) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-    m.position.set(x, y, z);
-    m.rotation.x = rotX || 0;
-    m.rotation.z = rotZ || 0;
-    m.updateMatrix();
-    m.matrixAutoUpdate = false;
-    group.add(m);
-    return m;
-}
-
-function dashPieceSphere(r, mat, x, y, z, group) {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(r, 6, 6), mat);
-    m.position.set(x, y, z);
-    m.updateMatrix();
-    m.matrixAutoUpdate = false;
-    group.add(m);
-    return m;
-}
-
+// Buồng lái được dựng TRỌN BỘ trong CabinSystem.js (vỏ/ghế/dash/cluster/
+// màn hình/nút/vô lăng) — interior.js chỉ cung cấp các nhóm và đèn.
 function buildCabin(groups) {
-    const { DriverArea, Dashboard, Windows, BodyShell } = groups;
     ensureInteriorTextures();
-
-    // ===== MẶT TRƯỚC BUỒNG LÁI — NEO VÀO MŨI XE THẬT =====
-    // Nội thất dùng L = 12 (chiều dài khoang khách) nhưng thân xe trong bus.js
-    // dài 12.805 → mũi xe thật ở z = +6.4024. Trước đây kính/khung/sàn lái đều
-    // neo theo z = 6.0 (L/2 của nội thất) nên cả cụm buồng lái lùi ~0.4m và hở
-    // một khoảng nhìn xuyên ra ngoài ở đầu xe ("cabin không dính mặt trước").
-    const NOSE_Z = 6.4024;          // bus.js: L / 2 = 12.8049 / 2
-    const FRONT_Z = NOSE_Z - 0.032; // 6.3704 — mặt trong khung trước (khung dày 0.06)
-    const CABIN_Y = 1.20;           // sàn buồng lái (thấp hơn sàn khách FLOOR_Y)
-
-    const windshield = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 1.4), matGlassClear);
-    windshield.position.set(0, 2.94, FRONT_Z);
-    windshield.updateMatrix();
-    windshield.matrixAutoUpdate = false;
-    Windows.add(windshield);
-
-    // Kính buồng lái 2 bên + khung viền.
-    // LƯU Ý (CHẶN CỬA): bên -x LÀ CỬA LÊN XE — lỗ cửa z 5.14..6.19 cắt
-    // y 0.31..2.75 trong vỏ xe (bus.js wallQuad). Kính/khung lẻ bên -x đứng
-    // NGUYÊN tại z 5.5 (y 0.8..2.4) sẽ chặn lối đi BẤT KỂ cửa đóng/mở — cửa
-    // trượt mở vẫn bị tấm "kính giả" bịt lại. Lối vào CHỈ còn thông thoáng khi
-    // bỏ cặp kính-khung BÊN -X (bề mặt cửa đã có kính hình vẽ trên texture
-    // + door mesh bus.js). Bên +x giữ nguyên (cửa sổ ghế lái — LHD: +x = TRÁI xe).
-    for (const side of [1, -1]) {
-        if (side < 0) continue;   // cửa bên -x: không dựng kính/khung tĩnh
-        const xGlass = side * (WALL_X + 0.01);
-        const cabinWin = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 1.6), matGlassClear);
-        cabinWin.position.set(xGlass, 2.74, 5.5);
-        cabinWin.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
-        cabinWin.updateMatrix();
-        cabinWin.matrixAutoUpdate = false;
-        Windows.add(cabinWin);
-        box(0.04, 1.6, 0.04, matShell, side * WALL_X, 2.74, 5.5, BodyShell);
-        box(0.6, 0.04, 0.04, matShell, side * WALL_X, 1.94, 5.5, BodyShell);
-        box(0.6, 0.04, 0.04, matShell, side * WALL_X, 3.54, 5.5, BodyShell);
-    }
-
-    // Khung ngang trên/dưới của kính trước + cột dọc hai bên: đặt sát mặt trong
-    // mũi xe. Chừa lối cầu thang bên -x (x -1.12..-0.40) như trước.
-    const addFrontCrossbar = (y, h) => {
-        const xMin = -1.05, xMax = 1.05;
-        const entryMin = -1.12, entryMax = -0.40;
-        const segments = [
-            [xMin, Math.min(xMax, entryMin)],
-            [Math.max(xMin, entryMax), xMax]
-        ];
-        for (const [x0, x1] of segments) {
-            if (x1 > x0) box(x1 - x0, h, 0.06, matShell, (x0 + x1) / 2, y, FRONT_Z, BodyShell);
-        }
-    };
-    addFrontCrossbar(3.64, 0.04);
-    addFrontCrossbar(2.22, 0.06);
-    // Cột khung hai bên kính (rộng 0.16, phủ mép kính 2.0m để không hở khe dọc)
-    box(0.16, 1.5, 0.06, matShell, -1.07, 2.94, FRONT_Z, BodyShell);
-    box(0.16, 1.5, 0.06, matShell, 1.07, 2.94, FRONT_Z, BodyShell);
-    // Cột tiền buồng lái: CHỈ bên +x. Bên -x (x = -WALL_X) tại z 5.8 nằm GIỮA
-    // khoang cửa lên xe (aperture thân xe z 5.139..6.189, bus.js) — giữ cột này
-    // sẽ chặn lối đi khi cửa mở. Bề mặt cửa do door mesh + bodyDoorWall quản lý.
-    box(0.06, 1.8, 0.06, matShell, WALL_X, 2.94, 5.8, BodyShell);
-
-    // ===== VỎ BUỒNG LÁI NỐI LIỀN MŨI XE =====
-    // Vách khoang khách dừng ở z 5.7 (shellLen = L - 0.6), trần ở z 5.75
-    // (L - 0.5) nên phần đầu xe hở hai bên + trần. Bịt lại cho buồng lái kín.
-    // Trần đầu xe (z 5.75..6.40)
-    box(W - 0.06, 0.04, NOSE_Z - 5.75, matCream, 0, CEILING_Y + 0.02, (5.75 + NOSE_Z) / 2, BodyShell);
-    // Vách phải (phía ghế lái): dải sàn lái→đáy kính, tách mốc FLOOR_Y để KHÔNG
-    // chồng lên vách khoang khách cũ (1.64..1.92, z ≤ 5.7) gây z-fighting.
-    box(0.04, FLOOR_Y - CABIN_Y, 5.70 - CABIN_END_Z, matShell, WALL_X,
-        (CABIN_Y + FLOOR_Y) / 2, (CABIN_END_Z + 5.70) / 2, BodyShell);
-    box(0.04, WIN_LO_BOT - CABIN_Y, NOSE_Z - 5.70, matShell, WALL_X,
-        (CABIN_Y + WIN_LO_BOT) / 2, (5.70 + NOSE_Z) / 2, BodyShell);
-    // Vách kín trước cửa sổ ghế lái (ô kính 5.2..5.8, đỉnh 3.54)
-    box(0.04, CEILING_Y - WIN_LO_BOT, NOSE_Z - 5.80, matShell, WALL_X,
-        (WIN_LO_BOT + CEILING_Y) / 2, (5.80 + NOSE_Z) / 2, BodyShell);
-    box(0.04, CEILING_Y - 3.54, 5.80 - 5.70, matShell, WALL_X,
-        (3.54 + CEILING_Y) / 2, 5.75, BodyShell);
-    // Vách trái (cửa lên xe): dải dưới sau cửa + A-pillar + vách trên khoang cửa
-    box(0.04, FLOOR_Y - CABIN_Y, 5.139 - CABIN_END_Z, matShell, -WALL_X,
-        (CABIN_Y + FLOOR_Y) / 2, (CABIN_END_Z + 5.139) / 2, BodyShell);
-    box(0.04, CEILING_Y - CABIN_Y, NOSE_Z - 6.189, matShell, -WALL_X,
-        (CABIN_Y + CEILING_Y) / 2, (6.189 + NOSE_Z) / 2, BodyShell);
-    box(0.04, WIN_HI_TOP - 2.749, 5.70 - 5.139, matShell, -WALL_X,
-        (2.749 + WIN_HI_TOP) / 2, (5.139 + 5.70) / 2, BodyShell);
-    box(0.04, CEILING_Y - 2.749, 6.189 - 5.70, matShell, -WALL_X,
-        (2.749 + CEILING_Y) / 2, (5.70 + 6.189) / 2, BodyShell);
-
-    // ===== TÁP-LÔ (PHASE 3 REBUILD — THACO Mobihome style) =====
-    // Dashboard bao gồm 5 vùng chức năng:
-    //   - Vùng trên: mặt nghiêng chắn kính + dải chrome + LED thông báo
-    //   - Vùng giữa: cụm đồng hồ + màn thông tin + cửa gió + nút bấm
-    //   - Vùng dưới: kick panel + bàn đạp + hộp đựng đồ
-    //   - Vách hai bên và cột chuyển đổi mềm
-    //   - Ghế lái + ghế phụ phía trước
-    //
-    // QUAN TRỌNG (bus.js createDriverCockpit findMesh):
-    //   màn 0.5×0.25×0.05, cluster 0.35×0.2×0.05, gauge 0.25×0.15×0.05, nút 0.04³
-    //   — giữ nguyên kích thước, chỉ cải tiến vị trí và chi tiết thêm.
-    {
-        // --- Mặt trên (có độ sâu 3D, cong nhẹ) ---
-        // CHỪA LỐI LÊN XUỐNG bên cửa -x: tấm cũ phủ kín 2.26m (x -1.13..1.13,
-        // z 4.87..5.97) ở y 2.24..2.39 → khách đứng trên chiếu nghỉ (mặt 1.64,
-        // x -0.76..0.45) chỉ còn ~0.6m headroom, thân người (tới y ~3.34) xuyên
-        // qua tấm. Nay tách làm 2 khối, chừa hẳn vùng x < -0.45 / z 4.87..5.60
-        // phía trên lối vào cầu thang (không chồng nhau để tránh z-fighting).
-        // Raycast từ mắt tài xế (0.65, 2.62, 4.38) chứng minh tấm cũ y 2.244..2.386
-        // che TOÀN BỘ mặt đồng hồ (đỉnh 2.255): tia tới cluster (0.45,2.13,5.83)
-        // cắt tấm tại (0.55, 2.37, 5.13). Nay hạ mặt táp-lô xuống 2.05 và chỉ
-        // phủ khoang chân z 4.87..5.76 để mặt táp-lô đứng (z 5.76..5.81) lộ ra.
-        // KHÔNG phủ dải x -0.45..0.30: đó là lối khách từ đỉnh cầu thang
-        // (-0.30, 5.50) rẽ vào khe hai ghế (0.15, 4.62); tấm ở 2.05 sẽ chạm
-        // thân người đi (cao tới 3.24).
-        dashPiece(0.83, 0.055, 0.89, matDashboardPanel, 0.715, 2.05, 5.315, Dashboard, 0.08); // mặt trên khoang chân tài xế (x 0.30..1.13, z 4.87..5.76)
-
-        // --- Cụm giải trí + đồng hồ (giữ kích thước cho bus.js) ---
-        // LỖI CŨ: mặt táp-lô đứng ở z 5.76..5.81 nhưng TOÀN BỘ chi tiết hướng
-        // tài xế (đồng hồ z 5.805..5.855, màn hình, cửa gió 5.808, chrome 5.805,
-        // nút 5.82, panel công tắc bus.js 5.823) đều nằm SAU lưng tấm đó → nhìn
-        // từ mắt tài xế chỉ thấy lưng panel. Dời 2 tấm đứng ra sau 0.09 (z 5.85..5.90)
-        // để mọi chi tiết lộ ra trước mặt; firewall z 6.352 vẫn bịt khoang sau.
-        // Mặt trước TÁP-LÔ CONG THẬT (Phase 3): cung tròn R=16m thay vì tấm
-        // Box phẳng. Đỉnh cung ở giữa z=5.875 (sau lưng màn/cluster 5.855),
-        // mép hai đầu lùi thêm ~40mm — đúng kiểu mặt táp-lô xe khách cong ôm
-        // khoang lái, không phải 1 box nghiêng gọi là "cong".
-        // CylinderGeometry: x=R*sin(theta), z=R*cos(theta); theta=PI cho đỉnh
-        // cung hướng về phía tài xế (-z). Giữ nguyên mọi mesh findMesh của bus.js.
-        {
-            const R = 16, HALF_W = 1.13;
-            const alpha = Math.asin(HALF_W / R);
-            const fascia = new THREE.Mesh(
-                new THREE.CylinderGeometry(R, R, 0.38, 24, 1, true, Math.PI - alpha, alpha * 2),
-                matDashboard);
-            fascia.position.set(0, 2.066, 5.875 + R);
-            fascia.updateMatrix();
-            fascia.matrixAutoUpdate = false;
-            Dashboard.add(fascia);
-        }
-        dashPiece(2.26, 0.37, 0.05, matDashboard, 0, 1.691, 5.875, Dashboard, 0);           // kick panel
-        // KHÔNG dựng vách bên -x (cửa lên xe): tấm vách đứng y 0.51..1.24
-        // z 4.84..5.76 sẽ bịt lối vào người đi lên cầu thang (panel che lối
-        // vào → loại theo Mission 2). Chỉ giữ vách bên +x (ghế lái).
-        dashPiece(0.05, 0.45, 0.89, matDashboard, 1.115, 1.855, 5.315, Dashboard, 0);        // vách phải (ghế lái) — hạ theo mặt táp-lô mới (đỉnh 2.08)
-        // ĐÃ BỎ knee console/bàn dưới vô lăng: chừa khoang chân tài xế thoáng,
-        // vô lăng gắn trực tiếp lên táp-lô (bus.js cockpitWheel).
-
-
-        // THACO Mobihome style infotainment (giữ kích thước cho bus.js)
-        // KHÔNG còn tấm "viền màn hình": màn hình giờ nhô hẳn ra khỏi mặt táp-lô
-        // (z 5.805..5.855, mặt panel 5.850) nên một tấm 0.54×0.29 đặt trước mặt
-        // sẽ CHẮN kín màn; đặt sau thì nằm trong thân panel. Viền thật sẽ phải
-        // là 4 thanh rời và lại đụng cụm đồng hồ (x 0.316) — bỏ, màn hình gắn
-        // nổi trên táp-lô như màn tablet (đúng kiểu THACO Mobihome).
-        dashPiece(0.5, 0.25, 0.05, matScreen, 0, 2.08, 5.83, Dashboard, 0);                 // màn trung tâm
-
-        // Cụm đồng hồ (LHD: trước tài xế bên TRÁI, +x = trái xe)
-        // x 0.50 (không phải 0.45): màn hình scale runtime 1.2 → nửa rộng 0.30,
-        // cluster scale 1.05 → 0.316..0.684. Đặt 0.45 thì 2 mesh lồng nhau 47mm.
-        dashPiece(0.35, 0.2, 0.05, matCluster, 0.50, 2.13, 5.83, Dashboard, 0);             // cluster tốc độ
-        dashPiece(0.25, 0.15, 0.05, matCluster, -0.45, 2.12, 5.83, Dashboard, 0);           // gauge phụ (copilot)
-
-        // Nút bấm + công tắc (giữ kích thước 0.04 cho bus.js) — gắn vào mặt đứng 5.85
-        // LỖI CŨ: 4 nút ở x 0.30..-0.15, y 1.94 bị MẶT TÁP-LÔ (khối 0.83×0.055 phủ
-        // x 0.30..1.13, z 4.87..5.76, đỉnh ~2.014 ở mép trước) che khuất: tia từ mắt
-        // tài xế (0.65,2.62,4.38) tới nút cắt mặt táp-lô tại (0.36,2.06,5.58).
-        // Nay dời sang dải trống bên trái cụm đồng hồ (phía +x, 0.75..0.975) và nâng lên
-        // y 2.05 để tia ngắm đi TRÊN mép mặt táp-lô (2.014 tại z 5.76).
-        for (let i = 0; i < 4; i++) {
-            dashPiece(0.04, 0.04, 0.04, matBtn, 0.75 + i * 0.075, 2.05, 5.83, Dashboard, 0);
-        }
-
-        // Cần gạt: đặt CÙNG PHÍA TÀI XẾ (+x = trái xe), ngay cột vô-lăng.
-        // Bản cũ đặt -0.25 (phía ghế phụ) nên tài xế nhìn ra thấy cần lạ ở đầu kia.
-        dashPiece(0.015, 0.22, 0.015, matDark, 0.70, 1.94, 5.83, Dashboard, 0);
-        dashPieceSphere(0.025, matDark, 0.70, 2.06, 5.83, Dashboard);
-
-        // --- Cửa gió điều hòa (THACO Mobihome style: 2 cửa giữa, 2 cửa hai bên) ---
-        // Hai cửa "giữa" đặt ở x ±0.78 (ngoài màn trung tâm x ±0.3125 và cụm đồng
-        // hồ 0.2575..0.6425): bản cũ ở x ±0.20 nằm TRONG THỂ TÍCH màn hình
-        // (z 5.805..5.825 vs màn 5.805..5.855) nên bị chôn và z-fighting.
-        for (const gx of [-0.78, 0.78]) {
-            dashPiece(0.14, 0.05, 0.02, matDark, gx, 2.16, 5.815, Dashboard, 0);
-            for (let vi = 0; vi < 3; vi++) {
-                dashPiece(0.11, 0.008, 0.01, matDashboardPanel, gx, 2.14 + vi * 0.015, 5.808, Dashboard, 0);
-            }
-        }
-
-        // Cửa gió bên trái và phải (thêm cho THACO style)
-        for (const gx of [-1.0, 1.0]) {
-            dashPiece(0.12, 0.06, 0.02, matDark, gx, 2.19, 5.815, Dashboard, 0);
-            for (let vi = 0; vi < 2; vi++) {
-                dashPiece(0.09, 0.008, 0.01, matDashboardPanel, gx, 2.18 + vi * 0.02, 5.808, Dashboard, 0);
-            }
-        }
-
-        // Dải chrome ngang + LED trang trí: chrome ở dải TRÊN đỉnh màn hình
-        // (2.236) và cụm đồng hồ (2.235); LED chuyển xuống mép DƯỚI mặt táp-lô
-        // (y 1.888, trên kick panel 1.876) vì dải trên chỉ còn 16mm, không đủ
-        // chỗ cho cả hai mà không cắt vào mặt đồng hồ.
-        dashPiece(2.2, 0.01, 0.01, matDashboardPanel, 0, 2.25, 5.805, Dashboard, 0);
-        dashPiece(2.2, 0.006, 0.006, matLEDBlue, 0, 1.888, 5.806, Dashboard, 0);
-
-        // Nút bấm bổ sung (THACO style: công tắc đèn, điều hòa, kèn) — z 5.835 để
-        // mặt sau trùng mặt panel 5.85 (trước đây 5.82 → hở 15mm, nút lơ lửng).
-        for (const [gx, gy, gz] of [[-0.8, 1.99, 5.835], [0.8, 1.99, 5.835], [-0.6, 1.92, 5.835], [0.6, 1.92, 5.835]]) {
-            dashPiece(0.03, 0.03, 0.03, matBtn, gx, gy, gz, Dashboard, 0);
-        }
-
-        // --- Bàn đạp (ga, phanh, côn — phía chân tài xế, LHD bên trái) ---
-        // LHD: bàn đạp bên trái (+x, dưới chân tài xế +0.65)
-        dashPiece(0.12, 0.08, 0.03, matDark, 0.58, 1.49, 5.70, DriverArea, 0);   // bàn ga
-        dashPiece(0.12, 0.06, 0.03, matDark, 0.42, 1.52, 5.72, DriverArea, 0);   // bàn phanh
-        dashPiece(0.10, 0.06, 0.03, matDark, 0.28, 1.52, 5.74, DriverArea, 0);   // bàn côn
-        dashPiece(0.25, 0.02, 0.15, matDark, 0.65, 1.22, 5.85, DriverArea, 0);   // tấm đệm chân (sát mặt sàn lái 1.21)
-
-        // --- Cần số (giữa hai ghế, bên phải tài xế LHD: x=+0.28, lệch về -x) ---
-        // Đặt ĐẾ TRÊN CHIẾU NGHỈ (mặt sàn 1.64) thay vì lơ lửng ở y 1.72 giữa
-        // trời — quét hộp bao trước sửa: đáy cần số 1.72, mặt đỡ gần nhất = 0.
-        dashPieceSphere(0.032, matDark, 0.28, 1.90, 4.90, DriverArea);            // tay nắm cần số
-        dashPiece(0.014, 0.22, 0.014, matDark, 0.28, 1.77, 4.90, DriverArea, 0); // thân cần số (1.66..1.88)
-        dashPiece(0.06, 0.04, 0.06, matDashboard, 0.28, 1.66, 4.90, DriverArea, 0); // đế cần số (đáy 1.64)
-
-        // --- Hộp đựng đồ nhỏ: chỉ giữ khoang bên phải, KHÔNG đặt dưới vô lăng ---
-        // Ngăn kéo/bàn dưới vô lăng bị bỏ theo yêu cầu: khoang chân tài xế thoáng.
-        dashPiece(0.30, 0.12, 0.10, matDashboard, 0.85, 1.99, 5.75, Dashboard, 0);  // khoang nhỏ (phía lái)
-
-        // --- Sàn lái (thấp hơn khoang hành khách, có bậc chuyển tiếp) ---
-        // KHÔNG thò vào khoang hành lý: chỉ phủ buồng lái z ≥ CABIN_END_Z (4.8).
-        // Phủ kín chiều ngang (x -0.76..1.13) để không hở rãnh nhìn xuống gầm dọc
-        // vách phải; CHỪA lòng thang bên -x (x -1.13..-0.76, z 5.35..5.97) vì bậc
-        // thang đặc từ y 0 nên sàn 1.20 sẽ chặn mất lòng thang.
-        box(1.89, 0.02, NOSE_Z - CABIN_END_Z, matDark, 0.185, CABIN_Y, (CABIN_END_Z + NOSE_Z) / 2, DriverArea);
-        // Dải sàn trái: sau cầu thang (z 4.80..5.24) + góc trước-trái (z 5.97..kính)
-        // (lòng thang nay z 5.24..5.97 nên dải này phải dừng ở 5.24, nếu không
-        // tấm sàn 1.20 sẽ lơ lửng giữa lòng thang.)
-        box(0.37, 0.02, 5.24 - CABIN_END_Z, matDark, -0.945, CABIN_Y, (CABIN_END_Z + 5.24) / 2, DriverArea);
-        box(0.37, 0.02, FRONT_Z - 5.97, matDark, -0.945, CABIN_Y, (5.97 + FRONT_Z) / 2, DriverArea);
-
-        // --- Vách chắn trước + mặt bệ kính: nối táp-lô ra sát mũi xe ---
-        // Trước đây táp-lô dừng ở z 5.97, kính chắn gió ở z 6.0 → hở 0.4m tới mũi xe.
-        // Firewall (y 1.20..2.30) bịt hẳn khoang chân không nhìn xuyên ra ngoài.
-        box(2.26, 2.30 - CABIN_Y, 0.06, matDark, 0, (CABIN_Y + 2.30) / 2, NOSE_Z - 0.05, DriverArea);
-        // Mặt bệ kính: kéo sát tới MẶT TÁP-LÔ ĐỨNG (z 5.76) thay vì dừng ở 5.97 —
-        // nếu không, dải z 5.76..5.97 phía trên mặt táp-lô hở vào khoang sau
-        // táp-lô (nhìn thấy lưng panel + firewall). Hạ mép sau xuống 2.283 để
-        // chân tấm trùng đỉnh mặt táp-lô (2.256) và chừa ~2cm trên đỉnh đồng hồ.
-        dashPiece(2.26, 0.05, FRONT_Z - 5.76, matDashboardPanel, 0, 2.283, (5.76 + FRONT_Z) / 2, Dashboard, 0);
-
-        // Hai ghế trước kéo sát táp-lô/kính để nhìn đường rõ hơn; vô lăng trong
-        // bus.js dời cùng delta, camera tài xế trong camera.js cũng dời theo.
-        const frontSeats = new THREE.Group();
-        frontSeats.name = 'frontSeats';
-        frontSeats.position.z = 0.45;
-        DriverArea.add(frontSeats);
-
-        // --- Ghế tài xế (nâng cấp: đệm, tựa lưng, tựa đầu, chân ghế) ---
-        // LHD: ghế lái bên TRÁI (+0.65) — đúng xe Việt (cửa lên -x = phải xe/lề).
-        box(0.52, 0.10, 0.52, matDark, 0.65, 1.38, 4.68, frontSeats);            // đế trượt ghế
-        box(0.40, 0.06, 0.40, matDark, 0.65, 1.58, 4.68, frontSeats);            // khung ghế
-
-        // Đệm ngồi (dày hơn, có hỗ trợ thắt lưng)
-        box(0.50, 0.14, 0.42, matSeatCushion, 0.65, 1.71, 4.71, frontSeats);    // đệm ngồi chính
-        box(0.50, 0.06, 0.12, matSeatCushion, 0.65, 1.73, 4.93, frontSeats);     // hỗ trợ thắt lưng
-        // Bolster 2 bên — đệm phẳng kiểu hộp nhìn rất "prototype"; 2 gờ nhỏ
-        // là đủ gợi ghế xe khách có ôm lưng mà không thêm draw call đáng kể.
-        box(0.05, 0.11, 0.40, matSeat, 0.43, 1.78, 4.71, frontSeats);
-        box(0.05, 0.11, 0.40, matSeat, 0.87, 1.78, 4.71, frontSeats);
-
-        // Tựa lưng (có độ nghiêng nhẹ)
-        box(0.50, 0.55, 0.08, matSeatCushion, 0.65, 2.03, 4.43, frontSeats);    // tựa lưng chính
-        box(0.42, 0.20, 0.06, matSeatCushion, 0.65, 2.21, 4.45, frontSeats);     // đệm tựa lưng trên
-
-        // Tựa đầu
-        box(0.30, 0.16, 0.06, matSeatCushion, 0.65, 2.37, 4.46, frontSeats);     // tựa đầu
-
-        // Tay vịn + cần điều chỉnh
-        box(0.03, 0.08, 0.30, matSeat, 0.92, 1.81, 4.68, frontSeats);            // tay vịn phải
-        box(0.03, 0.08, 0.30, matSeat, 0.38, 1.81, 4.68, frontSeats);            // tay vịn trái
-
-        // --- Ghế phụ (copilot, nâng cấp tương tự) — LHD: copilot bên PHẢI (-0.35) ---
-        box(0.45, 0.08, 0.45, matDark, -0.35, 1.38, 4.68, frontSeats);           // đế ghế phụ
-        box(0.06, 0.18, 0.06, matDark, -0.35, 1.52, 4.68, frontSeats);           // chân ghế phụ
-        box(0.45, 0.12, 0.40, matSeatCushion, -0.35, 1.70, 4.71, frontSeats);    // đệm ghế phụ
-        box(0.45, 0.45, 0.06, matSeatCushion, -0.35, 1.96, 4.48, frontSeats);    // tựa lưng ghế phụ
-        box(0.25, 0.12, 0.04, matSeatCushion, -0.35, 2.19, 4.49, frontSeats);    // tựa đầu ghế phụ
-
-        // Tủ đựng đồ phụ cũ ở mép -x bị bỏ để khoang lái gọn, không có "bàn" lửng
-        // chắn chân/nhìn. Khoang nhỏ phía lái (x 0.85) vẫn giữ ở trên.
-
-        // ===== HOÀN THIỆN BUỒNG LÁI (không đổi kích thước mesh bus.js tìm) =====
-        // Viền màn/đồng hồ là 4 thanh MỎNG nằm NGOÀI bounds cũ (screen 0.5×0.25,
-        // cluster 0.35×0.2) nên không chắn nội dung, nhưng tạo cảm giác có khung
-        // thật thay vì tấm màu dán lên táp-lô.
-        for (const sx of [-1, 1]) {
-            dashPiece(0.012, 0.27, 0.012, matDashboardPanel, sx * 0.266, 2.08, 5.80, Dashboard, 0);
-            dashPiece(0.012, 0.22, 0.012, matDashboardPanel, 0.50 + sx * 0.181, 2.13, 5.80, Dashboard, 0);
-        }
-        for (const sy of [-1, 1]) {
-            dashPiece(0.54, 0.012, 0.012, matDashboardPanel, 0, 2.08 + sy * 0.131, 5.80, Dashboard, 0);
-            dashPiece(0.37, 0.012, 0.012, matDashboardPanel, 0.50, 2.13 + sy * 0.106, 5.80, Dashboard, 0);
-        }
-        // Mũ trùm đồng hồ: táp-lô có bóng và chiều sâu, không còn là mặt phẳng.
-        dashPiece(0.42, 0.025, 0.14, matDashboard, 0.50, 2.25, 5.79, Dashboard, -0.22);
-        // Visor 2 bên + gương + cần gạt nước — đồ vật thật thường thấy trên xe khách.
-        dashPiece(0.72, 0.10, 0.03, matFabricDark, -0.52, 3.03, FRONT_Z - 0.05, DriverArea, 0.28);
-        dashPiece(0.72, 0.10, 0.03, matFabricDark, 0.52, 3.03, FRONT_Z - 0.05, DriverArea, 0.28);
-        dashPiece(0.26, 0.07, 0.03, matDark, 0, 3.06, FRONT_Z - 0.04, DriverArea, 0);
-        dashPiece(0.82, 0.012, 0.012, matDark, -0.48, 2.70, FRONT_Z - 0.012, DriverArea, 0, 0.16);
-        dashPiece(0.82, 0.012, 0.012, matDark, 0.48, 2.70, FRONT_Z - 0.012, DriverArea, 0, -0.16);
-        // Đường chỉ viền đệm ngồi (2 ghế) — chỉ là gờ mỏng, không thêm draw call đáng kể.
-        for (const sx of [0.65, -0.35]) {
-            dashPiece(0.012, 0.01, 0.36, matFabricDark, sx - 0.14, 1.785, 4.71, frontSeats, 0);
-            dashPiece(0.012, 0.01, 0.36, matFabricDark, sx + 0.14, 1.785, 4.71, frontSeats, 0);
-        }
-        // Dây an toàn vắt nhẹ qua tựa lưng (nghiêng trong mặt XY).
-        dashPiece(0.035, 0.55, 0.012, matDark, 0.65, 2.02, 4.385, frontSeats, 0, 0.38);
-        dashPiece(0.030, 0.44, 0.012, matDark, -0.35, 1.96, 4.445, frontSeats, 0, -0.34);
-
-        // ===== PROP 3D RIÊNG (Phase 3) =====
-        // Không phải chữ dán trong CanvasTexture BSOD: Rubik/sổ/điện thoại/
-        // bút/giấy "trust me bro" là mesh riêng, có khối + texture riêng.
-        // Đặt trên mặt táp-lô pad (y≈2.31) PHÍA PHỤ XE (x<0) — raycast từ
-        // mắt tài xế (0.65,2.56,5.01) xác nhận 6 prop đều nằm trong FRUSTUM
-        // và không bị vô-lăng/táp-lô che. (Vị trí cũ x>0/z<5.5 nằm sau góc
-        // nhìn hoặc dưới táp-lô nên có mesh nhưng tài xế không thấy.)
-        // Texture cache dùng chung 20 <-> 34 giường.
-        {
-            const rubikMat = new THREE.MeshStandardMaterial({
-                map: getRubikTexture(), color: 0xffffff, roughness: 0.55, metalness: 0.05
-            });
-            const cube = box(0.085, 0.085, 0.085, rubikMat, -0.75, 2.40, 5.88, Dashboard);
-            cube.name = 'driverRubikCube';
-            cube.rotation.y = 0.35;
-            cube.updateMatrix();
-
-            const phone = box(0.075, 0.012, 0.15,
-                new THREE.MeshStandardMaterial({ color: 0x101018, roughness: 0.35, metalness: 0.2 }),
-                -0.88, 2.40, 5.94, Dashboard);
-            phone.name = 'driverPhone';
-            const phoneScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.062, 0.13),
-                new THREE.MeshBasicMaterial({ color: 0x2fb6ff, side: THREE.DoubleSide, toneMapped: false }));
-            phoneScreen.name = 'driverPhoneScreen';
-            phoneScreen.rotation.x = -Math.PI / 2;
-            phoneScreen.position.set(-0.88, 2.407, 5.94);
-            phoneScreen.updateMatrix();
-            phoneScreen.matrixAutoUpdate = false;
-            Dashboard.add(phoneScreen);
-
-            const logbook = box(0.24, 0.026, 0.30, matDark, -1.00, 2.34, 6.02, Dashboard);
-            logbook.name = 'driverPaxLogbook';
-            box(0.22, 0.008, 0.28, matCream, -1.00, 2.357, 6.02, Dashboard);
-            const noteLines = [];
-            for (let i = 0; i < 5; i++) {
-                const g = new THREE.BoxGeometry(0.17, 0.002, 0.006);
-                g.translate(-1.00, 2.363, 5.92 + i * 0.045);
-                noteLines.push(g);
-            }
-            addMergedDetail(Dashboard, noteLines, matFabricDark, 'driverLogbookLines');
-            const pen = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.16, 8), matDashboardPanel);
-            pen.name = 'driverPen';
-            pen.position.set(-1.02, 2.36, 5.98);
-            pen.rotation.z = Math.PI / 2;
-            pen.updateMatrix();
-            pen.matrixAutoUpdate = false;
-            Dashboard.add(pen);
-
-            const noteTex = getTrustNoteTexture();
-            if (noteTex) {
-                const note = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.09),
-                    new THREE.MeshBasicMaterial({ map: noteTex, side: THREE.DoubleSide, toneMapped: false }));
-                note.name = 'driverTrustNote';
-                note.rotation.x = -Math.PI / 2;
-                note.rotation.z = 0.12;
-                note.position.set(-0.95, 2.36, 6.04);
-                note.updateMatrix();
-                note.matrixAutoUpdate = false;
-                Dashboard.add(note);
-            }
-        }
-    }
-
-    const steerGroup = new THREE.Group();
-    steerGroup.name = "legacySteeringWheel";
-    steerGroup.position.set(0.65, 2.24, 5.1);    // LHD: vô lăng dự phòng bên trái (+0.65), bị bus.js ẩn runtime
-    // Nghiêng đặt TRÊN GROUP (cùng quy ước bus.js): ring/spokes nằm mặt XY.
-    // Bản cũ gán π/2−0.25 ngay ring ⇒ vành nằm ngang như cái đĩa (đã đo).
-    steerGroup.rotation.x = 0.35;
-    // Vô-lăng xe khách: dày hơn, tỷ lệ thực tế, đúng góc nghiêng
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.055, 12, 24), matSteeringWheel);
-    ring.rotation.z = 0.05;
-    steerGroup.add(ring);
-    for (let i = 0; i < 4; i++) {
-        const angle = (i / 4) * Math.PI * 2;
-        const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.035, 0.035), matSteeringWheel);
-        spoke.position.set(Math.sin(angle) * 0.14, Math.cos(angle) * 0.14, 0);
-        spoke.rotation.z = -angle;
-        steerGroup.add(spoke);
-    }
-    // Cột vô-lăng dày, nghiêng đúng
-    const column = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.45, 12), matDark);
-    column.position.set(0, -0.35, 0.05);
-    column.rotation.x = 0.35;
-    steerGroup.add(column);
-    DriverArea.add(steerGroup);
-
-
+    groups.cabin = createDriverCabin(groups);
+    return groups.cabin;
 }
 
 function buildEntryStaircase(Aisle) {
@@ -1137,6 +671,8 @@ function buildPassengerCabin(groups) {
     const deckTop = upperFloorY + floorThick / 2;
     const partitionGeos = [];
     const detailBeds = [];
+    // Gộp 4 loại khối giường theo material — 24 giường × 8 mesh cũ giờ là 4 mesh.
+    const bedFrameGeos = [], bedMatGeos = [], bedPillowGeos = [], bedBlanketGeos = [];
     const addPartition = (x, z) => {
         const lowerHeight = deckBottom - PASSENGER_FLOOR_Y;
         const upperHeight = CEILING_Y - deckTop;
@@ -1153,54 +689,29 @@ function buildPassengerCabin(groups) {
         for (const z of BED_Z_POSITIONS) {
             const yLow = LOWER_BED_Y;
             detailBeds.push({ x: xPos, z, y: yLow, width: BED_WIDTH, length: BED_LENGTH });
-            const frameLow = new THREE.Mesh(new THREE.BoxGeometry(BED_WIDTH + 0.06, 0.08, BED_LENGTH + 0.06), matBedFrame);
-            frameLow.position.set(xPos, yLow - 0.12, z);
-            frameLow.updateMatrix();
-            frameLow.matrixAutoUpdate = false;
-            Beds.add(frameLow);
-            const mattressLow = new THREE.Mesh(new THREE.BoxGeometry(BED_WIDTH, 0.14, BED_LENGTH), matBrownLeather);
-            mattressLow.position.set(xPos, yLow, z);
-            mattressLow.updateMatrix();
-            mattressLow.matrixAutoUpdate = false;
-            Beds.add(mattressLow);
-            const pillowLow = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.10, 0.30), matWhite);
-            pillowLow.position.set(xPos, yLow + 0.10, z + pillowOffset);
-            pillowLow.updateMatrix();
-            pillowLow.matrixAutoUpdate = false;
-            Beds.add(pillowLow);
-            const blanketLow = new THREE.Mesh(new THREE.BoxGeometry(BED_WIDTH * 0.85, 0.04, BED_LENGTH * 0.45), matBrownLeatherDark);
-            blanketLow.position.set(xPos, yLow + 0.08, z + BED_LENGTH * 0.12);
-            blanketLow.updateMatrix();
-            blanketLow.matrixAutoUpdate = false;
-            Beds.add(blanketLow);
+            pushBoxGeom(bedFrameGeos, BED_WIDTH + 0.06, 0.08, BED_LENGTH + 0.06, xPos, yLow - 0.12, z);
+            pushBoxGeom(bedMatGeos, BED_WIDTH, 0.14, BED_LENGTH, xPos, yLow, z);
+            pushBoxGeom(bedPillowGeos, 0.45, 0.10, 0.30, xPos, yLow + 0.10, z + pillowOffset);
+            pushBoxGeom(bedBlanketGeos, BED_WIDTH * 0.85, 0.04, BED_LENGTH * 0.45,
+                xPos, yLow + 0.08, z + BED_LENGTH * 0.12);
 
             const yUp = UPPER_BED_Y;
             detailBeds.push({ x: xPos, z, y: yUp, width: BED_WIDTH, length: BED_LENGTH });
-            const frameUp = new THREE.Mesh(new THREE.BoxGeometry(BED_WIDTH + 0.06, 0.08, BED_LENGTH + 0.06), matBedFrame);
-            frameUp.position.set(xPos, yUp - 0.12, z);
-            frameUp.updateMatrix();
-            frameUp.matrixAutoUpdate = false;
-            Beds.add(frameUp);
-            const mattressUp = new THREE.Mesh(new THREE.BoxGeometry(BED_WIDTH, 0.14, BED_LENGTH), matBrownLeather);
-            mattressUp.position.set(xPos, yUp, z);
-            mattressUp.updateMatrix();
-            mattressUp.matrixAutoUpdate = false;
-            Beds.add(mattressUp);
-            const pillowUp = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.10, 0.30), matWhite);
-            pillowUp.position.set(xPos, yUp + 0.10, z + pillowOffset);
-            pillowUp.updateMatrix();
-            pillowUp.matrixAutoUpdate = false;
-            Beds.add(pillowUp);
-            const blanketUp = new THREE.Mesh(new THREE.BoxGeometry(BED_WIDTH * 0.85, 0.04, BED_LENGTH * 0.45), matBrownLeatherDark);
-            blanketUp.position.set(xPos, yUp + 0.08, z + BED_LENGTH * 0.12);
-            blanketUp.updateMatrix();
-            blanketUp.matrixAutoUpdate = false;
-            Beds.add(blanketUp);
+            pushBoxGeom(bedFrameGeos, BED_WIDTH + 0.06, 0.08, BED_LENGTH + 0.06, xPos, yUp - 0.12, z);
+            pushBoxGeom(bedMatGeos, BED_WIDTH, 0.14, BED_LENGTH, xPos, yUp, z);
+            pushBoxGeom(bedPillowGeos, 0.45, 0.10, 0.30, xPos, yUp + 0.10, z + pillowOffset);
+            pushBoxGeom(bedBlanketGeos, BED_WIDTH * 0.85, 0.04, BED_LENGTH * 0.45,
+                xPos, yUp + 0.08, z + BED_LENGTH * 0.12);
 
             addPartition(xPos, z + BED_LENGTH / 2);
             addPartition(xPos, z - BED_LENGTH / 2);
         }
     }
+    // 24 giường x 4 khối -> 4 mesh, giữ nguyên material/kích thước/vị trí.
+    addMergedDetail(Beds, bedFrameGeos, matBedFrame, 'bedFrames20');
+    addMergedDetail(Beds, bedMatGeos, matBrownLeather, 'bedMattresses20');
+    addMergedDetail(Beds, bedPillowGeos, matWhite, 'bedPillows20');
+    addMergedDetail(Beds, bedBlanketGeos, matBrownLeatherDark, 'bedBlankets20');
     addBedComfortDetails(Beds, detailBeds);
 
     groups.paxTvEntries = [];
@@ -1245,21 +756,17 @@ function buildPassengerCabin(groups) {
 
     // ---------- RÈM CỬA ----------
     // REM CUA dung vat lieu module chung (matFabric/matFabricDark/matDark).
+    // 6 mesh/ô x 12 ô -> 3 mesh gộp; nếp rèm giữ riêng 1 mesh để giữ tên cũ.
+    const curtainFabricGeos = [], curtainDarkGeos = [], curtainRodGeos = [];
     const curtainFoldGeos = [];
     for (const side of [1, -1]) {
         const xCurtain = side * (WALL_X - 0.02);
         const xAisle = side * 0.32;
         for (const z of BED_Z_POSITIONS) {
-            const curtainLow = new THREE.Mesh(new THREE.BoxGeometry(0.02, WIN_LO_TOP - WIN_LO_BOT, 0.35), matFabric);
-            curtainLow.position.set(xCurtain, (WIN_LO_BOT + WIN_LO_TOP) / 2, z - 0.50);
-            curtainLow.updateMatrix();
-            curtainLow.matrixAutoUpdate = false;
-            Curtains.add(curtainLow);
-            const curtainUp = new THREE.Mesh(new THREE.BoxGeometry(0.02, WIN_HI_TOP - WIN_HI_BOT, 0.35), matFabricDark);
-            curtainUp.position.set(xCurtain, (WIN_HI_BOT + WIN_HI_TOP) / 2, z - 0.50);
-            curtainUp.updateMatrix();
-            curtainUp.matrixAutoUpdate = false;
-            Curtains.add(curtainUp);
+            pushBoxGeom(curtainFabricGeos, 0.02, WIN_LO_TOP - WIN_LO_BOT, 0.35,
+                xCurtain, (WIN_LO_BOT + WIN_LO_TOP) / 2, z - 0.50);
+            pushBoxGeom(curtainDarkGeos, 0.02, WIN_HI_TOP - WIN_HI_BOT, 0.35,
+                xCurtain, (WIN_HI_BOT + WIN_HI_TOP) / 2, z - 0.50);
             // Nếp rèm: 3 dải mỏng gộp lại, rèm không còn là tấm bìa phẳng.
             for (const [fy0, fy1] of [[WIN_LO_BOT, WIN_LO_TOP], [WIN_HI_BOT, WIN_HI_TOP]]) {
                 for (const dz of [-0.11, 0, 0.11]) {
@@ -1268,29 +775,20 @@ function buildPassengerCabin(groups) {
                     curtainFoldGeos.push(g);
                 }
             }
-            const aisleCurtainLow = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.85, 0.35), matFabric);
-            aisleCurtainLow.position.set(xAisle, LOWER_BED_Y + 0.02, z + BED_LENGTH / 2 - 0.35);
-            aisleCurtainLow.updateMatrix();
-            aisleCurtainLow.matrixAutoUpdate = false;
-            Curtains.add(aisleCurtainLow);
-            const aisleCurtainUp = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.75, 0.35), matFabricDark);
-            aisleCurtainUp.position.set(xAisle, UPPER_BED_Y + 0.02, z + BED_LENGTH / 2 - 0.35);
-            aisleCurtainUp.updateMatrix();
-            aisleCurtainUp.matrixAutoUpdate = false;
-            Curtains.add(aisleCurtainUp);
+            pushBoxGeom(curtainFabricGeos, 0.025, 0.85, 0.35,
+                xAisle, LOWER_BED_Y + 0.02, z + BED_LENGTH / 2 - 0.35);
+            pushBoxGeom(curtainDarkGeos, 0.025, 0.75, 0.35,
+                xAisle, UPPER_BED_Y + 0.02, z + BED_LENGTH / 2 - 0.35);
             // Tay vịn mép giường hướng lối đi (ngang tầm nệm)
-            const rod1 = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.015, BED_LENGTH - 0.1), matDark);
-            rod1.position.set(xAisle, LOWER_BED_Y - 0.09, z);
-            rod1.updateMatrix();
-            rod1.matrixAutoUpdate = false;
-            Curtains.add(rod1);
-            const rod2 = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.015, BED_LENGTH - 0.1), matDark);
-            rod2.position.set(xAisle, UPPER_BED_Y - 0.09, z);
-            rod2.updateMatrix();
-            rod2.matrixAutoUpdate = false;
-            Curtains.add(rod2);
+            pushBoxGeom(curtainRodGeos, 0.015, 0.015, BED_LENGTH - 0.1,
+                xAisle, LOWER_BED_Y - 0.09, z);
+            pushBoxGeom(curtainRodGeos, 0.015, 0.015, BED_LENGTH - 0.1,
+                xAisle, UPPER_BED_Y - 0.09, z);
         }
     }
+    addMergedDetail(Curtains, curtainFabricGeos, matFabric, 'curtainsFabric20');
+    addMergedDetail(Curtains, curtainDarkGeos, matFabricDark, 'curtainsUpper20');
+    addMergedDetail(Curtains, curtainRodGeos, matDark, 'curtainRods20');
     addMergedDetail(Curtains, curtainFoldGeos, matFabricDark, 'curtainFolds20');
 
     // ---------- LED DỌC TẦNG (cắt ngắn, không thò qua cửa buồng lái) ----------
@@ -1324,7 +822,7 @@ export function createBusInterior() {
         root.add(groups[name]);
     }
 
-    buildCabin(groups);
+    root.cabin = buildCabin(groups);
     buildPassengerCabin(groups);
     root.paxTv = createPaxTvs(groups, groups.paxTvEntries || []);
 
@@ -1745,7 +1243,7 @@ export function createBusInterior34() {
         root.add(groups[name]);
     }
 
-    buildCabin(groups);              // cabin lái dùng chung (thân xe giống nhau)
+    root.cabin = buildCabin(groups);              // cabin lái dùng chung (thân xe giống nhau)
     buildPassengerCabin34(groups);    // khoang hành khách 34 giường (MỚI)
     root.paxTv = createPaxTvs(groups, groups.paxTvEntries || []);
 
@@ -1824,27 +1322,13 @@ export function optimizeInteriorLights(root) {
  * nào) -> đổi cấu hình mà không chuyển thì màn hình tài xế biến mất.
  * Giữ nguyên local transform khi re-parent (cùng gốc toạ độ).
  */
-const INTERIOR_STD_GROUPS = new Set([
-    "Beds", "Floor", "Ceiling", "Curtains", "Windows", "DriverArea",
-    "Dashboard", "Lights", "Cabins", "Aisle", "Led", "BodyShell"
-]);
 export function migrateInteriorCockpit(oldRoot, newRoot) {
-    if (!oldRoot || !newRoot) return 0;
-    let n = 0;
-    for (const child of [...oldRoot.children]) {
-        if (!INTERIOR_STD_GROUPS.has(child.name)) {
-            newRoot.add(child);
-            n++;
-        }
-    }
-    // Vô-lăng nằm trong DriverArea (nhóm chuẩn) nên không nằm trong vòng trên.
-    // Chuyển riêng để không bị dispose cùng interior cũ khi đổi 20 <-> 34.
-    const wheel = oldRoot.getObjectByName("cockpitWheel");
-    if (wheel?.parent && !newRoot.getObjectByName("cockpitWheel")) {
-        (newRoot.getObjectByName("DriverArea") || newRoot).add(wheel);
-        n++;
-    }
-    return n;
+    // Cabin rebuild: mọi mesh cabin nằm trong nhóm chuẩn (DriverArea/
+    // Dashboard/...) và cấu hình mới tự dựng cabin riêng. bus.setInteriorReference()
+    // re-apply telemetry/neon/clock/LED nên không còn mesh nào cần re-parent.
+    void oldRoot;
+    void newRoot;
+    return 0;
 }
 
 // =====================================================================

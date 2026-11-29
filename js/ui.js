@@ -3,7 +3,13 @@ import { formatTime, formatMoney } from "./utils.js";
 import { FUEL_CAPACITY } from "./economy.js";
 
 export function createUI({ map = null, callbacks = {} } = {}) {
-    let minimapCtx = null, speedoCtx = null;
+    let minimapCtx = null, speedoCtx = null, clockCtx = null;
+    // Màu riêng cho 2 loại đồng hồ: neon taplo/HUD và LED 7 đoạn. Không đụng
+    // dải LED cabin, đèn xe hay ánh sáng môi trường (các hệ thống khác).
+    let neonAccent = '#2fb6ff';
+    let clockColor = '#5cffd6';
+    let clockLastMinutes = 18 * 60;
+    let clockDrawnMinute = -1, clockDrawnColor = '';
     let minimapData = null;
     let minimapMap = null;
     let mainMenuAnimation = null;
@@ -12,6 +18,10 @@ export function createUI({ map = null, callbacks = {} } = {}) {
     let _lastMoney = NaN;
     let _lastFuel = NaN;
     let _lastHud = { fps: NaN, passengers: '', time: '', eta: '', trip: '', x: '', z: '', warning: '', npcSig: '', zoneSig: '' };
+    // Nhãn FPS là DOM duy nhất đổi liên tục (6 lần/10s khi đo). Mỗi lần ghi
+    // textContent bắt browser recalc style; giá trị thì vẫn là FPS thật, chỉ
+    // cập nhật hiển thị 2 lần/giây thay vì mỗi tick HUD.
+    let _lastFpsTextAt = -Infinity;
     const setTextIfChanged = (el, value, key) => {
         if (!el) return;
         if (_lastHud[key] === value) return;
@@ -25,6 +35,7 @@ export function createUI({ map = null, callbacks = {} } = {}) {
         mainMoney: document.getElementById('main-money-value'),
         passengers: document.getElementById('hud-passengers'),
         time: document.getElementById('hud-time'),
+        digitalClock: document.getElementById('hud-digital-clock'),
         eta: document.getElementById('hud-eta'),
         trip: document.getElementById('hud-trip'),
         x: document.getElementById('hud-x'),
@@ -58,6 +69,10 @@ export function createUI({ map = null, callbacks = {} } = {}) {
     if (els.speedometer) {
         speedoCtx = els.speedometer.getContext('2d');
         speedoCtx.imageSmoothingEnabled = false;
+    }
+    if (els.digitalClock) {
+        clockCtx = els.digitalClock.getContext('2d');
+        clockCtx.imageSmoothingEnabled = false;
     }
 
     function setMainMenuVisible(visible) {
@@ -109,13 +124,13 @@ export function createUI({ map = null, callbacks = {} } = {}) {
 
     // rule 34: minimap dùng CÙNG source of truth với world, và CHỈ vẽ
     // phần đang nhìn thấy .
-    function drawMinimap(playerX, playerZ, heading, npcZones = [], passengerZones = []) {
+    function drawMinimap(playerX, playerZ, heading, npcZones = [], passengerZones = [], direction = 'north') {
         if (!minimapCtx || !minimapData) return;
         const ctx = minimapCtx;
         const scale = 0.18;  // Tăng scale để thấy rõ đường và ngã rẽ (0.18 = 1px = 5.5m, 200px = ~1.1km)
         const radius = 115 / scale;   // bán kính vẽ được trong canvas 200px (~640m)
         const view = (minimapMap && typeof minimapMap.getMinimapNear === 'function')
-            ? minimapMap.getMinimapNear(playerX, playerZ, radius * 1.5)
+            ? minimapMap.getMinimapNear(playerX, playerZ, radius * 1.5, direction)
             : minimapData;
         ctx.clearRect(0, 0, 200, 200);
         ctx.save();
@@ -321,7 +336,7 @@ export function createUI({ map = null, callbacks = {} } = {}) {
 
         // chấm tâm
         ctx.beginPath(); ctx.arc(cx, cy, 4 * k, 0, Math.PI * 2);
-        ctx.fillStyle = light ? '#0f172a' : '#e2e8f0'; ctx.fill();
+        ctx.fillStyle = neonAccent; ctx.fill();
 
         // số km/h + đơn vị
         ctx.textAlign = 'center';
@@ -380,7 +395,10 @@ export function createUI({ map = null, callbacks = {} } = {}) {
             els.notification.appendChild(icon);
         }
         els.notification.appendChild(document.createTextNode(body));
-        els.notification.style.color = isError ? '#ff4d4d' : '#00ff99';
+        // class thay vì inline style: rule glass trong style.css có !important
+        // nên inline color bị đè → toast lỗi hiển thị màu thường (rất rõ ở Light theme).
+        els.notification.classList.toggle('is-error', !!isError);
+        els.notification.classList.toggle('is-ok', !isError);
         els.notification.style.display = 'flex';
         // Tip hiện 3s rồi FADE 300ms mới ẩn — không phải tắt đột ngột.
         // Toast mới hủy timer của toast cũ để không bị class is-fading dính lại.
@@ -436,13 +454,87 @@ export function createUI({ map = null, callbacks = {} } = {}) {
         }
     }
 
+    // ---- Đồng hồ LED 7 đoạn HH:MM: chỉ đọc giờ game, không tự chạy ----
+    // bit 0..6 = a,b,c,d,e,f,g (cùng chuẩn với đồng hồ trong cabin).
+    const SEG_MASK = [63, 6, 91, 79, 102, 109, 125, 7, 127, 111];
+    let hudSpeed = 0, hudSpeedLimit = null;
+    function hexRgb(value, fallback = [47, 182, 255]) {
+        const h = typeof value === 'string' ? value.trim().replace(/^#/, '') : '';
+        if (!/^[0-9a-fA-F]{6}$/.test(h)) return fallback;
+        return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+    }
+    function drawClockDigit(ctx, digit, x, lit, dim, glow) {
+        const w = 20, rects = [
+            [x + 4, 1, w - 8, 4], [x + w - 3, 4, 4, 10],
+            [x + w - 3, 19, 4, 10], [x + 4, 29, w - 8, 4],
+            [x + 1, 19, 4, 10], [x + 1, 4, 4, 10], [x + 4, 15, w - 8, 4]
+        ];
+        ctx.fillStyle = dim;
+        for (const r of rects) ctx.fillRect(r[0], r[1], r[2], r[3]);
+        const mask = SEG_MASK[digit] || 0;
+        ctx.fillStyle = lit;
+        ctx.shadowColor = glow;
+        ctx.shadowBlur = 5;
+        for (let i = 0; i < 7; i++) {
+            if (!(mask & (1 << i))) continue;
+            const r = rects[i];
+            ctx.fillRect(r[0], r[1], r[2], r[3]);
+        }
+        ctx.shadowBlur = 0;
+    }
+    function drawHudClock(minutes) {
+        if (!clockCtx) return;
+        const mins = ((Math.floor(minutes) % 1440) + 1440) % 1440;
+        clockLastMinutes = mins;
+        if (mins === clockDrawnMinute && clockColor === clockDrawnColor) return;
+        clockDrawnMinute = mins; clockDrawnColor = clockColor;
+        const [r, g, b] = hexRgb(clockColor, [92, 255, 214]);
+        const lit = clockColor;
+        const dim = `rgb(${Math.round(r * 0.12)}, ${Math.round(g * 0.16)}, ${Math.round(b * 0.14)})`;
+        const glow = `rgb(${Math.min(255, r + 40)}, ${Math.min(255, g + 40)}, ${Math.min(255, b + 40)})`;
+        const hh = Math.floor(mins / 60), mm = mins % 60;
+        const text = `${hh < 10 ? '0' : ''}${hh}${mm < 10 ? '0' : ''}${mm}`;
+        const ctx = clockCtx;
+        ctx.fillStyle = '#020806'; ctx.fillRect(0, 0, 112, 34);
+        ctx.strokeStyle = dim; ctx.lineWidth = 1; ctx.strokeRect(0.5, 0.5, 111, 33);
+        const xs = [4, 29, 60, 85];
+        for (let i = 0; i < 4; i++) drawClockDigit(ctx, Number(text[i]), xs[i], lit, dim, glow);
+        ctx.fillStyle = lit; ctx.shadowColor = glow; ctx.shadowBlur = 5;
+        ctx.fillRect(54, 10, 4, 4); ctx.fillRect(54, 21, 4, 4);
+        ctx.shadowBlur = 0;
+    }
+    drawHudClock(clockLastMinutes);
+
+    // Neon taplo/HUD: đổi điểm nhấn rồi vẽ lại ngay; KHÔNG đụng LED vật lý.
+    function setNeonColor(value) {
+        const h = typeof value === 'string' ? value.trim().replace(/^#/, '') : '';
+        if (!/^[0-9a-fA-F]{6}$/.test(h)) return false;
+        neonAccent = `#${h.toLowerCase()}`;
+        drawSpeedometer(hudSpeed, hudSpeedLimit);
+        return true;
+    }
+    // Màu LED 7 đoạn: chỉ HUD + cabin (bus.setClockColor ở main.js).
+    function setClockColor(value) {
+        const h = typeof value === 'string' ? value.trim().replace(/^#/, '') : '';
+        if (!/^[0-9a-fA-F]{6}$/.test(h)) return false;
+        clockColor = `#${h.toLowerCase()}`;
+        clockDrawnMinute = -1;
+        drawHudClock(clockLastMinutes);
+        return true;
+    }
+
     function update(state = {}) {
         updateFpsColor(state.fps || 0);
-        setTextIfChanged(els.fps, Math.round(state.fps || 0), 'fps');
+        const fpsNow = performance.now();
+        if (fpsNow - _lastFpsTextAt >= 500 || !Number.isFinite(_lastHud.fps)) {
+            _lastFpsTextAt = fpsNow;
+            setTextIfChanged(els.fps, Math.round(state.fps || 0), 'fps');
+        }
         setMoneyDisplay(state.money);
         setFuelDisplay(state.fuel);
         setTextIfChanged(els.passengers, `${state.passengers ?? 0}/${state.passengerCapacity ?? 24}`, 'passengers');
         setTextIfChanged(els.time, formatTime(state.timeMinutes || 0), 'time');
+        drawHudClock(state.timeMinutes || 0);
         if (els.eta) {
             const eta = state.etaMinutes;
             const etaText = Number.isFinite(eta)
@@ -500,6 +592,7 @@ export function createUI({ map = null, callbacks = {} } = {}) {
         }
         const npcs = state.npcZones || [];
         const zones = state.passengerZones || [];
+        const mapDirection = state.direction === 'south' ? 'south' : 'north';
         let npcSig = String(npcs.length);
         const npcStep = Math.max(1, (npcs.length / 10) | 0);
         for (let i = 0; i < npcs.length; i += npcStep) {
@@ -515,27 +608,19 @@ export function createUI({ map = null, callbacks = {} } = {}) {
         const dz = Math.abs(pz - _lastMinimapZ);
         const angleDiff = _minimapAngle - _minimapDrawnAngle;
         const dh = Math.abs(Math.atan2(Math.sin(angleDiff), Math.cos(angleDiff)));
-        const dataChanged = npcSig !== _lastHud.npcSig || zoneSig !== _lastHud.zoneSig;
+        const dataChanged = npcSig !== _lastHud.npcSig || zoneSig !== _lastHud.zoneSig ||
+            mapDirection !== _lastHud.mapDirection;
         if (dx > 5 || dz > 5 || dh > 0.012 || dataChanged) {
-            drawMinimap(px, pz, nh, npcs, zones);
+            drawMinimap(px, pz, nh, npcs, zones, mapDirection);
             _lastMinimapX = px; _lastMinimapZ = pz; _minimapDrawnAngle = _minimapAngle;
             _lastHud.npcSig = npcSig; _lastHud.zoneSig = zoneSig;
+            _lastHud.mapDirection = mapDirection;
         }
-        drawSpeedometer(state.speedKmh || 0, state.speedLimit || null);
+        hudSpeed = state.speedKmh || 0;
+        hudSpeedLimit = state.speedLimit || null;
+        drawSpeedometer(hudSpeed, hudSpeedLimit);
     }
 
-    return { 
-        els, setupMinimap, update, toast, setMoney: setMoneyDisplay, setFuel: setFuelDisplay,
-        dispose() {
-            els.rngNpcDensity?.removeEventListener('input', updateNpcDensityLabel);
-            els.rngCamSens?.removeEventListener('input', updateCamSensLabel);
-        },
-        showMainMenu() { setMainMenuVisible(true); },
-        hideMainMenu() { setMainMenuVisible(false); },
-        showConsole() { if (els.console) { els.console.style.display = 'flex'; els.consoleInput.focus(); } },
-        hideConsole() { if (els.console) els.console.style.display = 'none'; els.consoleInput.value = ''; els.consoleInput.blur?.(); },
-        showSettings() { if (els.settingsPanel) els.settingsPanel.style.display = 'block'; },
-        hideSettings() { if (els.settingsPanel) els.settingsPanel.style.display = 'none'; },
     // ===== MÀN HÌNH TẢI: tiến độ THẬT + tip đổi mỗi 3s (mờ dần) =====
     // Tip chạy bằng timer RIÊNG, không chặn tiến trình tải: bar/status vẫn cập
     // nhật theo p thật, tip chỉ là lớp trang trí phía trên.
@@ -588,7 +673,22 @@ export function createUI({ map = null, callbacks = {} } = {}) {
         if (els.loadingScreen) els.loadingScreen.style.display = 'none';
         stopLoadingTips();
     }
-        // Persistence thuộc về main.js (saveSettingsToStorage) — không giả vờ
-        // "saveSettings()" ở đây: bản cũ chỉ trả object rác, không ghi gì cả.
+    // Persistence thuộc về main.js (saveSettingsToStorage) — không giả vờ
+    // "saveSettings()" ở đây: bản cũ chỉ trả object rác, không ghi gì cả.
+    return {
+        els, setupMinimap, update, toast,
+        setMoney: setMoneyDisplay, setFuel: setFuelDisplay,
+        setLoading, hideLoading, setClockColor, setNeonColor,
+        dispose() {
+            stopLoadingTips();
+            els.rngNpcDensity?.removeEventListener('input', updateNpcDensityLabel);
+            els.rngCamSens?.removeEventListener('input', updateCamSensLabel);
+        },
+        showMainMenu() { setMainMenuVisible(true); },
+        hideMainMenu() { setMainMenuVisible(false); },
+        showConsole() { if (els.console) { els.console.style.display = 'flex'; els.consoleInput.focus(); } },
+        hideConsole() { if (els.console) els.console.style.display = 'none'; els.consoleInput.value = ''; els.consoleInput.blur?.(); },
+        showSettings() { if (els.settingsPanel) els.settingsPanel.style.display = 'block'; },
+        hideSettings() { if (els.settingsPanel) els.settingsPanel.style.display = 'none'; }
     };
 }

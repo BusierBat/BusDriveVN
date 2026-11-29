@@ -76,6 +76,10 @@ export function createMusicPlayer({ volume = 0.6 } = {}) {
         else next();
     });
     audio.addEventListener('error', () => {
+        // Path này không đi qua play().catch() — nếu không reset thì icon vẫn là
+        // "pause", bấm vào lại gọi pause() thay vì retry (phải bấm Next mới thoát).
+        playing = false;
+        btnPlay.innerHTML = '<span class="ui-icon ui-icon--play"></span>';
         title.textContent = `Lỗi phát: ${trackName(tracks[index] || {})}`;
         console.warn("[music] Loi phat track:", tracks[index]?.file, audio.error?.message || "");
     });
@@ -215,6 +219,11 @@ export function createMusicPlayer({ volume = 0.6 } = {}) {
     function setVolume(value) {
         audio.volume = Math.max(0, Math.min(1, Number(value) || 0));
     }
+    function setMuted(value) {
+        // Nhạc dùng <audio> riêng, KHÔNG qua AudioContext của audio.js. Setting
+        // "Tắt tiếng" vì thế phải đặt cả ở đây thì mới tắt được mọi nguồn âm.
+        audio.muted = !!value;
+    }
 
-    return { play, pause, toggle, next, prev, setLoop, setVolume, loadManifest, parseID3, getTracks: () => tracks, getIndex: () => index };
+    return { play, pause, toggle, next, prev, setLoop, setVolume, setMuted, loadManifest, parseID3, getTracks: () => tracks, getIndex: () => index, isMuted: () => !!audio.muted };
 }

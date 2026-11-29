@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { hypot2, applyNightColorFloor } from "./utils.js";
 import { RuntimeRoadGraph } from "./RuntimeRoadGraph.js";
+import { RoadMarkingSystem } from "./road/RoadMarkingSystem.js";
 
 const DATA_PATH = "generated/maps/";
 
@@ -22,6 +23,26 @@ const STREAM_INTERVAL = 0.25;  // Tăng từ 0.2 -> 0.25s (4Hz) giảm CPU overh
 const TERRAIN_SEG = 32;        // 32x32 quad / chunk terrain (vong gan)
 const TERRAIN_SEG_LOD = 16;    // vong xa (bi fog che)
 const ACC_CELL = 4096;         // cell của spatial index (mirror Python)
+// So sánh đã có sẵn bình phương khoảng cách theo player — không tính lại
+// Math.hypot cho mỗi lần so sánh trong sort().
+const _chunkTaskCompare = (a, b) => a.sortD2 - b.sortD2;
+
+// Palette màu terrain — tạo MỘT LẦN lúc load module, dùng chung mọi chunk.
+// Trước đây mỗi lần _terrainBuild chạy lại new 7 Color (mỗi frame trong lúc
+// stream) và `new THREE.Color(0x9a9278)` nằm TRONG vòng lặp đỉnh urban>0.7
+// (hàng ngàn object rác mỗi chunk). Các hằng này chỉ đọc (copy/lerp ghi vào
+// tmp), nên chia sẻ an toàn; JS đơn luồng nên tmp scratch cũng dùng chung.
+const _TERRAIN_PALETTE = {
+    sand:  new THREE.Color(0xd8c78f),
+    grass: new THREE.Color(0x6db84f),  // xanh lá albedo chuẩn (RGB: 109, 184, 79)
+    grass2: new THREE.Color(0x5aa842), // xanh đậm hơn chút (RGB: 90, 168, 66)
+    dry:   new THREE.Color(0x93904f),
+    dry2:  new THREE.Color(0xa89a5c),  // cỏ khô vàng
+    rock:  new THREE.Color(0x7d766a),
+    dirt:  new THREE.Color(0x8a6b46),
+    urban: new THREE.Color(0x9a9278),  // xám đất/bê tông nhẹ
+};
+const _TERRAIN_TMP_COLOR = new THREE.Color();
 
 // ---- lớp Y (mirror Python) ----
 const ROAD_LIFT = 0.12;
@@ -1208,6 +1229,9 @@ export class MapLoader {
         this.chunkRoot = new THREE.Group(); this.chunkRoot.name = "chunks";
         this.stationGroup = new THREE.Group(); this.stationGroup.name = "stations";
         this.group.add(this.roadGroup, this.stationGroup, this.chunkRoot);
+        // 4 root này đứng yên suốt phiên chơi. Đóng băng từ đầu để renderer không
+        // recompose chúng mỗi frame (con mới được freeze riêng lúc build xong).
+        this.freezeStaticMeshes(this.group);
 
         this.world = null;
         this.roadGraph = null;
@@ -1220,11 +1244,22 @@ export class MapLoader {
         this.inProgress = new Set();
         this.loadQueue = [];
         this._buildQueue = [];   // hang cho dang chunk (fix dong bang build dong bo)
+        // Sắp xếp lại hàng build: chỉ khi có task mới / player đi đủ xa / quá
+        // 500ms. Trước đây sort MỖI FRAME (60 lần/s) dù hàng thường rỗng hoặc
+        // có 1-2 task — phí CPU vô ích trên Pentium N5000. Ưu tiên build trễ
+        // tối đa 0.5s là không đáng kể so với 1-3s dựng 1 chunk.
+        this._buildSortDirty = true;
+        this._buildSortAt = 0;
+        this._buildSortX = 0;
+        this._buildSortZ = 0;
         // Hook tuỳ chọn (main.js gán): chuẩn bị GPU cho chunk TRƯỚC khi attach
         // vào scene. Trước đây texture upload + shader link dồn ở first-draw
         // của render(): chunk đô thị ~900 draw call gây spike 1.8s giữa đường.
         // MapLoader không biết gì về renderer — chỉ gọi callback, giữ API cũ.
         this.prepareChunkForRender = null;
+        // Restart: mọi promise compileAsync đang chạy phải bị coi là stale, không
+        // được attach chunk cũ vào scene mới sau khi map đã dispose.
+        this._disposed = false;
         this._timer = 0;
         this._lastDir = { x: 0, z: -1 };
         this._segByChunk = new Map();
@@ -1260,6 +1295,13 @@ export class MapLoader {
         // Frustum culling
         this._frustum = new THREE.Frustum();
         this._projScreenMatrix = new THREE.Matrix4();
+
+        // Tái dùng bộ lọc trùng segment khi hỏi mặt đường. Trước đây mỗi lần
+        // getTerrainHeight() dựng một Set + một object mới; 5 bánh × 30 substep
+        // = rác liên tục trên máy 4GB. Dùng generation stamp thay new Set.
+        this._surfaceSeen = new Map();
+        this._surfaceSeenGen = 0;
+        this._surfaceScratch = { y: 0, rawY: 0, dist: 0, width: 0, sid: null, seg: null };
 
         // TU DIEU CHINH CHAT LUONG THEO FPS: máy yếu (N5000) tự co tầm nhìn,
         // máy mạnh tự mở rộng. KHÔNG bỏ nội dung: chỉ giảm tầm nhìn khi cần.
@@ -1329,9 +1371,10 @@ export class MapLoader {
             // lần hỏi cao độ của terrain — nếu thiếu, sân phẳng nằm trên đất
             // dốc nên cỏ mọc xuyên bê tông.
             this.world.setYards(this.stationsData);
-            // GHI ĐÈ yardLift = 0.02 (2 cm) thay vì 0.10 từ world.json:
-            // 10 cm làm sân lơ lửng 11 cm trên slot/terrain -> "layer cỏ" ảo.
-            this.world.yardLift = 0.02;
+            // yardLift có MỘT nguồn: world.json (generator YARD_LIFT=0.02).
+            // Trước đây runtime ghi đè 0.02 trong khi generator export 0.10
+            // -> sân bến thấp hơn 8cm so với contract generator. Không còn
+            // override ở đây; World đã đọc giá trị từ world.json ở trên.
             this.spawn = worldRes.spawn || null;
             // SECTOR: 1 file chua SECTOR_CHUNKS^2 chunk (1024m) -> giam so HTTP
             // request tu ~14k file chunk xuong ~900 file sector.
@@ -1348,7 +1391,9 @@ export class MapLoader {
             this._buildSurfaceBoxes();
             this._buildRoadIndex();
             this._buildJunctionIndex();
-            this._buildDashPhaseIndex();
+            // Marking là producer topology-aware, đọc graph + lane metadata.
+            // Không đụng surface/collision/minimap — chỉ xuất quad vào MeshAccum.
+            this._markings = new RoadMarkingSystem(this.roadGraph);
             this._initRuntimeStreetLights();
             this._buildRoadCollisionBoxes();
             this._buildRoadGroup();
@@ -1730,16 +1775,19 @@ export class MapLoader {
         const c = this._roadCell;
         const span = Math.ceil(Math.max(SURFACE_REACH, maxDist) / c) + 1;
         const cx = Math.floor(x / c) + 524288, cz = Math.floor(z / c) + 524288;
-        let best = null, bestScore = Infinity;
-        const seen = new Set();
+        let found = false, bestScore = Infinity;
+        const seen = this._surfaceSeen;
+        let gen = ++this._surfaceSeenGen;
+        if (gen > 0x7fffffff) { seen.clear(); gen = this._surfaceSeenGen = 1; }
+        const best = this._surfaceScratch;
         for (let dx = -span; dx <= span; dx++) {
             for (let dz = -span; dz <= span; dz++) {
                 const arr = this._roadIdx.get((cx + dx) * 1048576 + (cz + dz));
                 if (!arr) continue;
                 for (let i = 0; i < arr.length; i++) {
                     const sid = arr[i];
-                    if (seen.has(sid)) continue;
-                    seen.add(sid);
+                    if (seen.get(sid) === gen) continue;
+                    seen.set(sid, gen);
                     const seg = this.roadGraph.getSegment(sid);
                     if (!seg) continue;
                     const p1 = this.roadGraph.getNode(seg.from);
@@ -1751,10 +1799,11 @@ export class MapLoader {
                     const t = clamp(((x - p1.x) * ddx + (z - p1.z) * ddz) / l2, 0, 1);
                     const qx = p1.x + ddx * t, qz = p1.z + ddz * t;
                     const ex = x - qx, ez = z - qz;
-                    const d = Math.sqrt(ex * ex + ez * ez);
                     const width = seg.width || 12;
                     const lim = maxDist > 0 ? maxDist : width * 0.5 + 2.0;
-                    if (d > lim) continue;
+                    const d2 = ex * ex + ez * ez;
+                    if (d2 > lim * lim) continue;  // so sánh bình phương, chỉ sqrt khi nằm trong mặt đường
+                    const d = Math.sqrt(d2);
                     const y1 = typeof p1.y === "number" ? p1.y : this.world.getElevation(p1.x, p1.z);
                     const y2 = typeof p2.y === "number" ? p2.y : this.world.getElevation(p2.x, p2.z);
                     const rawY = lerp(y1, y2, t);
@@ -1767,12 +1816,18 @@ export class MapLoader {
                         // `roadLift` được cộng ở `getTerrainHeight()` — đầu ra
                         // duy nhất dùng để đặt xe — khớp mặt mesh (node.y+lift).
                         // Cộng lift ngay đây sẽ đếm đôi ở caller.
-                        best = { y: rawY, rawY, dist: d, width, sid, seg };
+                        best.y = rawY;
+                        best.rawY = rawY;
+                        best.dist = d;
+                        best.width = width;
+                        best.sid = sid;
+                        best.seg = seg;
+                        found = true;
                     }
                 }
             }
         }
-        return best;
+        return found ? best : null;
     }
 
     // điểm có nằm trong sân bến nào không (quyết định có vẽ mặt
@@ -1808,15 +1863,26 @@ export class MapLoader {
     _buildRoadGroup() { /* roads render theo chunk trong _loadChunk */ }
 
     /**
-     * Đóng băng world matrix của toàn bộ mesh/InstancedMesh đã dựng xong trong
-     * một group — không có vật thể tĩnh nào trong chunk di chuyển, nên renderer
-     * không cần recompose matrix mỗi frame (CPU tiết kiệm đáng kể khi ~20k mesh).
+     * Đóng băng world matrix của toàn bộ object đã dựng xong trong một group —
+     * không có vật thể tĩnh nào trong chunk/bến di chuyển, nên renderer không cần
+     * recompose matrix mỗi frame (CPU tiết kiệm đáng kể khi ~20k mesh).
+     * Phải freeze CẢ GROUP CHA: Object3D.updateMatrix() đặt
+     * matrixWorldNeedsUpdate=true, làm force-nhân ma trận cho toàn bộ cây con đã
+     * freeze (đo được 277 group tĩnh trong map gây ~58 ms/s multiplyMatrices).
      * Không ảnh hưởng render/shadow/culling — chỉ tắt update matrix runtime.
      */
     freezeStaticMeshes(root) {
         if (!root) return;
         root.updateMatrixWorld(true);
-        root.traverse((o) => { if (o.isMesh || o.isInstancedMesh) o.matrixAutoUpdate = false; });
+        // Tắt luôn matrixWorldAutoUpdate: renderer chỉ gọi updateMatrixWorld()
+        // cho con khi cờ này true (hoặc force). Map đứng yên nên bỏ qua hẳn
+        // cây con trong traversal mỗi frame (đo A/B: updateMatrixWorld 34.3 →
+        // 16.4 ms/s, multiplyMatrices 36.2 → 13.8). scene root cũng phải tắt
+        // matrixAutoUpdate trong main.js, nếu không force=true vẫn quét toàn cây.
+        root.traverse((o) => {
+            o.matrixAutoUpdate = false;
+            o.matrixWorldAutoUpdate = false;
+        });
     }
 
 
@@ -2034,85 +2100,6 @@ export class MapLoader {
             const ta = a ? (a.trimBySeg.get(seg.id) || 0) : 0;
             const tb = b ? (b.trimBySeg.get(seg.id) || 0) : 0;
             if (ta > 0 || tb > 0) this._segTrim.set(seg.id, [ta, tb]);
-        }
-    }
-
-    // ---------------------------------------------------------------------
-    // PHASE VẠCH ĐỨT LIÊN TỤC QUA CHUỖI ĐƯỜNG (rule 13)
-    // Generator đã subdivide đường cong thành đoạn ngắn, nhưng bản cũ đặt
-    // `dd = dzs0` ở MỖI segment ⇒ nhịp dash (3.2/5.2) reset tại mọi node:
-    // vạch đứt cục bộ ngay cả khi mặt đường cong mượt. Ở đây precompute
-    // phase tích lũy theo chiều dài chuỗi, chỉ đi qua node BẬC 2 CÙNG LOẠI
-    // vạch (bend) — giao lỡ >=3 nhánh là điểm reset hợp lệ (vạch đã bị trim
-    // khỏi sàn giao lỡ). Completely additive: không đổi graph/material/API.
-    // ---------------------------------------------------------------------
-    _buildDashPhaseIndex() {
-        const PERIOD = 3.2 + 5.2;
-        this._dashPhase = new Map();
-        const graph = this.roadGraph;
-        if (!graph || !graph.segments || typeof graph.neighbors !== "function") return;
-
-        // Chỉ các class có `laneDividerOffsets` trong _addChunkRoadsBuild mới
-        // cần dash: EXPRESSWAY (2 chiều táchmedian) + QL/phố chính >=11m.
-        const sigOf = (seg) => {
-            const cls = seg.class || "";
-            const w = seg.width || 12;
-            if (cls === "EXPRESSWAY") return "E";
-            if ((cls === "ARTERIAL" || cls === "NATIONAL") && w >= 11) return "C";
-            return "";
-        };
-        const lenOf = (seg) => {
-            const a = graph.getNode(seg.from), b = graph.getNode(seg.to);
-            return a && b ? hypot2(b.x - a.x, b.z - a.z) : 0;
-        };
-        const compatibleAt = (nodeId, sig) => graph.neighbors(nodeId).filter((e) => {
-            const s = graph.getSegment(e.seg);
-            return s && sigOf(s) === sig && e.len > 0.05;
-        });
-
-        // Không dùng cap cố định: cao tốc dài hơn 256 segment bị cắt chuỗi ở
-        // ranh giới ⇒ phase reset giữa chừng. Vòng xuyến vẫn an toàn vì `chain`
-        // chặn segment đã đi, `visited` chặn chuỗi khác — tổng O(E).
-        const MAX_CHAIN = graph.segments.length + 1;
-        const visited = new Set();
-        for (const start of graph.segments) {
-            if (visited.has(start.id)) continue;
-            const sig = sigOf(start);
-            if (!sig) { visited.add(start.id); continue; }
-
-            const chain = new Set([start.id]);
-            const mod = (v) => ((v % PERIOD) + PERIOD) % PERIOD;
-            const put = (seg, atFrom) => {
-                this._dashPhase.set(seg.id, mod(atFrom));
-                visited.add(seg.id);
-            };
-            put(start, 0);
-
-            // `sNode` = cao độ tích lũy TẠI NODE đang xét (không phụ thuộc chiều
-            // traversal). Với mọi segment: S(to) = S(from) + len — đúng định
-            // nghĩa tọa độ dọc chuỗi, bất kể generator lưu from/to chiều nào.
-            const walk = (nodeId, sNode) => {
-                for (let step = 0; step < MAX_CHAIN; step++) {
-                    const all = compatibleAt(nodeId, sig);
-                    if (all.length !== 2) break;           // giao lỡ/cụt: reset phase
-                    const next = all.find((e) => !chain.has(e.seg) && !visited.has(e.seg));
-                    if (!next) break;                      // vòng xuyến: dừng trước khi lặp
-                    const seg = graph.getSegment(next.seg);
-                    let atFrom, nextNode, nextS;
-                    if (seg.to === nodeId) {
-                        atFrom = sNode - next.len;         // node đang xét là `to`
-                        nextNode = seg.from; nextS = atFrom;
-                    } else {                               // node đang xét là `from`
-                        atFrom = sNode;
-                        nextNode = seg.to; nextS = atFrom + next.len;
-                    }
-                    put(seg, atFrom);
-                    chain.add(seg.id);
-                    nodeId = nextNode; sNode = nextS;
-                }
-            };
-            walk(start.from, 0);
-            walk(start.to, lenOf(start));
         }
     }
 
@@ -2495,84 +2482,19 @@ export class MapLoader {
                 }
             }
 
-            // VẠCH LÀN GIỮA (rule 13): chỉ đường có làn đánh dấu (cao tốc, QL, đường lớn).
-            // Không vẽ vạch cho đường dân cư, nông nghiệp, hẻm, đường ruộng.
-            const hasLaneMarking = seg.class === "EXPRESSWAY" || seg.class === "RAMP" ||
-                                   seg.class === "NATIONAL" || seg.class === "ARTERIAL" ||
-                                   seg.class === "COLLECTOR" || seg.class === "PROVINCIAL_ROAD" ||
-                                   seg.class === "INDUSTRIAL_ACCESS" || seg.class === "COMMERCIAL" ||
-                                   seg.class === "INTER_VILLAGE";
-            // PHÂN LOẠI VẠCH theo hình dạng mặt đường THẬT (không máy móc):
-            //  - NATIONAL (QL1 15m) / ARTERIAL (phố chính 14m): 1 mặt đường,
-            //    2 chiều, 2 làn mỗi chiều -> vạch LIỀN giữa + vạch ĐỨT tại ±w/4.
-            //  - EXPRESSWAY (24m): mặt 1 đoạn có DẢI PHÂN CÁCH giữa (median 1.6m
-            //    + lề khẩn 2.6m mỗi bên, được vẽ ở block median phía trên với
-            //    CÙNG bộ hằng số) -> KHÔNG vẽ vạch giữa (median đã chiếm chỗ),
-            //    chỉ vạch ĐỨT chia 2 làn CÙNG CHIỀU tại mỗi phía median.
-            const dualCarriageway = seg.class === "EXPRESSWAY";
-            // QL1A (NATIONAL, 15m/4 làn) và phố chính (ARTERIAL, 14m/4 làn)
-            // đều là 1 mặt đường, 2 chiều: vạch LIỀN giữa + vạch ĐỨT chia
-            // 2 làn CÙNG CHIỀU. Trước đây chỉ ARTERIAL có vạch đứt nên QL1
-            // 4 làn trông như 2 làn rộng — sai spec xe khách Việt Nam.
-            const cityFourLane = (seg.class === "ARTERIAL" || seg.class === "NATIONAL") && w >= 11;
-
-            function wlinePoly(offset, x0, x1) {
-                // dải vạch dọc đoạn từ mét x0..x1 (tính theo trục, x0 từ p1),
-                // lệch `offset` từ trục; trả poly hoặc null khi bị clip hết.
-                const c = [
-                    [p1x + nx * (offset + lw) + dx * x0, p1z + nz * (offset + lw) + dz * x0],
-                    [p2x + nx * (offset + lw) + dx * (x1 - len), p2z + nz * (offset + lw) + dz * (x1 - len)],
-                    [p2x + nx * (offset - lw) + dx * (x1 - len), p2z + nz * (offset - lw) + dz * (x1 - len)],
-                    [p1x + nx * (offset - lw) + dx * x0, p1z + nz * (offset - lw) + dz * x0]
-                ];
-                const cp = clipRect(c, minX, maxX, minZ, maxZ);
-                if (cp.length < 3) return null;
-                return cp.map(([px, pz]) => {
-                    const t = clamp(((px - p1x) * dx + (pz - p1z) * dz) / (len * len), 0, 1);
-                    return [px, lerp(y1, y2, t) + 0.03, pz];
+            // VẠCH KẺ ĐƯỜNG — rebuild: module topology-aware thay thế inline cũ.
+            // Input: graph + lane metadata thật + trim topology của giao lộ.
+            // Output: quad gộp vào __LINE__ / __LDASH__ (1 mesh/bucket/chunk).
+            // Không dùng bán kính cố định, không reset phase ở mỗi segment.
+            if (this._markings && !this._markings.shouldSkip(
+                    seg, p1, p2, (x, z) => this._insideStationYard(x, z))) {
+                this._markings.emitSegment(seg, {
+                    p1x, p1z, p2x, p2z, y1, y2,
+                    ux, uz, nx, nz, len,
+                    minX, maxX, minZ, maxZ,
+                    trimA: trA, trimB: trB,
+                    clipRect, getAcc, lift: 0   // y1/y2 đã gồm roadLift
                 });
-            }
-
-            const lw = 0.22;
-            // lùi theo trims hai đầu (vạch không chạy xuống sàn giao lỡ);
-            // trA/trB đã gộp floor-trim + bend-trim ở block VỈA HÈ phía trên
-            const dzs0 = Math.max(0, trA * 0.9);
-            const dzs1 = Math.min(len, len - trB * 0.9);
-            let laneDividerOffsets = null;
-            if (dualCarriageway) {
-                // trùng hằng số với block median phía trên (EXPRESSWAY: mw 1.6 / sw 2.6)
-                const medianW = 1.6, shoulderW = 2.6;
-                const laneW = Math.max(2.8, (w - medianW - shoulderW * 2) / 4);
-                laneDividerOffsets = [medianW / 2 + laneW, -(medianW / 2 + laneW)];
-            } else if (cityFourLane) {
-                laneDividerOffsets = [w * 0.25, -w * 0.25];
-            }
-            if (hasLaneMarking && w >= 9 && !dualCarriageway && dzs1 > dzs0 + 2) {
-                const c = wlinePoly(0, dzs0, dzs1);
-                if (c) getAcc("__LINE__").poly(c);
-            }
-            if (laneDividerOffsets && dzs1 > dzs0 + 3) {
-                // vạch đứt (dash 3.2 / gap 5.2) — hợp loai QCVN-ish, gọn draw
-                // call (toàn bộ dash gộp chung 1 acc "__LDASH__" = 1 mesh/mảnh
-                // chunk). Hai side lệch nhau nửa chu kỳ (đúng thói quen vạch VN).
-                // PHASE: `dd` giờ căn theo chiều dài TÍCH LŨY của chuỗi (_dashPhase)
-                // thay vì reset ở từng segment — hết đứt nhịp tại node bend.
-                // Fallback phase=0 trả đúng nhịp cũ (`dd = dzs0 + ...`).
-                const dash = 3.2, gap = 5.2, period = dash + gap;
-                const phaseFrom = this._dashPhase ? (this._dashPhase.get(seg.id) || 0) : 0;
-                let sideIdx = 0;
-                for (const off of laneDividerOffsets) {
-                    let dd = dzs0 + ((period - ((phaseFrom + dzs0) % period)) % period);
-                    if (sideIdx === 1) dd += dash * 0.5;
-                    let k = 0;
-                    while (dd < dzs1 - 1.5 && k < 600) {
-                        const x0 = dd, x1 = Math.min(dd + dash, dzs1);
-                        const c = wlinePoly(off, x0, x1);
-                        if (c) getAcc("__LDASH__").poly(c);
-                        dd += period; k++;
-                    }
-                    sideIdx++;
-                }
             }
 
             // CẦU: nhịp cầu + lan can 2 bên (đường cắt sông do generator đánh dấu)
@@ -2945,21 +2867,21 @@ export class MapLoader {
         const colors = st.colors;
         const sea = st.sea;
         const bench = st.bench;
-        const cSand = new THREE.Color(0xd8c78f);
-        const cGrass = new THREE.Color(0x6db84f);   // xanh lá albedo chuẩn (RGB: 109, 184, 79)
-        const cGrass2 = new THREE.Color(0x5aa842);  // xanh đậm hơn chút (RGB: 90, 168, 66)
-        const cDry = new THREE.Color(0x93904f);
-        const cDry2 = new THREE.Color(0xa89a5c);   // cỏ khô vàng
-        const cRock = new THREE.Color(0x7d766a);
-        const cDirt = new THREE.Color(0x8a6b46);
-        const tmp = new THREE.Color();
+        const cSand = _TERRAIN_PALETTE.sand;
+        const cGrass = _TERRAIN_PALETTE.grass;
+        const cGrass2 = _TERRAIN_PALETTE.grass2;
+        const cDry = _TERRAIN_PALETTE.dry;
+        const cDry2 = _TERRAIN_PALETTE.dry2;
+        const cRock = _TERRAIN_PALETTE.rock;
+        const cDirt = _TERRAIN_PALETTE.dirt;
+        const cUrban = _TERRAIN_PALETTE.urban;
+        const tmp = _TERRAIN_TMP_COLOR;
         // 1 vòng: height + màu (dùng chung kết quả quét corridor/bờ) — cắt lát
-        // theo deadline: mỗi 8 đỉnh kiểm 1 lần (đo N5000: 32 đỉnh/lần để overshoot
-        // 20.9ms > ngân sách 8ms vì getElevationInfo có cú 8.7ms/đỉnh ở vùng núi),
-        // quá hạn -> false, frame sau chạy tiếp đúng st.i.
+        // theo deadline: mỗi 32 đỉnh mới kiểm 1 lần, quá hạn -> false, frame sau
+        // chạy tiếp đúng st.i (vòng chỉ têu ngân sách chung chứ không vượt).
         for (; st.i < pos.count; st.i++) {
             const i = st.i;
-            if ((i & 7) === 0 && performance.now() >= deadline) return false;
+            if ((i & 31) === 0 && performance.now() >= deadline) return false;
             const wx = pos.getX(i) + originX;
             const wz = originZ - pos.getY(i);   // TRƯỚC rotateX(-PI/2): local Y -> -world Z
             const info = this.world.getElevationInfo(wx, wz);
@@ -3008,7 +2930,6 @@ export class MapLoader {
                 // GIẢM CỎ THEO urban: khu đô thị (urban > 0.7) ít cỏ, nhiều đất/bê tông
                 const urb = info.p?.urban || 0;
                 if (urb > 0.7) {
-                    const cUrban = new THREE.Color(0x9a9278); // xám đất/bê tông nhẹ
                     const t = Math.min(1, (urb - 0.7) / 0.3); // 0.7->1.0
                     tmp.lerp(cUrban, t * 0.85); // tối đa 85% đổi sang xám
                 }
@@ -4718,6 +4639,10 @@ export class MapLoader {
     // -------------------------------------------------------------- station
     _buildStations() {
         const M = this._mats, G = this._geos;
+        // Collider công trình bến nằm trong stationGroup (KHÔNG phải chunk)
+        // nên không dọn được qua `_unloadChunk()`. Giữ danh sách ID để
+        // `dispose()` remove — nếu không, restart map để lại tường vô hình.
+        this._stationColIds = this._stationColIds || [];
         // Nạp texture biển quảng cáo NGAY 1 LẦN (dùng chung cho mọi biển).
         // Async: material được tạo trước, texture gán vào sau khi tải xong.
         getBillboardAdMaterial();
@@ -4770,6 +4695,28 @@ export class MapLoader {
             g.position.set(s.x, s.y, s.z);
             g.rotation.y = s.rot || 0;
             const W = s.w || 180, D = s.d || 130;
+            // Đăng ký OBB tĩnh cho công trình BẰNG THẬT (nhà ga, kho, trụ mái,
+            // rào/cổng). Trước đây bến chỉ vẽ mesh rồi freeze matrix nhưng
+            // không register collider -> player/NPC đi xuyên tường. Quy ước
+            // trục của `registerBox`: heading đo từ +Z, "dọc"=(sin,cos),
+            // "ngang"=(cos,-sin) — khớp đúng local Z / local X sau khi group
+            // xoay `rot`, nên halfLength=lz/2, halfWidth=lx/2, heading=rot.
+            const _colSys = window.collisionSystem;
+            const _cosR = Math.cos(s.rot || 0), _sinR = Math.sin(s.rot || 0);
+            const addStationCollider = (lx, ly, lz, sx, sy, sz) => {
+                if (!_colSys || sx <= 0 || sy <= 0 || sz <= 0) return;
+                const wx = s.x + lx * _cosR + lz * _sinR;
+                const wz = s.z - lx * _sinR + lz * _cosR;
+                this._stationColIds.push(_colSys.registerBox(
+                    wx, s.y + ly, wz, sx / 2, sz / 2, sy, s.rot || 0,
+                    'static', {
+                        source: `station_${s.id}`,
+                        // mtvForHit()/TrafficManager đọc data.hl/hw/rot để SAT
+                        // đúng hộp xoay. Thiếu 3 field này -> fallback c.r biến
+                        // tường rào 61x0.3m thành hộp vuông 61x61m, xe kẹt ngay cổng.
+                        hl: sz / 2, hw: sx / 2, rot: s.rot || 0
+                    }));
+            };
 
             // 1) SÂN BẾN — MỘT MẶT PHẲNG CÓ THÂN (P50)
             // Bản cũ (trước P44) là `PlaneGeometry` phẳng lẻ, lơ lửng trên nền.
@@ -4849,6 +4796,8 @@ export class MapLoader {
             tb.scale.set(tbOut, tbH, tbLen);
             tb.position.set(tbX, tbH / 2 + this.world.yardLift, tbZ);
             g.add(tb);
+            addStationCollider(tbX, tbH / 2 + this.world.yardLift, tbZ,
+                tbOut, tbH, tbLen);
             const glassBand = new THREE.Mesh(this._geos.unitBox, M.glass);
             glassBand.scale.set(tbOut * 1.01, 3.4, tbLen * 1.01);
             glassBand.position.set(tbX, 8.6 + this.world.yardLift, tbZ);
@@ -4878,6 +4827,8 @@ export class MapLoader {
                 b.scale.set(u.w, u.h, u.d);
                 b.position.set(u.x, u.h / 2 + this.world.yardLift, u.z);
                 g.add(b);
+                addStationCollider(u.x, u.h / 2 + this.world.yardLift, u.z,
+                    u.w, u.h, u.d);
                 const r = new THREE.Mesh(this._geos.roofPyramid, M.roof);
                 r.scale.set(u.w * 0.9, 2.0, u.d * 0.9);
                 r.position.set(u.x, u.h + 1.0 + this.world.yardLift, u.z);
@@ -4915,6 +4866,8 @@ export class MapLoader {
                     pillar.scale.set(1.1, 6.0, 1.1);
                     pillar.position.set(lxx, baseY + 3.0, lzz + dz);
                     g.add(pillar);
+                    addStationCollider(lxx, baseY + 3.0, lzz + dz,
+                        1.1, 6.0, 1.1);
                 }
 
                 // vạch đỗ xe (trắng) — dùng chính data slot để xe đậu đúng chỗ
@@ -4930,6 +4883,8 @@ export class MapLoader {
                     pillar2.scale.set(1.1, 6.0, 1.1);
                     pillar2.position.set(lxx + 3.2, baseY + 3.0, lzz);
                     g.add(pillar2);
+                    addStationCollider(lxx + 3.2, baseY + 3.0, lzz,
+                        1.1, 6.0, 1.1);
                 }
             }
 
@@ -4942,7 +4897,7 @@ export class MapLoader {
             this._addStationLights(g, s, W, D);
 
             // 8) HÀNG RÀO + CỔNG (ranh giới khuôn viên riêng, không phải bãi đất trống)
-            this._addStationFence(g, s, W, D);
+            this._addStationFence(g, s, W, D, addStationCollider);
 
             this.stationGroup.add(g);
             track(g, s, 2600);
@@ -5041,7 +4996,7 @@ export class MapLoader {
 
     // HÀNG RÀO + CỔNG BẾN — ranh giới khuôn viên riêng.
     // x cục bộ = dọc đường (D), z = hướng vào bến (W), cổng ở +z.
-    _addStationFence(g, s, W, D) {
+    _addStationFence(g, s, W, D, addCol) {
         const M = this._mats;
         const y = this.world.yardLift;
         const GATE_HALF = 9.0;   // nửa rộng cổng (xe khách ra vào)
@@ -5051,6 +5006,10 @@ export class MapLoader {
             m.scale.set(sx, sy, sz);
             m.position.set(px, py, pz);
             g.add(m);
+            // Chỉ register collider nếu ĐÁY vật cản nằm dưới ngưỡng 3m.
+            // So tâm (py) từng làm trụ cao 5.2m bị bỏ sót; so đáy thì dầm
+            // cổng (đáy y+4.6) vẫn không cản, còn trụ vẫn có va chạm thật.
+            if (addCol && py - sy / 2 < y + 3.0) addCol(px, py, pz, sx, sy, sz);
         };
         // 3 mặt kín: sau (-z), trái (-x), phải (+x)
         wall(D, FH, 0.3, 0, y + FH / 2, -W / 2);
@@ -5062,11 +5021,14 @@ export class MapLoader {
             wall(sideW, FH, 0.3, -(GATE_HALF + sideW / 2), y + FH / 2, W / 2);
             wall(sideW, FH, 0.3, GATE_HALF + sideW / 2, y + FH / 2, W / 2);
         }
-        // 2 trụ cổng + dầm ngang mang biển
+        // 2 trụ cổng + dầm ngang mang biển.
+        // Xe khách cao 3.80m, mặt đường vào bến cao hơn sân 0.10m -> đáy dầm
+        // cũ y+4.0 chỉ cách nóc xe ~0.10m: nhìn như cổng thấp, xe nhún là cắn.
+        // Nâng trụ lên 5.2m và dầm tâm y+5.0 (đáy y+4.6) -> khe hở ~0.7m.
         for (const px of [-GATE_HALF - 0.6, GATE_HALF + 0.6]) {
-            wall(1.2, 4.2, 1.2, px, y + 2.1, W / 2, M.wall);
+            wall(1.2, 5.2, 1.2, px, y + 2.6, W / 2, M.wall);
         }
-        wall(GATE_HALF * 2 + 2.4, 0.8, 1.0, 0, y + 4.4, W / 2, M.wall);
+        wall(GATE_HALF * 2 + 2.4, 0.8, 1.0, 0, y + 5.0, W / 2, M.wall);
     }
 
     // CULL POI: bến/trạm/điểm dừng ở xa -> ẩn group (không mất nội dung,
@@ -5214,12 +5176,22 @@ export class MapLoader {
         }
         if (chunk.group) {
             this.chunkRoot.remove(chunk.group);
-            chunk.group.traverse(o => {
-                if (o.geometry && !this._sharedGeos.has(o.geometry)) o.geometry.dispose();
-                const mats = Array.isArray(o.material) ? o.material : (o.material ? [o.material] : []);
-                for (const m of mats) if (!this._sharedMats.has(m)) m.dispose();
-                if (o.isInstancedMesh && o.dispose) o.dispose();
-            });
+            const releaseGpu = () => {
+                chunk.group.traverse(o => {
+                    if (o.geometry && !this._sharedGeos.has(o.geometry)) o.geometry.dispose();
+                    const mats = Array.isArray(o.material) ? o.material : (o.material ? [o.material] : []);
+                    for (const m of mats) if (!this._sharedMats.has(m)) m.dispose();
+                    if (o.isInstancedMesh && o.dispose) o.dispose();
+                });
+            };
+            if (chunk._compilePromise && !chunk._compileSettled) {
+                // compileAsync() của three.js còn giữ material trong Set và poll
+                // currentProgram mỗi 10ms. Dispose lúc này => TypeError 'isReady'.
+                // Gỡ group khỏi scene ngay, hoãn GPU dispose tới khi compile xong.
+                let released = false;
+                const finish = () => { if (!released) { released = true; releaseGpu(); } };
+                Promise.resolve(chunk._compilePromise).then(finish, finish);
+            } else releaseGpu();
         }
         this.loadedChunks.delete(key);
     }
@@ -5331,6 +5303,7 @@ export class MapLoader {
     _queueChunkBuild(entry, px, pz) {
         if (!entry || entry.built || entry.building) return;
         entry.building = true;
+        this._buildSortDirty = true;
         this._buildQueue.push({
             entry,
             stage: 0,
@@ -5343,22 +5316,12 @@ export class MapLoader {
     // Nếu đợi tới first-draw, getUniforms()->onFirstUse()->getProgramInfoLog()
     // chặn main thread 1.3-3s trên N5000 (đo bằng CPU trace).
     _finalizeChunkAttach(entry) {
-        if (!entry || entry.built || entry.attached) return;
+        if (!entry || entry.built || entry.attached || this._disposed) return;
         if (!this.loadedChunks.has(entry.cx + "," + entry.cz)) return;  // đã unload lúc đang compile
         const g = entry.group;
         if (!g.parent) this.chunkRoot.add(g);
         this.freezeStaticMeshes(g);
-        // Conservative bbox: tránh setFromObject() traverse toàn chunk (hitch spike).
-        // Frustum culling chỉ cần bbox bao đủ; dư chút không ảnh hưởng đúng/sai.
-        const minX = entry.cx * CHUNK_SIZE;
-        const maxX = minX + CHUNK_SIZE;
-        const minZ = entry.cz * CHUNK_SIZE;
-        const maxZ = minZ + CHUNK_SIZE;
-        const seaFloor = (this.world && Number.isFinite(this.world.seaFloor)) ? this.world.seaFloor : -11;
-        g.boundingBox = new THREE.Box3(
-            new THREE.Vector3(minX - 8, seaFloor - 8, minZ - 8),
-            new THREE.Vector3(maxX + 8, 420, maxZ + 8)
-        );
+        g.boundingBox = new THREE.Box3().setFromObject(g);
         entry.built = true;
         entry.building = false;
         entry.attached = true;
@@ -5367,38 +5330,48 @@ export class MapLoader {
 
     _drainChunkBuilds(px, pz, budgetMs) {
         if (!this._buildQueue || !this._buildQueue.length) return;
-        const t0 = performance.now();
+        const nowMs = performance.now();
+        const deadline = nowMs + budgetMs;
         let attachedThisCall = 0;   // tối đa 1 chunk attach/frame (spread GPU upload)
-        // Ưu tiên chunk GAN player nhất -> vùng sắp chạy qua luôn được dựng trước
-        this._buildQueue.sort((a, b) => {
-            const ax = a.entry.cx * CHUNK_SIZE + CHUNK_SIZE / 2 - px;
-            const az = a.entry.cz * CHUNK_SIZE + CHUNK_SIZE / 2 - pz;
-            const bx = b.entry.cx * CHUNK_SIZE + CHUNK_SIZE / 2 - px;
-            const bz = b.entry.cz * CHUNK_SIZE + CHUNK_SIZE / 2 - pz;
-            return (ax * ax + az * az) - (bx * bx + bz * bz);
-        });
-        for (let i = 0; i < this._buildQueue.length; i++) {
-            const task = this._buildQueue[i];
+        // Ưu tiên chunk GAN player nhất -> vùng sắp chạy qua luôn được dựng trước.
+        // Tính bình phương khoảng cách 1 lần/task thay vì trong mỗi lần so sánh sort.
+        // Chỉ làm lại khi cần (xem cờ trong constructor) chứ không mỗi frame.
+        const queue = this._buildQueue;
+        const mdx = px - this._buildSortX, mdz = pz - this._buildSortZ;
+        if (this._buildSortDirty || mdx * mdx + mdz * mdz > 256 ||
+            nowMs - this._buildSortAt > 500) {
+            for (let i = 0; i < queue.length; i++) {
+                const e = queue[i].entry;
+                const dx = e.cx * CHUNK_SIZE + CHUNK_SIZE / 2 - px;
+                const dz = e.cz * CHUNK_SIZE + CHUNK_SIZE / 2 - pz;
+                queue[i].sortD2 = dx * dx + dz * dz;
+            }
+            queue.sort(_chunkTaskCompare);
+            this._buildSortDirty = false;
+            this._buildSortAt = nowMs;
+            this._buildSortX = px;
+            this._buildSortZ = pz;
+        }
+        for (let i = 0; i < queue.length; i++) {
+            const task = queue[i];
             // Ngân sách đã cạn -> KHÔNG khởi động việc mới (nhánh attach bên
             // dưới dùng `continue`, né check cuối vòng — từng khiến terrain
             // create one-shot của chunk kế tiếp chạy với ngân sách đã cháy).
-            if (performance.now() - t0 >= budgetMs) return;
+            if (performance.now() >= deadline) break;
             const e = task.entry;
             // chunk da bi unload (khong con trong loadedChunks) -> bo task
             if (e.built || !this.loadedChunks.has(e.cx + "," + e.cz)) {
                 e.building = false;
-                this._buildQueue.splice(i, 1); i--;
+                task._drop = true;
                 continue;
             }
-            const ccx = e.cx * CHUNK_SIZE + CHUNK_SIZE / 2;
-            const ccz = e.cz * CHUNK_SIZE + CHUNK_SIZE / 2;
-            const dist = Math.hypot(ccx - px, ccz - pz);
+            const dist = Math.sqrt(task.sortD2);
             if (dist > this.renderRadius * CHUNK_SIZE) {
                 // qua XA tam nhin: giu lai (den khi gan hon se duoc dung), nhung
                 // neu qua UNLOAD_RADIUS thi huy luon cho nhe hang
                 if (dist > UNLOAD_RADIUS * CHUNK_SIZE) {
                     e.building = false;
-                    this._buildQueue.splice(i, 1); i--;
+                    task._drop = true;
                 }
                 continue;
             }
@@ -5412,12 +5385,12 @@ export class MapLoader {
                 if (!task.terr) task.terr = this._terrainCreate(e.cx, e.cz, g, px, pz, true);
                 const terr = task.terr;
                 if (!terr.benchDone) {
-                    if (!this._buildRoadBenchStep(terr.benchSt, t0 + budgetMs)) return;
+                    if (!this._buildRoadBenchStep(terr.benchSt, deadline)) break;
                     terr.bench = terr.benchSt.result;
                     terr.benchSt = null;
                     terr.benchDone = true;
                 }
-                if (!this._terrainBuild(terr, t0 + budgetMs)) return;
+                if (!this._terrainBuild(terr, deadline)) break;
                 task.terr = null;
                 task.stage = 1;
             } else if (task.stage === 1) {
@@ -5425,13 +5398,10 @@ export class MapLoader {
                 // từng phang thẳng 142ms trong 1 frame -> giờ dừng đúng budget
                 // giữa 2 segment, frame sau chạy tiếp.
                 if (task.roads === undefined) task.roads = this._addChunkRoadsCreate(e.cx, e.cz, g);
-                if (task.roads && !this._addChunkRoadsBuild(task.roads, t0 + budgetMs)) return;
+                if (task.roads && !this._addChunkRoadsBuild(task.roads, deadline)) break;
                 task.roads = null;
                 task.stage = 2;
             } else if (task.stage === 2) {
-                // Stage nặng, không cắt lát nội bộ: chỉ chạy khi còn đủ dư địa.
-                // Tránh bắt đầu lúc sắp hết budget rồi phình frame.
-                if ((t0 + budgetMs) - performance.now() < 4) return;
                 if (e.data) {
                     // FAR-LOD giong _tryBuildChunk: >1100m bo cay/cot/ruong,
                     // >900m bo chi tiet nho cua nha
@@ -5439,24 +5409,21 @@ export class MapLoader {
                 }
                 task.stage = 3;
             } else if (task.stage === 3) {
-                if ((t0 + budgetMs) - performance.now() < 4) return;
                 if (e.data) this._addChunkObjects(e.data.objects, g, dist > 1100, e);
                 // Sinh đèn từ roadGraph sau khi đã có buildings/objects để chặn
                 // cột cắm vào nhà/cây/cột điện. Chạy trong budget có sẵn.
-                if ((t0 + budgetMs) - performance.now() >= 2) {
-                    this._addRuntimeStreetLights(e.cx, e.cz, g, e, dist > 1100);
-                }
+                this._addRuntimeStreetLights(e.cx, e.cz, g, e, dist > 1100);
                 task.stage = 4;
             } else {
                 // Giai doan cuoi: gan vao scene + bounding box cho frustum culling.
                 // Tối đa 1 chunk attach/frame: LAN GPU upload (first-draw) của
                 // chunk mới được chia đều ra các frame thay vì dồn cùng 1 render.
-                if (attachedThisCall >= 1) return;
+                if (attachedThisCall >= 1) break;
                 let prep = null;
                 if (typeof this.prepareChunkForRender === "function") {
                     try { prep = this.prepareChunkForRender(g, e); } catch (err) { prep = null; }
                 }
-                this._buildQueue.splice(i, 1); i--;
+                task._drop = true;
                 if (prep && typeof prep.then === "function") {
                     // Chờ shader thật sự ready rồi mới cho chunk vào scene.
                     // Vẫn tối đa 1 chunk/frame được đưa vào hàng đợi async.
@@ -5472,8 +5439,21 @@ export class MapLoader {
                 attachedThisCall++;
                 continue;
             }
-            if (performance.now() - t0 >= budgetMs) return;   // hết ngân sách -> frame sau
+            if (performance.now() >= deadline) break;   // hết ngân sách -> frame sau
         }
+        this._compactBuildQueue();
+    }
+
+    // Gom task đã drop thành 1 pass; splice giữa vòng lặp từng làm dịch cả mảng.
+    _compactBuildQueue() {
+        const q = this._buildQueue;
+        let w = 0;
+        for (let i = 0; i < q.length; i++) {
+            const task = q[i];
+            if (task._drop) { task._drop = false; continue; }
+            q[w++] = task;
+        }
+        q.length = w;
     }
 
     // Dựng hình khi chunk vào tầm nhìn (LOD): chunk ngoài RENDER_RADIUS chỉ giữ
@@ -5530,17 +5510,25 @@ export class MapLoader {
     getTerrainHeight(x, z, yHint = null) {
         if (!this.world) return 10;
         
+        // yHint là cao độ TÂM XE (= mặt đường + roadLift), còn surfaceY của
+        // road box / _surfaceAt là cao độ mặt đường thô. Trừ roadLift để so
+        // cùng hệ quy chiếu — nếu không, bias +0.12m làm xe leo nhầm mặt cao hơn.
+        const surfaceHint = yHint === null ? null : yHint - this._roadLift();
+
         // First check collision system for road boxes (most accurate for elevated roads)
         if (window.collisionSystem) {
-            const roadY = window.collisionSystem.getRoadSurfaceY(x, z, yHint);
+            const roadY = window.collisionSystem.getRoadSurfaceY(x, z, surfaceHint);
             if (roadY !== null) {
                 return roadY + this._roadLift() - BUS_AXLE;
             }
         }
         
-        const road = this._surfaceAt(x, z, yHint);
+        const road = this._surfaceAt(x, z, surfaceHint);
         if (road) return road.y + this._roadLift() - BUS_AXLE;
-        return this.world.getElevation(x, z);
+        // Cùng hệ với hai nhánh trên: trả mặt đất - BUS_AXLE để main.js cộng
+        // lại 0.5 thành đúng cao độ mặt đất. Thiếu -BUS_AXLE làm xe nổi 0.5m
+        // mỗi khi ra khỏi mặt đường.
+        return this.world.getElevation(x, z) - BUS_AXLE;
     }
     getHeight(x, z) { return this.getTerrainHeight(x, z); }
 
@@ -5790,7 +5778,7 @@ export class MapLoader {
     // Minimap theo bán kính quanh người chơi (rule 29/34/66): chỉ trả về
     // đoạn nằm trong bán kính nhìn thấy + POI ở gần. API MỚI, không phá
     // getMinimapData() cũ.
-    getMinimapNear(x, z, radius = 2200) {
+    getMinimapNear(x, z, radius = 2200, direction = 'north') {
         const full = this.getMinimapData();
         if (!full || !this.roadGraph) return { segments: [], route: [], pois: [] };
         const cell = this._minimapCell || 1024;
@@ -5837,14 +5825,25 @@ export class MapLoader {
                     bestIdx = i;
                 }
             }
-            // Lấy đoạn route từ bestIdx trở đi, giới hạn bởi radius * 2 (xa hơn để thấy xa)
+            // Lấy đoạn route PHÍA TRƯỚC theo chiều đi, giới hạn radius*2.
+            // routes[0] luôn là Phú Yên → Sài Gòn: chiều south phải quét NGƯỢC
+            // từ bestIdx về đầu mảng, nếu không minimap mất sạch đoạn cam.
             const routeRadius = radius * 2;
             const routeRadius2 = routeRadius * routeRadius;
-            for (let i = bestIdx; i < rt.length - 1; i++) {
-                const a = rt[i], b = rt[i + 1];
-                const dx = a.x - x, dz = a.z - z;
-                if (dx * dx + dz * dz > routeRadius2) break;
-                rseg.push(a, b);
+            if (direction === 'south') {
+                for (let i = bestIdx; i > 0; i--) {
+                    const a = rt[i], b = rt[i - 1];
+                    const dx = a.x - x, dz = a.z - z;
+                    if (dx * dx + dz * dz > routeRadius2) break;
+                    rseg.push(a, b);
+                }
+            } else {
+                for (let i = bestIdx; i < rt.length - 1; i++) {
+                    const a = rt[i], b = rt[i + 1];
+                    const dx = a.x - x, dz = a.z - z;
+                    if (dx * dx + dz * dz > routeRadius2) break;
+                    rseg.push(a, b);
+                }
             }
         }
         // POI trong bán kính (rule 34: minimap phải có bến / trạm)
@@ -6017,31 +6016,97 @@ export class MapLoader {
     }
 
     dispose() {
+        this._disposed = true;
+        // Chụp danh sách compile đang chạy TRƯỚC khi _unloadChunk xóa loadedChunks.
+        const pendingCompiles = [];
+        for (const chunk of this.loadedChunks.values()) {
+            if (chunk._compilePromise && !chunk._compileSettled) pendingCompiles.push(chunk._compilePromise);
+        }
         for (const [key, chunk] of this.loadedChunks) this._unloadChunk(key, chunk);
         this.loadedChunks.clear();
         this.inProgress.clear();
         this.loadQueue.length = 0;
+        // Task build của map cũ không được sống sang lần New Game (nếu không,
+        // _drainChunkBuilds vẫn tiêu ngân sách để rồi drop từng task ma).
+        this._buildQueue.length = 0;
+        this._buildSortDirty = true;
+        this._buildSortAt = 0;
         // sector cache/pending chi ton tai sau loadInitialData -> guard cho
         // dispose() goi truoc khi load xong
         if (this._sectorCache) this._sectorCache.clear();
         if (this._sectorPending) this._sectorPending.clear();
-        for (const m of this._sharedMats) m.dispose?.();
-        for (const g of this._sharedGeos) g.dispose?.();
+
+        // Một chunk có thể ĐANG ở compileAsync() khi bấm về menu. material dùng
+        // chung (_mats/_facadeMats/_roofMats) nằm trong Set poll của three.js;
+        // dispose ngay làm checkMaterialsReady() đọc currentProgram = undefined.
+        // Chờ các compile đó xong rồi mới trả resource (group đã gỡ từ trước).
+        const releaseSharedGpu = () => {
+        // roadGroup/stationGroup KHÔNG đi qua _unloadChunk. Nếu chỉ remove group,
+        // sân bến (BufferGeometry) + biển CSGT (CanvasTexture) vẫn nằm trong GPU
+        // sau mỗi lần New Game. Disposer dùng Set để không dispose đôi material
+        // nằm cả trong cây lẫn trong cache (_signMats/_csgtMats/...).
+        const disposedMats = new Set(), disposedGeos = new Set(), disposedTex = new Set();
+        const disposeMat = (m) => {
+            if (!m || disposedMats.has(m)) return;
+            disposedMats.add(m); m.dispose?.();
+        };
+        const disposeGeo = (g) => {
+            if (!g || disposedGeos.has(g)) return;
+            disposedGeos.add(g); g.dispose?.();
+        };
+        const disposeTex = (t) => {
+            if (!t || disposedTex.has(t)) return;
+            disposedTex.add(t); t.dispose?.();
+        };
+        const billboardMat = _adMat;   // module-level, do disposeBillboardAdMaterial() dọn
+        const disposeStaticTree = (root) => {
+            if (!root) return;
+            root.traverse((o) => {
+                if (o.geometry && !this._sharedGeos.has(o.geometry)) disposeGeo(o.geometry);
+                const mats = Array.isArray(o.material) ? o.material : (o.material ? [o.material] : []);
+                for (const m of mats) {
+                    if (m !== billboardMat && !this._sharedMats.has(m)) disposeMat(m);
+                }
+                if (o.isInstancedMesh && o.dispose) o.dispose();
+            });
+        };
+        disposeStaticTree(this.roadGroup);
+        disposeStaticTree(this.stationGroup);
+
+        for (const m of this._sharedMats) disposeMat(m);
+        for (const g of this._sharedGeos) disposeGeo(g);
         // texture biển tên bến (rule 29: không rò rỉ GPU memory khi restart)
         if (this._signMats) {
-            for (const m of this._signMats) { m.map?.dispose?.(); m.dispose?.(); }
+            for (const m of this._signMats) { disposeTex(m.map); disposeMat(m); }
             this._signMats.length = 0;
+        }
+        // Biển CSGT dùng chung 1 CanvasTexture cho mọi chốt của ĐÚNG map instance
+        // này — trước đây không ai dispose -> +1 texture mỗi lần về menu.
+        if (this._csgtMats) {
+            for (const m of Object.values(this._csgtMats)) { disposeTex(m.map); disposeMat(m); }
+            this._csgtMats = null;
         }
         // cache texture biển — nếu không xoá thì lần dispose() kế (restart map)
         // sẽ trả về material ĐÃ GIẢI THỎA => biển đen/không hiện chữ.
         if (this._hwSignMats) this._hwSignMats.clear();
         if (this._kmSignMats) this._kmSignMats.clear();
-        for (const m of this._facadeMats.values()) m.dispose?.();
-        for (const m of this._roofMats.values()) m.dispose?.();
+        for (const m of this._facadeMats.values()) disposeMat(m);
+        for (const m of this._roofMats.values()) disposeMat(m);
+        };
+        if (pendingCompiles.length) {
+            let released = false;
+            const release = () => { if (!released) { released = true; releaseSharedGpu(); } };
+            Promise.all(pendingCompiles.map(p => Promise.resolve(p).catch(() => {}))).then(release, release);
+        } else releaseSharedGpu();
         // Dọn collider biển quảng cáo (stationGroup không phải chunk, không dọn qua _unloadChunk)
         if (this._billboardColIds && this._billboardColIds.length && window.collisionSystem) {
             for (const id of this._billboardColIds) window.collisionSystem.remove(id);
             this._billboardColIds.length = 0;
+        }
+        // Dọn collider công trình bến (cùng lý do: nằm trong stationGroup).
+        if (this._stationColIds && this._stationColIds.length && window.collisionSystem) {
+            for (const id of this._stationColIds) window.collisionSystem.remove(id);
+            this._stationColIds.length = 0;
         }
         // Giải phóng texture/material biển quảng cáo dùng chung
         disposeBillboardAdMaterial();

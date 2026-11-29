@@ -49,6 +49,9 @@ const TELEPORT_M = 60;
 const ROUTE_SCAN_S = 0.4;
 // Thời gian đứng tối thiểu để coi là đã phục vụ xong (giây thực).
 const STATION_MIN_HOLD_S = 2;
+// Nhích ra rồi vào lại cùng một bến trong thời gian này KHÔNG tính chuyến mới
+// (trước đây phí rời bến bị charge lại mỗi lần lọt qua mép POI).
+const STATION_REVISIT_COOLDOWN_S = 90;
 
 // Chỉ những POI thật sự làm xe ghé/dừng; bảng hiệu dẫn đường không tính.
 const DWELL_POI = new Set([
@@ -138,6 +141,7 @@ export class TravelClock {
         this._prevNodeId = null;
         this._hitCooldown = 0;
         this._inStation = null;        // { id, heldS, bays, charged }
+        this._stationServedAt = new Map();  // id bến -> realSeconds lúc charge
         this._routeTimer = 0;
         if (this._route.length) {
             this._routeIndex = this.direction === "north" ? 0 : this._route.length - 1;
@@ -160,6 +164,11 @@ export class TravelClock {
         if (dir !== "north" && dir !== "south") return;
         if (dir === this.direction) return;
         this.direction = dir;
+        // Đổi chiều là chuyến mới: cooldown bến/giao lộ cũ không được dính sang.
+        this._stationServedAt?.clear();
+        this._inStation = null;
+        this._prevNodeId = null;
+        this._hitCooldown = 0;
         if (this._route.length) {
             this._routeIndex = dir === "north" ? 0 : this._route.length - 1;
             this._routeTimer = 0;
@@ -180,10 +189,17 @@ export class TravelClock {
         this.gameMinutes = this.elapsedMinutes;
     }
 
-    /** ETA = xuất bến + D / V. Không ép mốc 03:00, không phụ thuộc FPS. */
+    /**
+     * ETA = GIỜ HIỆN TẠI + quãng đường CÒN LẠI / V kế hoạch.
+     * `remainingKm` trên HUD và ETA PHẢI cùng nguồn: tiến độ tuyến. Dùng
+     * odometer `distanceM` ở đây từng làm ETA đi LÙI khi xe lòng vòng / rẽ
+     * nhầm rồi quay lại đúng chỗ (vị trí không đổi nhưng quãng đường tăng).
+     * Odometer vẫn giữ trong stats cho mục đích thống kê.
+     */
     getETA() {
-        const hours = (this._routeLengthM / 1000) / this.plannedSpeedKmh;
-        return this.startMinutes + hours * 60;
+        const remainM = this.getRemainingM();
+        const hours = (remainM / 1000) / this.plannedSpeedKmh;
+        return this.getGameTime() + hours * 60;
     }
 
     getRemainingM() {
@@ -412,10 +428,19 @@ export class TravelClock {
         const station = this._findStation(x, z);
         const stopped = speedKmh < CONGEST_KMH;
         if (station) {
+            const lastServed = this._stationServedAt.get(station.id);
+            const revisit = lastServed !== undefined &&
+                this.realSeconds - lastServed < STATION_REVISIT_COOLDOWN_S;
             if (!this._inStation || this._inStation.id !== station.id) {
-                this.stationsServed++;
+                // Ra vào lại cùng bến trong ngưỡng cooldown KHÔNG phải chuyến mới.
+                // Đánh dấu NGAY LÚC VÀO: vào 1s rồi ra rồi vào lại cũng không
+                // được tính thêm chuyến (trước đây chỉ set lúc charge).
+                if (!revisit) {
+                    this.stationsServed++;
+                    this._stationServedAt.set(station.id, this.realSeconds);
+                }
                 const bays = Math.max(1, station.busBays?.length || station.bays || 1);
-                this._inStation = { id: station.id, heldS: 0, bays, charged: false };
+                this._inStation = { id: station.id, heldS: 0, bays, charged: revisit };
             }
             const visit = this._inStation;
             if (stopped) visit.heldS += dt;
@@ -428,6 +453,8 @@ export class TravelClock {
             if (!visit.charged && visit.heldS >= STATION_MIN_HOLD_S) {
                 delayMinutes += STATION_BASE_DEPART_MIN +
                     STATION_DEPART_MIN_PER_BAY * visit.bays;
+                this._stationServedAt.set(visit.id, this.realSeconds);
+                visit.charged = true;
                 reason = `rời bến (${visit.bays} bến)`;
             }
             this._inStation = null;

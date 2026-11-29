@@ -382,6 +382,7 @@ canvas {
     height: 200px;
     z-index: 20;
     pointer-events: none;
+    touch-action: none;   /* không để browser cuộn/zoom khi đạp ga hoặc xoay vô lăng */
     display: none;
 }
 
@@ -536,6 +537,11 @@ canvas {
     color: var(--glass-text) !important;
 }
 
+/* Toast lỗi/thành công: rule glass ở trên dùng !important nên inline color của
+   ui.js bị nuốt. Đổi sang class để màu thật có hiệu lực ở mọi theme. */
+#hud-notification.is-error { color: #ff4d4d !important; }
+#hud-notification.is-ok { color: #00ff99 !important; }
+
 /* macOS window dots — 3 chấm đỏ/vàng/xanh ở góc panel cài đặt. */
 #settings-panel, #uv-skin-panel {
     border-radius: 18px !important;
@@ -673,6 +679,38 @@ canvas {
 #hud-fps.fps-best { color: #0a84ff !important; }
 /* tương thích class cũ nếu còn nơi khác dùng */
 #hud-fps.fps-bad { color: #ff3b30 !important; }
+
+/* Đồng hồ LED 7 đoạn trên HUD: giờ game thật, chỉ đổi màu bằng setting riêng. */
+.hud-clock-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px;
+    border-radius: 10px;
+    background: var(--hud-glass-bg, rgba(2, 6, 23, 0.72));
+    border: 1px solid var(--hud-glass-border, rgba(148, 163, 184, 0.28));
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(10px) saturate(1.2);
+    -webkit-backdrop-filter: blur(10px) saturate(1.2);
+    color: var(--hud-text, #f1f5f9);
+}
+#hud-digital-clock {
+    display: block;
+    width: 112px;
+    height: 34px;
+    image-rendering: pixelated;
+}
+/* Text HH:MM vẫn cập nhật để script/test đọc, nhưng ẩn thị giác: LED là giao diện thật. */
+.hud-time-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
 
 @media (max-width: 560px) {
     #hud-bottom-cluster { gap: 8px; bottom: 6px; }
