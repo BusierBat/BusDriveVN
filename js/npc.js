@@ -425,12 +425,12 @@ export class BusStationManager {
                 hypot2(s.position.x - spawnX, s.position.z - spawnZ) > 20;
         });
         this.spawnQueue.length = 0;
-        if (!this.traffic) return;
-        for (const slot of this.spawnCandidates) {
-            if (this.spawnQueue.length >= this.maxStaticBuses) break;
-            if (!this.traffic.isBayFree(slot.position.x, slot.position.z)) continue;
-            this.spawnQueue.push(slot);
-        }
+        // GỘP HAI PIPELINE XE TĨNH: TrafficManager.setupStationTraffic() là
+        // nguồn duy nhất của xe bến (có AI/đèn/registry). Hàng đợi cũ khiến
+        // hai bầy cùng tranh một baySlots và sinh xe dư khi đổi bến. Bản cũ
+        // cũng return sớm khi chưa có traffic manager: không có fallback nào
+        // bị bỏ qua, chỉ bỏ đi hàng đợi chết.
+        return;
     }
     _spawnOneBus(slot) {
         if (!slot || !this.traffic) return;
@@ -559,7 +559,7 @@ export class TrafficSpawnManager {
     }
 }
 
-export function createNPC({ scene, map, seed = 2027, playerBus = null, playerSpawnPos = null, direction = "north" }) {
+export function createNPC({ scene, map, seed = 2027, playerBus = null, playerSpawnPos = null, direction = "north", routeId = null }) {
     if (!scene || !map) return { update() {}, dispose() {}, getWaitingPassengers: () => [] };
     const random = createSeededRandom(seed);
     const group = new THREE.Group(); group.name = "npc"; scene.add(group);
@@ -571,7 +571,9 @@ export function createNPC({ scene, map, seed = 2027, playerBus = null, playerSpa
     const edges = graph.segments.map(s => {
         const f = graph.getNode(s.from);
         const t = graph.getNode(s.to);
-        return f && t ? { from: s.from, to: s.to, points: [{x:f.x, y:f.y, z:f.z}, {x:t.x, y:t.y, z:t.z}], width: 24, type: s.roadType, twoWay: s.twoWay } : null;
+        // schema thật của roads.json là `type` + `width`; `roadType` là field ma
+        // (luôn undefined), còn hardcode 24m làm ngõ/cao tốc cùng một bề rộng.
+        return f && t ? { from: s.from, to: s.to, points: [{x:f.x, y:f.y, z:f.z}, {x:t.x, y:t.y, z:t.z}], width: s.width || 12, type: s.type || s.class || 'road', twoWay: s.twoWay } : null;
     }).filter(Boolean);
     const edgePaths = edges.map((e) => { const cum = new Float32Array(e.points.length); let total = 0; for (let i = 1; i < e.points.length; i++) { total += hypot2(e.points[i].x - e.points[i-1].x, e.points[i].z - e.points[i-1].z); cum[i] = total; } return { cum, total: total || 1 }; });
     // GỘP HỆ THỐNG SONG SONG: TrafficSpawnManager từng tự spawn 15 xe chạy
@@ -602,7 +604,9 @@ export function createNPC({ scene, map, seed = 2027, playerBus = null, playerSpa
     // nút giao dày — bến đón ven QL1 đúng kiểu SAO limousine.
     function generateWaitingPassengers() {
         waitingPassengers = [];
-        const routeWaypoints = graph.getRouteWaypoints();
+        // graph trả mảng đã chuẩn hoá Phú Yên → bến cho cả 4 route id;
+        // chiều south mới đảo lại để hành khách đứng đúng phía xuất phát.
+        const routeWaypoints = graph.getRouteWaypoints(routeId);
         const waypoints = direction === "south" ? routeWaypoints.slice().reverse() : routeWaypoints;
         if (waypoints.length === 0) return;
 

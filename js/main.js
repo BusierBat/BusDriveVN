@@ -15,7 +15,7 @@ import { createTrafficManager } from "./traffic/TrafficManager.js";
 import { prewarmVehicleTemplates, createVehicleMaterialWarmupGroup } from "./npc_vehicles.js";
 import { TrafficDebug } from "./traffic/TrafficDebug.js";
 import { initEndermanEasterEgg, updateEnderman } from "./enderman.js";
-import { getTravelDirection, setTravelDirection, getMoney, addMoney, FARE_PER_PASSENGER, getFuel, setFuel, addFuel, consumeFuel, flushFuel, FUEL_CAPACITY, FUEL_PER_KM, FUEL_PRICE, RESCUE_FEE } from "./economy.js";
+import { getTravelDirection, setTravelDirection, getTravelRoute, setTravelRoute, VALID_ROUTES, getMoney, addMoney, FARE_PER_PASSENGER, getFuel, setFuel, addFuel, consumeFuel, flushFuel, FUEL_CAPACITY, FUEL_PER_KM, FUEL_PRICE, RESCUE_FEE, getTripSave, setTripSave, clearTripSave } from "./economy.js";
 import { formatMoney } from "./utils.js";
 import { createCSGTManager } from "./csgt.js";
 import { CollisionSystem } from "./collisionSystem.js";
@@ -108,7 +108,8 @@ function pendingDoorService() {
 }
 let playerColId = -1;
 let playerStuckT = 0;   // đếm thời gian bị chặn hoàn toàn liên tục (Bug "dính cứng")
-let lastRescuePress = 0;
+let recoveryRunning = false;
+let recoveryLastFailAt = 0;
 let lastTime = performance.now();
 let webglLost = false;
 let isConsoleOpen = false;
@@ -131,7 +132,8 @@ let gameSettings = {
     plannedSpeedKmh: 90
 };
 // GIÁ TRỊ MẶC ĐỊNH (nút "Đặt lại") — 1 nguồn duy nhất để không lệch nhau.
-let currentDirection = "north"; // mặc định: Phú Yên → Sài Gòn
+let currentDirection = "north"; // north = xuất bến Phú Yên, south = xuất bến đích
+let currentRouteId = "main_route"; // routes[0]: Phú Yên ↔ BX Miền Đông Mới
 const DEFAULT_SETTINGS = { ...gameSettings };
 
 /** localStorage là dữ liệu do người dùng / bản cũ ghi ra — KHÔNG tin kiểu dáng.
@@ -276,7 +278,30 @@ const vehiclePhysics = {
     brakeInput: 0
 };
 
-let steerAngle = 0, steerTarget = 0;
+let steerAngle = 0;
+let steerTarget = 0;
+let steerInput = 0; // -1 right, +1 left (driver perceived)
+const STEER_MAX_TABLE = [
+    [0, 35], [10, 35], [30, 25], [50, 18], [70, 12], [90, 9], [110, 7]
+];
+const STEER_ACCEL_DEG_S = 35;
+const STEER_RETURN_DEG_S = 45;
+const STEER_MAX_RAD = THREE.MathUtils.degToRad(35);
+function getMaxSteerDeg(speedKmh) {
+    const v = Math.max(0, Math.abs(speedKmh));
+    for (let i = 0; i < STEER_MAX_TABLE.length - 1; i++) {
+        const a = STEER_MAX_TABLE[i], b = STEER_MAX_TABLE[i + 1];
+        if (v <= b[0]) {
+            const t = (v - a[0]) / Math.max(1e-6, b[0] - a[0]);
+            return a[1] + (b[1] - a[1]) * t;
+        }
+    }
+    return STEER_MAX_TABLE[STEER_MAX_TABLE.length - 1][1];
+}
+function moveTowards(current, target, maxDelta) {
+    if (Math.abs(target - current) <= maxDelta) return target;
+    return current + Math.sign(target - current) * maxDelta;
+}
 let wheelSpinAngle = 0;   // rad — góc quay cộng dồn của bánh (theo quãng đường thật)
 
 
@@ -486,6 +511,9 @@ function clearPressedKeys() {
     physicalSteerKeys.clear();
     imeSteerKeys.clear();
     imeSteerRefreshUntil.clear();
+    mobileInput.steer = 0;
+    mobileInput.accel = 0;
+    mobileInput.brake = 0;
 }
 
 // Thu vi tri TAT CA cot den duong trong scene (dung cho street lights pool
@@ -616,43 +644,36 @@ function updateVehiclePhysics(dt) {
     const isBrake = keysPressed.has("KeyS") || keysPressed.has("ArrowDown") || mobileInput.brake > 0;
     const isShift = shiftHeldPhysical || keysPressed.has("ShiftLeft") || keysPressed.has("ShiftRight");
     const isAlt = keysPressed.has("AltLeft") || keysPressed.has("AltRight");
-    
-    // ===== DẠT GA / PHANH (D-03, D-04) =====
-    // Trước đây: W chỉ GIỮ tốc độ (không tăng), Shift+W mới tăng; Space đặt
-    // speed = 0 trong đúng 1 bước (phanh tức thời, không có quãng phanh).
-    // Nay mô phỏng đúng chân ga/phanh của xe khách:
-    //   W = ga (giữ ga thì tăng tốc), Shift+W = ga tối đa (vượt)
-    //   S = phanh -> hết đà thì lùi; Alt = phanh thường (không lùi)
-    //   Space = phanh khẩn cấp (giảm tốc lớn nhưng HỮU HẠN)
-    //   Thả hết = chỉ còn lực cản lăn + cản khí động
     const isSpace = keysPressed.has("Space");
 
+    // ===== CONTROL CHANNELS (spec) =====
+    // W = hold speed (no accel), Shift+W = gradual accel, A/D steer,
+    // Shift+A/D = accel + steer, S = gradual brake then reverse after safe stop.
+    // Channels are kept separate: steering/throttle/brake/gear.
     let throttle = 0;
     let brake = 0;
     let wantReverse = false;
+    let holdSpeed = false;
+    const steerActive = keysPressed.has("KeyA") || keysPressed.has("KeyD") || mobileInput.steer !== 0;
+
     if (isSpace) {
         brake = 1.0;
-    } else if (isShift && isAccel) {
-        throttle = 1.0;
-    } else if (isAccel) {
-        throttle = 0.62;
     } else if (isBrake) {
-        // Đang tiến -> phanh 0.85; đã đứng yên -> ga lùi (lùi chậm như xe khách
-        // thật, trần = maxReverseSpeed). Trước đây S chỉ có phanh đối kháng
-        // tốc độ về 0 nên xe KHÔNG BAO GIỜ lùi được (model lực không có nguồn
-        // lực âm nào ở v=0) — comment “hết đà thì lùi” chỉ là comment.
-        if (phys.speed > 0.05) brake = 0.85;
-        else { throttle = 0.5; wantReverse = true; }
+        // S: gradual brake, then reverse only after safe near-stop.
+        if (phys.speed > 0.08) brake = 0.72;
+        else { throttle = 0.45; wantReverse = true; brake = 0; }
     } else if (isAlt) {
         brake = 0.72;
+    } else if (isAccel && isShift) {
+        // Shift+W: gradual accel (ramped by physics/engine, not instant velocity jump).
+        throttle = 1.0;
+    } else if (isAccel && !isShift) {
+        // W: hold speed (no accel). Computed after mass/grade are known.
+        holdSpeed = true;
+    } else if (isShift && steerActive) {
+        // Shift+A/D: accel + steer.
+        throttle = 0.75;
     }
-
-    // HẾT XĂNG = KHÔNG đạp ga được nữa (bus đã bị cắt ở đây khi fuel=0).
-    // Xe vẫn trôi theo đà và bị lực cản lăn/phanh hạ tốc độ tự nhiên.
-    if (throttle > 0 && getFuel() <= 0) throttle = 0;
-
-    phys.throttleInput = throttle;
-    phys.brakeInput = -brake;
 
     const paxCount = passengerSystem?.getPassengerCount?.()?.onboard || 0;
     const loadDist = passengerSystem?.getLoadDistribution?.() || null;
@@ -675,6 +696,35 @@ function updateVehiclePhysics(dt) {
     // generator). Trước đây truyền hằng 0 → lên/xuống dốc không có lực cản/trợ.
     const road = roadSegmentInfo(phys);
     const gradeRad = road.gradeRad;
+
+    if (holdSpeed) {
+        if (Math.abs(phys.speed) < 0.5) {
+            throttle = 0;
+        } else {
+            // W hold speed: feedforward to counter resistive forces, no active acceleration.
+            const holdForces = computeVehicleForces(
+                phys.speed, 0, 0, phys.gear, false,
+                massInfo, gradeRad, PHYSICS_STATE.surfaceWet || false, PHYSICS_STATE.tireGrip || 1.0,
+                phys.engineRPM, PHYSICS_STATE.lateralAccel || 0
+            );
+            const resist = Math.max(0, -holdForces.netForce);
+            const fullForces = computeVehicleForces(
+                phys.speed, 1, 0, phys.gear, false,
+                massInfo, gradeRad, PHYSICS_STATE.surfaceWet || false, PHYSICS_STATE.tireGrip || 1.0,
+                phys.engineRPM, PHYSICS_STATE.lateralAccel || 0
+            );
+            const driveAvail = Math.max(1, fullForces.netForce - holdForces.netForce);
+            throttle = Math.max(0, Math.min(0.55, resist / driveAvail));
+            // No accel intent: if already able to coast/slightly decel, don't add throttle beyond hold.
+            if (holdForces.netForce >= 0) throttle = 0;
+        }
+    }
+
+    // HẾT XĂNG = KHÔNG đạp ga được nữa. Xe vẫn trôi theo đà/lực cản/phanh.
+    if (throttle > 0 && getFuel() <= 0) throttle = 0;
+
+    phys.throttleInput = throttle;
+    phys.brakeInput = -brake;
 
     const forces = computeVehicleForces(
         phys.speed, throttle, brake, phys.gear, isReverse,
@@ -717,37 +767,29 @@ function updateVehiclePhysics(dt) {
     phys.currentSpeedKmh = phys.speed * 3.6;
 
     const speedKmh = Math.abs(phys.currentSpeedKmh);
-    // Smoother steering limit: more gradual reduction at high speeds
-    const speedSteerLimit = 1 - Math.min(0.85, Math.pow(speedKmh / 180, 1.5));
-    
-    // Check for actual key press (not ghost keys from IME)
+
+    // Progressive Steering V1 (spec): fixed accel/return rates + speed max-angle table.
     const isSteeringLeft = keysPressed.has("KeyA");
     const isSteeringRight = keysPressed.has("KeyD");
-    
-    // Keep A/D aligned with the driver's perceived left/right directions.
-    if (isSteeringLeft && !isSteeringRight) steerTarget = 0.5 * speedSteerLimit;
-    else if (isSteeringRight && !isSteeringLeft) steerTarget = -0.5 * speedSteerLimit;
-    else if (mobileInput.steer !== 0) steerTarget = 0.5 * speedSteerLimit * mobileInput.steer;
-    else steerTarget = 0;
-    
-    // Smoother steering interpolation with speed-dependent response
-    // ĐỘ NHẠY BÀN PHÍM (setting): nhân tố phản hồi lái. Không đụng logic
-    // resolve phím/UniKey — chỉ tốc độ quay vô-lăng.
+    if (isSteeringLeft && !isSteeringRight) steerInput = 1;
+    else if (isSteeringRight && !isSteeringLeft) steerInput = -1;
+    else if (mobileInput.steer !== 0) steerInput = Math.sign(mobileInput.steer);
+    else steerInput = 0;
+
+    // Last-press wins already enforced in key handlers; this is a safety guard.
+    if (!keysPressed.has("KeyA") && !keysPressed.has("KeyD") && mobileInput.steer === 0) steerInput = 0;
+
     const keySens = Math.max(0.3, Math.min(3, gameSettings.keySens || 1));
-    const steerResponseRate = (steerTarget === 0)
-        ? (3.5 + speedKmh * 0.02) * keySens
-        : (2.5 + speedKmh * 0.01) * keySens;
-    if (steerTarget === 0) steerAngle += (0 - steerAngle) * Math.min(1, dt * steerResponseRate);
-    else steerAngle += (steerTarget - steerAngle) * Math.min(1, dt * (steerResponseRate * 0.7));
-    
-    // Prevent ghost steering when no input - additional safety check
-    if (!keysPressed.has("KeyA") && !keysPressed.has("KeyD") && mobileInput.steer === 0) {
-        steerTarget = 0;
-    }
-    
+    const maxSteerDeg = getMaxSteerDeg(speedKmh);
+    const maxSteerRad = THREE.MathUtils.degToRad(maxSteerDeg);
+    steerTarget = steerInput * maxSteerRad;
+    const rateDeg = (steerInput !== 0 ? STEER_ACCEL_DEG_S : STEER_RETURN_DEG_S) * keySens;
+    const maxDelta = THREE.MathUtils.degToRad(rateDeg) * dt;
+    steerAngle = moveTowards(steerAngle, steerTarget, maxDelta);
+    steerAngle = Math.max(-STEER_MAX_RAD, Math.min(STEER_MAX_RAD, steerAngle));
+    if (steerInput === 0 && Math.abs(steerAngle) < 1e-4) steerAngle = 0;
+
     // VÔ-LĂNG + BÁNH TRƯỚC quay theo góc lái THẬT (Mục G).
-    // Trước đây bus.setSteering KHÔNG được gọi ở đâu cả → bánh trước và vô
-    // lăng trong cabin đứng im dù xe đang đánh lái.
     bus.setSteering?.(steerAngle);
     bus.setCockpitSteering?.(steerAngle);
 
@@ -856,10 +898,11 @@ function updateVehiclePhysics(dt) {
                 bus.group.position.z += contactMtv.nz * push;
             }
             // Kẹt cứng > 3.5s mà vẫn giữ ga/thắng -> cứu hộ về đường gần nhất
-            if (playerStuckT > 3.5 && (isAccel || isBrake)
-                && typeof rescuePlayerToNearestRoad === 'function') {
+            // Auto recovery uses same V2 pipeline; guard prevents re-entry and false trigger.
+            if (playerStuckT > 3.5 && (isAccel || isBrake) && !recoveryRunning
+                && (performance.now() - recoveryLastFailAt > 4000)) {
                 playerStuckT = 0;
-                rescuePlayerToNearestRoad();
+                void recoverVehicleV2("auto-stuck");
             }
         } else {
             // Đi được quãng thật -> không kẹt, reset bộ đếm.
@@ -870,10 +913,10 @@ function updateVehiclePhysics(dt) {
             // có thể kích hoạt thay vì đứng im vĩnh viễn.
             if (isAccel || isBrake) {
                 playerStuckT += dt;
-                if (playerStuckT > 3.0
-                    && typeof rescuePlayerToNearestRoad === 'function') {
+                if (playerStuckT > 3.0 && !recoveryRunning
+                    && (performance.now() - recoveryLastFailAt > 4000)) {
                     playerStuckT = 0;
-                    rescuePlayerToNearestRoad();
+                    void recoverVehicleV2("auto-still");
                 }
             } else {
                 playerStuckT = 0;
@@ -925,81 +968,259 @@ function updateVehiclePhysics(dt) {
     bus.group.updateWorldMatrix(false, false);
 }
 
-// ===== PHÍM CỨU HỘ (R) — đưa xe về điểm ĐƯỜNG HỢP LỆ gần nhất =====
-// Dùng khi cơ chế trượt/đẩy tự thoát không đủ (xe ghim giữa các vật cản).
-// An toàn: chỉ chọn điểm NẰM TRÊN một segment roadGraph (không bridge/tunnel/
-// alley), loại điểm có xe khác / vật môi trường chạm theo kiểm tra SAT, giữ
-// nguyên trạng thái chuyến (hành khách/đồng hồ/camera/xe — chỉ dịch vị trí).
-function rescuePlayerToNearestRoad() {
-    if (!bus?.group || !map?.getRoadGraph) return;
-    const g = map.getRoadGraph();
-    if (!g || !g.segmentsNear) { ui?.toast("[icon:x] Cứu hộ: road graph chưa sẵn sàng!", true); return; }
-    const px = bus.group.position.x, pz = bus.group.position.z;
+// ===== VEHICLE RECOVERY V2 (F9) =====
+// Spec: F9 only, no repeated trigger while running; whole-road-network search
+// (no fixed radius cap as global failure), prioritize safe drivable position ahead
+// of blocking NPC crowd, same route/direction/lane/right-hand traffic; validate full
+// vehicle footprint/collision/lane/direction/continuable path; restore physics/state
+// safely; safe failure without teleport/false success.
+function _recoveryIsDrivableSegment(s) {
+    if (!s) return false;
+    if (s.bridge) return false; // conservative: avoid height mismatch/unsupported recovery surface
+    const cls = String(s.class || "").toUpperCase();
+    if (cls === "TUNNEL" || cls === "ALLEY" || cls === "INTERNAL" || cls === "SERVICE" || cls === "STATION_ACCESS") return false;
+    return true;
+}
 
-    // Quét đoạn trong 400m; loại cầu/hầm/ngõ (nền cao độ khác / hẹp chuyên dụng)
-    const segs = g.segmentsNear(px, pz, 400, (s) => !s.bridge && s.class !== "TUNNEL" && s.class !== "ALLEY");
-    if (!segs.length) { ui?.toast("[icon:x] Cứu hộ: không tìm thấy đường hợp lệ trong 400m", true); return; }
+function _recoveryWrapAngle(a) {
+    let d = a % (Math.PI * 2);
+    if (d > Math.PI) d -= Math.PI * 2;
+    if (d < -Math.PI) d += Math.PI * 2;
+    return d;
+}
 
-    // Ứng viên = điểm CHIẾU VỤT gần nhất trên mỗi đoạn (không phải tâm — để xe
-    // luôn rơi về mặt đường đang chảy qua đúng vị trí người chơi).
-    const cands = [];
-    for (const s of segs) {
-        const a = g._nodeMap.get(s.from), b = g._nodeMap.get(s.to);
-        if (!a || !b) continue;
-        const dx = b.x - a.x, dz = b.z - a.z;
-        const l2 = dx * dx + dz * dz || 1;
-        let t = ((px - a.x) * dx + (pz - a.z) * dz) / l2;
-        t = Math.max(0, Math.min(1, t));
-        const ex = px - (a.x + dx * t), ez = pz - (a.z + dz * t);
-        const ay = (a.y !== undefined) ? a.y : 0;
-        const by = (b.y !== undefined) ? b.y : ay;
-        cands.push({
-            d2: ex * ex + ez * ez,
-            x: a.x + dx * t, z: a.z + dz * t, y: ay + (by - ay) * t,
-            dx, dz
-        });
+function _recoverySegmentPose(g, seg, t, travelDir = 1) {
+    const a = g.getNode?.(seg.from); const b = g.getNode?.(seg.to);
+    if (!a || !b) return null;
+    const dx = b.x - a.x, dz = b.z - a.z;
+    const len = Math.hypot(dx, dz) || 1;
+    const ux = dx / len, uz = dz / len;
+    const rightNx = -uz, rightNz = ux; // right normal of segment direction (from->to)
+    const ay = Number.isFinite(a.y) ? a.y : 0;
+    const by = Number.isFinite(b.y) ? b.y : ay;
+    const baseX = a.x + dx * t;
+    const baseZ = a.z + dz * t;
+    const baseY = ay + (by - ay) * t;
+    const meta = typeof g.getLaneMeta === 'function' ? g.getLaneMeta(seg) : null;
+    const laneCenter = meta && typeof meta.laneCenter === 'function'
+        ? meta.laneCenter(0)
+        : Math.max(1.5, Math.min(3.2, (Number(seg.width || 8) * 0.25)));
+    // Right-hand traffic: offset to the right of TRAVEL direction.
+    // travelDir=+1 follows segment from->to, right = segment right normal.
+    // travelDir=-1 follows to->from, right = -segment right normal.
+    const sideSign = travelDir >= 0 ? 1 : -1;
+    const offset = laneCenter * sideSign;
+    const x = baseX + rightNx * offset;
+    const z = baseZ + rightNz * offset;
+    const heading = travelDir >= 0 ? Math.atan2(dx, dz) : Math.atan2(-dx, -dz);
+    return { x, z, y: baseY, heading, seg, t, len, meta, travelDir, laneCenter };
+}
+
+function _recoveryFootprintClear(x, z, y, heading) {
+    if (!window.collisionSystem) return true;
+    const bodyR = Math.hypot(OBB_HALF_LEN, OBB_HALF_W);
+    const blocked = window.collisionSystem.check(
+        x, z, bodyR * 0.9, playerColId, ['static', 'npc'], y, 4.0,
+        (col) => !!mtvForHit(x, z, heading, col)
+    );
+    return !blocked;
+}
+
+function _recoveryNpcCrowdScore(x, z, heading) {
+    const vehicles = trafficManager?.getActiveVehicles?.() || trafficManager?.aiVehicles || [];
+    let crowd = 0;
+    const fx = Math.sin(heading), fz = Math.cos(heading);
+    for (let i = 0; i < vehicles.length; i++) {
+        const v = vehicles[i];
+        const vx = v?.group?.position?.x ?? v?.collider?.x;
+        const vz = v?.group?.position?.z ?? v?.collider?.z;
+        if (!Number.isFinite(vx) || !Number.isFinite(vz)) continue;
+        const rx = vx - x, rz = vz - z;
+        const d2 = rx * rx + rz * rz;
+        if (d2 > 45 * 45) continue;
+        const ahead = rx * fx + rz * fz;
+        const side = Math.abs(rx * fz - rz * fx);
+        if (ahead > -8 && ahead < 28 && side < 7) crowd += 1 / Math.max(4, d2);
     }
-    cands.sort((p, q) => p.d2 - q.d2);
+    return crowd;
+}
 
-    // Chọn ứng viên KHÔNG có xe khác/material chạm (loại "đặt vào xe khác")
-    const PLAYER_BODY_R = Math.hypot(OBB_HALF_LEN, OBB_HALF_W);
-    let chosen = null;
-    for (let i = 0; i < cands.length && i < 8; i++) {
-        const c = cands[i];
-        if (window.collisionSystem) {
-            const blocked = window.collisionSystem.check(
-                c.x, c.z, PLAYER_BODY_R * 0.85, playerColId, ['static', 'npc'], c.y, 4.0,
-                (col) => {
-                    // cố tình chừa xa hơn 0.35m cho mỗi bên để không đặt đè đề
-                    const m = mtvForHit(c.x, c.z, bus.group.rotation.y, col);
-                    return !!m;
-                }
-            );
-            if (blocked) continue;
-        }
-        chosen = c;
-        break;
+function _recoveryContinuable(g, seg, travelDir, heading) {
+    if (!seg) return false;
+    const forwardNode = travelDir >= 0 ? seg.to : seg.from;
+    const nbrs = typeof g.neighbors === 'function' ? g.neighbors(forwardNode) : [];
+    if (!Array.isArray(nbrs) || nbrs.length === 0) return false;
+
+    for (let i = 0; i < nbrs.length; i++) {
+        const e = nbrs[i];
+        if (!e || e.seg === seg.id) continue;
+        const nextSeg = g.getSegment?.(e.seg);
+        if (!_recoveryIsDrivableSegment(nextSeg)) continue;
+
+        const na = g.getNode?.(nextSeg.from), nb = g.getNode?.(nextSeg.to);
+        if (!na || !nb) continue;
+        const ndx = nb.x - na.x, ndz = nb.z - na.z;
+        const nlen = Math.hypot(ndx, ndz) || 1;
+        const h1 = Math.atan2(ndx, ndz);
+        const h2 = Math.atan2(-ndx, -ndz);
+
+        // Determine travel direction on next segment when entering from forwardNode.
+        let nextTravelDir = 1;
+        if (nextSeg.from === forwardNode) nextTravelDir = 1;
+        else if (nextSeg.to === forwardNode) nextTravelDir = -1;
+        else continue;
+        const nextHeading = nextTravelDir === 1 ? h1 : h2;
+        const delta = Math.abs(_recoveryWrapAngle(nextHeading - heading));
+        // Reject near-U-turn continuations; allow forward/sensible turns.
+        if (delta <= Math.PI * 0.72) return true;
     }
-    if (!chosen) { ui?.toast("[icon:x] Cứu hộ: mọi chỗ gần nhất đều có vật cản, thử lùi lại", true); return; }
+    return false;
+}
 
-    // Xoay theo đoạn — chọn chiều gần với hướng xe hiện tại (giữ cảm giác lái)
-    const cur = bus.group.rotation.y;
-    const th1 = Math.atan2(chosen.dx, chosen.dz);
-    const th2 = th1 + Math.PI;
-    const wrap = (a) => { let d = (a - cur) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return Math.abs(d); };
-    const target = wrap(th1) < wrap(th2) ? th1 : th2;
+function _recoveryApplyPose(pose, reason) {
+    if (!pose || !bus?.group) return false;
+    const h = map?.getTerrainHeight?.(pose.x, pose.z, pose.y);
+    const y = Number.isFinite(h) ? h + 0.5 : (Number.isFinite(pose.y) ? pose.y : bus.group.position.y);
+    if (!Number.isFinite(y)) return false;
 
-    // Grounding bình thường luôn dùng getTerrainHeight + 0.5. Cứu hộ mà gán
-    // thẳng node.y thì xe đặt THẤP hơn mặt road surface 0.5m, frame sau phải
-    // nhảy lên (hoặc lún) — dùng cùng nguồn cao độ với lúc chạy bình thường.
-    const rescueH = map?.getTerrainHeight?.(chosen.x, chosen.z, chosen.y);
-    const rescueY = Number.isFinite(rescueH) ? rescueH + 0.5 : chosen.y;
-    bus.group.position.set(chosen.x, rescueY, chosen.z);
-    bus.group.rotation.y = target;
+    // Restore physics/state safely before teleporting to avoid stale velocity/collision.
     vehiclePhysics.speed = 0;
+    vehiclePhysics.currentSpeedKmh = 0;
+    vehiclePhysics.throttleInput = 0;
+    vehiclePhysics.brakeInput = 0;
+    vehiclePhysics.engineRPM = 800;
+    PHYSICS_STATE.speed = 0;
+    PHYSICS_STATE.speedKmh = 0;
+    PHYSICS_STATE.lateralAccel = 0;
+    PHYSICS_STATE.yawRate = 0;
+    PHYSICS_STATE.impactIntensity = 0;
+    steerAngle = 0; steerTarget = 0; steerInput = 0;
     playerStuckT = 0;
-    if (window.collisionSystem) window.collisionSystem.update(playerColId, chosen.x, chosen.z, rescueY);
-    ui?.toast("[icon:wrench] Cứu hộ: đã đưa xe về đường hợp lệ gần nhất");
+    clearPressedKeys();
+
+    bus.group.position.set(pose.x, y, pose.z);
+    bus.group.rotation.y = pose.heading;
+    bus.setSteering?.(0);
+    bus.setCockpitSteering?.(0);
+    bus.setWheelRotation?.(wheelSpinAngle || 0);
+    bus.group.updateWorldMatrix(false, false);
+    if (window.collisionSystem) window.collisionSystem.update(playerColId, pose.x, pose.z, y);
+    // Validate post-apply: if still colliding, fail safely (do not claim success).
+    if (!_recoveryFootprintClear(pose.x, pose.z, y, pose.heading)) return false;
+    ui?.toast(`[icon:wrench] Recovery V2: đã đưa xe về vị trí an toàn (${reason})`);
+    return true;
+}
+
+async function recoverVehicleV2(reason = "manual") {
+    if (recoveryRunning) return false;
+    if (!bus?.group || gameState !== "playing") return false;
+    const g = map?.getRoadGraph?.();
+    if (!g || !Array.isArray(g.segments) || !g.getNode) {
+        ui?.toast("[icon:x] Recovery V2: road graph chưa sẵn sàng", true);
+        return false;
+    }
+
+    recoveryRunning = true;
+    try {
+        const px = bus.group.position.x, pz = bus.group.position.z;
+        const curHeading = bus.group.rotation.y;
+        const fx = Math.sin(curHeading), fz = Math.cos(curHeading);
+        const allSegs = g.segments;
+        const candidates = [];
+        const wrap = _recoveryWrapAngle;
+
+        // Detect blocking NPC crowd ahead in current heading corridor (spec: ahead of blocking NPC crowd).
+        let blockAhead = 0;
+        {
+            const vehicles = trafficManager?.getActiveVehicles?.() || trafficManager?.aiVehicles || [];
+            for (let i = 0; i < vehicles.length; i++) {
+                const v = vehicles[i];
+                const vx = v?.group?.position?.x ?? v?.collider?.x;
+                const vz = v?.group?.position?.z ?? v?.collider?.z;
+                if (!Number.isFinite(vx) || !Number.isFinite(vz)) continue;
+                const rx = vx - px, rz = vz - pz;
+                const ahead = rx * fx + rz * fz;
+                const side = Math.abs(rx * fz - rz * fx);
+                if (ahead > -2 && ahead < 35 && side < 4.5) {
+                    blockAhead = Math.max(blockAhead, ahead + 8);
+                }
+            }
+        }
+
+        // Whole-road-network search (no fixed radius cap as global failure): scan all segments.
+        for (let i = 0; i < allSegs.length; i++) {
+            const s = allSegs[i];
+            if (!_recoveryIsDrivableSegment(s)) continue;
+            const a = g.getNode(s.from), b = g.getNode(s.to);
+            if (!a || !b) continue;
+            const dx = b.x - a.x, dz = b.z - a.z;
+            const l2 = dx * dx + dz * dz;
+            if (l2 < 1e-4) continue;
+            let t = ((px - a.x) * dx + (pz - a.z) * dz) / l2;
+            t = Math.max(0.05, Math.min(0.95, t));
+            const projX = a.x + dx * t, projZ = a.z + dz * t;
+            const rx = projX - px, rz = projZ - pz;
+            const d2 = rx * rx + rz * rz;
+            const ahead = rx * fx + rz * fz;
+            const th1 = Math.atan2(dx, dz), th2 = th1 + Math.PI;
+            const dirPick = Math.abs(wrap(th1 - curHeading)) <= Math.abs(wrap(th2 - curHeading)) ? 1 : -1;
+            const pose = _recoverySegmentPose(g, s, t, dirPick);
+            if (!pose) continue;
+            pose.ahead = ahead;
+            pose.d2 = d2;
+            pose.dirDelta = Math.abs(wrap(pose.heading - curHeading));
+            const aheadOfBlock = blockAhead > 0 ? (ahead >= blockAhead ? -1200 : 1200) : 0;
+            // Prefer continuable, same direction, ahead, near; crowd/block scored later.
+            pose.baseScore = (ahead > 0 ? -1500 : 0) + aheadOfBlock + pose.dirDelta * 350 + Math.sqrt(d2) * 0.25;
+            candidates.push(pose);
+        }
+
+        candidates.sort((a, b) => a.baseScore - b.baseScore);
+
+        const maxChecks = Math.min(candidates.length, 300);
+        let best = null;
+        let bestScore = Infinity;
+        for (let i = 0; i < maxChecks; i++) {
+            const c = candidates[i];
+            const h = map?.getTerrainHeight?.(c.x, c.z, c.y);
+            const y = Number.isFinite(h) ? h + 0.5 : c.y;
+            if (!Number.isFinite(y)) continue;
+            if (c.dirDelta > Math.PI * 0.65) continue;
+            if (!_recoveryContinuable(g, c.seg, c.travelDir, c.heading)) continue;
+            if (!_recoveryFootprintClear(c.x, c.z, y, c.heading)) continue;
+            const crowd = _recoveryNpcCrowdScore(c.x, c.z, c.heading);
+            // Score: ahead preferred, same direction, continuable, low crowd, near.
+            const score = c.baseScore + crowd * 2500;
+            if (score < bestScore) {
+                best = { ...c, y, score, crowd };
+                bestScore = score;
+                if (c.ahead > 5 && c.dirDelta < 0.35 && crowd < 0.02 && Math.sqrt(c.d2) < 120) break;
+            }
+        }
+
+        if (!best) {
+            recoveryLastFailAt = performance.now();
+            ui?.toast("[icon:x] Recovery V2: không tìm thấy vị trí an toàn/tiếp tục được", true);
+            return false;
+        }
+
+        const ok = _recoveryApplyPose(best, reason);
+        if (!ok) {
+            recoveryLastFailAt = performance.now();
+            ui?.toast("[icon:x] Recovery V2: vị trí ứng viên không an toàn sau kiểm tra cuối", true);
+            return false;
+        }
+        return true;
+    } finally {
+        recoveryRunning = false;
+    }
+}
+
+// Backward-compatible alias for older call sites; behavior is now V2.
+function rescuePlayerToNearestRoad() {
+    if (recoveryRunning) return false;
+    void recoverVehicleV2("legacy-rescue");
+    return true;
 }
 
 let inputHooked = false;
@@ -1211,10 +1432,10 @@ function initInput() {
         if (!composing && ["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "AltLeft", "AltRight"].includes(code)) e.preventDefault();
         if (e.repeat) return;   // phim tac vu chi xu ly khi VUA bam, khong khi nhan giu
 
-        // R: cứu hộ thủ công khi xe bị ghim giữa các vật cản (one-shot, cooldown 1.5s)
-        if (code === "KeyR" && performance.now() - lastRescuePress > 1500 && bus && gameState === "playing") {
-            lastRescuePress = performance.now();
-            rescuePlayerToNearestRoad();
+        // F9: Vehicle Recovery V2 (spec). No repeated trigger while running.
+        if (code === "F9" && bus && gameState === "playing" && !recoveryRunning) {
+            e.preventDefault();
+            void recoverVehicleV2("manual");
         }
 
         if (code === "KeyF" && performance.now() - lastFPressTime > 150 && bus) {
@@ -1663,6 +1884,7 @@ function applySettingsToGame() {
     if (cameraSystem) {
         cameraSystem.settings.cameraSensitivity = gameSettings.camSens / 5000;
         cameraSystem.settings.fov = gameSettings.fov;
+        cameraSystem.baseFov = gameSettings.fov;
         camera.fov = gameSettings.fov;
         camera.updateProjectionMatrix();
     }
@@ -1751,9 +1973,13 @@ function teardownGame() {
     vehiclePhysics.brakeInput = 0;
     steerAngle = 0;
     steerTarget = 0;
+    steerInput = 0;
     clearPressedKeys();
     playerColId = -1;
     wheelSpinAngle = 0;
+    playerStuckT = 0;
+    recoveryRunning = false;
+    recoveryLastFailAt = 0;
     pendingLightingDelta = 0;
     renderReady = false;
     trafficDebug = null;
@@ -1897,9 +2123,30 @@ let fuelFlushTimer = 0;   // đếm thời gian giữa các lần flushFuel() xu
 let strandedT = 0;         // đếm thời gian xe hết xăng + đứng yên liên tục
 let lowFuelWarned = false; // tránh spam cảnh báo sắp hết nhiên liệu
 let noMoneyFuelWarned = false; // tránh spam toast "hết tiền" tại trạm xăng
+/** Snapshot vị trí + giờ + tiến độ tuyến. Gọi cùng nhịp với flushFuel (5s)
+ *  và ở beforeunload/pagehide; KHÔNG gọi mỗi frame (localStorage đồng bộ). */
+function captureTripSave() {
+    if (gameState !== 'playing' || !bus?.group || !travelClock) return false;
+    const p = bus.group.position;
+    return setTripSave({
+        routeId: currentRouteId,
+        direction: currentDirection,
+        x: p.x, y: p.y, z: p.z, heading: bus.group.rotation.y,
+        absoluteMinutes: travelClock.getGameTime(),
+        elapsedMinutes: travelClock.elapsedMinutes,
+        realSeconds: travelClock.realSeconds,
+        distanceM: travelClock.distanceM,
+        routeIndex: travelClock.getRouteIndex(),
+        junctionsPassed: travelClock.junctionsPassed,
+        stationsServed: travelClock.stationsServed
+    });
+}
+
 // Flush lần cuối khi reload/đóng tab — flush định kỳ 5s có thể mất tới 5s
 // quãng đường xe vừa chạy (đo: reload ngay sau khi dừng → mất xăng đã đốt).
-window.addEventListener('beforeunload', flushFuel);
+const flushSession = () => { flushFuel(); captureTripSave(); };
+window.addEventListener('beforeunload', flushSession);
+window.addEventListener('pagehide', flushSession);
 
 /** Chất lượng đồ họa tổng thể: 3 mức PHẢI khác nhau thật, không chỉ đổi chữ.
  *  low = độ phân giải thấp + không tone map; medium = native; high = tone map
@@ -1996,18 +2243,26 @@ function updatePrimaryMenuButton() {
     setLabelWithIcon(document.getElementById('btn-new-game'), '[icon:bus] LÁI XE');
 }
 
-function highlightDirectionButton(dir) {
-    document.querySelectorAll('.dir-btn').forEach(b => {
-        const on = b.dataset.dir === dir;
-        b.style.borderColor = on ? '#22d3ee'
-            : (b.dataset.dir === 'north' ? '#3b82f6' : '#ef4444');
+function highlightDirectionButton(routeId) {
+    // 4 thẻ cùng class .dir-btn, phân biệt bằng data-route — so theo hướng
+    // (north/south) thì 2 thẻ Miền Đông/Miền Tây sáng cùng lúc.
+    document.querySelectorAll('.dir-btn[data-route]').forEach(b => {
+        const on = b.dataset.route === routeId;
+        const south = b.dataset.dir === 'south';
+        b.style.borderColor = on ? '#22d3ee' : (south ? '#ef4444' : '#3b82f6');
         b.style.boxShadow = on
             ? '0 0 0 3px rgba(34,211,238,0.4), 0 6px 20px rgba(34,211,238,0.3)'
-            : (b.dataset.dir === 'north'
-                ? '0 4px 14px rgba(59,130,246,0.3)'
-                : '0 4px 14px rgba(239,68,68,0.3)');
+            : (south ? '0 4px 14px rgba(239,68,68,0.3)'
+                     : '0 4px 14px rgba(59,130,246,0.3)');
         b.style.transform = on ? 'scale(1.02)' : 'scale(1)';
     });
+}
+
+// Nhãn HUD lấy TỪ routes.json theo id, không suy từ north/south (2 tuyến
+// cùng chiều) và không nhân bản tên tuyến ở 3 chỗ.
+function getRouteLabel() {
+    return map?.getRouteInfo?.(currentRouteId)?.name ||
+        'Phú Yên → BX Miền Đông (QL1A)';
 }
 
 /** Bấm LÁI XE để mở giao diện chọn tuyến. */
@@ -2027,7 +2282,7 @@ function openRoutePicker() {
         setAnimatedVisibility(picker, true);
         picker.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
-    highlightDirectionButton(currentDirection);
+    highlightDirectionButton(currentRouteId);
     updatePrimaryMenuButton();
 }
 
@@ -2099,21 +2354,34 @@ function setupMenuEvents() {
     document.getElementById('setting-godrays')?.addEventListener('change', () => { settingsDirty = true; });
     document.getElementById('setting-audio-mute')?.addEventListener('change', () => { settingsDirty = true; });
 
-    // Chọn chiều chạy — chỉ hiện sau khi bấm "LÁI XE"
-    document.querySelectorAll('.dir-btn').forEach(btn => {
+    // Chọn 1 trong 4 tuyến — chỉ hiện sau khi bấm "LÁI XE"
+    document.querySelectorAll('.dir-btn[data-route]').forEach(btn => {
         btn.addEventListener('click', () => {
-            currentDirection = btn.dataset.dir;
+            const routeId = btn.dataset.route;
+            if (!VALID_ROUTES.includes(routeId)) return;
+            currentRouteId = routeId;
+            currentDirection = btn.dataset.dir === 'south' ? 'south' : 'north';
+            setTravelRoute(currentRouteId);
             setTravelDirection(currentDirection);
-            travelClock?.setDirection(currentDirection);
-            highlightDirectionButton(currentDirection);
+            ui?.setMinimapRoute?.(currentRouteId);
+            highlightDirectionButton(currentRouteId);
             updatePrimaryMenuButton();
         });
     });
-    // Khôi phục chiều đã lưu (KHÔNG .click(): click sẽ đổi nút thành CHƠI NGAY
-    // ngay khi vừa vào menu, làm bỏ qua bước chọn tuyến).
-    const savedDir = getTravelDirection();
-    if (savedDir === 'north' || savedDir === 'south') currentDirection = savedDir;
-    highlightDirectionButton(currentDirection);
+    // Khôi phục tuyến/chiều đã lưu (KHÔNG .click(): click sẽ đổi nút thành
+    // CHƠI NGAY ngay khi vừa vào menu, làm bỏ qua bước chọn tuyến).
+    const savedRoute = getTravelRoute();
+    if (VALID_ROUTES.includes(savedRoute)) {
+        currentRouteId = savedRoute;
+        // Tuyến đã mang chiều: tin id, không tin `busdrivevn_direction` cũ
+        // (bản 2 tuyến có thể lưu lệch với card đang chọn).
+        currentDirection = savedRoute.endsWith('_reverse') ? 'south' : 'north';
+        setTravelDirection(currentDirection);
+    } else {
+        const savedDir = getTravelDirection();
+        if (savedDir === 'north' || savedDir === 'south') currentDirection = savedDir;
+    }
+    highlightDirectionButton(currentRouteId);
     updatePrimaryMenuButton();
 
     // Helper to open panel with backdrop
@@ -2372,6 +2640,19 @@ function setupMenuEvents() {
     }
 }
 
+// Đổi tuyến/chiều là chuyến MỚI: khách cũ mang điểm đến của tuyến cũ (node
+// không còn trên route mới) phải xóa. Giữ `cfg` nội thất như passenger.js vốn
+// lưu, chỉ đảm bảo `on` rỗng — không xóa raw khi parse hỏng.
+function clearPassengerSnapshot() {
+    try {
+        const raw = localStorage.getItem('busdrivevn_passengers');
+        if (!raw) return;
+        const s = JSON.parse(raw);
+        if (!s || typeof s !== 'object' || Array.isArray(s)) return;
+        localStorage.setItem('busdrivevn_passengers', JSON.stringify({ ...s, on: [] }));
+    } catch (_) { /* giữ nguyên dữ liệu lỗi để sửa tay */ }
+}
+
 // CHỐNG BẤM NÚT NHIỀU LẦN: bấm đúp "Lái xe thôi" hoặc bấm lúc đang tải sẽ
 // chạy init 2 lần song song -> biến null (roadGraph/bus) -> crash
 // "Cannot read properties of null (reading 'pois')".
@@ -2380,6 +2661,16 @@ async function startGameFromMenu() {
     if (startingGame) return;
     if (gameState === "playing") return;
     startingGame = true;
+    // Snapshot chỉ có giá trị cho CÙNG tuyến + CÙNG chiều. Đổi một trong hai
+    // là chuyến mới: xóa để lần sau không tự nhảy về giữa tuyến cũ.
+    const savedTrip = getTripSave();
+    const resumeTrip = savedTrip && savedTrip.routeId === currentRouteId &&
+        savedTrip.direction === currentDirection ? savedTrip : null;
+    let tripRestored = false;
+    if (!resumeTrip) {
+        if (savedTrip) clearTripSave();
+        clearPassengerSnapshot();
+    }
     routePickerOpen = false;
     const routePicker = document.getElementById('route-picker-panel');
     setAnimatedVisibility(routePicker, false);
@@ -2414,7 +2705,11 @@ async function startGameFromMenu() {
         await new Promise(r => setTimeout(r, 300));
         
         // Apply camera FOV
-        if (camera) { camera.fov = gameSettings.fov; camera.updateProjectionMatrix(); }
+        if (camera) {
+            camera.fov = gameSettings.fov;
+            camera.updateProjectionMatrix();
+        }
+        if (cameraSystem) cameraSystem.baseFov = gameSettings.fov;
         
         ui.setLoading("Đang tải dữ liệu bản đồ (JSON)...", 0.4);
         await new Promise(r => setTimeout(r, 50));
@@ -2477,7 +2772,7 @@ async function startGameFromMenu() {
         map.setRenderDistance(gameSettings.renderDist);
         const success = await map.loadInitialData();
         if (!success) throw new Error("Không thể tải dữ liệu bản đồ JSON. Vui lòng chạy Python generator trước.");
-        ui.setupMinimap(map);
+        ui.setupMinimap(map, currentRouteId);
         // Nap vi tri cot den cho street lights pool (chi thuc hien MOT LAN, truoc
         // frame render dau tien -> numPointLights co dinh, khong recompile shader).
         baseStreetLamps = collectStreetLampPositions(scene);
@@ -2487,11 +2782,14 @@ async function startGameFromMenu() {
         // ~1.7s sau khi vào game -> cú render 679ms đầu chuyến. Chạy vài chu kỳ
         // stream ở đây (đã có camera + light pool ổn định) để mọi material được
         // compile ở bước cuối boot, không đụng logic chơi hay bỏ object.
-        if (map.spawn && Number.isFinite(map.spawn.x) && Number.isFinite(map.spawn.z)) {
+        // Resume thì prewarm đúng chỗ xe đang đứng, không prewarm bến rồi
+        // nhảy xe đi xa (chunk quanh xe mới build ngay giữa chơi -> stall).
+        const bootPos = resumeTrip ? resumeTrip : map.spawn;
+        if (bootPos && Number.isFinite(bootPos.x) && Number.isFinite(bootPos.z)) {
             camera.updateMatrixWorld(true);
             camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
             for (let i = 0; i < 12; i++) {
-                map.updateChunks(map.spawn.x, map.spawn.z, 0.3, null, camera);
+                map.updateChunks(bootPos.x, bootPos.z, 0.3, null, camera);
                 if ((i & 1) === 0) await new Promise(r => setTimeout(r, 0));
             }
         }
@@ -2534,9 +2832,18 @@ async function startGameFromMenu() {
         PHYSICS_STATE.impactIntensity = 0;
     }
         scene.add(bus.group);
-        const spawn = map.getSpawnPoint(currentDirection);
+        const spawn = map.getSpawnPoint(currentDirection, currentRouteId);
         bus.group.position.set(spawn.x, spawn.y, spawn.z);
         bus.group.rotation.y = (spawn.heading || 0) + Math.PI / 2;
+        if (resumeTrip) {
+            // yHint = cao độ xe đã lưu: chọn đúng mặt cầu/hầm đang đứng,
+            // không rơi xuống mặt đường bên dưới khi reload trên cầu vượt.
+            const ground = map.getTerrainHeight(resumeTrip.x, resumeTrip.z, resumeTrip.y);
+            bus.group.position.set(resumeTrip.x,
+                Number.isFinite(ground) ? ground + 0.5 : resumeTrip.y,
+                resumeTrip.z);
+            bus.group.rotation.y = resumeTrip.heading;
+        }
         bus.group.name = 'player_bus';
         // (window.__busvn.renderer.info.render.calls). Không ảnh hưởng logic.
         window.__busvn = {
@@ -2564,6 +2871,10 @@ async function startGameFromMenu() {
             get travelClock() { return travelClock; },
             setPlannedSpeed: (v) => travelClock?.setPlannedSpeedKmh(v),
             getTrip: () => travelClock?.getStats() || null,
+            // Snapshot chuyến đi (F5) — để kiểm chứng restore bằng CDP.
+            getTripSave: () => getTripSave(),
+            saveTrip: () => captureTripSave(),
+            clearTripSave: () => clearTripSave(),
             // HUD cảnh báo CSGT + giới hạn tốc độ (js/csgt.js) — để test
             get csgt() { return csgtManager; },
             // Dựng 1 khung hình thủ công (tab bị ẩn thì requestAnimationFrame
@@ -2599,6 +2910,7 @@ async function startGameFromMenu() {
         cameraSystem.setMode("driver");
         cameraSystem.settings.cameraSensitivity = gameSettings.camSens / 5000;
         cameraSystem.settings.fov = gameSettings.fov;
+        cameraSystem.baseFov = gameSettings.fov;
         // Camera dán cùng chuyển động thân (PHẦN 10.5 — không rung khi vô nguyên do)
         cameraSystem.setMotionSource(PHYSICS_STATE);
         // Passenger system đọc window.PHYSICS_STATE để phản hồi chuyển động xe
@@ -2633,12 +2945,22 @@ async function startGameFromMenu() {
             initialMinutes: 18 * 60,                 // xuất bến 18:00
             plannedSpeedKmh: gameSettings.plannedSpeedKmh,
             direction: currentDirection,
-            routeWaypoints: map.getRouteWaypoints?.() || null
+            // RuntimeRoadGraph đã chuẩn hoá mảng về Phú Yên → bến cho MỌI
+            // route id (kể cả chiều ngược) nên TravelClock chỉ cần đọc theo id.
+            routeWaypoints: map.getRouteWaypoints?.(currentRouteId) || null
         });
         // Gom về 1 nguồn thời gian: Lighting chỉ đọc giờ từ TravelClock.
+        if (resumeTrip) {
+            tripRestored = travelClock.restoreProgress(resumeTrip);
+        }
+        if (resumeTrip && !tripRestored) {
+            clearTripSave();
+            ui?.toast?.('[icon:warn] Snapshot chuyến đi không hợp lệ — bắt đầu chuyến mới.');
+        }
         lighting.setTravelClock(travelClock);
         npc = createNPC({
             scene, map, seed: 2027, playerBus: bus, direction: currentDirection,
+            routeId: currentRouteId,
             playerSpawnPos: { x: spawn.x, z: spawn.z }
         });
         trafficManager = createTrafficManager({ scene, roadGraph: roadGraph, playerRef: bus, maxVehicles: gameSettings.npcDensity || 5 });
@@ -2733,6 +3055,9 @@ async function startGameFromMenu() {
         }
         gameState = "playing";
         paused = false;
+        if (tripRestored) {
+            ui?.toast?.('[icon:check] Đã khôi phục vị trí, giờ và tiến độ chuyến đi.');
+        }
         document.getElementById("hud").style.display = "block";
         initInput();
         // initInput() chỉ gắn listener 1 lần; teardown ẩn nút cảm ứng khi về
@@ -2937,7 +3262,7 @@ function updateHUD(delta, realGapMs = 0) {
     // ===== HỆ THỐNG NHIÊN LIỆU (B) =====
     // 1) Flush mức xăng xuống localStorage định kỳ (tránh ghi mỗi tick 30Hz).
     fuelFlushTimer += delta;
-    if (fuelFlushTimer >= 5) { fuelFlushTimer = 0; flushFuel(); }
+    if (fuelFlushTimer >= 5) { fuelFlushTimer = 0; flushFuel(); captureTripSave(); }
     const fuelNow = getFuel();
     // 2) Cảnh báo sắp hết (chỉ 1 lần / ngưỡng; reset khi >20% bình).
     if (fuelNow > 0 && fuelNow <= FUEL_CAPACITY * 0.2 && !lowFuelWarned) {
@@ -3031,12 +3356,11 @@ function updateHUD(delta, realGapMs = 0) {
     }
 
     const passengerCount = passengerSystem?.getPassengerCount?.();
-    // Static HTML luôn ghi "Phú Yên → TP. HCM" -> chọn chiều NAME vẫn hiện
-    // sai tuyến. Span này không có icon, textContent an toàn.
+    // Static HTML chỉ là mặc định; text phải theo đúng tuyến + chiều đang chạy.
+    // Span này không có icon, textContent an toàn.
     const routeEl = document.getElementById('hud-next-dest');
     if (routeEl) {
-        const routeText = currentDirection === 'south'
-            ? 'TP. HCM → Phú Yên' : 'Phú Yên → TP. HCM';
+        const routeText = getRouteLabel();
         if (routeEl.textContent !== routeText) routeEl.textContent = routeText;
     }
     ui.update({
@@ -3058,6 +3382,7 @@ function updateHUD(delta, realGapMs = 0) {
         npcZones: npcZones,
         // minimap phải quét route theo chiều đi (south quét ngược mảng)
         direction: currentDirection,
+        routeId: currentRouteId,
         // số liệu hành trình do TravelClock đo, không phải đồng hồ đếm sẵn
         trip: travelClock ? travelClock.getStats() : null,
         etaMinutes: travelClock ? travelClock.getETA() : null

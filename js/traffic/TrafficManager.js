@@ -209,7 +209,8 @@ export class TrafficManager {
         // Throttle A* retarget: A* trên graph ~10k nodes có thể tốn 10-40ms.
         // Nếu nhiều xe cùng retarget cùng lúc (sau spawn) → frame spike.
         // Giới hạn: tối đa 1 retarget mỗi 0.5s, các xe khác chờ frame sau.
-        this._retargetThrottle = 0; // timestamp (ms) lần retarget cuối
+        this._retargetSimT = 0;     // giây mô phỏng tích lũy từ lần retarget cuối
+        this._retargetThrottle = 0; // giữ field debug, gate KHÔNG dùng wall-clock nữa
 
         this._nextAiId = 1;
         this._onSettingsChanged();
@@ -637,6 +638,7 @@ export class TrafficManager {
         this.lastPlayerPos = playerPos;
         this._updateNpcLights();
         const dt = Math.min(deltaTime, 0.1);
+        this._retargetSimT += dt;           // throttle A* theo THỜI GIAN MÔ PHỎNG
         this._frameNo++;                    // stamp cho các mảng reuse mỗi frame
         this._updatePlayerActor(deltaTime);
         // Nhả bay spawn khi player đã rời khỏi bến (xem markPlayerBay).
@@ -694,10 +696,12 @@ export class TrafficManager {
         // Ưu tiên xe có path BỊ HOÃN (setGoal đã gán đích nhưng hết budget)
         // để đích không bị stale. Nếu không ai pending, cấp 1 lượt cho xe
         // đầu tiên trong vòng update() bên dưới.
-        const nowMs = performance.now();
+        // Harness/manualStep chạy 60s mô phỏng trong vài ms thật. Dùng
+        // performance.now() ở đây làm A* bị khóa trong khi grid đã chạy sim-time.
+        const nowSimMs = this._retargetSimT * 1000;
         let pathBudget = false;
-        if (nowMs - this._retargetThrottle > 500) {
-            this._retargetThrottle = nowMs;
+        if (nowSimMs - this._retargetThrottle > 500) {
+            this._retargetThrottle = nowSimMs;
             let handled = false;
             for (let k = 0; k < this.aiVehicles.length; k++) {
                 const q = this.aiVehicles[k];

@@ -1159,7 +1159,7 @@ function makeAdFallbackTexture() {
     c.font = "28px Arial, sans-serif";
     c.fillStyle = "#94a3b8";
     c.fillText("Mô phỏng lái xe khách Việt Nam", 400, 320);
-    c.fillText("Phú Yên ↔ Sài Gòn  ·  538 km", 400, 362);
+    c.fillText("Phú Yên ↔ BX Miền Đông / Miền Tây  ·  QL1A", 400, 362);
     c.fillStyle = "#f7c948";
     c.font = "bold 22px Arial, sans-serif";
     c.fillText("PentiumStudio - Code. Create. Play.", 400, 430);
@@ -2839,7 +2839,7 @@ export class MapLoader {
         }
         const geo = new THREE.PlaneGeometry(CHUNK_SIZE, CHUNK_SIZE, seg, seg);
         const st = {
-            cx, cz, parent, originX, originZ, geo,
+            cx, cz, parent, originX, originZ, geo, seg,
             pos: geo.attributes.position,
             colors: new Float32Array(geo.attributes.position.count * 3),
             bench: null,
@@ -2935,6 +2935,21 @@ export class MapLoader {
                 }
             }
             colors[i * 3] = tmp.r; colors[i * 3 + 1] = tmp.g; colors[i * 3 + 2] = tmp.b;
+        }
+        // SEAM LOD 32↔16: mép chunk xa nội suy thẳng giữa 2 đỉnh cách 16m,
+        // mép chunk gần có thêm đỉnh ở giữa (8m) lấy mẫu riêng -> rạn nứt khi
+        // LOD đổi theo khoảng cách. Ép đỉnh lẻ nằm đúng đường nối đó (cùng
+        // phép nội suy hai bên) — không bỏ chi tiết ở bên trong chunk.
+        if (st.seg === TERRAIN_SEG && TERRAIN_SEG === TERRAIN_SEG_LOD * 2) {
+            const stride = st.seg + 1;
+            for (let k = 1; k < st.seg; k += 2) {
+                const top = k, bottom = st.seg * stride + k;
+                const left = k * stride, right = k * stride + st.seg;
+                pos.setZ(top, (pos.getZ(top - 1) + pos.getZ(top + 1)) * 0.5);
+                pos.setZ(bottom, (pos.getZ(bottom - 1) + pos.getZ(bottom + 1)) * 0.5);
+                pos.setZ(left, (pos.getZ(left - stride) + pos.getZ(left + stride)) * 0.5);
+                pos.setZ(right, (pos.getZ(right - stride) + pos.getZ(right + stride)) * 0.5);
+            }
         }
         geo.rotateX(-Math.PI / 2);
         geo.computeVertexNormals();
@@ -4507,7 +4522,7 @@ export class MapLoader {
             return false;
         };
 
-        // --- Tuyến chính (Nam Tuy Hòa -> Miền Đông Mới) dạng polyline ---
+        // --- Tuyến mặc định (Nam Tuy Hòa -> BX Miền Đông Mới) dạng polyline ---
         const routeWaypoints = this.roadGraph.getRouteWaypoints ? this.roadGraph.getRouteWaypoints() : [];
         if (routeWaypoints.length < 2) {
             console.log("[Billboard] Chưa có tuyến chính — bỏ qua sinh biển quảng cáo.");
@@ -5530,7 +5545,9 @@ export class MapLoader {
         // mỗi khi ra khỏi mặt đường.
         return this.world.getElevation(x, z) - BUS_AXLE;
     }
-    getHeight(x, z) { return this.getTerrainHeight(x, z); }
+    // Alias cũ giữ nguyên chữ ký 2 tham số, nhưng nhận thêm yHint để caller
+    // cầu/hầm chọn đúng mặt đường liên tục thay vì rơi xuống tầng dưới.
+    getHeight(x, z, yHint = null) { return this.getTerrainHeight(x, z, yHint); }
 
     // HEIGHT QUERY / RAYCAST (P0.2) — trả mặt đường ĐANG LÁI cùng
     // box collision tương ứng. `yHint` = cao độ xe đang ở: chọn
@@ -5585,9 +5602,11 @@ export class MapLoader {
         };
     }
 
-    getSpawnPoint(direction = "north") {
+    getSpawnPoint(direction = "north", routeId = null) {
         if (direction === "south" && this.roadGraph) {
-            const waypoints = this.getRouteWaypoints();
+            // Xuất bến chiều ngược phải lấy đúng bến của TUYẾN ĐANG CHỌN,
+            // không phải endpoint của routes[0] (Miền Đông/Miền Tây khác nhau).
+            const waypoints = this.getRouteWaypoints(routeId);
             const endpoint = waypoints[waypoints.length - 1];
             const terminals = this.stationsData.filter(s =>
                 (s.type === "BUS_STATION" || s.type === "MAJOR_BUS_TERMINAL") &&
@@ -5716,38 +5735,47 @@ export class MapLoader {
     // ui.js quét TOÀN BỘ ~5k segment mỗi lần vẽ (10 lần/s) — trên N5000
     // là một trong những thứ tốn CPU nhất, và POI thì không hề vẽ.
     // -> dựng LƯỚI Ô 1024m 1 lần, rồi chỉ trả về đoạn trong bán kính.
-    getMinimapData() {
+    getMinimapData(routeId = null) {
         if (!this.roadGraph) return { segments: [], route: [], pois: [] };
-        if (this._minimapCache) return this._minimapCache;   // tĩnh 1 lần (ui.js cache)
-        const raw = this.roadGraph.getMinimapData();
-        // Minimap là BẢN ĐỒ ĐƯỜNG THÔN (regional map), không phải sơ đồ
-        // từng con hẻm: giữ xương sống + đường tỉnh + đường liên xã + đường
-        // vào KCN (đều là đường tài xế cần biết tên). `RESIDENTIAL` /
-        // `COMMERCIAL` / `AGRICULTURAL` cố tình KHÔNG vào đây — đưa vào là
-        // minimap thành nấm tóc, vẽ thêm hàng nghìn đoạn cho 1 bản đồ tĩnh.
-        const KEEP = new Set(["NATIONAL", "EXPRESSWAY", "ARTERIAL", "COLLECTOR",
-                              "PROVINCIAL_ROAD", "RAMP", "TUNNEL", "STATION_ACCESS",
-                              "INTER_VILLAGE", "INDUSTRIAL_ACCESS", "COMMERCIAL",
-                              "RESIDENTIAL", "SERVICE", "LOCAL", "RURAL_LOCAL",
-                              "AGRICULTURAL", "ALLEY", "INTERNAL"]);
-        const segs = [];
-        const all = this.roadGraph.segments || [];
-        const nodeMap = this.roadGraph._nodeMap || new Map();
-        for (const s of all) {
-            if (!KEEP.has(s.class)) continue;
-            const f = nodeMap.get(s.from), t = nodeMap.get(s.to);
-            if (!f || !t) continue;
-            if (Math.abs(f.x - t.x) + Math.abs(f.z - t.z) < 18) continue;  // đoạn quá ngắn
-            // Giữ lại `class` để ui.js vẽ lớp QL/ct01 (EXPRESSWAY/NATIONAL/
-            // ARTERIAL) dày hơn — trước đây ném `class` đi nên nhánh đó
-            // trong ui.js là dead code 100%.
-            segs.push({ from: { x: f.x, z: f.z }, to: { x: t.x, z: t.z }, class: s.class });
+        const key = routeId || "";
+        // Lưới segment chỉ dựng 1 lần; riêng lớp route đổi theo id tuyến đã chọn.
+        if (this._minimapCache && this._minimapCacheKey === key) return this._minimapCache;
+        const raw = this.roadGraph.getMinimapData(key);
+        if (!this._minimapSegs) {
+            // Minimap là BẢN ĐỒ ĐƯỜNG THÔN (regional map): giữ xương sống + đường
+            // tỉnh + liên xã + vào KCN + đường nội bộ bến. Các class dân cư/
+            // thương mại/nông nghiệp vẫn nằm trong KEEP (cần cho đường vào bến),
+            // nhưng bị lọc thêm theo chiều dài tối thiểu bên dưới để không biến
+            // minimap thành nấm tóc.
+            const KEEP = new Set(["NATIONAL", "EXPRESSWAY", "ARTERIAL", "COLLECTOR",
+                                  "PROVINCIAL_ROAD", "RAMP", "TUNNEL", "STATION_ACCESS",
+                                  "INTER_VILLAGE", "INDUSTRIAL_ACCESS", "COMMERCIAL",
+                                  "RESIDENTIAL", "SERVICE", "LOCAL", "RURAL_LOCAL",
+                                  "AGRICULTURAL", "ALLEY", "INTERNAL"]);
+            const segs = [];
+            const all = this.roadGraph.segments || [];
+            const nodeMap = this.roadGraph._nodeMap || new Map();
+            for (const s of all) {
+                if (!KEEP.has(s.class)) continue;
+                const f = nodeMap.get(s.from), t = nodeMap.get(s.to);
+                if (!f || !t) continue;
+                if (Math.abs(f.x - t.x) + Math.abs(f.z - t.z) < 18) continue;
+                // class/level là additive fields: ui.js dùng để phân lớp QL, hầm, cầu.
+                const y = (Number.isFinite(f.y) ? f.y : 0) + (Number.isFinite(t.y) ? t.y : 0);
+                segs.push({
+                    from: { x: f.x, z: f.z }, to: { x: t.x, z: t.z }, class: s.class,
+                    y: y * 0.5,
+                    level: s.class === "TUNNEL" ? -1 : (s.bridge || s.structure === "bridge" ? 1 : 0),
+                    name: s.name || null,
+                    section: s.section || null
+                });
+            }
+            // KHÔNG lấy mẫu/bỏ bớt (rule 34: minimap phải phản ánh đúng world).
+            this._minimapSegs = segs;
+            this._minimapGrid = null;
         }
-        // KHÔNG lấy mẫu/bỏ bớt (rule 34: minimap phải phản ánh đúng world).
-        // Việc lọc theo khoảng cách làm ở getMinimapNear() bên dưới.
-        this._minimapGrid = null;
-        this._minimapSegs = segs;
-        return (this._minimapCache = { segments: segs, route: raw.route, pois: raw.pois });
+        this._minimapCacheKey = key;
+        return (this._minimapCache = { segments: this._minimapSegs, route: raw.route, pois: raw.pois });
     }
 
     // LƯỚI Ô minimap: segment -> các ô 1024m mà nó chạm qua (dựng 1 lần).
@@ -5778,8 +5806,8 @@ export class MapLoader {
     // Minimap theo bán kính quanh người chơi (rule 29/34/66): chỉ trả về
     // đoạn nằm trong bán kính nhìn thấy + POI ở gần. API MỚI, không phá
     // getMinimapData() cũ.
-    getMinimapNear(x, z, radius = 2200, direction = 'north') {
-        const full = this.getMinimapData();
+    getMinimapNear(x, z, radius = 2200, direction = 'north', routeId = null) {
+        const full = this.getMinimapData(routeId);
         if (!full || !this.roadGraph) return { segments: [], route: [], pois: [] };
         const cell = this._minimapCell || 1024;
         const grid = this._ensureMinimapGrid(cell);
@@ -5826,8 +5854,9 @@ export class MapLoader {
                 }
             }
             // Lấy đoạn route PHÍA TRƯỚC theo chiều đi, giới hạn radius*2.
-            // routes[0] luôn là Phú Yên → Sài Gòn: chiều south phải quét NGƯỢC
-            // từ bestIdx về đầu mảng, nếu không minimap mất sạch đoạn cam.
+            // Mảng waypoint luôn được truyền theo chiều đi đã chọn (north =
+            // Phú Yên → bến, south = bến → Phú Yên), nên south quét NGƯỢC
+            // từ bestIdx về đầu mảng; nếu không minimap mất sạch đoạn cam.
             const routeRadius = radius * 2;
             const routeRadius2 = routeRadius * routeRadius;
             if (direction === 'south') {
@@ -5853,8 +5882,11 @@ export class MapLoader {
         });
         return { segments: out, route: rseg, pois };
     }
-    getRouteWaypoints() {
-        return this.roadGraph ? this.roadGraph.getRouteWaypoints() : [];
+    getRouteWaypoints(routeId = null) {
+        return this.roadGraph ? this.roadGraph.getRouteWaypoints(routeId) : [];
+    }
+    getRouteInfo(routeId = null) {
+        return this.roadGraph ? this.roadGraph.getRouteInfo(routeId) : null;
     }
     getPOIs() { return this.stationsData; }
     // Dữ liệu bến NGUYÊN VẸN (structures/fence/hall) cho hệ thống hành khách.
@@ -6124,11 +6156,12 @@ export function createMap(options) {
         loader,
         ready: loader.loadInitialData(),
         setPlayerPosition: (x, z, dt, camDir, camera) => loader.setPlayerPosition(x, z, dt, camDir, camera),
-        getHeight: (x, z) => loader.getHeight(x, z),
-        getTerrainHeight: (x, z) => loader.getTerrainHeight(x, z),
-        getSpawnPoint: (direction) => loader.getSpawnPoint(direction),
-        getRouteWaypoints: () => loader.getRouteWaypoints(),
-        getMinimapData: () => loader.getMinimapData(),
+        getHeight: (x, z, yHint) => loader.getHeight(x, z, yHint),
+        getTerrainHeight: (x, z, yHint) => loader.getTerrainHeight(x, z, yHint),
+        getSpawnPoint: (direction, routeId) => loader.getSpawnPoint(direction, routeId),
+        getRouteWaypoints: (routeId) => loader.getRouteWaypoints(routeId),
+        getRouteInfo: (routeId) => loader.getRouteInfo(routeId),
+        getMinimapData: (routeId) => loader.getMinimapData(routeId),
         getRoadGraph: () => loader.getRoadGraph(),
         getPOIs: () => loader.getPOIs(),
         isInsideStation: (x, z) => loader.isInsideStation(x, z),

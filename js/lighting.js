@@ -15,6 +15,7 @@ export const LIGHTING_QUALITY_PRESETS = {
         atmosphericPostProcess: false,
         skyResolution: 32,
         starCount: 500,
+        streetLightPool: 2,
     },
     MEDIUM: {
         shadows: "MEDIUM",
@@ -24,6 +25,7 @@ export const LIGHTING_QUALITY_PRESETS = {
         atmosphericPostProcess: false,
         skyResolution: 64,
         starCount: 2000,
+        streetLightPool: 4,
     },
     HIGH: {
         shadows: "HIGH",
@@ -33,6 +35,7 @@ export const LIGHTING_QUALITY_PRESETS = {
         atmosphericPostProcess: true,
         skyResolution: 128,
         starCount: 4000,
+        streetLightPool: 6,
     },
 };
 
@@ -44,7 +47,7 @@ export const LIGHTING_QUALITY_PRESETS = {
 // Thay vao do: N den co dinh, moi khoang 0.2s duoc "gan" vi tri cua N cot den
 // GAN NGUOI CHOI nhat. Nguoi choi di chuyen -> pool di theo -> den duong sang
 // liet ke cac cot, va sang yeu dan theo khoang cach (decay + distance).
-const STREET_LIGHT_POOL = 6;             // so den trong pool (gioi han cho may yeu)
+const STREET_LIGHT_POOL = 6;             // mac dinh (preset HIGH); LOW=2, MEDIUM=4
 const STREET_LIGHT_RANGE = 42;           // met — vung anh sang toi da, ngoai do = toi
 const STREET_LIGHT_DECAY = 2;            // giam dan tuyen tuy (physical) -> anh sang
                                          // GIAM DAN theo khoang cach, khong chieu vo han
@@ -204,7 +207,14 @@ export class LightingSystem {
         this.streetLights = [];
         this._streetLampTimer = STREET_LIGHT_REFRESH;   // buoc chon cot ngay lan dau
         this._streetNightFactor = 0;
-        for (let i = 0; i < STREET_LIGHT_POOL; i++) {
+        // Pool duoc tao MOT LAN luc boot: doi so luong sau khi shader da compile
+        // se doi numPointLights -> recompile TOAN BO material (can tranh).
+        // May yeu bi clamp LOW (main.js) -> 2 den thay vi 6: do duoc 36.5ms ->
+        // 27.1ms/frame tren Pentium N5000 ma van con den duong that gan nhat.
+        const poolSize = Number.isFinite(this.preset.streetLightPool)
+            ? Math.max(1, this.preset.streetLightPool)
+            : STREET_LIGHT_POOL;
+        for (let i = 0; i < poolSize; i++) {
             const pl = new THREE.PointLight(0xFFD9A0, 0, STREET_LIGHT_RANGE, STREET_LIGHT_DECAY);
             pl.castShadow = false;        // hieu nang: den duong khong doi chieu
             // LUON giu visible = true, chi doi `intensity`. Doi `.visible` cua mot
@@ -254,7 +264,7 @@ export class LightingSystem {
             return;
         }
 
-        // Chon N cot gan nhat. O(lamps * N) voi N = 6 -> trivial, khong can spatial index.
+        // Chon N cot gan nhat. O(lamps * N) voi N <= 6 -> trivial, khong can spatial index.
         const bestD = new Array(N).fill(Infinity);
         const bestI = new Array(N).fill(-1);
         const maxD2 = STREET_LIGHT_AWAKEN_RADIUS * STREET_LIGHT_AWAKEN_RADIUS;

@@ -54,7 +54,7 @@
     </div>
 
     <!-- ===== GIAO DIỆN CHỌN TUYẾN ĐƯỜNG RIÊNG BIỆT (Mục D & K) ===== -->
-    <div id="route-picker-panel" class="anim-slide-up" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); background:linear-gradient(145deg, #0f172a 0%, #1e293b 100%); border-radius:18px; z-index:970; width:92%; max-width:620px; box-shadow:0 25px 60px -12px rgba(0,0,0,0.7), 0 0 0 1px rgba(59,130,246,0.3); border:1px solid rgba(59,130,246,0.25); overflow:hidden;">
+    <div id="route-picker-panel" class="anim-slide-up" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); background:linear-gradient(145deg, #0f172a 0%, #1e293b 100%); border-radius:18px; z-index:970; width:92%; max-width:620px; max-height:calc(100vh - 32px); overflow-y:auto; box-shadow:0 25px 60px -12px rgba(0,0,0,0.7), 0 0 0 1px rgba(59,130,246,0.3); border:1px solid rgba(59,130,246,0.25);">
         <div style="background:linear-gradient(90deg, #1e293b 0%, #0f172a 100%); padding:20px 24px; border-bottom:1px solid rgba(59,130,246,0.2); display:flex; align-items:center; justify-content:space-between;">
             <h2 style="margin:0; font-size:1.25rem; font-weight:800; color:#fff; display:flex; align-items:center; gap:10px;">
                 <span class="ui-icon ui-icon--map" style="font-size:1.35rem;"></span>
@@ -62,32 +62,54 @@
             </h2>
             <button id="btn-close-route-picker" style="width:36px; height:36px; border:none; border-radius:10px; background:rgba(239,68,68,0.15); color:#ef4444; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:1.25rem; transition:all 0.2s ease;" title="Đóng (Esc)"><span class="ui-icon ui-icon--close"></span></button>
         </div>
-        <div style="padding:24px; display:flex; flex-direction:column; gap:16px;">
-            <p style="margin:0; color:#94a3b8; font-size:0.92rem; line-height:1.5;">Vui lòng chọn hướng hành trình trước khi xuất bến:</p>
-            
-            <div id="route-card-north" class="dir-btn" data-dir="north" style="padding:16px 20px; background:linear-gradient(135deg, rgba(30,58,95,0.6) 0%, rgba(15,23,42,0.8) 100%); border:2px solid #3b82f6; border-radius:14px; cursor:pointer; transition:all 0.2s ease; display:flex; align-items:center; gap:16px;">
-                <div style="font-size:2rem; background:rgba(59,130,246,0.2); width:50px; height:50px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0;"><span class="ui-icon ui-icon--bus"></span></div>
+        <div style="padding:18px 24px; display:flex; flex-direction:column; gap:10px;">
+            <p style="margin:0 0 2px; color:#94a3b8; font-size:0.92rem; line-height:1.5;">Vui lòng chọn tuyến và hướng hành trình trước khi xuất bến:</p>
+
+            <div id="route-card-mien-dong" class="dir-btn" data-dir="north" data-route="main_route" style="padding:12px 16px; background:linear-gradient(135deg, rgba(30,58,95,0.6) 0%, rgba(15,23,42,0.8) 100%); border:2px solid #3b82f6; border-radius:14px; cursor:pointer; transition:all 0.2s ease; display:flex; align-items:center; gap:14px;">
+                <div style="font-size:1.6rem; background:rgba(59,130,246,0.2); width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0;"><span class="ui-icon ui-icon--bus"></span></div>
                 <div style="flex:1;">
-                    <div style="color:#fff; font-size:1.05rem; font-weight:800; margin-bottom:4px; display:flex; align-items:center; justify-content:space-between;">
-                        <span>PHÚ YÊN → SÀI GÒN</span>
-                        <span style="font-size:0.75rem; background:#3b82f6; color:#fff; padding:2px 8px; border-radius:6px; font-weight:600;">CHIỀU XUÔI</span>
+                    <div style="color:#fff; font-size:0.98rem; font-weight:800; margin-bottom:3px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                        <span>PHÚ YÊN → BX MIỀN ĐÔNG MỚI</span>
+                        <span style="font-size:0.7rem; background:#3b82f6; color:#fff; padding:2px 8px; border-radius:6px; font-weight:600; white-space:nowrap;">CHIỀU XUÔI</span>
                     </div>
-                    <div style="color:#94a3b8; font-size:0.82rem;">Bến xe Nam Tuy Hòa -> Bến xe Miền Đông Mới (QL1A)</div>
+                    <div style="color:#94a3b8; font-size:0.78rem;">Phú Yên → BX Miền Đông Mới (QL1A)</div>
                 </div>
             </div>
 
-            <div id="route-card-south" class="dir-btn" data-dir="south" style="padding:16px 20px; background:linear-gradient(135deg, rgba(95,30,30,0.4) 0%, rgba(15,23,42,0.8) 100%); border:2px solid rgba(239,68,68,0.4); border-radius:14px; cursor:pointer; transition:all 0.2s ease; display:flex; align-items:center; gap:16px;">
-                <div style="font-size:2rem; background:rgba(239,68,68,0.2); width:50px; height:50px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0;"><span class="ui-icon ui-icon--bus"></span></div>
+            <div id="route-card-mien-dong-reverse" class="dir-btn" data-dir="south" data-route="main_route_reverse" style="padding:12px 16px; background:linear-gradient(135deg, rgba(95,30,30,0.4) 0%, rgba(15,23,42,0.8) 100%); border:2px solid rgba(239,68,68,0.4); border-radius:14px; cursor:pointer; transition:all 0.2s ease; display:flex; align-items:center; gap:14px;">
+                <div style="font-size:1.6rem; background:rgba(239,68,68,0.2); width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0;"><span class="ui-icon ui-icon--bus"></span></div>
                 <div style="flex:1;">
-                    <div style="color:#fff; font-size:1.05rem; font-weight:800; margin-bottom:4px; display:flex; align-items:center; justify-content:space-between;">
-                        <span>SÀI GÒN → PHÚ YÊN</span>
-                        <span style="font-size:0.75rem; background:#ef4444; color:#fff; padding:2px 8px; border-radius:6px; font-weight:600;">CHIỀU NGƯỢC</span>
+                    <div style="color:#fff; font-size:0.98rem; font-weight:800; margin-bottom:3px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                        <span>BX MIỀN ĐÔNG MỚI → PHÚ YÊN</span>
+                        <span style="font-size:0.7rem; background:#ef4444; color:#fff; padding:2px 8px; border-radius:6px; font-weight:600; white-space:nowrap;">CHIỀU NGƯỢC</span>
                     </div>
-                    <div style="color:#94a3b8; font-size:0.82rem;">Bến xe Miền Đông Mới -> Bến xe Nam Tuy Hòa (QL1A)</div>
+                    <div style="color:#94a3b8; font-size:0.78rem;">BX Miền Đông Mới → Phú Yên (QL1A)</div>
                 </div>
             </div>
 
-            <div style="display:flex; gap:12px; margin-top:8px;">
+            <div id="route-card-mien-tay" class="dir-btn" data-dir="north" data-route="mien_tay_route" style="padding:12px 16px; background:linear-gradient(135deg, rgba(30,58,95,0.6) 0%, rgba(15,23,42,0.8) 100%); border:2px solid #3b82f6; border-radius:14px; cursor:pointer; transition:all 0.2s ease; display:flex; align-items:center; gap:14px;">
+                <div style="font-size:1.6rem; background:rgba(59,130,246,0.2); width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0;"><span class="ui-icon ui-icon--bus"></span></div>
+                <div style="flex:1;">
+                    <div style="color:#fff; font-size:0.98rem; font-weight:800; margin-bottom:3px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                        <span>PHÚ YÊN → BX MIỀN TÂY</span>
+                        <span style="font-size:0.7rem; background:#3b82f6; color:#fff; padding:2px 8px; border-radius:6px; font-weight:600; white-space:nowrap;">CHIỀU XUÔI</span>
+                    </div>
+                    <div style="color:#94a3b8; font-size:0.78rem;">Phú Yên → BX Miền Tây (QL1A)</div>
+                </div>
+            </div>
+
+            <div id="route-card-mien-tay-reverse" class="dir-btn" data-dir="south" data-route="mien_tay_route_reverse" style="padding:12px 16px; background:linear-gradient(135deg, rgba(95,30,30,0.4) 0%, rgba(15,23,42,0.8) 100%); border:2px solid rgba(239,68,68,0.4); border-radius:14px; cursor:pointer; transition:all 0.2s ease; display:flex; align-items:center; gap:14px;">
+                <div style="font-size:1.6rem; background:rgba(239,68,68,0.2); width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0;"><span class="ui-icon ui-icon--bus"></span></div>
+                <div style="flex:1;">
+                    <div style="color:#fff; font-size:0.98rem; font-weight:800; margin-bottom:3px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                        <span>BX MIỀN TÂY → PHÚ YÊN</span>
+                        <span style="font-size:0.7rem; background:#ef4444; color:#fff; padding:2px 8px; border-radius:6px; font-weight:600; white-space:nowrap;">CHIỀU NGƯỢC</span>
+                    </div>
+                    <div style="color:#94a3b8; font-size:0.78rem;">BX Miền Tây → Phú Yên (QL1A)</div>
+                </div>
+            </div>
+
+            <div style="display:flex; gap:12px; margin-top:6px;">
                 <button id="btn-back-to-menu" style="flex:1; padding:14px; background:rgba(148,163,184,0.15); color:#e2e8f0; border:1px solid rgba(148,163,184,0.3); border-radius:12px; cursor:pointer; font-size:1rem; font-weight:700; transition:all 0.2s ease; display:flex; align-items:center; justify-content:center; gap:8px;"><span class="ui-icon ui-icon--back"></span>QUAY LẠI</button>
                 <button id="btn-play-now" style="flex:2; padding:14px; background:linear-gradient(135deg, #10b981 0%, #059669 100%); color:#fff; border:none; border-radius:12px; cursor:pointer; font-size:1.1rem; font-weight:800; transition:all 0.2s ease; box-shadow:0 4px 14px rgba(16,185,129,0.4); display:flex; align-items:center; justify-content:center; gap:8px;"><span class="ui-icon ui-icon--bus"></span>CHƠI NGAY</button>
             </div>
@@ -133,7 +155,7 @@
             <p style="margin:0 0 16px; color:#94a3b8; font-size:0.9rem; line-height:1.5;">Chọn file PNG UV Skin (<strong>2048 × 1024</strong>) để áp dụng cho xe khách.</p>
             
             <div style="position:relative; margin-bottom:20px;">
-                <input type="file" id="uv-skin-input" accept="image/png" style="display:none;">
+                <input type="file" id="uv-skin-input" aria-label="Chọn file skin UV" accept="image/png" style="display:none;">
                 <button id="btn-choose-skin" style="width:100%; padding:16px 24px; background:linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color:#fff; border:none; border-radius:12px; cursor:pointer; font-size:1rem; font-weight:600; display:flex; align-items:center; justify-content:center; gap:10px; transition:all 0.2s ease; box-shadow:0 4px 14px rgba(59,130,246,0.3);">
                     <span class="ui-icon ui-icon--folder"></span> CHỌN FILE UV SKIN
                 </button>
@@ -250,7 +272,7 @@
             <!-- Vận tốc kế hoạch dùng cho ETA (main.js đã đọc control này nhưng
                  trước đây HTML không có -> không đổi được của Panel Setting) -->
             <div class="setting-group" style="margin-bottom:24px;">
-                <label style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; color:#e2e8f0; font-size:0.875rem; font-weight:600;">
+                <label for="setting-speed" style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; color:#e2e8f0; font-size:0.875rem; font-weight:600;">
                     <span class="ui-icon ui-icon--bus"></span>Vận tốc kế hoạch (ETA)
                     <span id="val-speed" style="background:linear-gradient(135deg, #3b82f6, #06b6d4); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; font-size:1.25rem;">90</span>
                 </label>
@@ -291,7 +313,7 @@
                     <span id="val-key-sens" style="background:linear-gradient(135deg, #3b82f6, #06b6d4); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; font-size:1.25rem;">1.0</span>
                 </label>
                 <input type="range" id="setting-key-sens" aria-label="Độ nhạy phím" min="0.5" max="2" step="0.1" value="1" style="width:100%; accent-color:#3b82f6; cursor:pointer;">
-                <p style="margin:8px 0 0; color:#64748b; font-size:0.75rem;">Tốc độ phản hồi lái xe bằng A/D (không ảnh hưởng bộ gõ tiếng Việt)</p>
+                <p style="margin:8px 0 0; color:#64748b; font-size:0.75rem;">Tốc độ phản hồi lái xe bằng A/D (không ảnh hưởng bộ gõ tiếng Việt). F9: cứu hộ xe.</p>
             </div>
 
             <!-- Vận tốc kế hoạch V — đồng hồ chạy theo T = D / V -->
@@ -409,7 +431,7 @@
                 <span style="color:#fbbf24; font-size:0.75rem; font-weight:700;">TỐC ĐỘ CHO PHÉP</span>
                 <span id="hud-speed-limit-value" style="color:#fbbf24; font-family:monospace; font-size:1.1rem; font-weight:800;">80 km/h</span>
             </div>
-            <div style="display:flex; align-items:center; gap:6px;"><span class="ui-icon ui-icon--pin"></span>TUYẾN: <span id="hud-next-dest">Phú Yên → TP. HCM</span></div>
+            <div style="display:flex; align-items:center; gap:6px;"><span class="ui-icon ui-icon--pin"></span>TUYẾN: <span id="hud-next-dest">Phú Yên → BX Miền Đông</span></div>
             <div style="display:flex; align-items:center; gap:6px;"><span class="ui-icon ui-icon--clock"></span>DỰ KIẾN: <span id="hud-eta" style="font-family:monospace; color:#fbbf24;">—</span></div>
             <div style="display:flex; align-items:center; gap:6px;"><span class="ui-icon ui-icon--bus"></span>KHÁCH: <span id="hud-passengers">0/24</span></div>
             <div style="display:flex; align-items:center; gap:6px;"><span class="ui-icon ui-icon--map"></span>X: <span id="hud-x">0</span> | Z: <span id="hud-z">0</span></div>

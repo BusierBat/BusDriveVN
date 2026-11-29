@@ -99,6 +99,7 @@ export class RuntimeRoadGraph {
         this._segMap = new Map(this.segments.map(s => [s.id, s]));
 
         this.routes = data.routes || [];
+        this._routeById = new Map(this.routes.map(r => [r.id, r]));
 
         if (data.stations) {
             this.pois = data.stations.map(s => ({
@@ -382,16 +383,31 @@ export class RuntimeRoadGraph {
         return (node.connections || []).map(id => this.getSegment(id)).filter(Boolean);
     }
 
-    getRouteWaypoints() {
+    /** Lấy waypoint theo id tuyến. Không truyền id → routes[0] (API cũ).
+     *
+     * CHUẨN HOÁ: mảng trả về LUÔN có thứ tự Phú Yên → bến. route chiều ngược
+     * trong routes.json lưu node đã đảo; nếu trả nguyên, TravelClock ('north'
+     * = index 0), minimap và NPC sẽ xuất phát ở bến thay vì Phú Yên. */
+    getRouteWaypoints(routeId = null) {
         if (this.routes.length === 0) return [];
-        const mainRoute = this.routes[0];
-        return (mainRoute.nodes || []).map(id => {
+        const route = (routeId && this._routeById.get(routeId)) || this.routes[0];
+        const legacyReverse = !route.direction && /reverse$/.test(route.id || "");
+        const nodes = (route.direction === "south" || legacyReverse)
+            ? [...(route.nodes || [])].reverse() : (route.nodes || []);
+        return nodes.map(id => {
             const node = this.getNode(id);
             return node ? { id: node.id, x: node.x, y: node.y, z: node.z } : null;
         }).filter(Boolean);
     }
 
-    getMinimapData() {
+    /** Metadata để HUD/menu hiển thị đúng tên tuyến đang chọn. */
+    getRouteInfo(routeId = null) {
+        const route = (routeId && this._routeById.get(routeId)) || this.routes[0];
+        if (!route) return null;
+        return { id: route.id, name: route.name || "", direction: route.direction || "", length: route.length || 0 };
+    }
+
+    getMinimapData(routeId = null) {
         return {
             segments: this.segments.map(s => {
                 const f = this.getNode(s.from);
@@ -399,9 +415,15 @@ export class RuntimeRoadGraph {
                 if (!f || !t) return null;
                 // Giữ `class` để ui.js phân biệt QL/cao tốc với đường nhỏ
                 // (ném đi thì lớp vẽ đường lớn là dead code).
-                return { from: { x: f.x, z: f.z }, to: { x: t.x, z: t.z }, class: s.class };
+                return {
+                    from: { x: f.x, z: f.z }, to: { x: t.x, z: t.z }, class: s.class,
+                    y: ((Number.isFinite(f.y) ? f.y : 0) + (Number.isFinite(t.y) ? t.y : 0)) * 0.5,
+                    level: s.class === "TUNNEL" ? -1 : (s.bridge || s.structure === "bridge" ? 1 : 0),
+                    name: s.name || null,
+                    section: s.section || null
+                };
             }).filter(Boolean),
-            route: this.getRouteWaypoints().map(w => ({ x: w.x, z: w.z })),
+            route: this.getRouteWaypoints(routeId).map(w => ({ x: w.x, z: w.z })),
             pois: this.pois.map(p => ({
                 x: p.position.x,
                 z: p.position.z,

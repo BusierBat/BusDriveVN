@@ -639,6 +639,30 @@ ANCHORS = [
          uplift=10,  density=0.90, urban=0.95, arid=0.00, mountain=0.03, coastal=0.05, forest=0.10),
     dict(name="HCM_Core_South",  lat=10.790000, lon=106.700000, size="city",   road_factor=1.15,
          uplift=7,   density=1.00, urban=1.00, arid=0.00, mountain=0.00, coastal=0.10, forest=0.05),
+    # ==================== MIỀN TÂY (ĐỒNG BẰNG SÔNG CỬU LONG) ====================
+    # Nguồn toạ độ: OSM/Nominatim (đô thị, bến) + OSRM route/v1/driving
+    # router.project-osrm.org (centerline QL1A thật, đơn giản hoá RDP).
+    # Đây là CÁC ĐIỂM TRONG TUYẾN QL1A, không phải cụm dân cư bịa:
+    # BX Miền Tây -> Thủ Thừa -> Tân Hiệp -> Mỹ Tho -> Mỹ Thành ->
+    # Cầu Mỹ Thuận -> Vĩnh Long -> Song Phú -> Cần Thơ.
+    dict(name="Mien_Tay",        lat=10.740160, lon=106.619370, size="city",   road_factor=1.12,
+         uplift=3,   density=1.00, urban=1.00, arid=0.00, mountain=0.00, coastal=0.05, forest=0.10),
+    dict(name="Thu_Thua",        lat=10.601810, lon=106.442470, size="town",   road_factor=1.14,
+         uplift=2,   density=0.65, urban=0.60, arid=0.00, mountain=0.00, coastal=0.05, forest=0.25),
+    dict(name="Tan_Hiep",        lat=10.449590, lon=106.343160, size="town",   road_factor=1.14,
+         uplift=2,   density=0.62, urban=0.55, arid=0.00, mountain=0.00, coastal=0.05, forest=0.25),
+    dict(name="My_Tho",          lat=10.358120, lon=106.364350, size="city",   road_factor=1.12,
+         uplift=2,   density=0.95, urban=0.95, arid=0.00, mountain=0.00, coastal=0.15, forest=0.10),
+    dict(name="My_Thanh",        lat=10.416440, lon=106.072690, size="village", road_factor=1.16,
+         uplift=2,   density=0.38, urban=0.25, arid=0.00, mountain=0.00, coastal=0.10, forest=0.45),
+    dict(name="Cau_My_Thuan",    lat=10.322890, lon=105.891480, size="village", road_factor=1.18,
+         uplift=3,   density=0.35, urban=0.20, arid=0.00, mountain=0.00, coastal=0.05, forest=0.45),
+    dict(name="Vinh_Long",       lat=10.247060, lon=105.959890, size="city",   road_factor=1.12,
+         uplift=2,   density=0.88, urban=0.90, arid=0.00, mountain=0.00, coastal=0.10, forest=0.12),
+    dict(name="Song_Phu",        lat=10.130560, lon=105.915590, size="village", road_factor=1.16,
+         uplift=2,   density=0.34, urban=0.20, arid=0.00, mountain=0.00, coastal=0.05, forest=0.50),
+    dict(name="Can_Tho",         lat=10.032415, lon=105.784092, size="city",   road_factor=1.12,
+         uplift=2,   density=0.95, urban=0.95, arid=0.00, mountain=0.00, coastal=0.10, forest=0.12),
 ]
 
 # =============================================================================
@@ -739,6 +763,18 @@ ADMIN_UNITS = [
     ("bien_hoa",       "TP Đồng Nai", "Biên Hòa",     "phường", 10.957000, 106.847000,  None,   None,  "gradeB", True),
     ("long_binh",      "TP Đồng Nai", "Long Bình",    "phường", None,      None,       None,   None,  None,      True),
     ("thu_duc",        "TP Hồ Chí Minh", "Thủ Đức",   "phường", 10.849000, 106.753000,  None,   None,  "gradeB", True),
+    # --- Miền Tây: tên tỉnh theo sáp nhập 12/6/2025 (NQ 202/2025/QH15) ---
+    # Long An -> Tây Ninh | Tiền Giang + Đồng Tháp -> Đồng Tháp |
+    # Bến Tre/Trà Vinh/Vĩnh Long -> Vĩnh Long | Hậu Giang/Sóc Trăng -> Cần Thơ.
+    ("an_lac",         "TP Hồ Chí Minh", "An Lạc",    "phường", 10.740127, 106.619401,  None,   None,  "anchor", True),
+    ("thu_thua",       "Tây Ninh",      "Thủ Thừa",   "xã",     10.601810, 106.442470,  None,   None,  "gradeB", True),
+    ("tan_hiep",       "Đồng Tháp",     "Tân Hiệp",   "xã",     10.449590, 106.343160,  None,   None,  "gradeB", True),
+    ("my_tho",         "Đồng Tháp",     "Mỹ Tho",     "phường", 10.358120, 106.364350,  None,   None,  "anchor", True),
+    ("my_thanh",       "Đồng Tháp",     "Mỹ Thành",   "xã",     10.416440, 106.072690,  None,   None,  "gradeB", True),
+    ("thanh_hung",     "Đồng Tháp",     "Thanh Hưng", "xã",     10.322890, 105.891480,  None,   None,  "gradeB", True),
+    ("vinh_long",      "Vĩnh Long",     "Vĩnh Long",  "phường", 10.247060, 105.959890,  None,   None,  "anchor", True),
+    ("song_phu",       "Vĩnh Long",     "Song Phú",   "xã",     10.130560, 105.915590,  None,   None,  "gradeB", True),
+    ("cai_rang",       "Cần Thơ",       "Cái Răng",   "phường", 10.005344, 105.771312,  None,   None,  "gradeB", True),
 ]
 # Ngưỡng "đơn vị gần nhất" dùng được: quá xa thì thà "ngoài tuyến" thay vì
 # bịa tên. 25 km — quy mô huyện cũ quanh trục QL1.
@@ -948,6 +984,16 @@ STATION_DEFS = [
     dict(id="mien_dong_moi", name="Bến xe Miền Đông Mới",   lat=10.879596, lon=106.815964,
          poi_type="MAJOR_BUS_TERMINAL",   bays=50, spawn=False, side="west", offset=55.0,
          w=340.0, d=200.0),
+    # ĐỊA CHỈ THẬT: 395 Kinh Dương Vương, phường An Lạc, TP.HCM
+    # (Wikipedia VI + OSM way/227520322: 10.7401271, 106.6194006).
+    dict(id="mien_tay",      name="Bến xe Miền Tây",        lat=10.740127, lon=106.619401,
+         poi_type="MAJOR_BUS_TERMINAL",   bays=50, spawn=False, side="west", offset=55.0,
+         w=340.0, d=200.0),
+    # OSM node/4220621789: Bến xe Trung tâm tp.Cần Thơ, Trần Hoàng Na,
+    # phường Cái Răng, TP.Cần Thơ (10.005344, 105.771312).
+    dict(id="can_tho",       name="Bến xe Trung tâm Cần Thơ", lat=10.005344, lon=105.771312,
+         poi_type="MAJOR_BUS_TERMINAL",   bays=24, spawn=False, side="west", offset=45.0,
+         w=240.0, d=170.0),
     # --- Phase 5: Bến xe trung gian ---
     dict(id="song_cau",      name="Bến xe Sông Cầu",        lat=13.460110, lon=109.208427,
          poi_type="BUS_STATION",          bays=10, spawn=False, side="west", offset=35.0,
@@ -1251,6 +1297,16 @@ RIVERS = [
          pts=[(10.980, 107.210), (10.935, 107.050), (10.895, 106.940)]),
     dict(name="Song_Be",        width=120.0,
          pts=[(10.930, 106.890), (10.897, 106.845), (10.870, 106.810)]),
+    # --- ĐỒNG BẰNG SÔNG CỬU LONG ---
+    # Sông Tiền chảy Mỹ Tho -> Cầu Mỹ Thuận -> Vĩnh Long; sông Hậu chảy
+    # qua Cần Thơ. Toạ độ lấy từ OSM/overview route OSRM (xem ANCHORS).
+    # `_mark_bridges_over_water()` sẽ tự đánh dấu đoạn QL1 cắt sông = cầu.
+    dict(name="Song_Tien",      width=330.0,
+         pts=[(10.370, 106.450), (10.340, 106.250), (10.300, 106.050),
+              (10.277, 105.910), (10.247, 105.950), (10.190, 105.820)]),
+    dict(name="Song_Hau",       width=380.0,
+         pts=[(10.190, 105.820), (10.090, 105.800), (10.025, 105.775),
+              (9.900, 105.680), (9.740, 105.575)]),
 ]
 
 # HỒ (hồ Tân Giang ngay Tuy Hòa, hồ Công Trêng sát Phan Thiết)
@@ -1265,6 +1321,8 @@ BUS_STATION = (13.041118, 109.311939)
 # CẦU / HẦM THẬT (tọa độ OSM) — generator đánh dấu segment tương ứng
 BRIDGE_DEFS = [
     ("Cau_Da_Rang", 13.053788, 109.294803, "QL1"),
+    # Cầu Mỹ Thuận trên QL1A, bắc qua sông Tiền (OSM ~10.2774, 105.9100).
+    ("Cau_My_Thuan", 10.277400, 105.910000, "QL1"),
 ]
 TUNNEL_DEFS = [
     ("Ham_Deo_Ca",  12.864700, 109.365300, "CT01"),
@@ -4407,9 +4465,9 @@ class MapGenerator:
         self._fix_final_slopes()
         self._repair_station_refs()
         self._repair_route_refs()
-        print("      tuyen cuoi: %d node, %.1f km"
-              % (len(self.route_node_ids),
-                 self._measure_route_length(self.route_node_ids) / 1000.0))
+        for key, ids in getattr(self, "route_spans", {}).items():
+            print("      tuyen cuoi %s: %d node, %.1f km"
+                  % (key, len(ids), self._measure_route_length(ids) / 1000.0))
         self.topo_report()
 
     def _reclass_rural_local(self, min_rd=3500.0):
@@ -4603,21 +4661,38 @@ class MapGenerator:
 
     def _repair_route_refs(self):
         """
-        SỬA THAM CHIẾU NODE CỦA TUYẾN (routes.json) — phải chạy SAU mọi bước
+        SỬA THAM CHIẾU NODE CỦA TẤT CẢ SPAN TUYẾN — phải chạy SAU mọi bước
         weld / prune / split / relocate.
 
-        `self.route_node_ids` được chụp lúc dựng corridor. Sau đó các hàm trên
-        đổi id node (xoá rồi tạo mới). `routes.json` vẫn giữ id cũ => tuyến
-        minimap vẽ thẳng qua chỗ đó, NPC đi sai, `driveRoute` báo điểm lệch
-        224m khỏi QL1. Đo được: `routes[0].nodes` chứa `n_109` không tồn tại.
+        `route_spans` được chụp lúc dựng corridor. Sau đó các hàm trên đổi id
+        node (xoá rồi tạo mới) => routes.json giữ id cũ, minimap vẽ thẳng qua
+        chỗ đó, NPC đi sai (đo được: routes[0] từng chứa `n_109` không tồn tại).
 
-        ⚠ Export lấy từ `self.route_node_ids` (xem hàm `export`), KHÔNG phải
-        từ một danh sách `self.routes` — vòng sửa trước đây chạy trên danh
-        sách rỗng nên không làm gì cả.
+        ⚠ Export lấy từ `route_spans` (xem hàm `export`), KHÔNG phải từ một
+        danh sách `self.routes` — vòng sửa trước đây chạy trên list rỗng nên
+        không làm gì cả. Chiều ngược được suy từ span xuôi lúc export nên
+        không cần sửa riêng.
         """
-        ids = getattr(self, "route_node_ids", None)
-        if not isinstance(ids, list):
-            return 0
+        spans = getattr(self, "route_spans", None)
+        if not isinstance(spans, dict) or not spans:
+            legacy = getattr(self, "route_node_ids", None)
+            if not isinstance(legacy, list):
+                return 0
+            spans = {"legacy": legacy}
+        fixed = dropped = 0
+        for key, ids in spans.items():
+            if not isinstance(ids, list):
+                continue
+            f, d = self._repair_route_id_list(ids)
+            fixed += f
+            dropped += d
+        if fixed or dropped:
+            print("      sua tham chieu tuyen: %d node chet -> gan lai, "
+                  "%d node trung lap" % (fixed, dropped))
+        return fixed
+
+    def _repair_route_id_list(self, ids):
+        """Sửa 1 span node, trả (số node chết được gán lại, số node bỏ)."""
         fixed = dropped = 0
         out = []
         for nid in ids:
@@ -4652,17 +4727,12 @@ class MapGenerator:
                     dropped += 1
                     continue
             ded.append(nid)
-        # THAM SỞ THỨ 2 LÀ `max_depth`, KHÔNG PHẢI số waypoint đã bỏ. Bản cũ
-        # là `self._close_route_gaps(ded, dropped)` — truyền nhầm biến đếm vào
-        # chỗ độ sâu BFS: `dropped==0` -> `range(0)` -> BFS không chạy một bước
-        # nào -> MỌI cặp đứt bị bỏ waypoint thay vì vá; `dropped` lớn -> BFS
-        # quá sâu. Giữ mặc định max_depth=5.
+        # `_close_route_gaps(ded)` dùng max_depth mặc định 96 (BFS đủ cho phố
+        # dày); truyền biến đếm `dropped` vào đây từng làm BFS không chạy và
+        # rụng 1442/1526 waypoint.
         out = self._close_route_gaps(ded)
         ids[:] = out
-        if fixed or dropped:
-            print("      sua tham chieu tuyen: %d node chet -> gan lai, "
-                  "%d node trung lap" % (fixed, dropped))
-        return fixed
+        return fixed, dropped
 
     def _close_route_gaps(self, ids, max_depth=96):
         """
@@ -4925,18 +4995,24 @@ class MapGenerator:
         self.ql_nodes = self._ql_node_ids
         # route chính cho minimap + NPC passenger: bắt đầu tại Nam Tuy Hòa
         self.route_node_ids = self._ql_node_ids
-        self._trim_route_to_service_span()
+        self._trim_routes_to_service_spans()
 
-    # Tuyến xe khách chạy Nam Tuy Hòa -> Miền Đông Mới, KHÔNG phải cả
-    # corridor Sông Cầu -> HCM_Core_South. Trước đây route_node_ids = toàn bộ
-    # _ql_node_ids nên tuyến bắt đầu lệch 51 km về phía Bắc (Sông Cầu) và kết
-    # thúc lệch 17 km về phía Nam (đi qua Miền Đông Mới rồi chạy tiếp vào
-    # nội đô) => ETA bị thổi phồng, `getRouteWaypoints()[0]` (npc.js dùng làm
-    # vị trí đứng chờ của hành khách) rơi vào giữa ruộng.
-    # Đo được sau khi sửa: đoạn Nam Tuy Hòa -> Miền Đông Mới = 567.9 km
-    # (Tuy Hòa -> TP.HCM theo mốc km QL1 = 560 km, chênh +1.4%).
+    # BỐN CHIỀU TUYẾN: PHÚ YÊN <-> BX MIỀN ĐÔNG MỚI, PHÚ YÊN <-> BX MIỀN TÂY.
+    # routes[0] vẫn là chiều xuống tới BX Miền Đông Mới — API runtime cũ
+    # (`getRouteWaypoints()` / TravelClock / minimap) không đổi ngữ nghĩa.
+    # routes[1] / [3] là chiều ngược, routes[2] là chiều xuống Miền Tây.
+    # Hai bến cùng nằm trên trục QL1: Miền Đông Mới đứng trước Miền Tây,
+    # nên cần cắt từ Nam Tuy Hòa ra HAI span con, không đổi corridor_len.
+    # Trước đây route_node_ids = toàn bộ _ql_node_ids nên tuyến bắt đầu lệch
+    # 51 km về phía Bắc (Sông Cầu) và kết thúc lệch vào nội đô => ETA thổi phồng.
+    # 'getRouteWaypoints()[0]' (npc.js dùng làm vị trí đứng chờ của hành
+    # khách) rơi vào giữa ruộng.
     ROUTE_FROM_ANCHOR = "Nam_Tuy_Hoa"
-    ROUTE_TO_ANCHOR = "Mien_Dong_Moi"
+    ROUTE_TO_ANCHOR = "Mien_Dong_Moi"   # route[0]: giữ nguyên API cũ
+    ROUTE_SPANS = (
+        dict(key="mien_dong", to="Mien_Dong_Moi"),
+        dict(key="mien_tay", to="Mien_Tay"),
+    )
 
     def _anchor_node_index(self, anchor_name, node_ids):
         """Index trong `node_ids` của node QL1 gần nhất về điểm chiếu của anchor."""
@@ -4967,21 +5043,39 @@ class MapGenerator:
                 total += dist(na["x"], na["z"], nb["x"], nb["z"])
         return total
 
-    def _trim_route_to_service_span(self):
+    def _trim_routes_to_service_spans(self):
+        """Cắt HAI span Phú Yên -> bến từ xương QL1 (mỗi span một chiều xuống).
+
+        `route_node_ids` vẫn trỏ tới span Miền Đông Mới để mọi hàm cũ (sửa
+        tham chiếu, in log, export) tiếp tục chạy; span Miền Tây được giữ
+        riêng trong `route_spans` và cũng được sửa node chết ở `_repair_route_refs`.
+        """
+        self.route_spans = {}
         i0 = self._anchor_node_index(self.ROUTE_FROM_ANCHOR, self._ql_node_ids)
-        i1 = self._anchor_node_index(self.ROUTE_TO_ANCHOR, self._ql_node_ids)
-        if i0 is None or i1 is None or i1 <= i0:
-            print("      [route] KHONG tim thay moc %s -> %s, giu nguyen corridor"
-                  % (self.ROUTE_FROM_ANCHOR, self.ROUTE_TO_ANCHOR))
+        if i0 is None:
+            print("      [route] KHONG tim thay moc %s, giu nguyen corridor"
+                  % self.ROUTE_FROM_ANCHOR)
+            for sp in self.ROUTE_SPANS:
+                self.route_spans[sp["key"]] = list(self._ql_node_ids)
+            self.route_node_ids = self.route_spans[self.ROUTE_SPANS[0]["key"]]
             self.route_len = self.corridor_len
             return
-        self.route_node_ids = list(self._ql_node_ids[i0:i1 + 1])
+        for sp in self.ROUTE_SPANS:
+            i1 = self._anchor_node_index(sp["to"], self._ql_node_ids)
+            if i1 is None or i1 <= i0:
+                print("      [route] KHONG tim thay moc %s -> %s, giu nguyen corridor"
+                      % (self.ROUTE_FROM_ANCHOR, sp["to"]))
+                span = list(self._ql_node_ids)
+            else:
+                span = list(self._ql_node_ids[i0:i1 + 1])
+            self.route_spans[sp["key"]] = span
+            print("      [route] cat tuyen %s (node %d) -> %s (node %d): %d node, "
+                  "%.1f km (corridor %.1f km)"
+                  % (self.ROUTE_FROM_ANCHOR, i0, sp["to"], i1, len(span),
+                     self._measure_route_length(span) / 1000.0,
+                     self.corridor_len / 1000.0))
+        self.route_node_ids = self.route_spans[self.ROUTE_SPANS[0]["key"]]
         self.route_len = self._measure_route_length(self.route_node_ids)
-        print("      [route] cat tuyen %s (node %d) -> %s (node %d): %d node, "
-              "%.1f km (corridor %.1f km)"
-              % (self.ROUTE_FROM_ANCHOR, i0, self.ROUTE_TO_ANCHOR, i1,
-                 len(self.route_node_ids), self.route_len / 1000.0,
-                 self.corridor_len / 1000.0))
 
     def _build_expressways(self):
         """
@@ -5482,7 +5576,12 @@ class MapGenerator:
                     nd = self.nodes.get(nid)
                     if nd is None:
                         continue
-                    if abs(nd["x"] - cx) > hw or abs(nd["z"] - cz) > hd:
+                    # Sân được xoay theo st["rot"] (Miền Đông Mới rot≈PI),
+                    # lọc bằng AABB ở đây lọt node ngoài sân vào trung bình →
+                    # cao độ sân lệch đúng kiểu đã sửa ở _in_station_zone.
+                    px, pz = nd["x"], nd["z"]
+                    if not _seg_hits_rect((px, pz), (px, pz), cx, cz, hw, hd,
+                                          0.0, st.get("rot") or 0.0):
                         continue
                     ys.append(nd["y"])
             if ys:
@@ -10391,9 +10490,21 @@ class MapGenerator:
                     best = (d, oid)
             if best is None:
                 continue
-            if self.add_segment(nid, best[1], "RAMP",
+            d, hid = best
+            if self.add_segment(nid, hid, "RAMP",
                                 name=sg.get("name") or "IC_RAMP") is not None:
                 made += 1
+                # `_ramp_path` boqua node cuoi khi cach dich <15m, roi repair
+                # noi thang 15m tu node ramp (y thap) len node cao toc (y cao
+                # hon 3-4m) => doc 24-27% (do: s_12020/s_12022/s_12023).
+                # Day dau ramp len toi ngang 14% cua doan 15m; phan con lai
+                # tu dong chia sang doan ramp dai ~80-110m ngay truoc do
+                # (~2% doc) -> he thong van leo duoc, khong can bridge gia.
+                hn = self.nodes[hid]
+                dy = hn["y"] - n["y"]
+                max_dy = 0.14 * d
+                if d >= 1.0 and abs(dy) > max_dy:
+                    n["y"] = hn["y"] - math.copysign(max_dy, dy)
         if made:
             print("      ramp: noi them %d dau ramp bi ho (<=%.0fm)"
                   % (made, max_m))
@@ -14127,6 +14238,8 @@ class MapGenerator:
                        ("phan_rang", None, "Phan Rang"),
                        ("phan_thiet", None, "Phan Thiet"),
                        ("mien_dong_moi", None, "TP.HCM (Mien Dong Moi)"),
+                       ("mien_tay", None, "TP.HCM (Mien Tay)"),
+                       ("can_tho", None, "Can Tho"),
                        (None, _anchor_xy.get("Cam_Ranh"), "Cam Ranh"),
                        (None, _anchor_xy.get("Dau_Giay"), "Dau Giay")]
             for _sid2, _xy, _label in _routes:
@@ -14881,7 +14994,16 @@ class MapGenerator:
             },
             # topology info cho runtime/validate
             "topology": {
-                "interchanges": getattr(self, "interchanges", []),
+                # `_build_interchanges` ghi node id lúc tạo, nhưng các bước
+                # weld/prune/repair sau do co the XOA node do. Export phai loc
+                # id treo (do 8/17 record co ct_node/ic_node khong con trong
+                # roads.json) — neu khong world.json mang tham chieu sai.
+                "interchanges": [
+                    {k: v for k, v in ic.items()
+                     if not (isinstance(v, str) and v.startswith("n_")
+                             and v not in self.nodes)}
+                    for ic in getattr(self, "interchanges", [])
+                ],
                 "tunnelSegments": getattr(self, "tunnel_segments", 0),
                 "ring3": bool(getattr(self, "ring3_node_ids", None)),
                 "nodeCount": len(self.nodes),
@@ -14954,17 +15076,33 @@ class MapGenerator:
         self._write("stations.json", list(self.stations) + list(self.facility_pois)
                     + stop_pois)
         # ---- routes.json ----
-        eta = self.compute_route_eta(self.route_node_ids)
-        self._write("routes.json", [{
-            "id": "main_route",
-            "name": "QL1 Nam Tuy Hoa -> Ben xe Mien Dong Moi",
-            "nodes": self.route_node_ids,
-            # CHIỀU DÀI ĐO TRÊN TUYẾN ĐÃ CẮT, KHÔNG phải corridor_len
-            # (corridor kéo từ Sông Cầu nên dài hơn tuyến xe khách ~68 km).
-            "length": round(self._measure_route_length(self.route_node_ids), 1),
-            # ETA TÍNH ĐƯỢC — không có hằng số "9 giờ" ở bất kỳ đâu.
-            "eta": eta,
-        }])
+        # BỐN CHIỀU theo đúng thứ tự UI: xuôi/ngược Miền Đông Mới, rồi
+        # xuôi/ngược Miền Tây. routes[0] vẫn là chiều Phú Yên -> bến (API cũ).
+        # ETA được TÍNH RIÊNG từ thứ tự node của từng chiều (dốc/đô thị/bến).
+        def route_obj(route_id, name, direction, span):
+            nodes_out = list(span)
+            return {
+                "id": route_id,
+                "name": name,
+                "direction": direction,
+                "nodes": nodes_out,
+                # CHIỀU DÀI ĐO TRÊN SPAN ĐÃ CẮT, KHÔNG phải corridor_len.
+                "length": round(self._measure_route_length(nodes_out), 1),
+                # ETA TÍNH ĐƯỢC — không có hằng số "9 giờ" ở bất kỳ đâu.
+                "eta": self.compute_route_eta(nodes_out),
+            }
+
+        md = self.route_spans["mien_dong"]
+        mt = self.route_spans["mien_tay"]
+        self._write("routes.json", [
+            # `direction` theo convention RUNTIME: north = bắt đầu ở Phú Yên,
+            # south = bắt đầu ở bến (TravelClock._routeIndex). Không dùng nghĩa
+            # "đi xuống nam" ở đây nữa, kẻo getRouteInfo() lệch với HUD.
+            route_obj("main_route", "Phú Yên → BX Miền Đông (QL1A)", "north", md),
+            route_obj("main_route_reverse", "BX Miền Đông → Phú Yên (QL1A)", "south", reversed(md)),
+            route_obj("mien_tay_route", "Phú Yên → BX Miền Tây (QL1A)", "north", mt),
+            route_obj("mien_tay_route_reverse", "BX Miền Tây → Phú Yên (QL1A)", "south", reversed(mt)),
+        ])
 
         # chunk KHÔNG có file => runtime coi như empty {buildings:[],facilities:[],
         # objects:[]} (MapLoader: if(res.ok) / map.js: chunkIndex check) => vẫn
@@ -15959,43 +16097,60 @@ def _tool_audit_world(argv=None):
 
     # ------------------------------------------------------------- rule 12/80-84
     # ETA TUYEN + LOP HANH CHINH. P71: `travelTime` cu la hang so 9*3600 chep tay.
-    # O day audit TU DO lai (khong tin generator) roi so voi `routes[0].eta`.
+    # O day audit TU DO lai (khong tin generator) va lap QUA 4 chieu, khong chi
+    # routes[0] — neu chi kiem tra route dau, 3 route con lao vao data gia.
     print("=== 3b. ETA + HANH CHINH ===")
-    eta = (rt or {}).get("eta")
-    if not isinstance(eta, dict) or not eta.get("totalSeconds"):
-        bad("12/80", "routes[0].eta thieu hoac totalSeconds = 0 "
-                     "(ETA phai TINH RA, khong hard-code)")
-    else:
+    expected_ids = ["main_route", "main_route_reverse",
+                    "mien_tay_route", "mien_tay_route_reverse"]
+    if [r.get("id") for r in routes] != expected_ids:
+        bad("12/80", "routes.json phai co dung 4 chieu %s, thay %s"
+            % (expected_ids, [r.get("id") for r in routes]))
+    for i in (1, 3):
+        if len(routes) > i and len(routes) > i - 1:
+            if (routes[i].get("nodes") or []) != list(reversed(routes[i - 1].get("nodes") or [])):
+                bad("12/80", "routes[%d] KHONG phai chieu dao cua routes[%d]"
+                    % (i, i - 1))
+    bus_st = [s for s in stations
+              if s.get("type") in ("BUS_STATION", "MAJOR_BUS_TERMINAL")]
+    for ri, rt_item in enumerate(routes):
+        label = "routes[%d](%s)" % (ri, rt_item.get("id", "?"))
+        eta = rt_item.get("eta")
+        if not isinstance(eta, dict) or not eta.get("totalSeconds"):
+            bad("12/80", "%s.eta thieu hoac totalSeconds = 0 "
+                         "(ETA phai TINH RA, khong hard-code)" % label)
+            continue
         parts = (eta.get("driveSeconds", 0.0) + eta.get("junctionSeconds", 0.0)
                  + eta.get("stationSeconds", 0.0) + eta.get("busStopSeconds", 0.0))
         if abs(parts - eta["totalSeconds"]) > 1.0:
-            bad("12/80", "ETA tong (%.1fs) != tong thanh phan (%.1fs)"
-                % (eta["totalSeconds"], parts))
+            bad("12/80", "%s ETA tong (%.1fs) != tong thanh phan (%.1fs)"
+                % (label, eta["totalSeconds"], parts))
         if abs(eta["totalSeconds"] - 9 * 3600) < 1.0:
-            bad("12/80", "ETA = 32400s DUNG BANG HANG SO 9 GIO CU - van la hard-code")
+            bad("12/80", "%s ETA = 32400s DUNG BANG HANG SO 9 GIO CU" % label)
         if not eta.get("model", {}).get("note"):
-            bad("12/80", "ETA thong bao he so la tham so mo hinh (model.note)")
-        if total > 0:
-            rel = abs(eta.get("distanceM", 0.0) - total) / total
+            bad("12/80", "%s ETA thong bao he so la tham so mo hinh (model.note)" % label)
+        pts_i = [nodes[i] for i in rt_item.get("nodes", []) if i in nodes]
+        rt_total = 0.0
+        for a, b in zip(pts_i, pts_i[1:]):
+            rt_total += math.hypot(b["x"] - a["x"], b["z"] - a["z"])
+        if rt_total > 0:
+            rel = abs(eta.get("distanceM", 0.0) - rt_total) / rt_total
             if rel > 0.03:
-                bad("12/81", "ETA distanceM=%.0fm lech tuyen do audit do %.0fm (%.2f%%)"
-                    % (eta.get("distanceM", 0.0), total, rel * 100))
+                bad("12/81", "%s ETA distanceM=%.0fm lech tuyen do audit %.0fm (%.2f%%)"
+                    % (label, eta.get("distanceM", 0.0), rt_total, rel * 100))
         v = eta.get("avgSpeedKmh", 0.0)
         if not (30.0 <= v <= 75.0):
-            bad("12/82", "ETA toc do trung binh %.1f km/h ngoai khoang 30-75 "
-                         "(khong hop le voi xe khach QL1)" % v)
+            bad("12/82", "%s ETA toc do trung binh %.1f km/h ngoai khoang 30-75"
+                % (label, v))
         # P71 REGRESSION GUARD: nhanh dwell ben truoc day LUON = 0 vi dung hop tam
         # ben thay vi `anchor_node` -> nhanh la code chet. Phai co ben tren tuyen.
-        bus_st = [s for s in stations
-                  if s.get("type") in ("BUS_STATION", "MAJOR_BUS_TERMINAL")]
         if bus_st and eta.get("stationsOnRoute", 0) <= 0:
-            bad("12/83", "co %d ben xe nhung ETA bao stationsOnRoute=0 - nhanh "
-                         "dwell ben dang chet (P71)" % len(bus_st))
+            bad("12/83", "%s co ben nhung ETA bao stationsOnRoute=0 - nhanh "
+                         "dwell ben dang chet (P71)" % label)
         if bus_st and eta.get("stationSeconds", 0.0) <= 0:
-            bad("12/83", "ETA stationSeconds=0 trong khi co ben xe tren tuyen")
-        print("  ETA %.2f h | %.1f km | tb %.1f km/h | %d nut giao (%.0fs) | "
+            bad("12/83", "%s ETA stationSeconds=0 trong khi co ben tren tuyen" % label)
+        print("  ETA %s: %.2f h | %.1f km | tb %.1f km/h | %d nut giao (%.0fs) | "
               "%d ben (%.0fs) | %d diem dung (%.0fs)"
-              % (eta.get("totalHours", eta["totalSeconds"] / 3600.0),
+              % (label, eta.get("totalHours", eta["totalSeconds"] / 3600.0),
                  eta.get("distanceM", 0) / 1000.0, v, eta.get("junctions", 0),
                  eta.get("junctionSeconds", 0.0), eta.get("stationsOnRoute", 0),
                  eta.get("stationSeconds", 0.0), eta.get("busStopsOnRoute", 0),

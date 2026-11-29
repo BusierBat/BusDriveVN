@@ -198,7 +198,7 @@ function logbookTexture() {
         "13:10  Phan Rang  doi lai",
         "15:20  Phan Thiet  nghi tran",
         "17:45  Dau Giay  sang SG",
-        "19:30  Bến xe Mien Dong Moi",
+        "19:30  Den ben xe (MD/MT)",
         "", "Ghi chu:", "Da doc quy chuan duong"
     ];
     let y = 94;
@@ -822,8 +822,10 @@ export function createDriverCabin(groups) {
     // Màn số giữa 2 vòng — số liệu lấy từ setTelemetry. Tách gauge rộng ra để
     // phóng màn số/thanh xăng mà không đè lên kim của hai đồng hồ tròn.
     box(DriverSection, M.clusterGlow, 0.195, 0.105, 0.008, 0.66, clusterY - 0.055, faceZ + 0.022);
+    // Màn nằm trước mắt tài xế (z nhỏ hơn faceZ) nên phải quay mặt về -Z;
+    // để nguyên mặt +Z thì DoubleSide vẫn hiện nhưng UV bị gương chữ.
     plane(DriverSection, 0.180, 0.105, clusterScreenMat, 0.66, clusterY - 0.055, faceZ,
-        "cabinClusterScreen");
+        "cabinClusterScreen", 0, Math.PI);
     const clusterGlass = plane(DriverSection, 0.184, 0.108, M.screenGlass,
         0.66, clusterY - 0.055, faceZ - 0.002, "cabinClusterGlass");
     clusterGlass.raycast = () => {};
@@ -897,7 +899,7 @@ export function createDriverCabin(groups) {
     }
     // GIỮ NGUYÊN object/texture/callback: chỉ đổi nhóm cha trong cùng Dashboard.
     plane(CenterConsole, 0.396, 0.231, tvScreenMat, stackX, stackY, stackFaceZ - 0.006,
-        "cabinInfoScreen");
+        "cabinInfoScreen", 0, Math.PI);
     const tvGlass = plane(CenterConsole, 0.398, 0.233, M.screenGlass,
         stackX, stackY, stackFaceZ - 0.010, "cabinInfoGlass");
     tvGlass.raycast = () => {};

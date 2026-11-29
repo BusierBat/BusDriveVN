@@ -12,6 +12,7 @@ export function createUI({ map = null, callbacks = {} } = {}) {
     let clockDrawnMinute = -1, clockDrawnColor = '';
     let minimapData = null;
     let minimapMap = null;
+    let minimapRouteId = null;
     let mainMenuAnimation = null;
     let _lastMinimapX = Infinity, _lastMinimapZ = Infinity;
     let _minimapAngle = 0, _minimapDrawnAngle = 0, _minimapAngleReady = false;
@@ -115,22 +116,31 @@ export function createUI({ map = null, callbacks = {} } = {}) {
     els.rngNpcDensity?.addEventListener('input', updateNpcDensityLabel);
     els.rngCamSens?.addEventListener('input', updateCamSensLabel);
 
-    function setupMinimap(mapInstance) {
+    function setupMinimap(mapInstance, routeId = null) {
+        minimapRouteId = routeId || null;
         if (mapInstance && typeof mapInstance.getMinimapData === 'function') {
-            minimapData = mapInstance.getMinimapData();
+            minimapData = mapInstance.getMinimapData(minimapRouteId);
         }
         minimapMap = mapInstance || null;
     }
 
+    /** Đổi tuyến đang vẽ: main.js gọi khi người chơi chọn card khác. */
+    function setMinimapRoute(routeId) {
+        minimapRouteId = routeId || null;
+        if (minimapMap && typeof minimapMap.getMinimapData === 'function') {
+            minimapData = minimapMap.getMinimapData(minimapRouteId);
+        }
+    }
+
     // rule 34: minimap dùng CÙNG source of truth với world, và CHỈ vẽ
     // phần đang nhìn thấy .
-    function drawMinimap(playerX, playerZ, heading, npcZones = [], passengerZones = [], direction = 'north') {
+    function drawMinimap(playerX, playerZ, heading, npcZones = [], passengerZones = [], direction = 'north', routeId = null) {
         if (!minimapCtx || !minimapData) return;
         const ctx = minimapCtx;
         const scale = 0.18;  // Tăng scale để thấy rõ đường và ngã rẽ (0.18 = 1px = 5.5m, 200px = ~1.1km)
         const radius = 115 / scale;   // bán kính vẽ được trong canvas 200px (~640m)
         const view = (minimapMap && typeof minimapMap.getMinimapNear === 'function')
-            ? minimapMap.getMinimapNear(playerX, playerZ, radius * 1.5, direction)
+            ? minimapMap.getMinimapNear(playerX, playerZ, radius * 1.5, direction, routeId || minimapRouteId)
             : minimapData;
         ctx.clearRect(0, 0, 200, 200);
         ctx.save();
@@ -177,6 +187,27 @@ export function createUI({ map = null, callbacks = {} } = {}) {
                 ctx.moveTo(100 + (seg.from.x - playerX) * scale, 100 + (seg.from.z - playerZ) * scale);
                 ctx.lineTo(100 + (seg.to.x - playerX) * scale, 100 + (seg.to.z - playerZ) * scale);
             }
+        }
+        ctx.stroke();
+
+        // Lớp công trình chồng tầng (additive): hầm nét đứt xanh đậm, cầu
+        // nét liền xanh nhạt. Không đụng shape {segments,route,pois} của API.
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = '#3f6f9f'; ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        for (const seg of view.segments || []) {
+            if (seg.level !== -1) continue;
+            ctx.moveTo(100 + (seg.from.x - playerX) * scale, 100 + (seg.from.z - playerZ) * scale);
+            ctx.lineTo(100 + (seg.to.x - playerX) * scale, 100 + (seg.to.z - playerZ) * scale);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.strokeStyle = '#8ab4ff'; ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        for (const seg of view.segments || []) {
+            if (seg.level !== 1) continue;
+            ctx.moveTo(100 + (seg.from.x - playerX) * scale, 100 + (seg.from.z - playerZ) * scale);
+            ctx.lineTo(100 + (seg.to.x - playerX) * scale, 100 + (seg.to.z - playerZ) * scale);
         }
         ctx.stroke();
         
@@ -246,6 +277,18 @@ export function createUI({ map = null, callbacks = {} } = {}) {
         ctx.textAlign = 'center';
         const scaleM = (100 / scale).toFixed(0);
         ctx.fillText(scaleM + 'm', 100, 184);   // dưới tâm, bán kính 84px < 100px
+
+        // Tên tuyến thật (QL1/CT01) từ segment.name — trước đây generator có
+        // nhưng bị nén thành màu nên người chơi không thấy mình đang đi tuyến nào.
+        const roadNames = new Set();
+        for (const seg of view.segments || []) {
+            if (!seg.name || (seg.class !== 'EXPRESSWAY' && seg.class !== 'NATIONAL')) continue;
+            roadNames.add(seg.name);
+        }
+        if (roadNames.size) {
+            ctx.fillStyle = '#93c5fd'; ctx.font = '8px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText([...roadNames].slice(0, 2).join(' · '), 100, 15);
+        }
         
         // Hướng la bàn: chuẩn hoá heading về [0, 2π) TRƯỚC khi tính chỉ số,
         // vì main.js tích luỹ rotation.y vô hạn (có thể < 0 → chỉ số âm →
@@ -593,6 +636,7 @@ export function createUI({ map = null, callbacks = {} } = {}) {
         const npcs = state.npcZones || [];
         const zones = state.passengerZones || [];
         const mapDirection = state.direction === 'south' ? 'south' : 'north';
+        const mapRouteId = state.routeId || null;
         let npcSig = String(npcs.length);
         const npcStep = Math.max(1, (npcs.length / 10) | 0);
         for (let i = 0; i < npcs.length; i += npcStep) {
@@ -609,12 +653,13 @@ export function createUI({ map = null, callbacks = {} } = {}) {
         const angleDiff = _minimapAngle - _minimapDrawnAngle;
         const dh = Math.abs(Math.atan2(Math.sin(angleDiff), Math.cos(angleDiff)));
         const dataChanged = npcSig !== _lastHud.npcSig || zoneSig !== _lastHud.zoneSig ||
-            mapDirection !== _lastHud.mapDirection;
+            mapDirection !== _lastHud.mapDirection || mapRouteId !== _lastHud.mapRouteId;
         if (dx > 5 || dz > 5 || dh > 0.012 || dataChanged) {
-            drawMinimap(px, pz, nh, npcs, zones, mapDirection);
+            drawMinimap(px, pz, nh, npcs, zones, mapDirection, mapRouteId);
             _lastMinimapX = px; _lastMinimapZ = pz; _minimapDrawnAngle = _minimapAngle;
             _lastHud.npcSig = npcSig; _lastHud.zoneSig = zoneSig;
             _lastHud.mapDirection = mapDirection;
+            _lastHud.mapRouteId = mapRouteId;
         }
         hudSpeed = state.speedKmh || 0;
         hudSpeedLimit = state.speedLimit || null;
@@ -633,6 +678,8 @@ export function createUI({ map = null, callbacks = {} } = {}) {
         'Mẹo: nhiên liệu dưới 20% nên tấp vào cây xăng gần nhất.',
         'Mẹo: giữ khoảng cách an toàn với xe tải phía trước.',
         'Mẹo: nhấn ESC để mở menu tạm dừng bất cứ lúc nào.',
+        'Mẹo: F9 để cứu hộ xe (Recovery V2) khi bị kẹt — không làm mất chuyến đi.',
+        'Mẹo: W giữ tốc độ, Shift+W tăng tốc, S phanh rồi lùi khi dừng an toàn, Shift+A/D vừa lái vừa tăng tốc.',
         'Mẹo: đổi màu neon và đồng hồ LED trong phần Cài đặt.',
         'Mẹo: đường cao tốc và QL1A là hai hệ thống riêng — chú ý biển báo.',
     ];
@@ -676,7 +723,7 @@ export function createUI({ map = null, callbacks = {} } = {}) {
     // Persistence thuộc về main.js (saveSettingsToStorage) — không giả vờ
     // "saveSettings()" ở đây: bản cũ chỉ trả object rác, không ghi gì cả.
     return {
-        els, setupMinimap, update, toast,
+        els, setupMinimap, setMinimapRoute, update, toast,
         setMoney: setMoneyDisplay, setFuel: setFuelDisplay,
         setLoading, hideLoading, setClockColor, setNeonColor,
         dispose() {

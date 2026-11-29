@@ -70,6 +70,11 @@ const CLASS_RANK = {
 function clampValue(v, lo, hi) {
     return v < lo ? lo : (v > hi ? hi : v);
 }
+function tripNum(v, def = 0) {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : def;
+}
+function tripInt(v) { return Math.max(0, Math.round(tripNum(v, 0))); }
 
 export class TravelClock {
     /**
@@ -115,7 +120,7 @@ export class TravelClock {
         this._route = waypoints;
         this._routeCum = cum;
         this._routeLengthM = cum[cum.length - 1];
-        // north = Phú Yên → Sài Gòn = đi từ waypoint đầu. south = ngược lại.
+        // north = Phú Yên → bến (đi từ waypoint đầu). south = bến → Phú Yên.
         this._routeIndex = this.direction === "north" ? 0 : waypoints.length - 1;
     }
 
@@ -152,6 +157,42 @@ export class TravelClock {
     getGameTime() { return this.startMinutes + this.elapsedMinutes; }
     getRouteLengthM() { return this._routeLengthM; }
     getPlannedSpeedKmh() { return this.plannedSpeedKmh; }
+    getRouteIndex() { return this._routeIndex; }
+
+    /**
+     * Khôi phục tiến độ từ snapshot localStorage. Dùng cho F5/reload: giữ
+     * đúng giờ tuyệt đối, quãng đường, waypoint tuyến và số bến đã phục vụ.
+     * Reset các bộ nhớ tạm (độ dốc EMA/junction cooldown/bến đang đỗ) để xe
+     * không bị cộng nhầm phút dừng ngay sau khi resume.
+     */
+    restoreProgress(s) {
+        if (!s || !Number.isFinite(s.absoluteMinutes) ||
+            !Number.isFinite(s.elapsedMinutes)) return false;
+        const elapsed = Math.max(0, s.elapsedMinutes);
+        this.elapsedMinutes = elapsed;
+        this.gameMinutes = elapsed;
+        this.startMinutes = s.absoluteMinutes - elapsed;
+        this.distanceM = Math.max(0, tripNum(s.distanceM, 0));
+        this.realSeconds = Math.max(0, tripNum(s.realSeconds, 0));
+        this.junctionsPassed = tripInt(s.junctionsPassed);
+        this.stationsServed = tripInt(s.stationsServed);
+        if (this._route.length && Number.isFinite(s.routeIndex)) {
+            this._routeIndex = Math.min(this._route.length - 1,
+                Math.max(0, tripInt(s.routeIndex)));
+        }
+        this._hasLast = false;
+        this._lastX = 0; this._lastZ = 0; this._lastY = 0;
+        this._inStation = null;
+        this._stationServedAt?.clear();
+        this._prevNodeId = null;
+        this._hitCooldown = 0;
+        this._routeTimer = 0;
+        this.timeScale = 0;
+        this._gradeAccY = 0; this._gradeAccDist = 0; this._gradeEma = 0;
+        this.gradePct = 0;
+        this._speedEma = 0; this._speedEmaKmh = 0;
+        return true;
+    }
 
     setPlannedSpeedKmh(kmh) {
         const v = Number(kmh);

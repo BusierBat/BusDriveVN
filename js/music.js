@@ -53,6 +53,7 @@ export function createMusicPlayer({ volume = 0.6 } = {}) {
     const btnAdd = document.createElement('button');
     const fileInput = document.createElement('input');
     fileInput.type = 'file';
+    fileInput.setAttribute('aria-label', 'Chọn file nhạc MP3');
     fileInput.accept = 'audio/mpeg, audio/mp3';
     fileInput.multiple = true;
     fileInput.style.display = 'none';

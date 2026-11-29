@@ -1,11 +1,15 @@
 // js/economy.js
 const KEY = 'busdrivevn_direction';
 const VALID = ['north', 'south'];
+const ROUTE_KEY = 'busdrivevn_route';
+// 4 chiều từ routes.json. Giữ đúng thứ tự để snapshot/card UI đối chiếu được.
+export const VALID_ROUTES = ['main_route', 'main_route_reverse',
+  'mien_tay_route', 'mien_tay_route_reverse'];
 // Số dư người chơi (VNĐ). Lưu localStorage để HUD tiền không reset mỗi lần F5.
 const MONEY_KEY = 'busdrivevn_money';
 // Khớp đúng số dư khởi điểm cũ in cứng trên HUD/menu (9.000.000 VNĐ).
 export const STARTING_MONEY = 9000000;
-// Giá vé bình quân tuyến Phú Yên ↔ Sài Gòn (giường nằm) — doanh thu mỗi khách
+// Giá vé bình quân các tuyến Phú Yên ↔ BX Miền Đông / Miền Tây (giường nằm)
 // lên xe. Một nguồn sự thật duy nhất để HUD tiền có số liệu thật.
 export const FARE_PER_PASSENGER = 350000;
 
@@ -38,6 +42,27 @@ export function setTravelDirection(dir) {
     console.warn('economy: lưu chiều chạy lỗi (private mode?)', err);
   }
   return dir;
+}
+
+/** Tuyến đang chọn (4 chiều). Save cũ không có key → main_route. */
+export function getTravelRoute() {
+  try {
+    const v = localStorage.getItem(ROUTE_KEY);
+    return VALID_ROUTES.includes(v) ? v : 'main_route';
+  } catch (err) {
+    console.warn('economy: đọc tuyến lỗi, dùng main_route', err);
+    return 'main_route';
+  }
+}
+
+export function setTravelRoute(routeId) {
+  const id = VALID_ROUTES.includes(routeId) ? routeId : getTravelRoute();
+  try {
+    localStorage.setItem(ROUTE_KEY, id);
+  } catch (err) {
+    console.warn('economy: lưu tuyến lỗi (private mode?)', err);
+  }
+  return id;
 }
 
 /** Số dư hiện tại (VNĐ, số nguyên ≥ 0). */
@@ -144,5 +169,83 @@ export function flushFuel() {
     localStorage.setItem(FUEL_KEY, String(fuelCache));
   } catch (err) {
     console.warn('economy: lưu mức xăng lỗi (private mode?)', err);
+  }
+}
+
+// ===== TIẾN TRÌNH CHUYẾN ĐI (F5 / reload không mất vị trí và giờ) =====
+// Đây là snapshot, KHÔNG phải hệ thống save mới: tiền/xăng/khách vẫn dùng key
+// riêng của chúng. Snapshot chỉ gồm state xe + TravelClock + tiến độ tuyến.
+const TRIP_KEY = 'busdrivevn_trip';
+// v2: thêm routeId. Snapshot v1 không biết tuyến nào (có thể là Miền Tây cũ)
+// nên phải bỏ, không được ăn nhầm vào main_route rồi teleport xe.
+const TRIP_VERSION = 2;
+const tripNum = (v, def = 0) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : def;
+};
+const tripInt = (v) => Math.max(0, Math.round(tripNum(v, 0)));
+
+export function getTripSave() {
+  try {
+    const raw = localStorage.getItem(TRIP_KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw);
+    if (!s || s.version !== TRIP_VERSION || !VALID.includes(s.direction) ||
+        !VALID_ROUTES.includes(s.routeId)) return null;
+    // Dữ liệu localStorage do bản cũ / user ghi ra: KHÔNG tin kiểu dáng.
+    const needed = [s.x, s.y, s.z, s.heading, s.absoluteMinutes,
+      s.elapsedMinutes, s.distanceM, s.routeIndex];
+    if (!needed.every(Number.isFinite)) return null;
+    return {
+      version: TRIP_VERSION,
+      routeId: s.routeId,
+      direction: s.direction,
+      x: s.x, y: s.y, z: s.z, heading: s.heading,
+      absoluteMinutes: s.absoluteMinutes,
+      elapsedMinutes: Math.max(0, s.elapsedMinutes),
+      realSeconds: Math.max(0, tripNum(s.realSeconds, 0)),
+      distanceM: Math.max(0, s.distanceM),
+      routeIndex: tripInt(s.routeIndex),
+      junctionsPassed: tripInt(s.junctionsPassed),
+      stationsServed: tripInt(s.stationsServed),
+      savedAt: Math.max(0, tripNum(s.savedAt, 0))
+    };
+  } catch (_) {
+    return null;
+  }
+}
+
+export function setTripSave(s) {
+  if (!s || !VALID.includes(s.direction) || !VALID_ROUTES.includes(s.routeId)) return false;
+  const needed = [s.x, s.y, s.z, s.heading, s.absoluteMinutes,
+    s.elapsedMinutes, s.distanceM, s.routeIndex];
+  if (!needed.every(Number.isFinite)) return false;
+  try {
+    localStorage.setItem(TRIP_KEY, JSON.stringify({
+      version: TRIP_VERSION,
+      routeId: s.routeId,
+      direction: s.direction,
+      x: s.x, y: s.y, z: s.z, heading: s.heading,
+      absoluteMinutes: s.absoluteMinutes,
+      elapsedMinutes: Math.max(0, s.elapsedMinutes),
+      realSeconds: Math.max(0, tripNum(s.realSeconds, 0)),
+      distanceM: Math.max(0, s.distanceM),
+      routeIndex: tripInt(s.routeIndex),
+      junctionsPassed: tripInt(s.junctionsPassed),
+      stationsServed: tripInt(s.stationsServed),
+      savedAt: Date.now()
+    }));
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+export function clearTripSave() {
+  try {
+    localStorage.removeItem(TRIP_KEY);
+    return true;
+  } catch (_) {
+    return false;
   }
 }

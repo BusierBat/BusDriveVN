@@ -136,6 +136,8 @@ export class CameraSystem {
     // Nguồn vật lý cảm giác (PHYSICS_STATE từ physics_step.js) — set 1 lần
     // từ main.js qua setMotionSource(). null = camera tĩnh như cũ.
     this.motionSource = null;
+    this.baseFov = this.settings.fov;
+    this._cabinRoll = 0;
 
     // Kéo slider Settings/console/panel thì phải thuộc UI, không được vừa
     // preventDefault mousedown vừa xoay cabin (camera bắt sự kiện trên document).
@@ -304,6 +306,7 @@ export class CameraSystem {
     this.bedLookPitch = 0;
     this.orbitYaw = Math.PI;
     this.orbitPitch = 0.2;
+    this._cabinRoll = 0;
 
     // MẮT NGƯỜI THẬT theo interior.js (cabin nâng +0.64m): LHD — ghế tài xế x=+0.65 z=4.5.
     // Quy ước: đầu xe +z, phải xe = -x (TrafficAI._frame.r = (-uz, ux)) ⇒ +x = TRÁI xe.
@@ -381,6 +384,32 @@ export class CameraSystem {
     this.busGroup.updateWorldMatrix(false, false);
     const busWorldMatrix = this.busGroup.matrixWorld;
     const mode = this.modes[this.currentIndex];
+    const isCabin = mode === 'driver' || mode === 'copilot' || mode === 'cabin';
+
+    // Adaptive FOV by viewport/aspect (do not use FOV as a fix for wrong camera placement).
+    if (Number.isFinite(this.settings.fov)) this.baseFov = this.settings.fov;
+    const aspect = this.camera.aspect || (window.innerWidth / Math.max(1, window.innerHeight));
+    const baseFov = Number.isFinite(this.baseFov) ? this.baseFov : 70;
+    // Subtle aspect compensation only; keeps user-selected FOV as base.
+    const aspectAdj = THREE.MathUtils.clamp((1.6 - aspect) * 4, -4, 4);
+    const targetFov = THREE.MathUtils.clamp(baseFov + aspectAdj, 45, 100);
+    if (Math.abs(this.camera.fov - targetFov) > 0.01) {
+      this.camera.fov = targetFov;
+      this.camera.updateProjectionMatrix();
+    }
+
+    const dt = Math.max(0, Math.min(0.1, deltaTime || 0));
+    const ps = this.motionSource;
+    const lateralAccel = Number.isFinite(ps?.lateralAccel) ? ps.lateralAccel : 0;
+    const speedKmh = Math.abs(Number.isFinite(ps?.speedKmh) ? ps.speedKmh : 0);
+    // Camera roll only for cabin cameras, driven by real lateral motion/accel, smoothed/limited/recovered.
+    // Never affects vehicle body/physics/root.
+    const rawRoll = isCabin
+      ? THREE.MathUtils.clamp(-lateralAccel * 0.0032 * Math.min(1, speedKmh / 35), -0.045, 0.045)
+      : 0;
+    const rollSmooth = 1 - Math.exp(-dt * (isCabin ? 7 : 10));
+    this._cabinRoll += (rawRoll - this._cabinRoll) * rollSmooth;
+    if (!isCabin && Math.abs(this._cabinRoll) < 1e-4) this._cabinRoll = 0;
 
     if (mode === 'outside') {
       const x = this.orbitDistance * Math.cos(this.orbitPitch) * Math.sin(this.orbitYaw);
@@ -392,7 +421,7 @@ export class CameraSystem {
       const worldTargetPos = this._worldCam.copy(localCamPos).applyMatrix4(busWorldMatrix);
       const worldTargetLook = this._worldLook.copy(localTarget).applyMatrix4(busWorldMatrix);
 
-      const smoothFactor = Math.min(1, 20 * deltaTime);
+      const smoothFactor = Math.min(1, 20 * dt);
       this.currentPos.lerp(worldTargetPos, smoothFactor);
       this.currentLook.lerp(worldTargetLook, smoothFactor);
 
@@ -414,14 +443,10 @@ export class CameraSystem {
       this.camera.position.copy(localCamPos.applyMatrix4(busWorldMatrix));
       this.camera.lookAt(localLookAt.applyMatrix4(busWorldMatrix));
       if (this.motionSource) {
-        const mRoll = Number.isFinite(this.motionSource.roll) ? this.motionSource.roll : 0;
         const mPitch = Number.isFinite(this.motionSource.pitch) ? this.motionSource.pitch : 0;
         const impactSeat = Number.isFinite(this.motionSource.impactIntensity) ? this.motionSource.impactIntensity : 0;
-        // Không gate theo tốc độ: trên dốc đứng yên vẫn phải nghiêng đúng, cú
-        // tông khi đỗ xe vẫn giật. Pitch/roll tại standstill = 0 trên đường
-        // phẳng nên hành vi cũ không đổi.
-        this.camera.rotateZ(-mRoll * 0.6);
-        this.camera.rotateX(mPitch * 0.3);
+        // Spec: camera roll only for cabin cameras. Seat cameras keep pitch/impact feel only.
+        this.camera.rotateX(mPitch * 0.2);
         this.camera.position.y += impactSeat * 0.006 * Math.sin((Number.isFinite(this.motionSource.roughPhase) ? this.motionSource.roughPhase : 0) * 58);
       }
     } else {
@@ -436,16 +461,16 @@ export class CameraSystem {
       this.camera.position.copy(localCamPos.applyMatrix4(busWorldMatrix));
       this.camera.lookAt(localLookAt.applyMatrix4(busWorldMatrix));
       if (this.motionSource) {
-        const mRoll2 = Number.isFinite(this.motionSource.roll) ? this.motionSource.roll : 0;
         const mPitch2 = Number.isFinite(this.motionSource.pitch) ? this.motionSource.pitch : 0;
         const impact = Number.isFinite(this.motionSource.impactIntensity) ? this.motionSource.impactIntensity : 0;
-        // Dùng roughPhase (quãng đường) — định tính. Không gate theo tốc độ:
-        // va chạm lúc đứng yên vẫn giật; đường phẳng lúc đứng yên thì pitch/roll = 0.
         const roughPhase = Number.isFinite(this.motionSource.roughPhase) ? this.motionSource.roughPhase : 0;
-        this.camera.rotateZ(-mRoll2 * 0.5);
+        // Cabin-only camera roll from real lateral accel/centrifugal sensation.
+        if (isCabin) this.camera.rotateZ(this._cabinRoll);
         this.camera.rotateX(mPitch2 * 0.25);
         this.camera.position.x += impact * 0.01 * Math.sin(roughPhase * 60);
         this.camera.position.y += impact * 0.008 * Math.cos(roughPhase * 65);
+      } else if (isCabin) {
+        this.camera.rotateZ(this._cabinRoll);
       }
     }
   }

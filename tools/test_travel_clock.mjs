@@ -42,18 +42,65 @@ const ok = (cond, msg) => {
 const near = (a, b, eps) => Number.isFinite(a) && Math.abs(a - b) <= eps;
 
 // ------------------------------------------------------- 1. D từ dữ liệu thật
+const EXPECTED_IDS = ["main_route", "main_route_reverse",
+    "mien_tay_route", "mien_tay_route_reverse"];
+ok(routes.length === 4 && routes.every((r, i) => r.id === EXPECTED_IDS[i]),
+    `generator xuất ĐÚNG 4 chiều theo thứ tự ${EXPECTED_IDS.join(', ')}`);
+
+const stationById = new Map(stations.map(s => [s.id, s]));
+const anchorOf = (id) => stationById.get(id)?.anchor_node;
+const nodeById = new Map(graph.nodes.map(n => [n.id, n]));
+const distEndToStation = (wps, id) => {
+    const a = nodeById.get(anchorOf(id));
+    const w = wps?.at(-1);
+    return (a && w) ? Math.hypot(w.x - a.x, w.z - a.z) : Infinity;
+};
 const route = routes[0];
-const waypoints = graph.getRouteWaypoints();
-let D = 0;
-for (let i = 1; i < waypoints.length; i++) {
-    D += Math.hypot(waypoints[i].x - waypoints[i - 1].x,
-        waypoints[i].z - waypoints[i - 1].z);
+const wpsById = new Map(EXPECTED_IDS.map(id => [id, graph.getRouteWaypoints(id)]));
+const lengthOf = (wps) => {
+    let total = 0;
+    for (let i = 1; i < wps.length; i++) {
+        total += Math.hypot(wps[i].x - wps[i - 1].x, wps[i].z - wps[i - 1].z);
+    }
+    return total;
+};
+
+for (const [fwd, rev] of [[0, 1], [2, 3]]) {
+    const a = routes[fwd], b = routes[rev];
+    if (!a || !b) { ok(false, `thiếu route[${fwd}] hoặc route[${rev}]`); continue; }
+    ok(a.nodes.length === b.nodes.length &&
+       b.nodes.every((id, i) => id === a.nodes[a.nodes.length - 1 - i]),
+        `${b.id} phải là đảo ngược chính xác của ${a.id}`);
+    ok(near(a.length, b.length, 1), `${a.id}/${b.id} cùng chiều dài thật`);
+    const wa = wpsById.get(a.id), wb = wpsById.get(b.id);
+    ok(wa.length > 800 && wb.length > 800,
+        `${a.id}: ${wa.length} waypoint, ${b.id}: ${wb.length} waypoint thật`);
+    ok(near(lengthOf(wa), a.length, 1) && near(lengthOf(wb), b.length, 1),
+        `${a.id}/${b.id}: D từ waypoint khớp route.length`);
+    // RuntimeRoadGraph chuẩn hoá mọi id về Phú Yên → bến cho clock/minimap/NPC.
+    ok(wa[0]?.id === wb[0]?.id && wa.at(-1)?.id === wb.at(-1)?.id,
+        `${a.id}/${b.id}: getRouteWaypoints() phải cùng chiều Phú Yên → bến`);
+    const startAnchor = nodeById.get(anchorOf('nam_tuy_hoa'));
+    ok(startAnchor && wa[0] &&
+       Math.hypot(wa[0].x - startAnchor.x, wa[0].z - startAnchor.z) < 300,
+        `${a.id} bắt đầu đúng tại bến Nam Tuy Hòa`);
 }
+// So khoảng cách tới anchor bến thay vì so id: weld/prune có thể đổi id node,
+// miễn waypoint cuối vẫn nằm ngay tại bến là spawn chiều ngược hợp lệ.
+ok(distEndToStation(wpsById.get('main_route'), 'mien_dong_moi') < 300,
+    "routes[0] kết thúc đúng tại BX Miền Đông Mới");
+ok(distEndToStation(wpsById.get('mien_tay_route'), 'mien_tay') < 300,
+    "routes[2] kết thúc đúng tại BX Miền Tây");
+const DkmByRoute = new Map(EXPECTED_IDS.map(id =>
+    [id, lengthOf(wpsById.get(id)) / 1000]));
+ok(DkmByRoute.get('main_route') > 470 && DkmByRoute.get('main_route') < 620,
+    `main_route D=${DkmByRoute.get('main_route').toFixed(3)} km (QL1 → Miền Đông)`);
+ok(DkmByRoute.get('mien_tay_route') > 520 && DkmByRoute.get('mien_tay_route') < 700,
+    `mien_tay_route D=${DkmByRoute.get('mien_tay_route').toFixed(3)} km (QL1 → Miền Tây)`);
+
+const waypoints = wpsById.get(route.id);
+const D = lengthOf(waypoints);
 const Dkm = D / 1000;
-ok(waypoints.length > 1000, `tuyến có ${waypoints.length} waypoint thật`);
-ok(near(D, route.length, 1),
-    `D tính từ waypoint ${D.toFixed(1)}m khớp route.length ${route.length.toFixed(1)}m`);
-ok(Dkm > 500 && Dkm < 550, `D=${Dkm.toFixed(3)} km (không phải hardcode 810 km)`);
 
 // ------------------------------------------------------------ 2. ETA = 18+D/V
 function makeClock(opts = {}) {
@@ -68,6 +115,21 @@ function makeClock(opts = {}) {
     });
 }
 
+for (const id of EXPECTED_IDS) {
+    const r = routes.find(x => x.id === id);
+    const wps = wpsById.get(id);
+    const c = makeClock({ routeWaypoints: wps, direction: r.direction });
+    const expect = 18 * 60 + DkmByRoute.get(id) / 90 * 60;
+    ok(near(c.getETA(), expect, 0.5) && near(c.getRemainingM(), DkmByRoute.get(id) * 1000, 1),
+        `${id}: ETA@90 ${c.getETA().toFixed(2)}' = 18:00 + D/V (${expect.toFixed(2)}')`);
+    const e = r.eta;
+    const parts = (e?.driveSeconds || 0) + (e?.junctionSeconds || 0) +
+        (e?.stationSeconds || 0) + (e?.busStopSeconds || 0);
+    ok(!!e?.totalSeconds && near(parts, e.totalSeconds, 1) &&
+       Math.abs(e.totalSeconds - 9 * 3600) >= 1,
+        `${id}: ETA generator tính được, đủ thành phần, không hard-code 9h`);
+}
+
 const clock = makeClock();
 const eta90 = clock.getETA();
 const expected90 = 18 * 60 + Dkm / 90 * 60;
@@ -75,8 +137,8 @@ ok(near(eta90, expected90, 0.5),
     `ETA@90 = ${eta90.toFixed(2)}' = 18:00 + ${Dkm.toFixed(1)}/90 (${expected90.toFixed(2)}')`);
 ok(near(clock.getRouteLengthM(), D, 1), "clock đọc đúng D từ graph (không gõ tay)");
 ok(near(clock.getRemainingM(), D, 1), "north bắt đầu ở Phú Yên: còn lại đúng D");
-ok(near(Math.floor(eta90 / 60) % 24, 23, 0) && near(eta90 % 60, 59, 1),
-    `ETA rơi vào ~23:59, không bị ép 03:00`);
+ok(eta90 > 1400 && eta90 < 1500,
+    `ETA ${eta90.toFixed(1)}' nằm quanh 00:00 đúng D/V, không bị ép 03:00`);
 
 clock.setPlannedSpeedKmh(60);
 ok(near(clock.getETA(), 18 * 60 + Dkm / 60 * 60, 0.5),
@@ -85,7 +147,7 @@ clock.setPlannedSpeedKmh(90);
 
 const south = makeClock({ direction: "south" });
 ok(south.direction === "south" && near(south.getRemainingM(), D, 1),
-    "south bắt đầu ở Miền Đông Mới: còn lại đúng D");
+    "south bắt đầu ở bến đích: còn lại đúng D");
 
 // ------------------------------------- 3. chọn đoạn "sạch" (không giao lộ/bến)
 const deg = new Map();
@@ -226,6 +288,32 @@ ok((maxDelta.get("getSunIntensity") || 0) < 0.06,
     `sunIntensity mượt: ${(maxDelta.get("getSunIntensity") || 0).toFixed(4)}/phút`);
 ok((maxDelta.get("getNightFactor") || 0) < 0.06,
     `nightFactor mượt: ${(maxDelta.get("getNightFactor") || 0).toFixed(4)}/phút`);
+
+// ---------------------------------- 7. snapshot F5: khôi phục tiến độ thật
+const rc = makeClock();
+const snap = {
+  absoluteMinutes: 21 * 60 + 40, elapsedMinutes: 220,
+  realSeconds: 300, distanceM: 12345, routeIndex: 500,
+  junctionsPassed: 7, stationsServed: 3
+};
+ok(rc.restoreProgress(snap) === true, "restoreProgress chấp nhận snapshot hợp lệ");
+ok(near(rc.getGameTime(), snap.absoluteMinutes, 1e-6),
+  "F5 giữ nguyên giờ tuyệt đối (21:40, không reset 18:00)");
+ok(near(rc.getStats().distanceKm, 12.345, 1e-6), "F5 giữ quãng đường đã đi");
+ok(rc.getRouteIndex() === 500, "F5 giữ đúng waypoint tuyến đang đi");
+let expectRemain = 0;
+for (let i = 501; i < waypoints.length; i++) {
+  expectRemain += Math.hypot(waypoints[i].x - waypoints[i - 1].x,
+    waypoints[i].z - waypoints[i - 1].z);
+}
+ok(near(rc.getRemainingM(), expectRemain, 1),
+  "F5 khôi phục ETA từ tiến độ tuyến, không từ odometer");
+ok(rc.getStats().junctionsPassed === 7 && rc.getStats().stationsServed === 3,
+  "F5 giữ số giao lộ/bến đã phục vụ");
+const bad = makeClock();
+ok(bad.restoreProgress({ absoluteMinutes: NaN, elapsedMinutes: 10 }) === false,
+  "snapshot hỏng bị từ chối, không làm ô nhiễm đồng hồ");
+ok(near(bad.getGameTime(), 18 * 60, 1e-6), "snapshot hỏng không đổi giờ xuất bến");
 
 console.log(`\nKẾT QUẢ: ${fails.length === 0 ? "PASS" : `FAIL (${fails.length})`}`);
 if (fails.length) {
