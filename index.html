@@ -247,6 +247,17 @@
                 <p style="margin:8px 0 0; color:#64748b; font-size:0.75rem;">Số chunk render quanh xe (1=Low, 4=Ultra)</p>
             </div>
 
+            <!-- Vận tốc kế hoạch dùng cho ETA (main.js đã đọc control này nhưng
+                 trước đây HTML không có -> không đổi được của Panel Setting) -->
+            <div class="setting-group" style="margin-bottom:24px;">
+                <label style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; color:#e2e8f0; font-size:0.875rem; font-weight:600;">
+                    <span class="ui-icon ui-icon--bus"></span>Vận tốc kế hoạch (ETA)
+                    <span id="val-speed" style="background:linear-gradient(135deg, #3b82f6, #06b6d4); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; font-size:1.25rem;">90</span>
+                </label>
+                <input type="range" id="setting-speed" aria-label="Vận tốc kế hoạch" min="40" max="140" step="5" value="90" style="width:100%; accent-color:#3b82f6; cursor:pointer;">
+                <p style="margin:8px 0 0; color:#64748b; font-size:0.75rem;">Km/h dùng để tính giờ đến bến — không ép tốc độ xe</p>
+            </div>
+
             <hr style="border:none; border-top:1px solid rgba(148,163,184,0.15); margin:20px 0;">
 
             <!-- Cấu hình nội thất xe khách -->

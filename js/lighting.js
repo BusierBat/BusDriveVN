@@ -67,12 +67,15 @@ export class LightingSystem {
         this.shadowSystem = null;
         this.atmosphereSystem = null;
 
+        // Nguồn thời gian DUY NHẤT khi vào game: TravelClock (main.js gán).
+        // Khi chưa có (màn hình menu) TimeSystem tự chạy như cũ để vẫn có
+        // bầu trời/ánh sáng nền. Không được để cả hai cùng cộng giờ.
+        this.travelClock = null;
+
         // Game time (synced with TimeSystem)
         this.gameTimeMinutes = options.initialMinutes ?? 360;
         this.absoluteGameMinutes = options.initialMinutes ?? 360;
         this.timeScale = options.timeScale ?? 1.0;
-        // Khi có xe, TravelClock là NGUỒN THỜI GIAN DUY NHẤT. Lighting chỉ đọc.
-        this.travelClock = null;
 
         // Light references (for backward compatibility)
         this.lights = {
@@ -332,9 +335,13 @@ export class LightingSystem {
                 this.camera
             );
         }
+        // shadows.updateSunDirection() ghi ĐÈ intensity, nên nếu truyền intensity
+        // thô ở đây thì giá trị đã nhân sunMul ở _syncLightsFromTimeSystem() bị
+        // mất ngay trong cùng frame (trời mưa vẫn nắng full). Nhân lại tại nguồn.
+        const sunMul = this.atmosphereSystem.getWeatherMix?.()?.sunMul ?? 1;
         this.shadowSystem.updateSunDirection(
             this.timeSystem.getSunDirection(),
-            this.timeSystem.getSunIntensity()
+            this.timeSystem.getSunIntensity() * sunMul
         );
         this.shadowSystem.updateMoonDirection(
             this.timeSystem.getMoonDirection(),
@@ -549,6 +556,17 @@ export class LightingSystem {
     }
     getETA() { return this.travelClock ? this.travelClock.getETA() : null; }
 
+    /** Gán nguồn thời gian từ main.js. Ép khớp ngay để không có 1 frame lệch
+     *  18:00 (Lighting) vs 00:00 (TravelClock). */
+    setTravelClock(clock) {
+        this.travelClock = clock || null;
+        if (this.travelClock) {
+            const src = this.travelClock.getGameTime?.();
+            if (Number.isFinite(src)) this.setGameTime(src);
+        }
+        return this.travelClock;
+    }
+
     setGameTime(minutes) {
         // Console `time HH/MM` phải đổi CẢ nguồn thời gian, không chỉ TimeSystem
         // rồi bị clock ghi đè ở frame sau.
@@ -653,6 +671,7 @@ export class LightingSystem {
         if (this.shadowSystem) this.shadowSystem.dispose();
         if (this.atmosphereSystem) this.atmosphereSystem.dispose();
         if (this.timeSystem) this.timeSystem = null;
+        this.travelClock = null;   // chỉ bỏ reference, KHÔNG dispose: main.js giữ clock
 
         // Remove compat lights
         for (const key in this.lights) {

@@ -49,6 +49,10 @@ const GRID_KEY_MUL = 1048576;
 function vehicleGridKey(cx, cz) {
     return (cx + GRID_KEY_OFFSET) * GRID_KEY_MUL + (cz + GRID_KEY_OFFSET);
 }
+// Đồng hồ dùng cho gate rebuild phải là SIM TIME, không phải wall-clock:
+// manualStep()/harness chạy 60s mô phỏng trong vài ms thật, performance.now()
+// không bao giờ chạm 500ms -> grid đóng băng, NPC bay 15 cell mà _scan vẫn mù.
+const GRID_REBUILD_SEC = GRID_REBUILD_MS / 1000;
 
 // ===== PHÂN BỔ LOẠI XE NPC =====
 // Giao thông đường VN thực tế: xe khách liên tỉnh + ô tô con chạy xe buýt,
@@ -199,6 +203,8 @@ export class TrafficManager {
         // Chỉ rebuild spatial grid khi player di chuyển đủ xa (cellSize * 0.5 = 50m)
         // Như vậy khi mọi vật đứng yên / di chuyển chậm, grid không bị rebuild bất cứ frame nào.
         this._lastGridRebuildPos = { x: 0, z: 0 };
+        this._gridSimT = 0;      // s mô phỏng tích lũy từ lần rebuild cuối
+        this._lastGridRebuildTime = 0;   // giữ field debug, gate KHÔNG dùng nữa
 
         // Throttle A* retarget: A* trên graph ~10k nodes có thể tốn 10-40ms.
         // Nếu nhiều xe cùng retarget cùng lúc (sau spawn) → frame spike.
@@ -645,7 +651,7 @@ export class TrafficManager {
         // Grid phải có vị trí MỚI TRƯỚC khi xét bay: `isBayFree()` đi qua
         // `_getNearbyVehicles()`, nếu rebuild sau thì đọc xe ở frame trước
         // (cách tới 500ms) -> spawn xe tĩnh đè lên xe đang đỗ/đi ngang.
-        this._updateVehicleGrid();
+        this._updateVehicleGrid(deltaTime);
         this.processStationQueue(deltaTime);
 
         const baseMax = Math.max(0, Math.min(this.graphics.settings.maxActiveTraffic || 10, this.maxVehicles || 0));
@@ -804,41 +810,52 @@ export class TrafficManager {
     // _narrowOverlap() SAT thật: broad-phase hình tròn quá rộng so với khối.
     _checkCollision(ai) {
         if (!window.collisionSystem || ai.isStatic) return;
-        const hit = window.collisionSystem.check(ai.collider.x, ai.collider.z, ai.collider.r, ai.colId, ['npc', 'static', 'player'], ai.collider.y, 4.0);
+        let ux = 1, uz = 0, rx = 0, rz = 1;
+        const f = ai._frame;
+        if (f) { ux = f.ux; uz = f.uz; rx = f.rx; rz = f.rz; }
+
+        // collisionSystem.check() trả BROAD-PHASE ĐẦU TIÊN. Nếu chỉ SAT hit đó
+        // rồi `return`, một collider giả ngay trước collider thật sẽ che mất
+        // va chạm thật (đã đo: A circle r=3 ở -5m, B box ở +2m -> A trúng
+        // broad, SAT_A sai, SAT_B đúng nhưng hệ thống bỏ qua B). Dùng `filter`
+        // có sẵn của check() để vừa SAT vừa tiếp tục tìm collider hợp lệ.
+        const hit = window.collisionSystem.check(
+            ai.collider.x, ai.collider.z, ai.collider.r, ai.colId,
+            ['npc', 'static', 'player'], ai.collider.y, 4.0,
+            (c) => {
+                if (c.data && c.data.ai && c.data.ai.vehicle) {
+                    // Đang tự giải cứu thì bỏ qua xe động (applyAvoidance sẽ
+                    // giằng lại) NHƯNG vẫn để filter xét xe tĩnh/player phía sau.
+                    if (ai._stuckT > 4) return false;
+                    const hx = c.x - ai.collider.x;
+                    const hz = c.z - ai.collider.z;
+                    const along = Math.abs(hx * ux + hz * uz);
+                    const side = Math.abs(hx * rx + hz * rz);
+                    // Ngưỡng theo KÍCH THƯỚC CẢ HAI XE (xe con 4.5m vs khách
+                    // 12.8m vs đầu kéo 16.5m) — không dùng hằng số xe khách.
+                    const other = c.data.ai;
+                    const oLen = other.vehLen || BUS_LEN_APPROX;
+                    const oWid = other.vehWid || BUS_W_APPROX;
+                    return along <= (ai.vehLen + oLen) * 0.5 * 0.95 &&
+                           side <= (ai.vehWid + oWid) * 0.5 * 1.05;
+                }
+                // xe bãi / nhà / cột / player: SAT thật, không phanh ảo làn kề.
+                const pRot = c.type === 'player' ? this.playerActor.heading : undefined;
+                return _narrowOverlap(ai, c, pRot);
+            }
+        );
         if (!hit) return;
 
         const hx = hit.x - ai.collider.x;
         const hz = hit.z - ai.collider.z;
 
         if (hit.data && hit.data.ai && hit.data.ai.vehicle) {
-            // Xe NPC động: 2 OBB — tâm gần nhau khi thật sự chồng. Kiểm nhanh
-            // theo khung xe, giữ nguyên applyAvoidance (không đụng _uTurn).
-            let ux = 1, uz = 0, rx = 0, rz = 1;
-            const f = ai._frame;
-            if (f) { ux = f.ux; uz = f.uz; rx = f.rx; rz = f.rz; }
-            const along = Math.abs(hx * ux + hz * uz);
-            const side = Math.abs(hx * rx + hz * rz);
-            // Ngưỡng chồng phải theo KÍCH THƯỚC CẢ HAI XE (xe con 4.5m vs
-            // xe khách 12.8m vs đầu kéo 16.5m). Dùng hằng số của xe khách
-            // cho mọi loại -> xe con cach 8m phía sau cũng bị coi là "chồng"
-            // -> phanh ảo hàng loạt.
-            const other = hit.data.ai;
-            const oLen = (other.vehLen || BUS_LEN_APPROX);
-            const oWid = (other.vehWid || BUS_W_APPROX);
-            const maxAlong = (ai.vehLen + oLen) * 0.5 * 0.95;
-            const maxSide = (ai.vehWid + oWid) * 0.5 * 1.05;
-            if (along > maxAlong || side > maxSide) return;   // không thực sự chồng
-            if (ai._stuckT > 4) return;   // đang tự giải cứu: applyAvoidance sẽ giằng lại
             ai.applyAvoidance(hx, hz, 1);
             this._gdcdTryHitRun(ai);      // va chạm THẬT -> "học sinh cá biệt" có thể chạy trốn
             return;
         }
 
-        // xe tĩnh (xe bãi) / môi trường / xe của player: hãm tới khi hết chồng
-        // (không dịch toạ độ) — CHỈ khi SAT khẳng định khối thật sự chồng.
-        // Player: dùng heading THẬT từ playerActor (đã refresh ngay đầu update).
-        const pRot = hit.type === 'player' ? this.playerActor.heading : undefined;
-        if (!_narrowOverlap(ai, hit, pRot)) return;
+        // Đến đây hit đã được SAT xác nhận trong filter — không kiểm lại lần 2.
         ai.speed = Math.max(0, ai.speed * 0.5);
         ai.accel = Math.min(ai.accel, -2);
         this._gdcdTryHitRun(ai);          // gây tai nạn (nhà/tĩnh/player) -> "Tao không biết gì hết!"
@@ -943,21 +960,21 @@ export class TrafficManager {
     // "ghost xe" trong query trên trục cạnh. Grid chỉ bị ĐỌC (copy sang mảng
     // out riêng trong _getNearbyVehicles) trong cùng frame, không giữ tham
     // chiếu qua đêm -> an toàn khi tái sử dụng.
-    _updateVehicleGrid() {
+    _updateVehicleGrid(dt = 0) {
         const playerPos = this.lastPlayerPos;
         const cellSize = this._vehicleGridCellSize;
-        const now = performance.now();
+        this._gridSimT += Math.max(0, dt);
+        const timeUp = this._gridSimT >= GRID_REBUILD_SEC;
         const dx = playerPos.x - this._lastGridRebuildPos.x;
         const dz = playerPos.z - this._lastGridRebuildPos.z;
-        // Rebuild khi player đi đủ xa (50m) HOẶC quá GRID_REBUILD_MS.
+        // Rebuild khi player đi đủ xa (50m) HOẶC quá 0.5s SIM.
         // Chỉ-theo-player (bản cũ) làm grid ĐÓNG BĂNG khi player đứng yên
         // (dừng đèn/bến/nghỉ): NPC vẫn chạy, toạ độ cell lệch hàng trăm mét ->
         // _scan mù xe dẫn -> đè đuôi. Đo bằng harness: player đứng 60s thì
         // 76-90% xe nằm sai cell; sau fix = 0%.
-        const half2 = cellSize * 0.5;
-        if (dx * dx + dz * dz <= half2 * half2 &&
-            now - (this._lastGridRebuildTime || 0) < GRID_REBUILD_MS) return;
-        this._lastGridRebuildTime = now;
+        if (Math.hypot(dx, dz) <= cellSize * 0.5 && !timeUp) return;
+        this._gridSimT = 0;   // rebuild vì lý do nào cũng bắt đầu đếm lại từ đầu
+        this._lastGridRebuildTime = performance.now();
         this._lastGridRebuildPos.x = playerPos.x;
         this._lastGridRebuildPos.z = playerPos.z;
 

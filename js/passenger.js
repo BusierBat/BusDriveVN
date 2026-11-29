@@ -177,6 +177,7 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
     // nếu không comment "giữ lại để khôi phục" là nói suông.
     let savePreserved = false;
     const _onboardSnapshot = [];   // tái dùng khi duyệt update (thay [...onboardPassengers])
+    let droppedOffThisTick = 0;   // đếm khách trả trong tick để toast đúng số
     // Camera ghế hành khách đứng ngay trên giường: ẩn ĐÚNG người chiếm giường
     // đó để không thấy đầu/lưng che khung hình. -1 = không ẩn ai.
     let hiddenBerth = -1;
@@ -231,27 +232,30 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
         const keep = onboardPassengers.slice(0, MAX_PASSENGERS);
         const dropped = onboardPassengers.slice(MAX_PASSENGERS);
         for (const p of dropped) {
-            p.model?.parent?.remove(p.model);
+            // Khách restore từ save tạo model MỚI, không có waiting record đi
+            // kèm. Nếu chỉ remove model như bản cũ thì họ biến mất vĩnh viễn.
+            // Lấy toạ độ THẾ GIỚI trước khi gỡ khỏi bus để dựng record mới.
+            p.model?.updateWorldMatrix?.(true, false);
+            const wp = p.model ? _tmpV.setFromMatrixPosition(p.model.matrixWorld).clone()
+                               : new THREE.Vector3(bus?.group?.position?.x || 0, 0, bus?.group?.position?.z || 0);
             let w = waitingPassengers.find(x => x.id === p.id);
             if (!w) {
-                // Khách KHÔNG CÓ bản ghi chờ (restore từ save) trước đây bị
-                // xóa model + mất hẳn khỏi game khi đổi BED34 -> BED20.
-                // Trả họ ra cạnh cửa xe để vẫn đón được lại, không mất người.
-                const bx = bus.group.position.x + 6;
-                const bz = bus.group.position.z + 6;
-                const by = bus.group.position.y;
+                const glow = createGlow();
+                glow.position.set(wp.x, wp.y, wp.z);
+                passengerGroup.add(glow);
                 w = {
-                    id: p.id, model: p.model, glow: createGlow(),
-                    x: bx, z: bz, y: by,
+                    id: p.id, model: p.model, glow,
+                    x: wp.x, y: wp.y, z: wp.z,
                     picked: false, destination: p.destination,
                     // Đã thu vé từ lần lên xe trước → lên lại không thu nữa.
                     farePaid: p.farePaid === true,
-                    glowIntensity: 0, inRange: false, state: 'WAITING', path: []
+                    glowIntensity: 0, inRange: false,
+                    state: 'WAITING', path: []
                 };
-                w.glow.position.set(bx, by, bz);
-                passengerGroup.add(w.glow);
                 waitingPassengers.push(w);
             }
+            p.model?.parent?.remove(p.model);
+            w.model = p.model;
             w.picked = false; w.state = 'WAITING'; w.destination = p.destination;
             w.farePaid = p.farePaid === true;
             w.glow.visible = true;
@@ -263,8 +267,18 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
             w.model.rotation.set(0, ry, 0);
             w.model.scale.set(1, 1, 1);
             w.baseRotY = ry;
+            const u = w.model.userData;
+            if (u?.luggage) {
+                if (u.luggage.parent !== w.model) w.model.attach(u.luggage);
+                u.luggage.position.copy(u.luggageFloor);
+                u.luggage.visible = false;
+            }
+            if (u?.armR) u.armR.rotation.x = 0;
             w.glow.position.set(w.x, w.y, w.z);
             passengerGroup.add(w.model);
+        }
+        if (dropped.length > 0) {
+            ui?.toast?.(`[icon:warn] ${dropped.length} khách vượt sức chứa đã chuyển ra khu đợi`);
         }
         onboardPassengers.length = 0;
         for (const p of keep) {
@@ -830,10 +844,16 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
                 if (u?.armR) u.armR.rotation.x = 0;
                 if (p.model?.parent) p.model.parent.remove(p.model);
                 const idx = onboardPassengers.indexOf(p);
-                if (idx >= 0) onboardPassengers.splice(idx, 1);
+                if (idx >= 0) {
+                    onboardPassengers.splice(idx, 1);
+                    droppedOffThisTick++;
+                }
                 continue;
             }
             // SEATED: không có gì để làm ở đây — applyPassengerFeedback lo phần lean
+        }
+        if (droppedOffThisTick > 0) {
+            ui?.toast?.(`[icon:check] Đã cho ${droppedOffThisTick} khách xuống xe`);
         }
     }
 
@@ -851,11 +871,21 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
         }
         let picked = 0;
         let unpaidPicked = 0;   // chỉ số này mới được thu tiền vé ở main.js
+        // Đang ĐỨNG ĐÚNG node đích thì không đón khách có đích ngay tại chỗ —
+        // npc.js gán mọi waiting passenger destination = waypoint cuối, nên
+        // bản cũ đón thêm rồi mang họ đi tiếp vĩnh viễn không bao giờ tới nơi.
+        const graph = map?.getRoadGraph?.();
+        const destinationAlreadyHere = (destId) => {
+            const node = graph?.getNode?.(destId);
+            if (!node || !bus?.group) return false;
+            return hypot2(node.x - bus.group.position.x, node.z - bus.group.position.z) < PICKUP_RANGE;
+        };
         // Tự tính khoảng cách — KHÔNG tin p.inRange cache (cache chỉ được cập
         // nhật trong update(), khi bầm phím K sớm có thể chưa kịp refresh).
         const inRange = waitingPassengers
             .filter(p => {
                 if (p.picked) return false;
+                if (destinationAlreadyHere(p.destination)) return false;
                 return hypot2(p.x - bus.group.position.x, p.z - bus.group.position.z) < PICKUP_RANGE;
             })
             .sort((a, b) => {
@@ -927,7 +957,9 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
                 }
             }
         }
-        if (released > 0) ui?.toast(`[icon:check] Cho ${released} khách xuống xe`);
+        // Không báo "đã xuống" ở đây: mới chỉ STANDING_UP. Toast thật được
+        // đưa tới lúc DROPPED_OFF trong updatePassengers() (khách đã bước ra
+        // khỏi cửa), tránh báo xong rồi khách vẫn nằm trong xe.
         return released;
     }
 
@@ -1000,7 +1032,7 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
     function restorePassengers() {
         savePreserved = false;
         let raw = null;
-        try { raw = localStorage.getItem(SAVE_KEY); } catch { return 0; }
+        try { raw = localStorage.getItem(SAVE_KEY); } catch { savePreserved = true; return 0; }
         if (!raw) return 0;
         let data = null;
         try { data = JSON.parse(raw); } catch (e) {

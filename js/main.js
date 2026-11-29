@@ -237,6 +237,15 @@ function mtvForHit(x, z, aRot, c) {
         const grp = ai.vehicle && ai.vehicle.group;
         const rot = grp ? grp.rotation.y
                    : (typeof ai.heading === 'number' ? ai.heading : 0);
+        // NPC động có kích thước RIÊNG (CAR 4.5m, SEMI 16.9m...). Dùng chung
+        // OBB xe khách 12.8m ở đây từng báo chồng khi còn cách ~4m (xe con)
+        // và xuyên đuôi container (xe dài). Xe bãi tĩnh (chỉ có heading, không
+        // có vehLen) vẫn đi fallback obbContact — đúng vì đó là xe khách.
+        if (Number.isFinite(ai.vehLen) && ai.vehLen > 0 &&
+            Number.isFinite(ai.vehWid) && ai.vehWid > 0) {
+            return rectContact(x, z, aRot, OBB_HALF_LEN, OBB_HALF_W,
+                c.x, c.z, rot, ai.vehLen * 0.5, ai.vehWid * 0.5);
+        }
         return obbContact(x, z, aRot, c.x, c.z, rot);
     }
     const hl = data && typeof data.hl === 'number' ? data.hl : c.r;
@@ -1838,10 +1847,32 @@ function closeConfirmDialog() {
     if (r) r('cancel');
 }
 
+/** So lại CONTROL với giá trị đang lưu — cờ tích luỹ đơn thuần bị dính khi
+ *  người chơi kéo 70 -> 90 -> 70 rồi đóng panel (map 60 Fedora). */
+function settingsControlsDirty() {
+    const el = (id) => document.getElementById(id);
+    const diffVal = (id, cur) => { const e = el(id); return !!e && e.value !== String(cur); };
+    const diffNum = (id, cur) => { const e = el(id); return !!e && Number(e.value) !== Number(cur); };
+    const mute = el('setting-audio-mute');
+    return diffVal('setting-graphics', gameSettings.graphics) ||
+        diffVal('setting-lighting', String(gameSettings.lightingQuality).toLowerCase()) ||
+        diffVal('setting-godrays', gameSettings.godRays) ||
+        diffVal('setting-interior', gameSettings.interior) ||
+        diffNum('setting-npc-density', gameSettings.npcDensity) ||
+        diffNum('setting-cam-sens', gameSettings.camSens) ||
+        diffNum('setting-fov', gameSettings.fov) ||
+        diffNum('setting-render-dist', gameSettings.renderDist) ||
+        diffNum('setting-key-sens', gameSettings.keySens) ||
+        diffNum('setting-speed', gameSettings.plannedSpeedKmh) ||
+        diffNum('setting-audio-volume', Math.round(gameSettings.audioVolume * 100)) ||
+        (!!mute && mute.checked !== !!gameSettings.audioMute);
+}
+
 /** Đóng panel Settings: nếu có thay đổi chưa lưu -> hỏi rõ ràng. */
 async function requestCloseSettings() {
     const dlg = document.getElementById('confirm-dialog');
     if (dlg && dlg.style.display === 'flex') return;   // đang hỏi rồi, không hỏi lại
+    settingsDirty = settingsControlsDirty();
     if (!settingsDirty) { closeAllPanels(); return; }
     const choice = await askConfirm('Bạn đã thay đổi cài đặt nhưng chưa lưu. Lưu thay đổi hay bỏ qua?');
     if (choice === 'save') {
@@ -2592,7 +2623,13 @@ async function startGameFromMenu() {
         // chạy ngoài đường — lúc đó mới quy về địa hình.
         travelClock = new TravelClock({
             roadGraph,
-            getHeight: (x, z) => map.getHeight(x, z),
+            // getHeight() của map trả hệ quy chiếu XE (mặt - BUS_AXLE) sau khi
+            // chuẩn hoá grounding. TravelClock cần cao độ MẶT thô để so với
+            // node.y trên đường; cộng lại 0.5 để khỏi bịa dốc khi ra/off-road.
+            getHeight: (x, z) => {
+                const h = map.getHeight(x, z);
+                return Number.isFinite(h) ? h + 0.5 : h;
+            },
             initialMinutes: 18 * 60,                 // xuất bến 18:00
             plannedSpeedKmh: gameSettings.plannedSpeedKmh,
             direction: currentDirection,

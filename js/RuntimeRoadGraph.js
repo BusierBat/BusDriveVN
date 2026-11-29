@@ -305,7 +305,13 @@ export class RuntimeRoadGraph {
             const outs = this._adj.get(cur);
             for (let i = 0; i < outs.length; i++) {
                 const e = outs[i];
-                if (e.to === fromId && e.seg === avoidUturnFrom) continue;
+                // `fromId` là node ĐẦU ĐOẠN ĐANG ĐI (TrafficAI._curNodeId trả
+                // seg.to / seg.from tuỳ direction). Cạnh quay đầu từ node đó
+                // có `to = node đầu kia`, KHÔNG bằng fromId, nên filter cũ
+                // (`e.to === fromId && ...`) vô dụng: findPath trả đúng đoạn
+                // đang đi (đã đo 413m quay đầu). Chặn theo seg id là đủ —
+                // mọi cạnh dùng lại seg này từ node hiện tại đều là U-turn.
+                if (avoidUturnFrom && e.seg === avoidUturnFrom) continue;
                 const ng = gc + e.cost;
                 if (gScore.has(e.to) && gScore.get(e.to) <= ng) continue;
                 came.set(e.to, cur);
@@ -327,10 +333,11 @@ export class RuntimeRoadGraph {
         const path = this.findPath(nodeId, goalId, fromSegId);
         if (path && path.length) {
             const nx = path[0];
-            let e = null;
-            for (const c of outs) if (c.to === nx && c.seg !== fromSegId) { e = c; break; }
-            if (!e) for (const c of outs) if (c.to === nx) { e = c; break; }
-            if (e) return e.seg;
+            // Chỉ nhận cạnh KHÔNG phải đoạn đang đi. Fallback cũ "nếu không
+            // tìm thấy thì lấy cạnh mọi thế" chính là cửa hậu cho U-turn —
+            // bỏ nó, rơi xuống nhánh chọn nhánh rẻ nhất bên dưới (đã chặn
+            // fromSegId) thay vì quay đầu.
+            for (const c of outs) if (c.to === nx && c.seg !== fromSegId) return c.seg;
         }
         // Không có path (đích bị cắt khỏi thành phần này) -> đi nhánh RẺ nhất
         // để bám đường lớn, tuyệt đối không U-turn tại ngã ba.
