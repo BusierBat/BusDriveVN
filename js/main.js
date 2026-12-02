@@ -50,7 +50,10 @@ function finalizeShaderPrograms(rendererInstance, opts = {}) {
     let i = start;
     for (; i < programs.length; i++) {
         if (finalized >= maxCount) break;
-        if (budgetMs !== Infinity && finalized > 0 && (performance.now() - t0) >= budgetMs) break;
+        // Check TRƯỚC khi gọi: getUniforms() có thể nuốt 1-5s ở program đầu
+        // (đo được 4619ms). Để check sau `finalized > 0` như cũ thì budget
+        // 2ms vô nghĩa — chunk callback vẫn treo cả frame.
+        if (budgetMs !== Infinity && (performance.now() - t0) >= budgetMs) break;
         const program = programs[i];
         try {
             program.getUniforms?.();
@@ -110,6 +113,7 @@ let playerColId = -1;
 let playerStuckT = 0;   // đếm thời gian bị chặn hoàn toàn liên tục (Bug "dính cứng")
 let recoveryRunning = false;
 let recoveryLastFailAt = 0;
+let recoveryLastResult = null;
 let lastTime = performance.now();
 let webglLost = false;
 let isConsoleOpen = false;
@@ -310,7 +314,7 @@ const KEY_BY_NAME = new Map();
 const LEGACY_BY_KEYCODE = new Map();
 const keysPressed = new Map();
 let shiftHeldPhysical = false; // bám e.shiftKey để Shift+W không phụ thuộc thứ tự phím
-let ledChordUsed = false;   // L+1..4 đã xử lý trong lần giữ L này chưa
+let ledChordUsed = false;   // L+1..5 đã xử lý trong lần giữ L này chưa
 const steerReleaseAt = new Map();
 const physicalSteerKeys = new Set();
 const imeSteerKeys = new Set();
@@ -660,8 +664,19 @@ function updateVehiclePhysics(dt) {
         brake = 1.0;
     } else if (isBrake) {
         // S: gradual brake, then reverse only after safe near-stop.
-        if (phys.speed > 0.08) brake = 0.72;
-        else { throttle = 0.45; wantReverse = true; brake = 0; }
+        if (phys.speed > 0.15) {
+            brake = 0.72;
+        } else if (phys.speed < -0.05) {
+            // Already reversing: S acts as reverse throttle (hold/reverse).
+            throttle = 0.45;
+            wantReverse = true;
+            brake = 0;
+        } else {
+            // Near-stop deadband: commit to reverse without brake/throttle oscillation.
+            throttle = 0.35;
+            wantReverse = true;
+            brake = 0;
+        }
     } else if (isAlt) {
         brake = 0.72;
     } else if (isAccel && isShift) {
@@ -779,11 +794,11 @@ function updateVehiclePhysics(dt) {
     // Last-press wins already enforced in key handlers; this is a safety guard.
     if (!keysPressed.has("KeyA") && !keysPressed.has("KeyD") && mobileInput.steer === 0) steerInput = 0;
 
-    const keySens = Math.max(0.3, Math.min(3, gameSettings.keySens || 1));
     const maxSteerDeg = getMaxSteerDeg(speedKmh);
     const maxSteerRad = THREE.MathUtils.degToRad(maxSteerDeg);
     steerTarget = steerInput * maxSteerRad;
-    const rateDeg = (steerInput !== 0 ? STEER_ACCEL_DEG_S : STEER_RETURN_DEG_S) * keySens;
+    // Spec-fixed progressive steering rates; keySens is kept for legacy setting but not applied to V1 rates.
+    const rateDeg = steerInput !== 0 ? STEER_ACCEL_DEG_S : STEER_RETURN_DEG_S;
     const maxDelta = THREE.MathUtils.degToRad(rateDeg) * dt;
     steerAngle = moveTowards(steerAngle, steerTarget, maxDelta);
     steerAngle = Math.max(-STEER_MAX_RAD, Math.min(STEER_MAX_RAD, steerAngle));
@@ -801,6 +816,7 @@ function updateVehiclePhysics(dt) {
     PHYSICS_STATE.roadGradeRad = gradeRad;
     if (yawRate !== 0) bus.group.rotation.y += yawRate * dt;
     
+    const tryingToMove = isAccel || isBrake || (isShift && steerActive);
     if (Math.abs(phys.speed) > 0.001) {
         const forward = phys.forwardVector.set(0, 0, 1).applyQuaternion(bus.group.quaternion);
         const moveDistance = phys.speed * dt;
@@ -889,7 +905,7 @@ function updateVehiclePhysics(dt) {
             // đẩy nhẹ + auto-rescue bên dưới là code chết. Chỉ reset khi xe
             // THOÁT được (nhánh if phía trên).
             playerStuckT += dt;
-            if (playerStuckT > 2.0 && (isAccel || isBrake) && contactMtv) {
+            if (playerStuckT > 2.0 && tryingToMove && contactMtv) {
                 // đẩy nhẹ tách 2 khối; vẫn bounded bởi depth → hết chồng là dừng.
                 // Guard contactMtv: nếu check() trả hit mà narrow-phase không có
                 // MTV thì nhánh cũ ném TypeError ngay giữa lúc đang kẹt.
@@ -897,9 +913,9 @@ function updateVehiclePhysics(dt) {
                 bus.group.position.x += contactMtv.nx * push;
                 bus.group.position.z += contactMtv.nz * push;
             }
-            // Kẹt cứng > 3.5s mà vẫn giữ ga/thắng -> cứu hộ về đường gần nhất
+            // Kẹt cứng > 3.5s mà vẫn giữ ga/thắng/Shift+steer -> cứu hộ V2.
             // Auto recovery uses same V2 pipeline; guard prevents re-entry and false trigger.
-            if (playerStuckT > 3.5 && (isAccel || isBrake) && !recoveryRunning
+            if (playerStuckT > 3.5 && tryingToMove && !recoveryRunning
                 && (performance.now() - recoveryLastFailAt > 4000)) {
                 playerStuckT = 0;
                 void recoverVehicleV2("auto-stuck");
@@ -909,9 +925,9 @@ function updateVehiclePhysics(dt) {
             playerStuckT = 0;
         }
         } else {
-            // speed ≈ 0: vẫn đếm nếu người chơi đạp ga/lùi, để R hoặc auto-rescue
+            // speed ≈ 0: vẫn đếm nếu người chơi có ý định di chuyển, để auto-recovery V2 (F9/manual pipeline)
             // có thể kích hoạt thay vì đứng im vĩnh viễn.
-            if (isAccel || isBrake) {
+            if (tryingToMove) {
                 playerStuckT += dt;
                 if (playerStuckT > 3.0 && !recoveryRunning
                     && (performance.now() - recoveryLastFailAt > 4000)) {
@@ -1045,8 +1061,8 @@ function _recoveryNpcCrowdScore(x, z, heading) {
     return crowd;
 }
 
-function _recoveryContinuable(g, seg, travelDir, heading) {
-    if (!seg) return false;
+function _recoveryContinuable(g, seg, travelDir, heading, depth = 2) {
+    if (!seg || depth <= 0) return false;
     const forwardNode = travelDir >= 0 ? seg.to : seg.from;
     const nbrs = typeof g.neighbors === 'function' ? g.neighbors(forwardNode) : [];
     if (!Array.isArray(nbrs) || nbrs.length === 0) return false;
@@ -1060,7 +1076,6 @@ function _recoveryContinuable(g, seg, travelDir, heading) {
         const na = g.getNode?.(nextSeg.from), nb = g.getNode?.(nextSeg.to);
         if (!na || !nb) continue;
         const ndx = nb.x - na.x, ndz = nb.z - na.z;
-        const nlen = Math.hypot(ndx, ndz) || 1;
         const h1 = Math.atan2(ndx, ndz);
         const h2 = Math.atan2(-ndx, -ndz);
 
@@ -1069,10 +1084,13 @@ function _recoveryContinuable(g, seg, travelDir, heading) {
         if (nextSeg.from === forwardNode) nextTravelDir = 1;
         else if (nextSeg.to === forwardNode) nextTravelDir = -1;
         else continue;
+        if (nextSeg.twoWay === false && nextTravelDir !== 1) continue;
         const nextHeading = nextTravelDir === 1 ? h1 : h2;
         const delta = Math.abs(_recoveryWrapAngle(nextHeading - heading));
         // Reject near-U-turn continuations; allow forward/sensible turns.
-        if (delta <= Math.PI * 0.72) return true;
+        if (delta > Math.PI * 0.72) continue;
+        if (depth === 1) return true;
+        if (_recoveryContinuable(g, nextSeg, nextTravelDir, nextHeading, depth - 1)) return true;
     }
     return false;
 }
@@ -1089,11 +1107,18 @@ function _recoveryApplyPose(pose, reason) {
     vehiclePhysics.throttleInput = 0;
     vehiclePhysics.brakeInput = 0;
     vehiclePhysics.engineRPM = 800;
+    vehiclePhysics.gear = 1;
+    vehiclePhysics.gearTarget = 1;
+    vehiclePhysics.isReversing = false;
     PHYSICS_STATE.speed = 0;
     PHYSICS_STATE.speedKmh = 0;
     PHYSICS_STATE.lateralAccel = 0;
     PHYSICS_STATE.yawRate = 0;
     PHYSICS_STATE.impactIntensity = 0;
+    PHYSICS_STATE.throttleInput = 0;
+    PHYSICS_STATE.brakeInput = 0;
+    PHYSICS_STATE.gear = 1;
+    PHYSICS_STATE.isReversing = false;
     steerAngle = 0; steerTarget = 0; steerInput = 0;
     playerStuckT = 0;
     clearPressedKeys();
@@ -1163,7 +1188,9 @@ async function recoverVehicleV2(reason = "manual") {
             const d2 = rx * rx + rz * rz;
             const ahead = rx * fx + rz * fz;
             const th1 = Math.atan2(dx, dz), th2 = th1 + Math.PI;
-            const dirPick = Math.abs(wrap(th1 - curHeading)) <= Math.abs(wrap(th2 - curHeading)) ? 1 : -1;
+            let dirPick = Math.abs(wrap(th1 - curHeading)) <= Math.abs(wrap(th2 - curHeading)) ? 1 : -1;
+            // Respect one-way segments: twoWay===false means travel from->to only.
+            if (s.twoWay === false) dirPick = 1;
             const pose = _recoverySegmentPose(g, s, t, dirPick);
             if (!pose) continue;
             pose.ahead = ahead;
@@ -1177,6 +1204,36 @@ async function recoverVehicleV2(reason = "manual") {
 
         candidates.sort((a, b) => a.baseScore - b.baseScore);
 
+        const routePts = map?.getRouteWaypoints?.(currentRouteId) || g.getRouteWaypoints?.(currentRouteId) || [];
+        const routeSegIds = new Set();
+        if (routePts.length >= 2) {
+            const probeSegs = typeof g.segmentsNear === 'function' ? null : allSegs;
+            for (let i = 0; i < routePts.length - 1; i++) {
+                const p0 = routePts[i], p1 = routePts[i + 1];
+                const dxr = p1.x - p0.x, dzr = p1.z - p0.z;
+                const l2r = dxr * dxr + dzr * dzr;
+                if (l2r < 1e-4) continue;
+                const samples = [0.1, 0.5, 0.9];
+                for (let si = 0; si < samples.length; si++) {
+                    const t = samples[si];
+                    const sx = p0.x + dxr * t, sz = p0.z + dzr * t;
+                    const near = probeSegs || g.segmentsNear(sx, sz, 80);
+                    for (let ni = 0; ni < near.length; ni++) {
+                        const ns = near[ni];
+                        if (!ns?.id) continue;
+                        const a = g.getNode(ns.from), b = g.getNode(ns.to);
+                        if (!a || !b) continue;
+                        const dx = b.x - a.x, dz = b.z - a.z;
+                        const l2 = dx * dx + dz * dz || 1;
+                        let tt = ((sx - a.x) * dx + (sz - a.z) * dz) / l2;
+                        tt = Math.max(0, Math.min(1, tt));
+                        const ex = sx - (a.x + dx * tt), ez = sz - (a.z + dz * tt);
+                        if (ex * ex + ez * ez < 45 * 45) routeSegIds.add(ns.id);
+                    }
+                }
+            }
+        }
+
         const maxChecks = Math.min(candidates.length, 300);
         let best = null;
         let bestScore = Infinity;
@@ -1189,17 +1246,19 @@ async function recoverVehicleV2(reason = "manual") {
             if (!_recoveryContinuable(g, c.seg, c.travelDir, c.heading)) continue;
             if (!_recoveryFootprintClear(c.x, c.z, y, c.heading)) continue;
             const crowd = _recoveryNpcCrowdScore(c.x, c.z, c.heading);
-            // Score: ahead preferred, same direction, continuable, low crowd, near.
-            const score = c.baseScore + crowd * 2500;
+            const onRoute = routeSegIds.size > 0 && routeSegIds.has(c.seg.id);
+            // Score: ahead preferred, same direction, continuable, low crowd, near; prefer current route corridor.
+            const score = c.baseScore + crowd * 2500 + (routeSegIds.size > 0 ? (onRoute ? -700 : 350) : 0);
             if (score < bestScore) {
-                best = { ...c, y, score, crowd };
+                best = { ...c, y, score, crowd, onRoute };
                 bestScore = score;
-                if (c.ahead > 5 && c.dirDelta < 0.35 && crowd < 0.02 && Math.sqrt(c.d2) < 120) break;
+                if (c.ahead > 5 && c.dirDelta < 0.35 && crowd < 0.02 && Math.sqrt(c.d2) < 120 && (routeSegIds.size === 0 || onRoute)) break;
             }
         }
 
         if (!best) {
             recoveryLastFailAt = performance.now();
+            recoveryLastResult = { ok: false, reason, at: recoveryLastFailAt, candidates: candidates.length, checked: maxChecks, routeSegs: routeSegIds.size };
             ui?.toast("[icon:x] Recovery V2: không tìm thấy vị trí an toàn/tiếp tục được", true);
             return false;
         }
@@ -1207,9 +1266,12 @@ async function recoverVehicleV2(reason = "manual") {
         const ok = _recoveryApplyPose(best, reason);
         if (!ok) {
             recoveryLastFailAt = performance.now();
+            recoveryLastResult = { ok: false, reason, at: recoveryLastFailAt, stage: 'post-apply', segId: best.seg?.id, score: +best.score.toFixed(2) };
             ui?.toast("[icon:x] Recovery V2: vị trí ứng viên không an toàn sau kiểm tra cuối", true);
             return false;
         }
+        recoveryLastFailAt = 0;
+        recoveryLastResult = { ok: true, reason, at: performance.now(), segId: best.seg?.id, score: +best.score.toFixed(2), ahead: +best.ahead.toFixed(2), crowd: +best.crowd.toFixed(4), onRoute: !!best.onRoute };
         return true;
     } finally {
         recoveryRunning = false;
@@ -1457,9 +1519,9 @@ function initInput() {
             ledChordUsed = heldDigit >= 0;
             if (heldDigit >= 0) toggleLedGroup(heldDigit);
             // Master on/off chuyển sang lúc NHẢ L. Nếu bấm L rồi mới bấm số,
-            // toggle master ở keydown sẽ làm L+1 vừa đổi nhóm vừa tắt cả đèn.
+            // toggle master ở keydown sẽ làm L+1..5 vừa đổi nhóm vừa tắt cả đèn.
         }
-        if (/^Digit[1-4]$/.test(code) && bus && keysPressed.has("KeyL")) {
+        if (/^Digit[1-5]$/.test(code) && bus && keysPressed.has("KeyL")) {
             ledChordUsed = true;
             toggleLedGroup(Number(code.slice(-1)) - 1);
         }
@@ -1468,7 +1530,7 @@ function initInput() {
         }
         if (code === "KeyH" && performance.now() - lastHornPressTime > 300) {
             lastHornPressTime = performance.now();
-            audioSystem?.horn(0.45);     // còi xe THẬT (WebAudio)
+            audioSystem?.horn(0.45);     // còi xe THẬT (HTMLAudioElement)
             ui?.toast("[icon:horn] Bim bim!");
         }
         if (code === "KeyC" && performance.now() - lastCameraPressTime > 200 && cameraSystem) {
@@ -1522,8 +1584,8 @@ function initInput() {
     document.addEventListener("visibilitychange", () => { if (document.hidden) clearPressedKeys(); });
 }
 
-const LED_GROUP_NAMES = ["ceiling", "trim", "exterior", "body"];
-const LED_GROUP_LABELS = ["trần", "viền/lối đi", "ngoại thất", "thân xe"];
+const LED_GROUP_NAMES = ["ceiling", "trim", "exterior", "body", "cabin"];
+const LED_GROUP_LABELS = ["trần", "viền/lối đi", "ngoại thất", "thân xe", "cabin (bóng nóc)"];
 
 function ledLevelText(level) {
     if (level === 0) return 'TẮT';
@@ -1859,7 +1921,8 @@ function applyInteriorConfig(configId) {
     passengerSystem?.setInteriorConfig?.(want);
     passengerSystem?.setHiddenSeat?.(cameraSystem?.getHiddenSeatPos?.() || null,
         cameraSystem?.getHiddenBerthIndex?.() ?? -1);
-    // 6) Gộp đèn: 38 -> 16 PointLight trong scene (shader nhẹ hơn ~58% trên N5000)
+    // 6) Gộp đèn: 32 -> 6 PointLight trong nội thất (16 -> 9 trong scene).
+    // Giữ nguyên mesh dải LED; đo được 17 -> 23.6 FPS trên iGPU N5000.
     optimizeInteriorLights(interior);
     // Giữ nguyên trạng thái từng nhóm LED khi dựng interior mới.
     bus.reapplyLedState?.();
@@ -1981,6 +2044,7 @@ function teardownGame() {
     recoveryRunning = false;
     recoveryLastFailAt = 0;
     pendingLightingDelta = 0;
+    pendingVisualDelta = 0;
     renderReady = false;
     trafficDebug = null;
     trafficManager = null;
@@ -2677,7 +2741,7 @@ async function startGameFromMenu() {
     ui.hideMainMenu();
     ui.setLoading("Đang tải...", 0.1);
     // ÂM THANH: tạo + khởi động NGAY TRONG click (user gesture) — trình duyệt
-    // chặn AudioContext nếu khởi động sau await (chính sách autoplay).
+    // chặn autoplay nếu khởi động sau await.
     if (!audioSystem) audioSystem = createAudioSystem();
     audioSystem.setVolume(gameSettings.audioVolume);
     audioSystem.setMuted(gameSettings.audioMute);
@@ -2788,10 +2852,18 @@ async function startGameFromMenu() {
         if (bootPos && Number.isFinite(bootPos.x) && Number.isFinite(bootPos.z)) {
             camera.updateMatrixWorld(true);
             camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
-            for (let i = 0; i < 12; i++) {
+            for (let i = 0; i < 24; i++) {
                 map.updateChunks(bootPos.x, bootPos.z, 0.3, null, camera);
                 if ((i & 1) === 0) await new Promise(r => setTimeout(r, 0));
             }
+            // Chunk có thể đang ở hàng đợi compileAsync. Đợi xong trước khi
+            // finalize tổng ở cuối loading; nếu không, program mới sinh sau khi
+            // đã finalize sẽ fallback sang first-draw ngay đầu chuyến.
+            const pending = [];
+            for (const entry of map.loadedChunks.values()) {
+                if (entry._compilePromise && !entry._compileSettled) pending.push(entry._compilePromise);
+            }
+            if (pending.length) await Promise.allSettled(pending);
         }
         await new Promise(r => setTimeout(r, 100));
         
@@ -2811,10 +2883,10 @@ async function startGameFromMenu() {
         if (!interior?.isObject3D) interior = new THREE.Group();
         // Nội thất vào MOTION GROUP (nghiêng cùng thân xe; bám camera PHẦN 10.5)
         (bus.motionGroup || bus.group).add(interior);
-        // GỘP ĐÈN cabin: 31 PointLight (20 phòng) -> 9 (giữ nguyên mesh dải
-        // LED). Mỗi PointLight là 1 vòng lặp trong shader của MỌI vật liệu;
-        // 38 đèn trong scene = frame ~1.1s trên iGPU N5000 (đo được) ->
-        // "không load vào game". Gọi 1 lần lúc khởi động (trước frame đầu).
+        // GỘP ĐÈN cabin: 32 PointLight (20 phòng) -> 6, giữ nguyên mesh dải
+        // LED. Mỗi PointLight là 1 vòng lặp trong shader của MỌI vật liệu;
+        // 16 đèn trong scene đo được 17 FPS / p90 86ms trên iGPU N5000 ->
+        // gộp còn 9 đèn: 23.6 FPS / p90 48ms. Gọi 1 lần lúc khởi động.
         optimizeInteriorLights(interior);
         // Cockpit tài xế (Windows Update/BSOD/speedo, nút phân màu) được gán
         // RUNTIME lên mesh dashboard có sẵn — bus.setInteriorReference là hook hiện có.
@@ -2851,6 +2923,7 @@ async function startGameFromMenu() {
             get renderer() { return renderer; },
             get scene() { return scene; },
             get camera() { return camera; },
+            get cameraSystem() { return cameraSystem; },
             get map() { return map; },
             get bus() { return bus; },
             get npc() { return npc; },
@@ -2862,6 +2935,7 @@ async function startGameFromMenu() {
             // Hook kiểm chứng UI/âm thanh (cùng cơ chế debug với các system khác).
             get ui() { return ui; },
             get musicPlayer() { return musicPlayer; },
+            get audioSystem() { return audioSystem; },
             get traffic() { return trafficManager; },
             get trafficDebug() { return trafficDebug; },
             // He thong chieu sang + thoi gian. Cho phep doi gio trong ngay de test
@@ -2884,13 +2958,26 @@ async function startGameFromMenu() {
             // trinh duyet — dung cho test CDP headless: trang an/khong focus thi
             // requestAnimationFrame bi dung, nhung logic game van phai kiem duoc.
             manualStep: (n = 1) => {
-                for (let i = 0; i < n; i++) { updateWorld(FIXED_STEP); updateHUD(FIXED_STEP); }
+                // Harness CDP chạy cả chục giây sim trong vài ms thật: flush từng
+                // bước để traffic/npc nhận đủ tổng delta như trước khi gom visual.
+                for (let i = 0; i < n; i++) {
+                    updateWorld(FIXED_STEP, true);
+                    flushDeferredVisuals();
+                    updateHUD(FIXED_STEP);
+                }
                 renderer?.render(scene, camera);
             },
             // DEBUG: cac phim dieu khien dang duoc nhan (dung de test IME/UniKey)
             pressedKeys: () => [...keysPressed.keys()],
             resolveKey: (ev) => resolveEventCode(ev),
-            state: () => ({ gameState, paused, webglLost, renderRadius: map?.renderRadius })
+            getSteerDebug: () => ({ steerAngle, steerTarget, steerInput }),
+            getDebugState: () => ({ playerStuckT, recoveryRunning, recoveryLastFailAt, recoveryLastResult, doorTarget }),
+            state: () => ({
+                gameState, paused, webglLost,
+                renderRadius: map?.renderRadius,
+                routeId: currentRouteId,
+                direction: currentDirection
+            })
         };
         // Broad-phase phải phủ được HALF-DIAGONAL của OBB bus (6.4×1.265 → ~6.52m).
         // Trước đây dùng r=4 nên NPC tiếp cận góc trước/sau ở khoảng cách 5–6m
@@ -2905,9 +2992,11 @@ async function startGameFromMenu() {
         cameraSystem = new CameraSystem(camera, bus.group, {
             seats: (gameSettings.interior === 'BED34') ? PASSENGER_SEATS_34 : PASSENGER_SEATS,
             // Camera ghế nào thì ẩn hành khách đang nằm đúng giường đó.
-            onModeChange: (berthIndex, seatPos) => passengerSystem?.setHiddenSeat?.(seatPos, berthIndex)
+            onModeChange: (berthIndex, seatPos) => passengerSystem?.setHiddenSeat?.(seatPos, berthIndex),
+            onCameraModeChange: (mode) => audioSystem?.setCameraMode(mode)
         });
         cameraSystem.setMode("driver");
+        audioSystem?.setCameraMode(cameraSystem.modes[cameraSystem.currentIndex]);
         cameraSystem.settings.cameraSensitivity = gameSettings.camSens / 5000;
         cameraSystem.settings.fov = gameSettings.fov;
         cameraSystem.baseFov = gameSettings.fov;
@@ -3001,6 +3090,11 @@ async function startGameFromMenu() {
         passengerSystem?.setHiddenSeat?.(cameraSystem?.getHiddenSeatPos?.() || null,
             cameraSystem?.getHiddenBerthIndex?.() ?? -1);
         await new Promise(r => setTimeout(r, 10));
+        // ÁP DỤNG cài đặt TRƯỚC khi compile/finalize shader lần cuối. Settings
+        // đổi tone mapping, pixel ratio, chất lượng lighting/nội thất — tức là
+        // có thể sinh ra program variant mới. Để sau compile thì first-draw của
+        // variant đó fallback sang gameplay và gây cú getProgramInfoLog >1s.
+        applySettingsToGame();
         
         // CPU trace chốt nguyên nhân cú 1.3-2s giữa chơi: `loop` chạy 1796ms
         // nhưng chỉ 174ms CPU; sampling nằm trong texSubImage2D <- uploadTexture
@@ -3013,28 +3107,99 @@ async function startGameFromMenu() {
             await preloadBillboardTexture(renderer);
             const tplCount = prewarmVehicleTemplates();
             // Template chỉ nằm trong cache, không nằm trong scene -> material kính
-            // trong suốt chưa từng được compile. Compile group warm-up ở đây để
-            // lần spawn xe đầu tiên không tạo program + stall 1.7s giữa chơi.
-            const warmGroup = createVehicleMaterialWarmupGroup();
-            if (renderer.compileAsync) await renderer.compileAsync(warmGroup, camera, scene);
-            else renderer.compile(warmGroup, camera, scene);
-            warmGroup.clear();   // geometry/material dùng chung, KHÔNG dispose
-            console.log(`[PERF] prewarm npc skins ${skinCount}, templates ${tplCount} in ${(performance.now() - tWarm).toFixed(0)}ms`);
+            // trong suốt chưa từng được compile. Giữ group lại tới khi compile
+            // xong CẢ HAI trạng thái đèn (xem block precompile bên dưới).
+            const warmTargets = [];
+            let warmTerrainGeo = null;
+            warmTargets.push(createVehicleMaterialWarmupGroup());
+
+            // Map có nhiều material đi vào InstancedMesh (nhà/cây/biển KM...).
+            // Chunk đầu chưa chắc chứa mọi biến thể: chunk sau load mới sinh
+            // program `MeshStandardMaterial + USE_INSTANCING` và callback compile
+            // gọi getProgramInfoLog 1.3s giữa chơi (đo bằng CDP). Compile sẵn 1
+            // instance cho MỌI material dùng chung của map ở đây — không đổi
+            // object, không đổi visuals, chỉ dồn chi phí vào màn hình loading.
+            if (map?._mats && map?._geos?.unitBox) {
+                const mapWarm = new THREE.Group();
+                const seen = new Set();
+                const addInstancedWarmup = (mat) => {
+                    if (!mat || seen.has(mat)) return;
+                    seen.add(mat);
+                    const mesh = new THREE.InstancedMesh(map._geos.unitBox, mat, 1);
+                    mesh.matrixAutoUpdate = false;
+                    mesh.updateMatrix();
+                    mapWarm.add(mesh);
+                };
+                for (const mat of Object.values(map._mats)) addInstancedWarmup(mat);
+                addInstancedWarmup(map._terrainMat);
+                addInstancedWarmup(map._facadeMat?.(0xffffff));
+                addInstancedWarmup(map._roofMat?.(0xffffff));
+                // Terrain là Mesh thường CÓ color attribute. Chỉ warmup dạng
+                // InstancedMesh như đoạn trên thì variant MeshLambert+USE_COLOR
+                // vẫn chưa tồn tại -> first-draw của chunk sau nuốt 4.6s.
+                const terrainGeo = new THREE.BufferGeometry();
+                terrainGeo.setAttribute('position', new THREE.Float32BufferAttribute([
+                    0, 0, 0, 1, 0, 0, 0, 0, 1
+                ], 3));
+                terrainGeo.setAttribute('color', new THREE.Float32BufferAttribute([
+                    1, 1, 1, 1, 1, 1, 1, 1, 1
+                ], 3));
+                const terrainWarm = new THREE.Mesh(terrainGeo, map._terrainMat);
+                terrainWarm.matrixAutoUpdate = false;
+                terrainWarm.updateMatrix();
+                mapWarm.add(terrainWarm);
+                warmTerrainGeo = terrainGeo;
+                // Sign mats: mỗi nội dung là 1 material nhưng CÙNG 1 program
+                // variant — chỉ cần 1 đại diện cho mỗi cache.
+                for (const cache of [map._kmSignMats, map._hwSignMats, map._signMatCache]) {
+                    const first = cache?.values?.().next?.();
+                    if (first && !first.done) addInstancedWarmup(first.value);
+                }
+                if (map._csgtMats) {
+                    for (const mat of Object.values(map._csgtMats)) addInstancedWarmup(mat);
+                }
+                warmTargets.push(mapWarm);
+            }
+            // Compile 2 trạng thái đèn: tắt (trạng thái mặc định) và bật.
+            // Bấm F trước đây bật 3 light của xe -> Three đổi biến thể shader cho
+            // MỌI material (Point/Spot count khác) và onFirstUse() kêu
+            // getProgramInfoLog() chặn main thread 13s. Compile sẵn ở loading để
+            // đổi đèn là đổi intensity/visible thôi, không build program nữa.
+            const busLightsOn = !!bus?.areLightsOn;
+            const precompileStates = busLightsOn ? [true, false] : [false, true];
+            let finalized = 0;
+            const tCompile = performance.now();
+            for (const lightsOn of precompileStates) {
+                try {
+                    bus?.setHeadlights?.(lightsOn);
+                    bus?.setTaillights?.(lightsOn);
+                    if (renderer.compileAsync) {
+                        await renderer.compileAsync(scene, camera);
+                        for (const g of warmTargets) await renderer.compileAsync(g, camera, scene);
+                    } else {
+                        renderer.compile(scene, camera);
+                        for (const g of warmTargets) renderer.compile(g, camera, scene);
+                    }
+                    finalized += finalizeShaderPrograms(renderer, { forceAll: true });
+                } catch (e) {
+                    console.warn('[PERF] precompile lights state skipped:', lightsOn, e?.message || e);
+                }
+            }
+            // Trả về trạng thái đèn như trước khi prewarm.
+            bus?.setHeadlights?.(busLightsOn);
+            bus?.setTaillights?.(busLightsOn);
+
+            // Dọn object warmup tạm — geometry/material dùng chung KHÔNG dispose.
+            for (const g of warmTargets) {
+                for (const mesh of g.children) {
+                    if (mesh.isInstancedMesh) mesh.dispose?.();
+                }
+                g.clear();
+            }
+            if (warmTerrainGeo) warmTerrainGeo.dispose();
+            console.log(`[PERF] prewarm npc skins ${skinCount}, templates ${tplCount} in ${(performance.now() - tWarm).toFixed(0)}ms, precompile ${(performance.now() - tCompile).toFixed(0)}ms, programs ${renderer.info.programs?.length || 0}, first-use ${finalized}`);
         } catch (e) {
             console.warn('[PERF] prewarm assets skipped:', e?.message || e);
-        }
-        // Dồn toàn bộ chi phí shader "lần đầu" vào màn hình loading. Trên
-        // Pentium N5000, onFirstUse() gọi getProgramInfoLog() và chặn main thread
-        // 0.4-1.9s (CPU trace). compileAsync() chỉ đợi link; phải gọi thêm
-        // getUniforms()/getAttributes() thì first-draw mới không còn stall.
-        try {
-            const tCompile = performance.now();
-            if (renderer.compileAsync) await renderer.compileAsync(scene, camera);
-            else renderer.compile(scene, camera);
-            const finalized = finalizeShaderPrograms(renderer, { forceAll: true, budgetMs: 8, maxCount: 9999 });
-            console.log(`[PERF] precompile shaders ${(performance.now() - tCompile).toFixed(0)}ms, programs ${renderer.info.programs?.length || 0}, first-use ${finalized}`);
-        } catch (e) {
-            console.warn('[PERF] precompile shaders skipped:', e?.message || e);
         }
         // Mở render SAU khi compile xong: frame đầu tiên của game vì thế chỉ
         // bind program có sẵn, không còn cú stall 2–6s giữa lúc đang lái.
@@ -3042,9 +3207,8 @@ async function startGameFromMenu() {
         ui.setLoading("Hoàn tất...", 1.0);
         await new Promise(r => setTimeout(r, 100));
         ui.hideLoading();
-        // ÁP DỤNG toàn bộ cài đặt đã lưu (nội thất, âm lượng, mật độ NPC,
-        // chất lượng đồ hoạ...) — 1 nơi duy nhất để không lệch với nhau.
-        applySettingsToGame();
+        // Settings đã áp dụng TRƯỚC compile ở trên; không gọi lại ở đây nếu
+        // không muốn sinh program variant mới sau khi đã finalize.
         // Restore khách có thể đã gọi setInteriorConfig(theo `cfg` trong save)
         // và đè lên lựa chọn Settings. applyInteriorConfig() early-return khi
         // scene đã đúng cấu hình → không tự sửa lại hệ khách; ép ở đây để HUD,
@@ -3059,6 +3223,11 @@ async function startGameFromMenu() {
             ui?.toast?.('[icon:check] Đã khôi phục vị trí, giờ và tiến độ chuyến đi.');
         }
         document.getElementById("hud").style.display = "block";
+        // Ép HUD vẽ NGAY khung đầu: static HTML trong index.html vẫn mang nhãn
+        // "Phú Yên → BX Miền Đông" và ETA "—". Nếu chờ hudTimer tự chạm 0.1s,
+        // người chơi chọn Miền Tây/chiều ngược sẽ thấy nhãn cũ trước khi sửa.
+        hudTimer = 0.1;
+        updateHUD(0);
         initInput();
         // initInput() chỉ gắn listener 1 lần; teardown ẩn nút cảm ứng khi về
         // menu nên phiên chơi thứ 2 phải hiện lại ở đây (không gắn lại handler).
@@ -3084,7 +3253,7 @@ async function startGameFromMenu() {
     }
 }
 
-function updateWorld(delta) {
+function updateWorld(delta, streamChunks = false) {
     pruneStaleKeys(performance.now());
     if (!lighting) return;
     // --- ĐỒNG HỒ DUY NHẤT: T = quãng đường / tốc độ thật ---
@@ -3110,6 +3279,11 @@ function updateWorld(delta) {
     // Ánh sáng/giờ game là visual work: gom delta các substep, gọi 1 lần/frame
     // trong loop(). Tổng delta vẫn bằng nhau nên đồng hồ không trôi.
     if (lighting) pendingLightingDelta += delta;
+    // Camera/NPC/traffic/passenger/đèn chớp là VISUAL work, gom delta các
+    // substep rồi chạy 1 lần/frame trong loop(). Frame 90ms từng gọi 3 lần
+    // (mỗi substep 33ms) → nhân 3 lần chi phí AI/animation trong cùng 1 frame.
+    // Tổng delta vẫn bằng nhau nên chuyển động không bị chậm hay nhảy.
+    pendingVisualDelta += delta;
     if (bus && bus.setDoor) {
         doorProgress += (doorTarget - doorProgress) * Math.min(1, 3.0 * delta);
         bus.setDoor?.(doorProgress);
@@ -3203,29 +3377,22 @@ function updateWorld(delta) {
     bus.setBodyMotion?.(physState.pitch, physState.roll, physState.heave, physState.sway);
     // Nhíp 4 bánh nén/giãn theo tải (PHẦN 9.4/9.6)
     bus.setWheelSuspension?.(physState.suspension);
-    // bus.update trước đây KHÔNG được gọi → đèn xi nhan/blink chết. Nối lại,
-    // đồng thời là chu kỳ redraw cockpit (script update/BSOD 1s/lần).
-    bus.update?.(delta);
     // tốc độ xe thật (kmh có dấu) → đồng hồ tài xế
     bus.setDriverTelemetry?.(vehiclePhysics.currentSpeedKmh, vehiclePhysics.engineRPM,
         vehiclePhysics.isReversing ? -1 : vehiclePhysics.gear, vehiclePhysics.enginePowerKW,
         getFuel(), lighting?.getGameTime?.() || 0);
     // Tiếng máy bám TUA + TẢI thật (physics_step) — js/audio.js
     if (audioSystem?.isStarted()) audioSystem.setSpeed(vehiclePhysics.currentSpeedKmh, PHYSICS_STATE.engineRPM, PHYSICS_STATE.engineLoad);
-    cameraSystem?.update(delta);
-    if (bus?.group && map) {
+    // Chunk streaming là work THEO FRAME, không phải theo physics substep.
+    // Để block này ở đây thì frame stall 250ms chạy 7-15 substep => 7-15 lần
+    // _drainChunkBuilds(8ms) = 56-120ms riêng build chunk trong cùng 1 frame.
+    // loop() gọi 1 lần/frame với TỔNG delta đã mô phỏng; manualStep() truyền
+    // cờ này để giữ nguyên hành vi cũ khi test bằng CDP.
+    if (streamChunks && bus?.group && map) {
         const t0 = performance.now();
         map.updateChunks(bus.group.position.x, bus.group.position.z, delta, null, camera);
         perfSection.chunk += performance.now() - t0;
     }
-    if (npc) npc.update(delta, 0);
-    if (trafficManager) {
-        const t0 = performance.now();
-        trafficManager.update(delta, { x: bus.group.position.x, z: bus.group.position.z });
-        perfSection.traffic += performance.now() - t0;
-    }
-    if (passengerSystem) passengerSystem.update(delta);
-    if (bus?.group && camera && lighting) updateEnderman(scene, camera, lighting, { x: bus.group.position.x, z: bus.group.position.z }, bus.group.rotation.y, delta);
 }
 
 function updateHUD(delta, realGapMs = 0) {
@@ -3302,6 +3469,16 @@ function updateHUD(delta, realGapMs = 0) {
                     bus.group.position.set(target.position.x, target.position.y ?? bus.group.position.y, target.position.z);
                     bus.group.rotation.y = Math.atan2(rescueDx, rescueDz);
                     vehiclePhysics.speed = 0;
+                    vehiclePhysics.currentSpeedKmh = 0;
+                    vehiclePhysics.throttleInput = 0;
+                    vehiclePhysics.brakeInput = 0;
+                    PHYSICS_STATE.speed = 0;
+                    PHYSICS_STATE.speedKmh = 0;
+                    PHYSICS_STATE.lateralAccel = 0;
+                    PHYSICS_STATE.yawRate = 0;
+                    PHYSICS_STATE.impactIntensity = 0;
+                    steerAngle = 0; steerTarget = 0; steerInput = 0;
+                    clearPressedKeys();
                     playerStuckT = 0;
                     if (window.collisionSystem) window.collisionSystem.update(playerColId, bus.group.position.x, bus.group.position.z, bus.group.position.y);
                     flushFuel();
@@ -3414,21 +3591,61 @@ let perfSpikeCount = 0, perfPeakMs = 0, perfPeakGapMs = 0;
 // sau đó xuất hiện gap 1368ms (lớn hơn vài chục ms) ghi đè snapshot.
 let perfPeakFrame = null, perfPeakGapFrame = null;
 // Instrumentation chi tiết từng section (ms accumulated trong cửa sổ 10s)
-const perfSection = { physics: 0, traffic: 0, chunk: 0, lighting: 0, shadow: 0, render: 0, other: 0 };
+const perfSection = { physics: 0, traffic: 0, visual: 0, chunk: 0, lighting: 0, shadow: 0, render: 0, other: 0 };
 let pendingLightingDelta = 0;
+let pendingVisualDelta = 0;
+
+// Visual trước đây nằm trong updateWorld() nên bị nhân theo số physics substep.
+// Gom lại ở đây, gọi 1 lần/frame với TỔNG delta đã mô phỏng — tổng thời gian
+// không đổi, chỉ bỏ số lần update thừa trong cùng một frame bị stall.
+function updateDeferredVisuals(delta) {
+    if (delta <= 0) return;
+    // bus.update: đèn xi nhan/blink + chu kỳ redraw cockpit 1s/lần (thuần visual).
+    const t0 = performance.now();
+    bus?.update?.(delta);
+    cameraSystem?.update(delta);
+    if (npc) npc.update(delta, 0);
+    perfSection.visual += performance.now() - t0;
+
+    if (trafficManager && bus?.group) {
+        const tTraffic = performance.now();
+        trafficManager.update(delta, { x: bus.group.position.x, z: bus.group.position.z });
+        perfSection.traffic += performance.now() - tTraffic;
+    }
+
+    const t1 = performance.now();
+    if (passengerSystem) passengerSystem.update(delta);
+    if (bus?.group && camera && lighting) {
+        updateEnderman(scene, camera, lighting,
+            { x: bus.group.position.x, z: bus.group.position.z }, bus.group.rotation.y, delta);
+    }
+    perfSection.visual += performance.now() - t1;
+}
+
+function flushDeferredVisuals() {
+    const delta = pendingVisualDelta;
+    pendingVisualDelta = 0;
+    if (delta > 0) updateDeferredVisuals(delta);
+}
 
 function perfFrameSnapshot(frameTime, gapMs, before) {
     const fPhysics = perfSection.physics - before.physics;
     const fLighting = perfSection.lighting - before.lighting;
     const fShadow = perfSection.shadow - before.shadow;
     const fRender = perfSection.render - before.render;
+    // Chunk giờ nằm NGOÀI updateWorld() (1 lần/frame) nên phải trừ riêng,
+    // nếu không bị gộp nhầm vào "other" và log đỉnh nhìn như game không làm gì.
+    const fChunk = perfSection.chunk - before.chunk;
+    const fVisual = perfSection.visual - before.visual;
+    const fTraffic = perfSection.traffic - before.traffic;
     return {
         frame: frameTime, gap: gapMs, state: gameState,
         physics: fPhysics,
-        chunk: perfSection.chunk - before.chunk,
-        traffic: perfSection.traffic - before.traffic,
+        chunk: fChunk,
+        traffic: fTraffic,
+        visual: fVisual,
         lighting: fLighting, shadow: fShadow, render: fRender,
-        other: Math.max(0, frameTime - fPhysics - fLighting - fShadow - fRender),
+        other: Math.max(0, frameTime - fPhysics - fChunk - fTraffic - fVisual - fLighting - fShadow - fRender),
         // idle = phần gap nằm NGOÀI loop (rAF bị trễ: GC/compositor/CDP)
         idle: Math.max(0, gapMs - frameTime)
     };
@@ -3441,7 +3658,8 @@ function loop() {
         if (webglLost) return;
         // Chụp bộ đếm section TRƯỚC frame để tính riêng chi phí của frame này.
         const secBefore = {
-            physics: perfSection.physics, chunk: perfSection.chunk, traffic: perfSection.traffic,
+            physics: perfSection.physics, chunk: perfSection.chunk,
+            traffic: perfSection.traffic, visual: perfSection.visual,
             lighting: perfSection.lighting, shadow: perfSection.shadow, render: perfSection.render
         };
         const now = performance.now();
@@ -3451,6 +3669,7 @@ function loop() {
         let rawDelta = rawGapMs / 1000;
         lastTime = now;
         if (rawDelta > MAX_FRAME_DELTA) rawDelta = MAX_FRAME_DELTA;
+        let streamDt = 0;
         if (gameState === "playing" && !paused && !isConsoleOpen) {
             accumulator += rawDelta;
             // Giữ backlog có biên (không xoá sạch → không mất thời gian mô phỏng)
@@ -3464,8 +3683,22 @@ function loop() {
                 accumulator -= FIXED_STEP;
                 steps++;
             }
+            // Tổng thời gian MÔ PHỎNG của frame — dùng cho chunk stream để
+            // _timer/_adaptQuality thấy đúng như khi updateWorld gọi/substep.
+            streamDt = steps * FIXED_STEP;
             if (accumulator < 0) accumulator = 0;
         }
+        // STREAMING 1 LẦN/FRAME. Ở 60 FPS substep chỉ chạy ~30 Hz, nên gate
+        // streamDt > 0 giữ nguyên nhịp cũ; khi stall vẫn chỉ 1 lần build/frame.
+        if (streamDt > 0 && bus?.group && map) {
+            const t0 = performance.now();
+            map.updateChunks(bus.group.position.x, bus.group.position.z, streamDt, null, camera);
+            perfSection.chunk += performance.now() - t0;
+        }
+        // Visual 1 lần/frame. Đặt SAU physics/chunk để camera/NPC/traffic đọc
+        // vị trí xe cuối frame, nhưng TRƯỚC lighting/render để output cùng khung.
+        flushDeferredVisuals();
+
         if (trafficDebug && trafficDebug.enabled) trafficDebug.update(rawDelta);
 
         // Lighting/atmosphere/shadow cascade/đèn xe — chạy 1 lần/frame thay vì
@@ -3532,11 +3765,11 @@ function loop() {
                 const avg = perfWindowSum / Math.max(1, perfWindowCount);
                 const n = Math.max(1, perfWindowCount);
                 const s = perfSection;
-                const zero = { physics: 0, chunk: 0, traffic: 0, lighting: 0, shadow: 0, render: 0, other: 0, idle: 0 };
+                const zero = { physics: 0, chunk: 0, traffic: 0, visual: 0, lighting: 0, shadow: 0, render: 0, other: 0, idle: 0 };
                 const p = perfPeakFrame || zero;
                 const g = perfPeakGapFrame || p;
                 console.warn(`[PERF] Spikes ${perfSpikeCount}/${perfWindowCount} frame trong 10s — đỉnh loop ${perfPeakMs.toFixed(1)}ms / gap ${perfPeakGapMs.toFixed(1)}ms (${p.state}), TB ${avg.toFixed(1)}ms`
-                    + ` | FRAME ĐỈNH: updateWorld ${p.physics.toFixed(1)}ms (chunk ${p.chunk.toFixed(1)}, traffic ${p.traffic.toFixed(1)})`
+                    + ` | FRAME ĐỈNH: updateWorld ${p.physics.toFixed(1)}ms · chunk ${p.chunk.toFixed(1)}ms · traffic ${p.traffic.toFixed(1)}ms · visual ${p.visual.toFixed(1)}ms`
                     + ` · lighting ${p.lighting.toFixed(1)}ms · shadow ${p.shadow.toFixed(1)}ms · render ${p.render.toFixed(1)}ms · other ${p.other.toFixed(1)}ms`
                     + ` | GAP ĐỈNH: render ${g.render.toFixed(1)}ms · idle ${g.idle.toFixed(1)}ms`
                     + ` | TB10s: render ${(s.render / n).toFixed(1)}ms`);
@@ -3544,7 +3777,7 @@ function loop() {
             perfWindowStart = nowLoop;
             perfWindowSum = 0; perfWindowCount = 0; perfSpikeCount = 0; perfPeakMs = 0; perfPeakGapMs = 0;
             perfPeakFrame = null; perfPeakGapFrame = null;
-            perfSection.physics = 0; perfSection.traffic = 0; perfSection.chunk = 0;
+            perfSection.physics = 0; perfSection.traffic = 0; perfSection.visual = 0; perfSection.chunk = 0;
             perfSection.lighting = 0; perfSection.shadow = 0; perfSection.render = 0; perfSection.other = 0;
         }
         }

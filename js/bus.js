@@ -535,6 +535,9 @@ export function createBus({ textureUrl = BUS_TEXTURE_URL } = {}) {
   const spotRT = new THREE.Object3D(); spotRT.position.set(0.78, 0, L / 2 + 300);
   const tailGlow = new THREE.PointLight(0xff2020, 0, 20, 2.5);
   tailGlow.position.set(0, 1.1, -L / 2 - 0.3);
+  // intensity 0 mà vẫn visible thì shader vẫn tính 3 light này mỗi fragment.
+  // Ẩn cho tới khi setter bật đèn — đổi visible theo đúng trạng thái đèn.
+  spotL.visible = false; spotR.visible = false; tailGlow.visible = false;
   a.root.add(spotL, spotLT, spotR, spotRT, tailGlow);
   spotL.target = spotLT;
   spotR.target = spotRT;
@@ -576,8 +579,8 @@ export function createBus({ textureUrl = BUS_TEXTURE_URL } = {}) {
       spotR.intensity = 0;
     }
 
-    spotL.visible = true;
-    spotR.visible = true;
+    spotL.visible = !!on;
+    spotR.visible = !!on;
     cabinLights.headlights = !!on;
     syncCabinLights();
   }
@@ -585,7 +588,7 @@ export function createBus({ textureUrl = BUS_TEXTURE_URL } = {}) {
   function setTaillights(on) {
     tailMaterial.emissiveIntensity = on ? 0.9 : 0;
     tailGlow.intensity = on ? 6 : 0;
-    tailGlow.visible = true;
+    tailGlow.visible = !!on;
   }
   function setSignalLeft(on) { signalLeft = on; cabinLights.left = !!on; syncCabinLights(); }
   function setSignalRight(on) { signalRight = on; cabinLights.right = !!on; syncCabinLights(); }
@@ -597,10 +600,10 @@ export function createBus({ textureUrl = BUS_TEXTURE_URL } = {}) {
   }
 
   let interiorRef = null;
-  const LED_GROUPS = ["ceiling", "trim", "exterior", "body"];
+  const LED_GROUPS = ["ceiling", "trim", "exterior", "body", "cabin"];
   const LED_DIM_LEVEL = 0.3;
   const LED_LEVELS = [1, LED_DIM_LEVEL, 0];  // sáng mạnh -> sáng yếu -> tắt
-  const ledLevel = { ceiling: 1, trim: 1, exterior: 1, body: 1 };
+  const ledLevel = { ceiling: 1, trim: 1, exterior: 1, body: 1, cabin: 1 };
   let interiorLedOn = true;
   const ledVisualState = () => ({ ...ledLevel, master: interiorLedOn });
   function applyLedVisuals() {
@@ -915,11 +918,64 @@ export function pickLedColor() {
   return [0x39ff6e, 0x2fb6ff, 0xffffff, 0xff9a2f, 0xff4fd8, 0xffd23f, 0x9d4fff, 0x35ffd0][(Math.random() * 8) | 0];
 }
 
+/** Gộp các mesh tĩnh của xe NPC thành 1 draw call/material. Xe tĩnh với xe chạy
+ *  dùng chung assembly; thân/kính/LED ngoại thất không bao giờ chuyển động riêng
+ *  (chỉ motion group nghiêng chung) nên gộp được mà không đổi hình ảnh.
+ *  3 body + 3 glass + 4 LED -> 3 mesh: tiết kiệm ~7 call/xe, không đụng bánh,
+ *  cửa, đèn pha/đuôi, xi-nhan, LED nội thất — mấy cái đó vẫn đổi trạng thái. */
+// Mọi xe NPC dùng CHUNG bộ geometry đã gộp (chỉ khác material skin/LED).
+// Cache lại ngay lần đầu → spawn xe sau không còn clone+merge từng xe (nguồn
+// của cú traffic 100-500ms lúc vào game trên máy yếu).
+let _npcMergedGeos = null;
+function mergeNpcBusStatics(a, mats) {
+    const motion = a.motion;
+    const groups = [
+        { meshes: motion.children.filter(o => o.isMesh && o.material === mats.body), order: 0 },
+        { meshes: motion.children.filter(o => o.isMesh && o.material === mats.glass), order: 0 },
+        { meshes: motion.children.filter(o => o.isMesh && o.name === "exteriorLed"), order: 3 }
+    ];
+    const cached = _npcMergedGeos !== null;
+    const mergedList = cached ? _npcMergedGeos : [];
+    for (let gi = 0; gi < groups.length; gi++) {
+        const g = groups[gi];
+        if (g.meshes.length < 2) { mergedList[gi] = null; continue; }
+        let merged = cached ? mergedList[gi] : null;
+        if (!merged) {
+            const geos = g.meshes.map((m) => {
+                m.updateMatrix();
+                const geo = m.geometry.clone();
+                geo.applyMatrix4(m.matrix);   // bake scale.x=-1 của kính trái vào geometry
+                return geo;
+            });
+            merged = mergeGeos(geos);
+            for (const geo of geos) geo.dispose();
+            mergedList[gi] = merged;
+        }
+        if (!merged) continue;
+        const first = g.meshes[0];
+        const mesh = new THREE.Mesh(merged, first.material);
+        mesh.name = "npcMerged";
+        mesh.renderOrder = g.order;
+        const insertAt = motion.children.indexOf(first);
+        for (const old of g.meshes) motion.remove(old);
+        motion.add(mesh);   // add() đặt parent đúng; rồi mới xếp lại thứ tự render
+        motion.children.splice(motion.children.indexOf(mesh), 1);
+        motion.children.splice(Math.min(insertAt, motion.children.length), 0, mesh);
+        // 4 dải LED dùng 4 material clone; giữ 1 cho mesh gộp, dọn 3 cái cũ.
+        if (g.order === 3) {
+            for (let i = 1; i < g.meshes.length; i++) g.meshes[i].material?.dispose?.();
+            a.extMeshes = [mesh];
+        }
+    }
+    if (!cached) _npcMergedGeos = mergedList;
+}
+
 /** Dọn resource PER-INSTANCE của một xe NPC. Geometry/material dùng chung
  *  (SHARED + 4 material bánh/gương) phải giữ lại — dispose nhầm là restart sau
  *  dựng xe với geometry đã chết. Texture skin/LED cũng là cache chung, không đụng. */
 function disposeNpcBusInstance(a, mats) {
   const keepGeos = new Set(Object.values(getShared()));
+  if (_npcMergedGeos) for (const g of _npcMergedGeos) if (g) keepGeos.add(g);
   const keepMats = new Set([sharedDark, sharedMetal, sharedTire, sharedPlate]);
   const geos = new Set(), materials = new Set();
   if (a.extMat) materials.add(a.extMat);
@@ -955,6 +1011,7 @@ export function createNpcBus({ skinPath = null, ledColor = 0x2fb6ff } = {}) {
   applyBusNightFloor(mats);
 
   const a = assembleBus(mats, false);
+  mergeNpcBusStatics(a, mats);
   const c = makeControl(a);
 
   // Khoang lái NPC tối giản — tài xế + vô lăng + tay, nhìn từ ngoài qua kính.

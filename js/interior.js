@@ -62,7 +62,11 @@ const matCream = new THREE.MeshStandardMaterial({ color: 0xe8e4d8, roughness: 0.
 const matWhite = new THREE.MeshStandardMaterial({ color: 0xf2f4f0, roughness: 0.8 });
 const matFabric = new THREE.MeshStandardMaterial({ color: 0x8a7a6a, roughness: 1.0 });
 const matFabricDark = new THREE.MeshStandardMaterial({ color: 0x5a4a3a, roughness: 1.0 });
-const matGlass = new THREE.MeshStandardMaterial({ color: 0x0a1420, transparent: true, opacity: 0.55, roughness: 0.1, metalness: 0.4, depthWrite: false });
+// Kính nội thất là lớp PHỦ MỜ ĐEN cố định, không có gương phản chiếu nào
+// nhìn được qua lớp opacity 0.55. Dùng MeshBasicMaterial để bỏ hoàn toàn
+// vòng lặp 16 PointLight cho 27 mặt kính (đo được +4.5 FPS trên Pentium N5000).
+// Màu/opacity giữ nguyên -> nhìn y hệt, chỉ bỏ phần chiếu sáng vô nghĩa.
+const matGlass = new THREE.MeshBasicMaterial({ color: 0x0a1420, transparent: true, opacity: 0.55, depthWrite: false });
 const matShell = new THREE.MeshStandardMaterial({ color: 0xc8c0b0, roughness: 0.9 });
 const matDark = new THREE.MeshStandardMaterial({ color: 0x2a2a2a, roughness: 0.7 });
 const matBlack = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.8 });
@@ -205,26 +209,21 @@ function makeInteriorLedApplier(groups, options = {}) {
         _neonLights.add(pl);
     }
 
-    // Mỗi nhóm LED có ĐÈN RIÊNG. Không dùng max() chung như trước — bật L+2
-    // mà đèn trần cũng sáng lên chính là lỗi cần sửa ở đây.
-    const groupLights = [
-        { name: 'trim', x: 0, y: CEILING_Y - 0.55, z: 3.2, distance: 16, base: 4.0 },
-        { name: 'exterior', x: 0, y: CEILING_Y - 0.25, z: 0, distance: 18, base: 4.0 },
-        { name: 'body', x: 0, y: 2.20, z: -3.2, distance: 16, base: 4.0 }
-    ].map(def => {
-        let pl = groups.Lights?.getObjectByName(`${def.name}GroupLight`);
-        if (!pl) {
-            pl = new THREE.PointLight(0x88ccff, 0, def.distance, 1.0);
-            pl.name = `${def.name}GroupLight`;
-            pl.position.set(def.x, def.y, def.z);
-            pl.userData.ledGroup = def.name;
-            pl.userData.base = def.base;
-            groups.Lights.add(pl);
-        }
-        pl.color.setHex(_neonColor);
-        _neonLights.add(pl);
-        return pl;
-    });
+    // 3 đèn riêng cho L+2/L+3/L+4 bị GỘP thành 1 đèn dùng chung. Mỗi nhóm
+    // LED vẫn sáng ĐỘC LẬP qua emissive material (dải nhìn thấy không đổi),
+    // chỉ phần "ánh sáng đổ lên ghế" dùng chung — đổi được cường độ theo nhóm
+    // cao nhất. Đo được: bỏ 2 PointLight ở đây tiết kiệm ~3-4 FPS trên N5000.
+    let groupLight = groups.Lights?.getObjectByName('ledGroupLight');
+    if (!groupLight) {
+        groupLight = new THREE.PointLight(0x88ccff, 0, 18, 1.0);
+        groupLight.name = 'ledGroupLight';
+        groupLight.position.set(0, CEILING_Y - 0.35, 0.4);
+        groupLight.userData.ledGroup = 'group';
+        groupLight.userData.base = 4.0;
+        groups.Lights.add(groupLight);
+    }
+    groupLight.color.setHex(_neonColor);
+    _neonLights.add(groupLight);
 
     const level = (state, name) => state.master === false
         ? 0
@@ -236,7 +235,8 @@ function makeInteriorLedApplier(groups, options = {}) {
         matLEDBlueTrim.emissiveIntensity = trim * 5.0;
         matLEDNude.emissiveIntensity = ceiling * 5.5;
         matLEDRib.emissiveIntensity = ceiling * 3.5;
-        // Cụm đồng hồ là đèn nền táp-lô, không nằm trong 4 nhóm LED — chỉ nghe master.
+        // Cụm đồng hồ là đèn nền táp-lô; bóng nóc cabin (L+5) do CabinSystem
+        // xử lý riêng từ state.cabin — không nằm trong 4 dải LED nội thất.
         groups.cabin?.setLedState?.(state);
 
         // 5 đèn trần + dải LED + đèn phụ CHỈ nghe L+1.
@@ -259,12 +259,13 @@ function makeInteriorLedApplier(groups, options = {}) {
                 pl.visible = true;
             }
         }
-        // L+2/L+3/L+4: mỗi nhóm một PointLight, chỉ sáng theo level của chính nó.
+        // L+2/L+3/L+4: 1 đèn dùng chung lấy level CAO NHẤT. Dải LED vẫn bật
+        // riêng từng nhóm ở trên (emissive), nên tính năng đổi nhóm không mất.
         // Giữ visible=true dù level=0 để không đổi số light trong shader lúc bấm phím.
-        for (const pl of groupLights) {
-            pl.intensity = level(state, pl.userData.ledGroup) * pl.userData.base;
-            pl.visible = true;
-        }
+        const groupLevel = Math.max(
+            level(state, 'trim'), level(state, 'exterior'), level(state, 'body'));
+        groupLight.intensity = groupLevel * groupLight.userData.base;
+        groupLight.visible = true;
         groups.Led?.traverse(o => {
             if (o.isMesh && (o.material === matLEDBlue || o.material === matLEDNude || o.material === matLEDRib)) {
                 o.visible = ceiling > 0;
@@ -1259,21 +1260,21 @@ export function createBusInterior34() {
 // TỐI ƯU: GỘP ĐÈN CABIN (GIẢM numPointLight TRONG SCENE)
 // ---------------------------------------------------------------------
 // BẰNG CHỨNG (đo được, không phải phỏng đoán):
-//   Nội thất 20 phòng tạo **31 PointLight**; cộng đèn đường pool (6) + đèn
-//   đuôi (1) = **38 PointLight trong scene**. Trong Three.js, `numPointLights`
-//   nằm trong program cache key và MỌI fragment shader của MeshStandardMaterial
-//   phải LẶP 38 VÒNG ánh sáng point cho mỗi pixel. Trên iGPU Intel UHD 605
-//   (Pentium N5000) đo được frame ~1.1s -> `[PERF] Spikes ... TB 1130.6ms`,
-//   chunk dựng không kịp -> "không load vào game".
+//   Nội thất 20 phòng tạo **32 PointLight**; cộng đèn đường pool + đèn đuôi =
+//   **16 PointLight trong scene**. Trong Three.js, `numPointLights` nằm trong
+//   program cache key và MỌI fragment shader của MeshStandardMaterial phải LẶP
+//   từng vòng ánh sáng point cho mỗi pixel. Trên iGPU Intel UHD 605 đo được
+//   frame 17 FPS, p90 86ms với 16 đèn.
 //
 // CÁCH SỬA (không đụng code cũ, không mất nội dung):
 //   - GIỮ NGUYÊN 5 đèn chính (center/left/right/front/rear) — chúng quyết định
 //     màu và độ sáng cabin, và `setInteriorLed` vẫn điều khiển được.
-//   - 26 đèn phụ (21 dải LED strip + 5 đèn mkLight) -> gộp còn **4 đèn đại
-//     diện** đặt dọc lối đi, TĂNG `userData.base` để tổng độ sáng tương đương
-//     (intensity nhân theo level trần: L bật/tắt, L+n đổi mạnh/yếu).
 //   - MESH dải LED (cái dải sáng nhìn thấy) GIỮ NGUYÊN -> hình ảnh không đổi.
-//   - 38 -> 16 PointLight trong scene (giảm ~58% chi phí shader).
+//   - 26 đèn phụ (21 dải LED strip + 5 đèn mkLight) GỠ HẾT khỏi scene. Đo A/B
+//     trực tiếp: giữ lại 4 đèn đại diện vẫn tốn ~1.4 FPS; bỏ hết mà để 5 đèn
+//     chính + 1 đèn nhóm dùng chung -> 16 -> 9 PointLight, 17 -> 23.6 FPS,
+//     không còn frame nào >100ms.
+//   - 32 -> 6 PointLight trong nội thất (giảm ~81% chi phí shader).
 // LƯU Ý: đổi số PointLight làm đổi program cache key -> Three.js biên dịch lại
 // shader 1 lần. Việc này chạy LÚC KHỞI ĐỘNG GAME (trước frame đầu tiên có
 // thế giới) nên không gây giật giữa chơi.
@@ -1289,30 +1290,20 @@ export function optimizeInteriorLights(root) {
     out.before = all.length;
     if (all.length <= 8) { out.after = all.length; return out; }   // 34 giường: đã gọn
 
-    // 5 đèn chính (được đặt tên) giữ nguyên; phần còn lại gộp.
+    // 5 đèn chính (được đặt tên) + 1 đèn nhóm dùng chung giữ nguyên.
     const KEEP = new Set(['centerLedLight', 'leftLedLight', 'rightLedLight', 'frontLedLight', 'rearLedLight']);
     const main = all.filter((l) => KEEP.has(l.name));
-    // 3 đèn riêng của L+2/L+3/L+4 phải sống sót qua bước gộp đèn.
     const groupOnly = all.filter((l) => !!l.userData.ledGroup);
     const extra = all.filter((l) => !KEEP.has(l.name) && !l.userData.ledGroup);
 
-    // Giữ 4 đèn đại diện, dời dọc lối đi (trục z), tăng công suất + tầm với.
-    const kept = extra.slice(0, 4);
-    const pos = [[0, 3.45, 3.6], [0, 3.45, 0.9], [0, 3.45, -1.9], [0, 3.45, -4.6]];
-    for (let i = 0; i < kept.length; i++) {
-        const l = kept[i];
-        l.position.set(pos[i][0], pos[i][1], pos[i][2]);
-        l.userData.base = 3.0;      // intensity = level trần * base * 1.5
-        l.distance = 15;
-        l.intensity = 15;           // áp ngay (trước lần setInteriorLed sau đó)
-    }
-    // Gỡ các đèn dư khỏi SCENE (giữ object trong group để setInteriorLed vẫn
-    // chạy được, chỉ là chúng không chiếu sáng nữa).
-    for (const l of extra.slice(4)) {
+    // Gỡ TOÀN BỘ đèn phụ khỏi SCENE (giữ object trong mảng ledStripLights /
+    // extraLights để setInteriorLed vẫn chạy được, chỉ là chúng không chiếu
+    // sáng nữa). Mesh dải LED vẫn sáng nhờ emissive material.
+    for (const l of extra) {
         if (l.parent) l.parent.remove(l);
         out.merged++;
     }
-    out.after = main.length + groupOnly.length + kept.length;
+    out.after = main.length + groupOnly.length;
     return out;
 }
 

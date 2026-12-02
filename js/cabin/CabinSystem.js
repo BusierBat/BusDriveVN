@@ -23,6 +23,8 @@ export const CABIN_GEOMETRY = Object.freeze({
 
 const NEON_DEFAULT = "#2fb6ff";
 const CLOCK_DEFAULT = "#5cffd6";
+// Bóng cabin riêng: màu da/kem ấm, KHÔNG đi theo neon hay đồng hồ LED.
+const CABIN_LED_COLOR = "#e8c9a0";
 // gfedcba: 0,1,2,3,4,5,6,7,8,9
 const SEG_MASK = [63, 6, 91, 79, 102, 109, 125, 7, 127, 111];
 
@@ -493,9 +495,14 @@ export function createDriverCabin(groups) {
         vent: trackMat(new THREE.MeshStandardMaterial({ color: 0x07070d, roughness: 0.65 })),
         brushed: trackMat(new THREE.MeshStandardMaterial({ color: 0xc3cad4, map: brushMap, roughness: 0.30, metalness: 0.76 })),
         chrome: trackMat(new THREE.MeshStandardMaterial({ color: 0xd9dee7, roughness: 0.22, metalness: 0.88 })),
-        glass: trackMat(new THREE.MeshStandardMaterial({
-            color: 0x17283a, transparent: true, opacity: 0.26, roughness: 0.06,
-            metalness: 0.32, depthWrite: false, side: THREE.DoubleSide
+        // Kính cabin là lớp phủ tối dùng để nhìn ra ngoài, không có bóng gương
+        // nào đáng kể ở opacity 0.26. MeshStandardMaterial bắt 3 mặt kính lớn
+        // (kính lái + 2 kính bên) chạy toàn bộ vòng lặp PointLight cho mỗi
+        // fragment -> đo được tốn ~4.7 FPS trên iGPU N5000. Đổi sang Basic giữ
+        // nguyên màu/độ trong suốt, chỉ bỏ phần chiếu sáng vô nghĩa.
+        glass: trackMat(new THREE.MeshBasicMaterial({
+            color: 0x17283a, transparent: true, opacity: 0.26,
+            depthWrite: false, side: THREE.DoubleSide
         })),
         // Viền sáng mềm quanh đồng hồ/TV/chân ga — Basic để không bị tối trong cabin.
         ambient: trackMat(new THREE.MeshBasicMaterial({
@@ -508,6 +515,10 @@ export function createDriverCabin(groups) {
         })),
         led: trackMat(new THREE.MeshStandardMaterial({
             color: 0x06182b, emissive: new THREE.Color(NEON_DEFAULT), emissiveIntensity: 4.6
+        })),
+        cabinLed: trackMat(new THREE.MeshStandardMaterial({
+            color: new THREE.Color(CABIN_LED_COLOR), emissive: new THREE.Color(CABIN_LED_COLOR),
+            emissiveIntensity: 0
         })),
         clusterGlow: trackMat(new THREE.MeshStandardMaterial({
             color: 0x050509, emissive: new THREE.Color(NEON_DEFAULT), emissiveIntensity: 1.3, roughness: 0.30
@@ -712,6 +723,36 @@ export function createDriverCabin(groups) {
     const windowSeal = roundedBox(ShellTrim, M.rubber, 0.018, 0.026, 0.60, 0.008, 0.003,
         WALL_X + 0.014, WIN_LO_BOT, 5.48, 0, 0, 0, "cabinDriverWindowSeal");
     windowSeal.raycast = () => {};
+
+    // Ốp cửa + gờ bo mềm riêng bên TÀI XẾ (+x). Bên phụ xe (-x) là cửa lên,
+    // tuyệt đối không dựng thêm panel để giữ nguyên aperture/hốc đồ hiện có.
+    const DriverSurround = group(BodyShell, "CabinDriverSurround");
+    // Tấm ốp cửa dưới kính tài xế: bo góc thay cho khoảng trống tối giữa sàn và kính.
+    const driverDoorCard = roundedBox(DriverSurround, M.soft, 0.030, 0.52, 0.96, 0.040, 0.006,
+        WALL_X - 0.028, 1.660, 5.350, 0, 0, 0, "cabinDriverDoorCard");
+    driverDoorCard.raycast = () => {};
+    // Gờ cửa sổ + tay vịn bo tròn, nhô nhẹ vào trong để ôm khu tài xế.
+    const driverWindowSill = roundedBox(DriverSurround, M.softTop, 0.075, 0.040, 0.98, 0.018, 0.004,
+        WALL_X - 0.030, 1.900, 5.350, 0, 0, 0, "cabinDriverWindowSill");
+    driverWindowSill.raycast = () => {};
+    const driverArmrest = roundedBox(DriverSurround, M.soft, 0.115, 0.055, 0.38, 0.025, 0.004,
+        WALL_X - 0.080, 1.800, 5.400, 0, 0, 0, "cabinDriverArmrest");
+    driverArmrest.raycast = () => {};
+    const driverDoorPull = roundedBox(DriverSurround, M.brushed, 0.022, 0.028, 0.18, 0.010, 0.003,
+        WALL_X - 0.055, 1.860, 5.620, 0, 0, 0, "cabinDriverDoorPull");
+    driverDoorPull.raycast = () => {};
+    const driverDoorPocket = roundedBox(DriverSurround, M.piano, 0.045, 0.14, 0.50, 0.025, 0.004,
+        WALL_X - 0.050, 1.500, 5.280, 0, 0, 0, "cabinDriverDoorPocket");
+    driverDoorPocket.raycast = () => {};
+    // Bọc mềm trụ A và giáp lai nóc phía tài xế — bo tròn thay vì cạnh nhựa trơ.
+    const driverPillarPad = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.064, 1.30, 14), M.soft);
+    driverPillarPad.name = "cabinDriverPillarPad";
+    driverPillarPad.position.set(1.07, 2.94, FRONT_Z - 0.02);
+    driverPillarPad.raycast = () => {};
+    DriverSurround.add(driverPillarPad);
+    const driverHeaderPad = roundedBox(DriverSurround, M.softTop, 0.060, 0.050, 0.98, 0.020, 0.004,
+        WALL_X - 0.055, 3.490, 5.350, 0, 0, 0, "cabinDriverHeaderPad");
+    driverHeaderPad.raycast = () => {};
 
     // -------------------------------------------------------------------
     // 2) TÁP-LÔ CONG NHIỀU LỚP: pad mềm / piano / nhôm / LED + mặt trên thật
@@ -1016,6 +1057,19 @@ export function createDriverCabin(groups) {
         bulb.position.set(lx, 3.475, 5.34);
         BodyShell.add(bulb);
     }
+    // LED cabin riêng (L+5): 1 bóng màu da trên góc nóc phía tài xế. Giữ
+    // PointLight visible=true và đổi intensity — tránh đổi số light trong shader.
+    const CABIN_LED_POS = { x: 0.92, y: CEILING_Y - 0.11, z: 5.30 };
+    box(BodyShell, M.dark, 0.18, 0.035, 0.16, CABIN_LED_POS.x, CABIN_LED_POS.y + 0.018, CABIN_LED_POS.z);
+    const cabinLedBulb = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 8), M.cabinLed);
+    cabinLedBulb.name = "cabinWarmLedBulb";
+    cabinLedBulb.position.set(CABIN_LED_POS.x, CABIN_LED_POS.y, CABIN_LED_POS.z);
+    BodyShell.add(cabinLedBulb);
+    const cabinWarmLight = new THREE.PointLight(CABIN_LED_COLOR, 0, 8, 1.2);
+    cabinWarmLight.name = "cabinWarmLedLight";
+    cabinWarmLight.position.set(CABIN_LED_POS.x, CABIN_LED_POS.y - 0.08, CABIN_LED_POS.z - 0.06);
+    cabinWarmLight.visible = true;
+    BodyShell.add(cabinWarmLight);
     for (const ax of [-0.28, 0.28]) box(BodyShell, M.dark, 0.10, 0.018, 0.018, ax, 3.49, 5.34, 0, 0, -0.2);
     box(DriverArea, M.dark, 0.21, 0.065, 0.014, 0, 3.02, 6.02);
     rod(DriverArea, M.chrome, new THREE.Vector3(0, 3.02, 6.02), new THREE.Vector3(0, 3.20, 6.18), 0.007);
@@ -1526,8 +1580,11 @@ export function createDriverCabin(groups) {
         setLedState(state) {
             const master = state?.master !== false;
             const trim = master ? Math.max(0, Math.min(1, Number(state?.trim) || 0)) : 0;
+            const cabin = master ? Math.max(0, Math.min(1, Number(state?.cabin) || 0)) : 0;
             M.accent.emissiveIntensity = master ? 0.55 + trim * 1.4 : 0.04;
             M.led.emissiveIntensity = trim * 5.0;
+            M.cabinLed.emissiveIntensity = cabin * 4.0;
+            cabinWarmLight.intensity = cabin * 5.0;
             M.clusterGlow.emissiveIntensity = master ? 0.85 : 0.08;
             M.clockLit.emissiveIntensity = master ? 2.6 : 0.35;
             M.dome.emissiveIntensity = master ? 1.3 : 0.18;
