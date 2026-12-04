@@ -3,7 +3,7 @@ import { formatTime, formatMoney } from "./utils.js";
 import { FUEL_CAPACITY } from "./economy.js";
 
 export function createUI({ map = null, callbacks = {} } = {}) {
-    let minimapCtx = null, speedoCtx = null, clockCtx = null;
+    let minimapCtx = null, speedoCtx = null, fuelCtx = null, clockCtx = null;
     // Màu riêng cho 2 loại đồng hồ: neon taplo/HUD và LED 7 đoạn. Không đụng
     // dải LED cabin, đèn xe hay ánh sáng môi trường (các hệ thống khác).
     let neonAccent = '#2fb6ff';
@@ -46,8 +46,8 @@ export function createUI({ map = null, callbacks = {} } = {}) {
         speedometer: document.getElementById('hud-speedometer'),
         warning: document.getElementById('hud-warning'),
         notification: document.getElementById('hud-notification'),
+        fuelGauge: document.getElementById('hud-fuel-gauge'),
         fuelText: document.getElementById('hud-fuel-text'),
-        fuelBar: document.getElementById('hud-fuel-bar'),
         fuelPct: document.getElementById('hud-fuel-pct'),
         loadingScreen: document.getElementById('loading-screen'),
         mainMenu: document.getElementById('main-menu'),
@@ -70,6 +70,10 @@ export function createUI({ map = null, callbacks = {} } = {}) {
     if (els.speedometer) {
         speedoCtx = els.speedometer.getContext('2d');
         speedoCtx.imageSmoothingEnabled = false;
+    }
+    if (els.fuelGauge) {
+        fuelCtx = els.fuelGauge.getContext('2d');
+        fuelCtx.imageSmoothingEnabled = false;
     }
     if (els.digitalClock) {
         clockCtx = els.digitalClock.getContext('2d');
@@ -320,88 +324,192 @@ export function createUI({ map = null, callbacks = {} } = {}) {
         ctx.restore();
     }
 
+    // --- 2 đồng hồ taplo: dùng chung khung vạch/kim để không nhân đôi code ---
+    const DIAL_A0 = 0.75 * Math.PI;          // 135°: đầu kim (dưới trái)
+    const DIAL_A1 = 2.25 * Math.PI;          // 405°: cuối kim (dưới phải)
+    const DIAL_SWEEP = DIAL_A1 - DIAL_A0;    // 270° quay kim như xe thật
+    const TAU = Math.PI * 2;
+
+    function dialTheme() {
+        const light = document.documentElement.dataset.theme === 'light';
+        return {
+            light,
+            ink: light ? '#0f172a' : '#eaf2ff',
+            faint: light ? 'rgba(15,23,42,0.18)' : 'rgba(226,232,240,0.18)',
+            face: light ? 'rgba(255,255,255,0.40)' : 'rgba(8,15,28,0.55)',
+            panel: light ? 'rgba(15,23,42,0.08)' : 'rgba(2,6,23,0.62)'
+        };
+    }
+    function dialRoundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+    }
+    function dialFace(ctx, cx, cy, r, k, tone) {
+        ctx.beginPath(); ctx.arc(cx, cy, r + 17 * k, 0, TAU);
+        ctx.fillStyle = tone.face; ctx.fill();
+        ctx.beginPath(); ctx.arc(cx, cy, r + 13 * k, 0, TAU);
+        ctx.lineWidth = 1.6 * k;
+        ctx.strokeStyle = tone.light ? 'rgba(15,23,42,0.22)' : 'rgba(255,255,255,0.14)';
+        ctx.stroke();
+    }
+    function dialArc(ctx, cx, cy, r, from, to, width, color) {
+        ctx.beginPath(); ctx.arc(cx, cy, r, from, to);
+        ctx.lineWidth = width; ctx.lineCap = 'butt'; ctx.strokeStyle = color; ctx.stroke();
+    }
+    function dialTicks(ctx, cx, cy, r, k, tone, opts) {
+        const { max, step, majorEvery, labelFor, labelRadius } = opts;
+        ctx.save();
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        for (let v = 0; v <= max + 1e-6; v += step) {
+            const a = DIAL_A0 + (v / max) * DIAL_SWEEP;
+            const major = Math.abs(v % majorEvery) < 1e-6;
+            const r1 = r - (major ? 15 : 9) * k;
+            const r2 = r - 2 * k;
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+            ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+            ctx.lineWidth = (major ? 2.4 : 1.2) * k;
+            ctx.strokeStyle = major ? tone.ink : tone.faint;
+            ctx.stroke();
+            const label = labelFor ? labelFor(v) : String(v);
+            if (label != null) {
+                ctx.fillStyle = tone.ink;
+                ctx.font = `bold ${Math.round(10 * k)}px 'Segoe UI', sans-serif`;
+                ctx.fillText(label, cx + Math.cos(a) * labelRadius, cy + Math.sin(a) * labelRadius);
+            }
+        }
+        ctx.restore();
+    }
+    function dialNeedle(ctx, cx, cy, r, angle, color, k, glow) {
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(angle);
+        if (glow) { ctx.shadowColor = color; ctx.shadowBlur = 10 * k; }
+        ctx.beginPath();
+        ctx.moveTo(0, 7 * k);
+        ctx.lineTo(-3.2 * k, 0);
+        ctx.lineTo(0, -r);
+        ctx.lineTo(3.2 * k, 0);
+        ctx.closePath();
+        ctx.fillStyle = color; ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.restore();
+    }
+    function dialHub(ctx, cx, cy, k, tone) {
+        ctx.beginPath(); ctx.arc(cx, cy, 6 * k, 0, TAU);
+        ctx.fillStyle = tone.light ? '#1e293b' : '#dbeafe'; ctx.fill();
+        ctx.beginPath(); ctx.arc(cx, cy, 2.4 * k, 0, TAU);
+        ctx.fillStyle = neonAccent; ctx.fill();
+    }
+
     function drawSpeedometer(speedKmh, speedLimit = null) {
         if (!speedoCtx) return;
         const cv = els.speedometer;
         const S = cv.width || 168;
         const k = S / 168;                       // scale theo kích thước canvas
-        const cx = S / 2, cy = S / 2, r = 70 * k;
-        const light = document.documentElement.dataset.theme === 'light';
-        const ink = light ? '#0f172a' : '#ffffff';
-        const faint = light ? 'rgba(15,23,42,0.16)' : 'rgba(255,255,255,0.14)';
+        const cx = S / 2, cy = S / 2, r = 66 * k;
         const ctx = speedoCtx;
+        const tone = dialTheme();
         ctx.clearRect(0, 0, S, S);
+        dialFace(ctx, cx, cy, r, k, tone);
 
-        const A0 = 0.75 * Math.PI, A1 = 2.25 * Math.PI;
         const MAX = 120;
-
-        // rãnh nền
-        ctx.beginPath(); ctx.arc(cx, cy, r, A0, A1);
-        ctx.lineWidth = 8 * k; ctx.strokeStyle = faint; ctx.lineCap = 'round'; ctx.stroke();
-
-        // vùng vượt giới hạn
+        const current = Math.abs(Number(speedKmh) || 0);
         const lim = (typeof speedLimit === 'number' && speedLimit > 0) ? Math.min(speedLimit, MAX) : null;
+        const shown = Math.min(current, MAX);
+        const angle = DIAL_A0 + (shown / MAX) * DIAL_SWEEP;
+        const over = lim && current > lim;
+
+        // rãnh + vùng vượt limit + vệt sáng theo tốc độ hiện tại
+        dialArc(ctx, cx, cy, r, DIAL_A0, DIAL_A1, 9 * k, tone.faint);
         if (lim) {
-            const limAngle = A0 + (lim / MAX) * (A1 - A0);
-            ctx.beginPath(); ctx.arc(cx, cy, r, limAngle, A1);
-            ctx.lineWidth = 8 * k;
-            ctx.strokeStyle = light ? 'rgba(220, 38, 38, 0.35)' : 'rgba(239, 68, 68, 0.45)';
-            ctx.stroke();
+            dialArc(ctx, cx, cy, r, DIAL_A0 + (lim / MAX) * DIAL_SWEEP, DIAL_A1,
+                9 * k, tone.light ? 'rgba(220,38,38,0.28)' : 'rgba(239,68,68,0.40)');
         }
+        dialArc(ctx, cx, cy, r - 7 * k, DIAL_A0, angle, 2.6 * k, over ? '#ef4444' : neonAccent);
 
-        // vạch chia 0..120
-        ctx.save(); ctx.translate(cx, cy);
-        for (let i = 0; i <= 12; i++) {
-            ctx.rotate((A1 - A0) / 12);
-            ctx.beginPath();
-            ctx.moveTo(0, -r + 6 * k);
-            ctx.lineTo(0, -r + (i % 4 === 0 ? 0 : 3 * k));
-            ctx.lineWidth = (i % 4 === 0 ? 2.2 : 1.4) * k;
-            ctx.strokeStyle = i % 4 === 0 ? ink : faint;
-            ctx.stroke();
-        }
-        ctx.restore();
+        // vạch 0..120, số mỗi 20 km/h
+        dialTicks(ctx, cx, cy, r, k, tone, {
+            max: MAX, step: 10, majorEvery: 20,
+            labelFor: v => String(v), labelRadius: r - 24 * k
+        });
 
-        const currentSpeed = Math.abs(speedKmh || 0);
-        const isOver = lim && currentSpeed > lim;
-        const shown = Math.min(currentSpeed, MAX);
-        const angle = A0 + (shown / MAX) * (A1 - A0);
+        dialNeedle(ctx, cx, cy, r - 9 * k, angle,
+            over ? '#ff4d4d' : (tone.light ? '#1d4ed8' : '#ff6b6b'), k, over);
+        dialHub(ctx, cx, cy, k, tone);
 
-        // kim
-        ctx.save(); ctx.translate(cx, cy); ctx.rotate(angle);
-        ctx.beginPath();
-        ctx.moveTo(-7 * k, 0); ctx.lineTo(0, -r + 16 * k); ctx.lineTo(7 * k, 0);
-        ctx.fillStyle = isOver ? '#ef4444' : (light ? '#1d4ed8' : '#ff5a5a');
-        ctx.shadowColor = isOver ? 'rgba(239,68,68,0.85)' : 'transparent';
-        ctx.shadowBlur = isOver ? 12 * k : 0;
-        ctx.fill();
-        ctx.restore();
-
-        // chấm tâm
-        ctx.beginPath(); ctx.arc(cx, cy, 4 * k, 0, Math.PI * 2);
-        ctx.fillStyle = neonAccent; ctx.fill();
-
-        // số km/h + đơn vị
-        ctx.textAlign = 'center';
-        ctx.fillStyle = isOver ? '#ef4444' : ink;
-        ctx.font = `bold ${Math.round(30 * k)}px 'Segoe UI', sans-serif`;
-        ctx.fillText(String(Math.round(currentSpeed)), cx, cy + 40 * k);
-        ctx.fillStyle = light ? 'rgba(15,23,42,0.55)' : 'rgba(255,255,255,0.55)';
-        ctx.font = `${Math.round(11 * k)}px 'Segoe UI', sans-serif`;
+        // ô số giữa mặt đồng hồ (đọc nhanh hơn kim, không che số 0/120)
+        const pw = 52 * k, ph = 34 * k;
+        dialRoundRect(ctx, cx - pw / 2, cy + 24 * k, pw, ph, 6 * k);
+        ctx.fillStyle = tone.panel; ctx.fill();
+        ctx.lineWidth = 1 * k; ctx.strokeStyle = tone.faint; ctx.stroke();
+        ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = over ? '#ff6b6b' : tone.ink;
+        ctx.font = `bold ${Math.round(22 * k)}px 'Segoe UI', sans-serif`;
+        ctx.fillText(String(Math.round(current)), cx, cy + 47 * k);
+        ctx.fillStyle = tone.light ? 'rgba(15,23,42,0.58)' : 'rgba(226,232,240,0.62)';
+        ctx.font = `600 ${Math.round(9 * k)}px 'Segoe UI', sans-serif`;
         ctx.fillText('km/h', cx, cy + 56 * k);
 
-        // biển giới hạn tốc độ
+        // biển giới hạn tốc độ (đọc từ seg.speed thật của đường)
         if (lim) {
-            const bx = cx + 52 * k, by = cy - 52 * k, br = 17 * k;
-            ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2);
+            const bx = cx + 50 * k, by = cy - 51 * k, br = 15 * k;
+            ctx.beginPath(); ctx.arc(bx, by, br, 0, TAU);
             ctx.fillStyle = '#ffffff'; ctx.fill();
-            ctx.lineWidth = 3.5 * k; ctx.strokeStyle = '#dc2626'; ctx.stroke();
+            ctx.lineWidth = 3 * k; ctx.strokeStyle = '#dc2626'; ctx.stroke();
             ctx.fillStyle = '#0f172a';
-            ctx.font = `bold ${Math.round(13 * k)}px 'Segoe UI', sans-serif`;
+            ctx.font = `bold ${Math.round(12 * k)}px 'Segoe UI', sans-serif`;
             ctx.textBaseline = 'middle';
             ctx.fillText(String(Math.round(lim)), bx, by + 0.5 * k);
             ctx.textBaseline = 'alphabetic';
         }
+    }
+
+    // Đồng hồ xăng kim tròn: E → F, đổi màu theo mức như taplo xe khách.
+    function drawFuelGauge(value, pct) {
+        if (!fuelCtx) return;
+        const cv = els.fuelGauge;
+        const S = cv.width || 168;
+        const k = S / 168;
+        const cx = S / 2, cy = S / 2, r = 66 * k;
+        const ctx = fuelCtx;
+        const tone = dialTheme();
+        ctx.clearRect(0, 0, S, S);
+        dialFace(ctx, cx, cy, r, k, tone);
+
+        const p = Math.max(0, Math.min(100, Number(pct) || 0));
+        const angle = DIAL_A0 + (p / 100) * DIAL_SWEEP;
+        const levelColor = p <= 20 ? '#ef4444' : p <= 50 ? '#f59e0b' : '#34d399';
+        const [lr, lg, lb] = hexRgb(levelColor, [52, 211, 153]);
+        const soft = `rgba(${lr},${lg},${lb},0.78)`;
+
+        dialArc(ctx, cx, cy, r, DIAL_A0, DIAL_A1, 9 * k, tone.faint);
+        dialArc(ctx, cx, cy, r, DIAL_A0, angle, 9 * k, soft);
+        dialArc(ctx, cx, cy, r - 7 * k, DIAL_A0, angle, 2.6 * k, levelColor);
+        dialTicks(ctx, cx, cy, r, k, tone, {
+            max: 100, step: 10, majorEvery: 25, labelRadius: r - 24 * k,
+            labelFor: v => ({ 0: 'E', 25: '¼', 50: '½', 75: '¾', 100: 'F' })[v] || null
+        });
+
+        dialNeedle(ctx, cx, cy, r - 9 * k, angle, levelColor, k, p <= 20);
+        dialHub(ctx, cx, cy, k, tone);
+
+        const pw = 56 * k, ph = 36 * k;
+        dialRoundRect(ctx, cx - pw / 2, cy + 22 * k, pw, ph, 6 * k);
+        ctx.fillStyle = tone.panel; ctx.fill();
+        ctx.lineWidth = 1 * k; ctx.strokeStyle = tone.faint; ctx.stroke();
+        ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = tone.light ? 'rgba(15,23,42,0.60)' : 'rgba(226,232,240,0.62)';
+        ctx.font = `700 ${Math.round(8 * k)}px 'Segoe UI', sans-serif`;
+        ctx.fillText('XĂNG', cx, cy + 32 * k);
+        ctx.fillStyle = levelColor;
+        ctx.font = `bold ${Math.round(21 * k)}px 'Segoe UI', sans-serif`;
+        ctx.fillText(String(Math.floor(Number(value) || 0)), cx, cy + 49 * k);
+        ctx.font = `700 ${Math.round(9 * k)}px 'Segoe UI', sans-serif`;
+        ctx.fillText(`L · ${Math.round(p)}%`, cx, cy + 57 * k);
     }
 
     // FPS 5 ngưỡng (yêu cầu gốc): <15 đỏ · 15-24 cam · 25-39 vàng ·
@@ -469,9 +577,8 @@ export function createUI({ map = null, callbacks = {} } = {}) {
         if (els.mainMoney) els.mainMoney.textContent = text;
     }
 
-    // HUD nhiên liệu: mức lít hiện tại / bình đầy. Cache để không vẽ 10 lần/giây
-    // khi mức không đổi. Mức xăng DÂNG TỪ ĐÁY khung vuông lên (đọc như bình).
-    // Màu: xanh >50% · vàng 20-50% · đỏ <20% (sắp hết).
+    // Text nhiên liệu vẫn cập nhật cho script/đọc màn hình; thị giác là kim tròn
+    // (drawFuelGauge). Cache để không ghi DOM 10 lần/giây khi mức không đổi.
     let _lastFuelPct = NaN;
     function setFuelDisplay(value) {
         const v = Number(value);
@@ -480,16 +587,7 @@ export function createUI({ map = null, callbacks = {} } = {}) {
         if (rounded === _lastFuel) return;
         _lastFuel = rounded;
         const pct = Math.max(0, Math.min(100, (v / FUEL_CAPACITY) * 100));
-        const text = `${Math.floor(v)}/${FUEL_CAPACITY}L`;
-        if (els.fuelText) els.fuelText.textContent = text;
-        if (els.fuelBar) {
-            els.fuelBar.style.height = `${pct.toFixed(1)}%`;
-            els.fuelBar.style.background = pct > 50
-                ? 'linear-gradient(0deg, rgba(16,185,129,0.9), rgba(52,211,153,0.45))'
-                : pct > 20
-                    ? 'linear-gradient(0deg, rgba(245,158,11,0.9), rgba(251,191,36,0.45))'
-                    : 'linear-gradient(0deg, rgba(239,68,68,0.9), rgba(248,113,113,0.45))';
-        }
+        if (els.fuelText) els.fuelText.textContent = `${Math.floor(v)}/${FUEL_CAPACITY}L`;
         const pctRounded = Math.round(pct);
         if (pctRounded !== _lastFuelPct) {
             _lastFuelPct = pctRounded;
@@ -500,7 +598,7 @@ export function createUI({ map = null, callbacks = {} } = {}) {
     // ---- Đồng hồ LED 7 đoạn HH:MM: chỉ đọc giờ game, không tự chạy ----
     // bit 0..6 = a,b,c,d,e,f,g (cùng chuẩn với đồng hồ trong cabin).
     const SEG_MASK = [63, 6, 91, 79, 102, 109, 125, 7, 127, 111];
-    let hudSpeed = 0, hudSpeedLimit = null;
+    let hudSpeed = 0, hudSpeedLimit = null, hudFuel = NaN;
     function hexRgb(value, fallback = [47, 182, 255]) {
         const h = typeof value === 'string' ? value.trim().replace(/^#/, '') : '';
         if (!/^[0-9a-fA-F]{6}$/.test(h)) return fallback;
@@ -554,6 +652,9 @@ export function createUI({ map = null, callbacks = {} } = {}) {
         if (!/^[0-9a-fA-F]{6}$/.test(h)) return false;
         neonAccent = `#${h.toLowerCase()}`;
         drawSpeedometer(hudSpeed, hudSpeedLimit);
+        if (Number.isFinite(hudFuel)) {
+            drawFuelGauge(hudFuel, (hudFuel / FUEL_CAPACITY) * 100);
+        }
         return true;
     }
     // Màu LED 7 đoạn: chỉ HUD + cabin (bus.setClockColor ở main.js).
@@ -664,6 +765,10 @@ export function createUI({ map = null, callbacks = {} } = {}) {
         hudSpeed = state.speedKmh || 0;
         hudSpeedLimit = state.speedLimit || null;
         drawSpeedometer(hudSpeed, hudSpeedLimit);
+        if (Number.isFinite(state.fuel)) {
+            hudFuel = Number(state.fuel);
+            drawFuelGauge(hudFuel, (hudFuel / FUEL_CAPACITY) * 100);
+        }
     }
 
     // ===== MÀN HÌNH TẢI: tiến độ THẬT + tip đổi mỗi 3s (mờ dần) =====

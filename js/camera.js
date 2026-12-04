@@ -93,6 +93,8 @@ export class CameraSystem {
     this.seats = options.seats || PASSENGER_SEATS;
     // Đổi mode ghế → báo cho PassengerSystem ẩn đúng người đang nằm ở giường đó.
     this.onModeChange = typeof options.onModeChange === 'function' ? options.onModeChange : null;
+    // Báo mode camera hiện tại cho hệ thống âm thanh/UI (driver/copilot/cabin/outside/seat_*).
+    this.onCameraModeChange = typeof options.onCameraModeChange === 'function' ? options.onCameraModeChange : null;
     this.settings = {
       cameraSensitivity: 0.0035,
       mouseSensitivity: 0.0035,
@@ -299,6 +301,7 @@ export class CameraSystem {
   setMode(mode) {
     const idx = this.modes.indexOf(mode);
     if (idx === -1) return;
+    const prevMode = this.modes[this.currentIndex];
     this.currentIndex = idx;
     this.cabinYaw = 0;
     this.cabinPitch = 0;
@@ -308,12 +311,13 @@ export class CameraSystem {
     this.orbitPitch = 0.2;
     this._cabinRoll = 0;
 
-    // MẮT NGƯỜI THẬT theo interior.js (cabin nâng +0.64m): LHD — ghế tài xế x=+0.65 z=4.5.
-    // Quy ước: đầu xe +z, phải xe = -x (TrafficAI._frame.r = (-uz, ux)) ⇒ +x = TRÁI xe.
-    // TAY LÁI TRÁI (LHD, đúng xe Việt): tài xế + vô-lăng bên TRÁI (+0.65), ghế phụ bên PHẢI (-0.35).
-    // frontSeats.position.z = 0.45 (kéo gần táp-lô) nên camera dời theo.
-    if (mode === 'driver') this.targetPos = new THREE.Vector3(0.65, 2.56, 5.01);
-    else if (mode === 'copilot') this.targetPos = new THREE.Vector3(-0.35, 2.56, 5.01);
+    // MẮT NGƯỜI THẬT theo mesh cabin đo runtime (local): cushion driver [0.65,1.71,5.15],
+    // headrest [0.65,2.37,4.84], back [0.65,2.03,4.88], wheel [0.65,2.04,5.58]; pax cushion [-0.35,1.68,5.15].
+    // Quy ước: đầu xe +z, phải xe = -x => +x = TRÁI xe. LHD Việt Nam: tài xế TRÁI (+x), phụ PHẢI (-x).
+    // Đặt mắt gần đầu người, hơi trước tựa đầu/ghế, không dùng FOV để vá vị trí.
+    // Nâng mắt lên thêm để nhìn rõ táp-lô/đường (user feedback: góc trong xe thấp).
+    if (mode === 'driver') this.targetPos = new THREE.Vector3(0.65, 2.59, 4.98);
+    else if (mode === 'copilot') this.targetPos = new THREE.Vector3(-0.35, 2.57, 4.98);
     else if (mode === 'cabin') this.targetPos = new THREE.Vector3(0, 2.64, 3.2);
     else if (mode === 'outside') { /* nhanh orbit: update() dung orbitYaw/Pitch/Distance, khong dung targetPos */ }
     else if (mode.startsWith('seat_')) {
@@ -331,6 +335,7 @@ export class CameraSystem {
       this.bedLookPitch = -0.08;
     }
     this.onModeChange?.(this.getHiddenBerthIndex(), this.getHiddenSeatPos());
+    if (prevMode !== mode) this.onCameraModeChange?.(mode);
   }
 
   /**
@@ -351,13 +356,14 @@ export class CameraSystem {
     ];
     const stillThere = this.modes.indexOf(prevMode) !== -1;
     const nextMode = stillThere ? prevMode : 'driver';
-    this.currentIndex = this.modes.indexOf(nextMode);
+    // Không gán currentIndex trước: setMode() tự cập nhật index và so sánh
+    // prevMode để bắn onCameraModeChange. Gán trước làm prevMode===mode -> mất event.
     this.setMode(nextMode);
   }
 
   cycleNext() {
-    this.currentIndex = (this.currentIndex + 1) % this.modes.length;
-    this.setMode(this.modes[this.currentIndex]);
+    const nextMode = this.modes[(this.currentIndex + 1) % this.modes.length];
+    this.setMode(nextMode);
   }
 
   getCurrentModeName() {

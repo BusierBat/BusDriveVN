@@ -1,1 +1,1 @@
-{"-112_-553":{"buildings":[{"x":-28627.41,"y":27.82,"z":-141317.3,"type":"nha_vuon","w":10.0,"d":14.0,"height":6.3,"roof_type":"pitched","roof_color":10124111,"color":13621716,"rot":-0.609,"nf":2,"fl":4232}],"facilities":[],"objects":[]}}
+{"-112_-553":{"buildings":[{"x":-28627.41,"y":27.82,"z":-141317.3,"type":"nha_vuon","w":8.0,"d":14.0,"height":6.3,"roof_type":"shed","roof_color":6056786,"color":13621716,"rot":-0.609,"nf":2,"fl":4104}],"facilities":[],"objects":[{"x":-28673.14,"y":27.669,"z":-141332.14,"type":"DRY_BUSH"}]}}

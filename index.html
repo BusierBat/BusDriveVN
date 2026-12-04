@@ -313,7 +313,7 @@
                     <span id="val-key-sens" style="background:linear-gradient(135deg, #3b82f6, #06b6d4); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; font-size:1.25rem;">1.0</span>
                 </label>
                 <input type="range" id="setting-key-sens" aria-label="Độ nhạy phím" min="0.5" max="2" step="0.1" value="1" style="width:100%; accent-color:#3b82f6; cursor:pointer;">
-                <p style="margin:8px 0 0; color:#64748b; font-size:0.75rem;">Tốc độ phản hồi lái xe bằng A/D (không ảnh hưởng bộ gõ tiếng Việt). F9: cứu hộ xe.</p>
+                <p style="margin:8px 0 0; color:#64748b; font-size:0.75rem;">Tốc độ phản hồi lái xe bằng A/D (không ảnh hưởng bộ gõ tiếng Việt). F9: cứu hộ xe (Recovery V2).</p>
             </div>
 
             <!-- Vận tốc kế hoạch V — đồng hồ chạy theo T = D / V -->
@@ -446,17 +446,19 @@
         
         <div id="hud-minimap-container" style="position:fixed; bottom:16px; left:16px; z-index:100;"><canvas id="hud-minimap" width="200" height="200"></canvas></div>
 
-        <!-- Cụm đồng hồ trung tâm đáy màn hình: tốc kế (tròn) + nhiên liệu (vuông) -->
-        <div id="hud-bottom-cluster">
-            <div id="hud-speedometer-container"><canvas id="hud-speedometer" width="168" height="168"></canvas></div>
-            <div id="hud-fuel" class="hud-glass-square">
-                <div class="hud-fuel-head">
-                    <span class="ui-icon ui-icon--fuel" aria-hidden="true"></span>
-                    <span id="hud-fuel-text">300/300L</span>
-                </div>
-                <div class="hud-fuel-track"><div id="hud-fuel-bar"></div></div>
-                <div class="hud-fuel-foot"><span id="hud-fuel-pct">100%</span><span class="hud-fuel-cap">BÌNH</span></div>
+        <!-- Cụm taplo đáy màn hình: 2 đồng hồ kim tròn như xe khách thật -->
+        <div id="hud-bottom-cluster" aria-label="Cụm đồng hồ tốc độ và nhiên liệu">
+            <div id="hud-speedometer-container" class="hud-gauge">
+                <canvas id="hud-speedometer" width="168" height="168" aria-label="Đồng hồ tốc độ km/h"></canvas>
+                <div class="hud-gauge-gloss" aria-hidden="true"></div>
             </div>
+            <div id="hud-fuel" class="hud-gauge">
+                <canvas id="hud-fuel-gauge" width="168" height="168" aria-label="Đồng hồ nhiên liệu"></canvas>
+                <div class="hud-gauge-gloss" aria-hidden="true"></div>
+            </div>
+            <!-- Text vẫn cập nhật cho script/đọc màn hình; thị giác dùng kim + số trong canvas. -->
+            <span id="hud-fuel-text" class="hud-gauge-sr">300/300L</span>
+            <span id="hud-fuel-pct" class="hud-gauge-sr">100%</span>
         </div>
         
         <!-- CSGT Warning -->

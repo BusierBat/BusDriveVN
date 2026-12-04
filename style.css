@@ -178,15 +178,6 @@ canvas {
     box-shadow: 0 4px 15px rgba(0,0,0,0.5);
 }
 
-#hud-speedometer-container {
-    position: absolute;
-    bottom: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 180px;
-    height: 180px;
-}
-
 #hud-notification {
     position: absolute;
     top: 80px;
@@ -527,8 +518,8 @@ canvas {
 
 /* Liquid glass cho mọi panel nổi + thẻ HUD (đè inline gradient cũ). */
 #settings-panel, #uv-skin-panel, #route-picker-panel, #pause-menu, #confirm-dialog,
-#hud-top-left > div, #hud-top-right, #hud-speed-limit, #hud-fuel, #hud-notification,
-#hud-speedometer-container, #hud-minimap-container {
+#hud-top-left > div, #hud-top-right, #hud-speed-limit, #hud-notification,
+#hud-minimap-container {
     background: var(--glass-bg) !important;
     border: 1px solid var(--glass-border) !important;
     box-shadow: var(--shadow-glass) !important;
@@ -585,91 +576,90 @@ canvas {
 }
 
 /* =====================================================================
-   HUD ĐÁY GIỮA: tốc kế tròn + nhiên liệu vuông, canh giữa đúng tâm màn hình.
-   Không đè kính lái / mặt đường vì cụm nằm sát mép đáy, cao 168px.
+   HUD TAPLO: 2 đồng hồ kim tròn (tốc độ + nhiên liệu), canh giữa đáy màn hình.
+   Canvas vẽ vạch/kim/số; CSS lo mặt kính, viền bezel và phản xạ ánh sáng.
+   Không đè kính lái: cụm nằm sát mép đáy, cao 168px như đồng hồ thật.
    ===================================================================== */
 #hud-bottom-cluster {
     position: fixed;
     left: 50%;
-    bottom: 8px;
+    bottom: 10px;
     transform: translateX(-50%);
     z-index: 100;
     display: flex;
-    align-items: flex-end;
-    gap: 12px;
+    align-items: center;
+    gap: 14px;
     pointer-events: none;
     max-width: calc(100vw - 24px);
 }
-#hud-speedometer-container {
+#hud-speedometer-container,
+#hud-fuel,
+.hud-gauge {
     position: relative;
+    /* Reset rule position cũ từng để lại left/bottom/transform trên speedometer. */
+    left: auto;
+    bottom: auto;
+    transform: none;
+    flex: 0 0 auto;
     width: 168px;
     height: 168px;
     border-radius: 50%;
     overflow: hidden;
-    background: var(--hud-glass-bg, rgba(2, 6, 23, 0.72));
-    border: 1px solid var(--hud-glass-border, rgba(148, 163, 184, 0.28));
-    box-shadow: 0 10px 30px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    background: radial-gradient(circle at 50% 38%, rgba(30, 41, 59, 0.92), rgba(2, 6, 23, 0.96));
+    border: 2px solid rgba(148, 163, 184, 0.34);
+    box-shadow:
+        0 12px 34px rgba(2, 6, 23, 0.55),
+        inset 0 0 0 5px rgba(2, 6, 23, 0.72),
+        inset 0 0 0 6px rgba(148, 163, 184, 0.22),
+        inset 0 2px 10px rgba(255, 255, 255, 0.06);
     backdrop-filter: blur(10px) saturate(1.2);
     -webkit-backdrop-filter: blur(10px) saturate(1.2);
 }
 #hud-minimap-container { border-radius: 50% !important; }
-#hud-speedometer, #hud-minimap { border-radius: 50% !important; }
-
-/* Khung nhiên liệu VUÔNG: mức xăng dâng từ đáy lên (đọc như bình chứa). */
-#hud-fuel {
-    position: relative;
-    width: 132px;
-    height: 132px;
-    border-radius: 20px;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 10px 12px;
-    background: var(--hud-glass-bg, rgba(2, 6, 23, 0.72));
-    border: 1px solid var(--hud-glass-border, rgba(148, 163, 184, 0.28));
-    box-shadow: 0 10px 30px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(10px) saturate(1.2);
-    -webkit-backdrop-filter: blur(10px) saturate(1.2);
-    color: var(--hud-text, #f1f5f9);
-    font-family: 'Segoe UI', Tahoma, sans-serif;
+#hud-speedometer,
+#hud-fuel-gauge,
+#hud-minimap {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50% !important;
 }
-.hud-fuel-track {
+/* Lớp kính phản quang mỏng, không làm mờ nét kim. */
+.hud-gauge-gloss {
     position: absolute;
     inset: 0;
-    z-index: 0;
-    background: rgba(255, 255, 255, 0.05);
+    border-radius: 50%;
+    pointer-events: none;
+    background: linear-gradient(145deg, rgba(255,255,255,0.13), rgba(255,255,255,0) 42%, rgba(0,0,0,0.14));
 }
-#hud-fuel-bar {
+/* Text vẫn cập nhật cho script/đọc màn hình, không chồng lên mặt đồng hồ. */
+.hud-gauge-sr {
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 100%;
-    background: linear-gradient(0deg, rgba(16, 185, 129, 0.85), rgba(52, 211, 153, 0.45));
-    transition: height 0.35s ease, background 0.35s ease;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
-.hud-fuel-head, .hud-fuel-foot {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
-}
-.hud-fuel-head { font-size: 0.95rem; font-weight: 800; letter-spacing: 0.2px; }
-.hud-fuel-head .ui-icon { width: 16px; height: 16px; }
-.hud-fuel-foot { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.4px; opacity: 0.9; }
-.hud-fuel-cap { opacity: 0.7; font-weight: 600; }
 
-/* Light theme: khung kính sáng, chữ tối. */
+/* Light theme: mặt sáng, kim tối, viền bezel vẫn nhận rõ. */
 :root[data-theme="light"] {
     --hud-glass-bg: rgba(255, 255, 255, 0.72);
     --hud-glass-border: rgba(15, 23, 42, 0.14);
     --hud-text: #0f172a;
 }
-:root[data-theme="light"] .hud-fuel-track { background: rgba(15, 23, 42, 0.06); }
+:root[data-theme="light"] #hud-speedometer-container,
+:root[data-theme="light"] #hud-fuel,
+:root[data-theme="light"] .hud-gauge {
+    background: radial-gradient(circle at 50% 38%, rgba(255,255,255,0.96), rgba(226,232,240,0.92));
+    border-color: rgba(15, 23, 42, 0.22);
+    box-shadow:
+        0 12px 34px rgba(15, 23, 42, 0.18),
+        inset 0 0 0 5px rgba(255, 255, 255, 0.78),
+        inset 0 0 0 6px rgba(15, 23, 42, 0.14);
+}
 
 /* FPS 5 ngưỡng: <15 đỏ · 15-24 cam · 25-39 vàng · 40-59 xanh lá · >=60 xanh dương */
 #hud-fps.fps-crit { color: #ff3b30 !important; }
@@ -714,9 +704,7 @@ canvas {
 
 @media (max-width: 560px) {
     #hud-bottom-cluster { gap: 8px; bottom: 6px; }
-    #hud-speedometer-container { width: 124px; height: 124px; }
-    #hud-fuel { width: 100px; height: 100px; padding: 8px 9px; border-radius: 16px; }
-    .hud-fuel-head { font-size: 0.8rem; }
+    #hud-speedometer-container, #hud-fuel, .hud-gauge { width: 124px; height: 124px; }
 }
 
 /* Tip 3s: mờ dần trong 300ms rồi ẩn (ui.js thêm class is-fading). */

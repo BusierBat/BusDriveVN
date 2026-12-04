@@ -183,6 +183,9 @@ export class LightingSystem {
         this.headlightTargetLeft.position.set(-0.78, 0, 100);
         this.headlightLeft.target = this.headlightTargetLeft;
         this.headlightLeft.castShadow = false; // Performance: no shadow from headlights
+        // intensity 0 nhưng visible=true vẫn bắt shader tính spotlight cho mọi
+        // fragment. Ẩn hẳn cho tới khi bật đèn (đo A/B: +~2 FPS trên N5000).
+        this.headlightLeft.visible = false;
         this.scene.add(this.headlightLeft);
         this.scene.add(this.headlightTargetLeft);
 
@@ -193,12 +196,14 @@ export class LightingSystem {
         this.headlightTargetRight.position.set(0.78, 0, 100);
         this.headlightRight.target = this.headlightTargetRight;
         this.headlightRight.castShadow = false;
+        this.headlightRight.visible = false;
         this.scene.add(this.headlightRight);
         this.scene.add(this.headlightTargetRight);
 
         // Taillight glow
         this.taillightGlow = new THREE.PointLight(0xFF2020, 0, 20, 2.5);
         this.taillightGlow.position.set(0, 1.1, 0);
+        this.taillightGlow.visible = false;
         this.scene.add(this.taillightGlow);
     }
 
@@ -542,13 +547,25 @@ export class LightingSystem {
     setHeadlights(on) {
         this.headlightEnabled = on;
         const intensity = on ? 500 : 0;
-        if (this.headlightLeft) this.headlightLeft.intensity = intensity;
-        if (this.headlightRight) this.headlightRight.intensity = on ? 300 : 0;
-        if (this.taillightGlow) this.taillightGlow.intensity = on ? 10 : 0;
+        if (this.headlightLeft) {
+            this.headlightLeft.intensity = intensity;
+            this.headlightLeft.visible = !!on;
+        }
+        if (this.headlightRight) {
+            this.headlightRight.intensity = on ? 300 : 0;
+            this.headlightRight.visible = !!on;
+        }
+        if (this.taillightGlow) {
+            this.taillightGlow.intensity = on ? 10 : 0;
+            this.taillightGlow.visible = !!on;
+        }
     }
 
     setTaillights(on) {
-        if (this.taillightGlow) this.taillightGlow.intensity = on ? 6 : 0;
+        if (this.taillightGlow) {
+            this.taillightGlow.intensity = on ? 6 : 0;
+            this.taillightGlow.visible = !!on;
+        }
     }
 
     // ===== TIME API (backward compatible) =====

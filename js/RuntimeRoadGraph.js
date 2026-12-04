@@ -44,10 +44,13 @@ export function deriveLaneMeta(seg) {
     const lanesTotal = Math.max(1, seg.lanes || 1);
     const lanesPerDir = twoWay ? Math.max(1, Math.floor(lanesTotal / 2)) : lanesTotal;
     const effTotal = twoWay ? lanesPerDir * 2 : lanesTotal;
-    const width = Math.max(4, seg.width || 12);
+    // Đường hẹp VN vẫn phải đủ 2 chiều: tối thiểu 5.6m -> 2 làn x 2.8m.
+    // Mở rộng nhẹ mọi làn (+0.2m mặt đường khi export) nhưng clamp trên vẫn
+    // 4.5m như cũ — không biến hẻm/đường nội bộ thành cao tốc.
+    const width = Math.max(5.6, seg.width || 12);
     const half = width * 0.5;
     // bề rộng làn:clamp về khoảng hợp lý (đường 10m/2 làn = 5m làn -> vẫn 4.5)
-    const laneW = Math.min(4.5, Math.max(2.6, width / effTotal));
+    const laneW = Math.min(4.5, Math.max(2.8, width / effTotal));
     const lane0Center = half - laneW * 0.5;
     const shoulderLateral = half - 1.0;
     const speedKmh = seg.speed || DEFAULT_SPEED_KMH[cls] || 30;

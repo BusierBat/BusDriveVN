@@ -190,6 +190,14 @@ export function getTripSave() {
     const raw = localStorage.getItem(TRIP_KEY);
     if (!raw) return null;
     const s = JSON.parse(raw);
+    // Migration v1 -> v2: snapshot v1 KHÔNG có routeId. Đoán tuyến bằng
+    // routeIndex/tọa độ sẽ teleport xe sang main_route nhầm chuyến Miền Tây,
+    // nên migration ĐÚNG là xoá snapshot cũ, bắt đầu chuyến mới. Xoá ngay tại
+    // đây để localStorage không giữ rác v1 qua nhiều lần F5.
+    if (s && s.version === 1) {
+      try { localStorage.removeItem(TRIP_KEY); } catch (_) {}
+      return null;
+    }
     if (!s || s.version !== TRIP_VERSION || !VALID.includes(s.direction) ||
         !VALID_ROUTES.includes(s.routeId)) return null;
     // Dữ liệu localStorage do bản cũ / user ghi ra: KHÔNG tin kiểu dáng.

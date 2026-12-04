@@ -339,7 +339,7 @@ ROAD_CLASS = {
     "COLLECTOR":    dict(width=10.0, lanes=2, hierarchy=4, twoWay=True,  speed=40),
     "PROVINCIAL_ROAD": dict(width=9.0, lanes=2, hierarchy=4, twoWay=True, speed=45),
     "LOCAL":        dict(width=7.5,  lanes=2, hierarchy=4, twoWay=True,  speed=30),
-    "ALLEY":        dict(width=4.5,  lanes=1, hierarchy=5, twoWay=True,  speed=20),
+    "ALLEY":        dict(width=5.4,  lanes=1, hierarchy=5, twoWay=True,  speed=20),
     "RURAL_LOCAL":  dict(width=6.0,  lanes=1, hierarchy=4, twoWay=True,  speed=30),
     "SERVICE":      dict(width=6.5,  lanes=1, hierarchy=5, twoWay=True,  speed=25),
     "STATION_ACCESS": dict(width=16.0, lanes=2, hierarchy=5, twoWay=True, speed=25),
@@ -350,7 +350,7 @@ ROAD_CLASS = {
     "INDUSTRIAL_ACCESS": dict(width=11.0, lanes=2, hierarchy=3, twoWay=True, speed=45), # Đường vào khu công nghiệp
     "RESIDENTIAL":  dict(width=6.0,  lanes=2, hierarchy=5, twoWay=True,  speed=25),   # Đường khu dân cư
     "COMMERCIAL":   dict(width=8.0,  lanes=2, hierarchy=4, twoWay=True,  speed=35),   # Đường thương mại
-    "AGRICULTURAL": dict(width=5.0,  lanes=1, hierarchy=5, twoWay=True,  speed=25),   # Đường nông nghiệp
+    "AGRICULTURAL": dict(width=5.4,  lanes=1, hierarchy=5, twoWay=True,  speed=25),   # Đường nông nghiệp
 }
 ROAD_TYPE_OF_CLASS = {
     "EXPRESSWAY": "highway",
@@ -12063,6 +12063,500 @@ class MapGenerator:
                 self.add_segment(e_nid, best_nid, "INTERNAL", width=12.0, lanes=1)
                 spawn_station["spawn_link"] = best_nid
 
+    # 19 bến xe — 19 diện mạo RIÊNG, có căn cứ thực tế, deterministic.
+    # Generator là nguồn thật: stations.json chứa styleId/feature/realBasis/
+    # sourceUrl để JS CHỈ ĐỌC, không tự đoán theo id lúc runtime.
+    # Part geometry: p=[u,y,v] với u = tỉ lệ chiều D (dọc đường), v = tỉ lệ
+    # chiều W (vào sân); s=[meterX,meterY,meterZ]; t=box|pole|pyramid|globe.
+    _STATION_STYLES = {
+        "nam_tuy_hoa": {
+            "style": "phu_lam_yard",
+            "label": "Bến Phú Lâm — sân rộng nhiều nhà xe",
+            "realBasis": "Bến xe Nam Tuy Hòa/Phú Lâm, 507 Nguyễn Văn Linh: bến lớn Phú Yên, diện tích rộng, nhiều nhà xe giường nằm/ghế/limousine.",
+            "sourceUrl": "https://vinwonders.com/vi/wonderpedia/news/ben-xe-nam-tuy-hoa-dia-chi-so-dien-thoai-cac-nha-xe/",
+            "accent": "#c2622f", "roof": "hip", "utilityRoof": "hip",
+            "terminalH": 16, "canopyH": 6.0, "canopyW": 5.2, "sign": "arch",
+            "feature": {"id": "phu_lam_operator_rows", "label": "Ba dãy mái che nhà xe + cổng vòm", "parts": [
+                {"id": "pl_row_w", "t": "box", "p": [-0.28, 7.2, 0.10], "s": [38, 0.5, 5], "m": "accent"},
+                {"id": "pl_row_c", "t": "box", "p": [0.0, 7.2, 0.10], "s": [38, 0.5, 5], "m": "accent"},
+                {"id": "pl_row_e", "t": "box", "p": [0.28, 7.2, 0.10], "s": [38, 0.5, 5], "m": "accent"},
+                {"id": "pl_post_w", "t": "pole", "p": [-0.28, 3.6, 0.10], "s": [1.3, 7.2, 1.3], "m": "metal"},
+                {"id": "pl_post_e", "t": "pole", "p": [0.28, 3.6, 0.10], "s": [1.3, 7.2, 1.3], "m": "metal"},
+                {"id": "pl_gate_arc", "t": "box", "p": [0.0, 11.6, 0.44], "s": [30, 0.9, 2], "m": "accent"},
+            ]},
+        },
+        "nha_trang": {
+            "style": "rail_coastal_sheds",
+            "label": "Bến Nha Trang phía Nam — sát ga và biển",
+            "realBasis": "Bến xe phía Nam Nha Trang, 58 đường 23/10 gần QL1C/ga và biển: ~12.000 m², hơn 300 nhà xe/ngày, nhiều giường nằm/limousine, có sửa xe/gửi xe.",
+            "sourceUrl": "https://vexe24h.vn/ben-xe-phia-nam-nha-trang/",
+            "accent": "#0f8fa8", "roof": "hip", "utilityRoof": "hip",
+            "terminalH": 18, "canopyH": 6.4, "canopyW": 5.4, "sign": "wave",
+            "feature": {"id": "rail_coastal_platforms", "label": "Hai mái đón song song kiểu sát ga", "parts": [
+                {"id": "nt_shed_n", "t": "box", "p": [0.0, 8.2, 0.16], "s": [74, 0.45, 6], "m": "accent"},
+                {"id": "nt_shed_s", "t": "box", "p": [0.0, 8.2, -0.16], "s": [74, 0.45, 6], "m": "accent"},
+                {"id": "nt_spine", "t": "box", "p": [0.0, 8.5, 0.0], "s": [6, 0.8, 34], "m": "metal"},
+                {"id": "nt_wave_n", "t": "pyramid", "p": [-0.34, 10.2, 0.16], "s": [9, 3.4, 6], "m": "accent"},
+                {"id": "nt_wave_s", "t": "pyramid", "p": [0.34, 10.2, -0.16], "s": [9, 3.4, 6], "m": "accent"},
+                {"id": "nt_beacon", "t": "globe", "p": [0.0, 13.5, 0.42], "s": [3, 3, 3], "m": "white"},
+            ]},
+        },
+        "phan_rang": {
+            "style": "cham_tower_gate",
+            "label": "Bến Phan Rang — cổng tháp Chăm",
+            "realBasis": "Bến xe Phan Rang lập năm 1980, ~620 m², 2 tầng, hơn 20 quầy vé và hơn 90 hãng xe; Phan Rang là trung tâm văn hóa Chăm với tháp Po Klong Garai.",
+            "sourceUrl": "https://vinwonders.com/vi/wonderpedia/news/ben-xe-phan-rang/",
+            "accent": "#b23a2e", "roof": "pitched", "utilityRoof": "pitched",
+            "terminalH": 17, "canopyH": 6.2, "canopyW": 5.1, "sign": "tower",
+            "feature": {"id": "cham_tower_gate", "label": "Cổng hai tháp bậc thang + đỉnh nhọn", "parts": [
+                {"id": "pr_tower_w", "t": "box", "p": [-0.34, 6.0, 0.40], "s": [8, 12, 8], "m": "accent"},
+                {"id": "pr_tower_e", "t": "box", "p": [0.34, 6.0, 0.40], "s": [8, 12, 8], "m": "accent"},
+                {"id": "pr_spire_w", "t": "pyramid", "p": [-0.34, 14.0, 0.40], "s": [9, 4, 9], "m": "accent"},
+                {"id": "pr_spire_e", "t": "pyramid", "p": [0.34, 14.0, 0.40], "s": [9, 4, 9], "m": "accent"},
+                {"id": "pr_lintel", "t": "box", "p": [0.0, 11.0, 0.40], "s": [30, 1.2, 2], "m": "metal"},
+                {"id": "pr_emblem", "t": "pyramid", "p": [0.0, 12.4, 0.40], "s": [6, 3, 6], "m": "white"},
+            ]},
+        },
+        "phan_thiet": {
+            "style": "long_haul_sheds",
+            "label": "Bến Phan Thiết — nhà xe đường dài",
+            "realBasis": "Bến xe Phan Thiết trên Trần Quý Cáp, Phường Đức Long: hơn 20 năm, bến lớn tỉnh, tuyến Sài Gòn/Cà Mau/Lâm Đồng/Tây Ninh.",
+            "sourceUrl": "https://vexe24h.vn/ben-xe-phan-thiet/",
+            "accent": "#167a6b", "roof": "hip", "utilityRoof": "hip",
+            "terminalH": 15, "canopyH": 6.0, "canopyW": 5.0, "sign": "board",
+            "feature": {"id": "long_haul_layers", "label": "Ba lớp mái xe đường dài tiến vào sân", "parts": [
+                {"id": "pt_shed_1", "t": "box", "p": [0.0, 7.0, -0.28], "s": [58, 0.45, 5], "m": "accent"},
+                {"id": "pt_shed_2", "t": "box", "p": [0.0, 7.8, -0.02], "s": [50, 0.45, 5], "m": "accent"},
+                {"id": "pt_shed_3", "t": "box", "p": [0.0, 8.6, 0.24], "s": [42, 0.45, 5], "m": "accent"},
+                {"id": "pt_board_1", "t": "box", "p": [-0.40, 9.4, -0.28], "s": [10, 2.2, 0.6], "m": "metal"},
+                {"id": "pt_board_2", "t": "box", "p": [0.40, 10.2, 0.24], "s": [10, 2.2, 0.6], "m": "metal"},
+                {"id": "pt_spine", "t": "box", "p": [0.0, 7.6, 0.0], "s": [4, 0.7, 62], "m": "white"},
+            ]},
+        },
+        "mien_dong_moi": {
+            "style": "metro_interchange",
+            "label": "Bến Miền Đông Mới — cạnh metro Suối Tiên",
+            "realBasis": "Bến xe Miền Đông Mới, 501 Hoàng Hữu Nam: ~16 ha, hơn 100 tuyến liên tỉnh, cạnh ga metro Suối Tiên, có phòng chờ wifi/TV/bảng thông tin, nhà hàng, giữ hành lý.",
+            "sourceUrl": "https://mia.vn/cam-nang-du-lich/ben-xe-mien-dong-lon-nhat-tphcm-16107",
+            "accent": "#1b4f9c", "roof": "flat", "utilityRoof": "flat",
+            "terminalH": 18, "canopyH": 6.6, "canopyW": 5.4, "sign": "tower",
+            "feature": {"id": "metro_skylink", "label": "Cầu nối metro bắc ngang sân", "parts": [
+                {"id": "md_bridge", "t": "box", "p": [0.0, 15.0, 0.0], "s": [96, 1.4, 7], "m": "accent"},
+                {"id": "md_glass", "t": "box", "p": [0.0, 14.0, 0.0], "s": [94, 1.2, 5], "m": "metal"},
+                {"id": "md_pier_w", "t": "pole", "p": [-0.40, 7.5, 0.0], "s": [2.0, 15, 2.0], "m": "concrete"},
+                {"id": "md_pier_e", "t": "pole", "p": [0.40, 7.5, 0.0], "s": [2.0, 15, 2.0], "m": "concrete"},
+                {"id": "md_rail_n", "t": "box", "p": [0.0, 15.9, 0.16], "s": [96, 0.3, 0.4], "m": "white"},
+                {"id": "md_rail_s", "t": "box", "p": [0.0, 15.9, -0.16], "s": [96, 0.3, 0.4], "m": "white"},
+            ]},
+        },
+        "mien_tay": {
+            "style": "zoned_terminal",
+            "label": "Bến Miền Tây — bãi phân khu rõ",
+            "realBasis": "Bến xe Miền Tây hình thành 1975, nâng cấp 1997, ~39.000 m² rồi ~47.000 m²; bãi rộng phân khu rõ, bảng chỉ dẫn, quầy 24/24 và an ninh; quy hoạch bến mới gần 20 ha.",
+            "sourceUrl": "https://vexe24h.vn/ben-xe-mien-tay/",
+            "accent": "#176b45", "roof": "flat", "utilityRoof": "flat",
+            "terminalH": 16, "canopyH": 6.2, "canopyW": 5.2, "sign": "arch",
+            "feature": {"id": "sector_pylons", "label": "Bốn cột phân khu + đồng hồ giữa sân", "parts": [
+                {"id": "mt_pylon_nw", "t": "pole", "p": [-0.30, 5.5, 0.28], "s": [1.4, 11, 1.4], "m": "accent"},
+                {"id": "mt_pylon_ne", "t": "pole", "p": [0.30, 5.5, 0.28], "s": [1.4, 11, 1.4], "m": "accent"},
+                {"id": "mt_pylon_sw", "t": "pole", "p": [-0.30, 5.5, -0.22], "s": [1.4, 11, 1.4], "m": "accent"},
+                {"id": "mt_pylon_se", "t": "pole", "p": [0.30, 5.5, -0.22], "s": [1.4, 11, 1.4], "m": "accent"},
+                {"id": "mt_cross_n", "t": "box", "p": [0.0, 10.4, 0.28], "s": [38, 0.8, 1.2], "m": "metal"},
+                {"id": "mt_cross_s", "t": "box", "p": [0.0, 10.4, -0.22], "s": [38, 0.8, 1.2], "m": "metal"},
+                {"id": "mt_clock", "t": "globe", "p": [0.0, 13.0, 0.0], "s": [3, 3, 3], "m": "white"},
+            ]},
+        },
+        "can_tho": {
+            "style": "delta_terminal",
+            "label": "Bến Cần Thơ — mái chợ nổi đồng bằng",
+            "realBasis": "Bến xe Cần Thơ, Nguyễn Trãi/An Hội/Ninh Kiều, hoạt động 2016, ~7.000 m²: phòng ban, quầy vé, nhà chờ, nhà ăn; phục vụ xe buýt/tải/giường nằm/limousine.",
+            "sourceUrl": "https://vexe24h.vn/ben-xe-can-tho/",
+            "accent": "#d08a1e", "roof": "hip", "utilityRoof": "hip",
+            "terminalH": 14, "canopyH": 5.8, "canopyW": 5.0, "sign": "wave",
+            "feature": {"id": "delta_river_canopy", "label": "Mái xếp ba tầng kiểu ghe sông nước", "parts": [
+                {"id": "ct_step_1", "t": "box", "p": [0.0, 6.4, -0.26], "s": [56, 0.5, 7], "m": "accent"},
+                {"id": "ct_step_2", "t": "box", "p": [0.0, 7.4, 0.0], "s": [46, 0.5, 7], "m": "accent"},
+                {"id": "ct_step_3", "t": "box", "p": [0.0, 8.4, 0.26], "s": [34, 0.5, 7], "m": "accent"},
+                {"id": "ct_prow", "t": "pyramid", "p": [0.0, 9.8, 0.40], "s": [12, 4, 9], "m": "white"},
+                {"id": "ct_float_w", "t": "globe", "p": [-0.36, 2.2, 0.28], "s": [3, 3, 3], "m": "metal"},
+                {"id": "ct_float_e", "t": "globe", "p": [0.36, 2.2, 0.28], "s": [3, 3, 3], "m": "metal"},
+            ]},
+        },
+        "song_cau": {
+            "style": "split_admin",
+            "label": "Bến Sông Cầu — type 2, tách khu hành chính",
+            "realBasis": "Bến xe Sông Cầu type 2, 25.000 m², gồm khu hành chính và bãi đậu phân loại xe riêng, có an ninh và bảng hướng dẫn.",
+            "sourceUrl": "https://vexe24h.vn/ben-xe-song-cau/",
+            "accent": "#8a4fa3", "roof": "pitched", "utilityRoof": "pitched",
+            "terminalH": 13, "canopyH": 5.8, "canopyW": 4.9, "sign": "board",
+            "feature": {"id": "admin_split_yard", "label": "Khối hành chính tách khỏi bãi phân loại", "parts": [
+                {"id": "sc_admin", "t": "box", "p": [-0.38, 4.5, 0.30], "s": [22, 9, 10], "m": "accent"},
+                {"id": "sc_admin_roof", "t": "pyramid", "p": [-0.38, 10.5, 0.30], "s": [24, 3, 11], "m": "accent"},
+                {"id": "sc_divider", "t": "box", "p": [0.0, 1.8, 0.0], "s": [1.2, 3.6, 58], "m": "concrete"},
+                {"id": "sc_guide_w", "t": "box", "p": [-0.12, 6.5, 0.40], "s": [10, 2.4, 0.6], "m": "metal"},
+                {"id": "sc_guide_e", "t": "box", "p": [0.12, 6.5, 0.40], "s": [10, 2.4, 0.6], "m": "metal"},
+                {"id": "sc_guard", "t": "pole", "p": [0.40, 3.0, 0.42], "s": [1.2, 6, 1.2], "m": "metal"},
+            ]},
+        },
+        "dong_hoa": {
+            "style": "coastal_market",
+            "label": "Bến Đồng Hòa — chợ ven biển Phú Yên",
+            "realBasis": "Đồng Hòa là thị xã cũ ven biển thuộc Phú Yên; bến nhỏ phục vụ hành khách địa phương và luồng xe dọc QL1A.",
+            "sourceUrl": "https://vi.wikipedia.org/wiki/%C4%90%C3%B4ng_H%C3%B2a_(th%E1%BB%8B_x%C3%A3)",
+            "accent": "#2f7d4f", "roof": "hip", "utilityRoof": "hip",
+            "terminalH": 12, "canopyH": 5.4, "canopyW": 4.6, "sign": "arch",
+            "feature": {"id": "coastal_market_awnings", "label": "Mái chợ nhỏ thấp + sọt hàng", "parts": [
+                {"id": "dh_awn_1", "t": "box", "p": [-0.34, 4.4, 0.24], "s": [12, 0.35, 5], "m": "accent"},
+                {"id": "dh_awn_2", "t": "box", "p": [-0.12, 4.4, 0.24], "s": [12, 0.35, 5], "m": "accent"},
+                {"id": "dh_awn_3", "t": "box", "p": [0.12, 4.4, 0.24], "s": [12, 0.35, 5], "m": "accent"},
+                {"id": "dh_awn_4", "t": "box", "p": [0.34, 4.4, 0.24], "s": [12, 0.35, 5], "m": "accent"},
+                {"id": "dh_basket_w", "t": "globe", "p": [-0.24, 1.8, 0.36], "s": [2.5, 2.5, 2.5], "m": "metal"},
+                {"id": "dh_basket_e", "t": "globe", "p": [0.24, 1.8, 0.36], "s": [2.5, 2.5, 2.5], "m": "metal"},
+                {"id": "dh_market_bar", "t": "box", "p": [0.0, 8.0, 0.42], "s": [22, 0.7, 1.5], "m": "accent"},
+            ]},
+        },
+        "ninh_hoa": {
+            "style": "lagoon_town",
+            "label": "Bến Ninh Hòa — hiên đầm Nha Phu",
+            "realBasis": "Ninh Hòa từng là thị xã ven biển Khánh Hòa, có bãi biển Dốc Lết, đầm Nha Phu, vịnh Ninh Vân và ẩm thực bún cá/nem chua; bến phục vụ thị xã ven biển này.",
+            "sourceUrl": "https://vi.wikipedia.org/wiki/Ninh_H%C3%B2a_(th%E1%BB%8B_x%C3%A3)",
+            "accent": "#0e7490", "roof": "hip", "utilityRoof": "hip",
+            "terminalH": 13, "canopyH": 5.6, "canopyW": 4.8, "sign": "wave",
+            "feature": {"id": "lagoon_veranda", "label": "Hiên dài ven đầm + bể nước", "parts": [
+                {"id": "nh_veranda", "t": "box", "p": [0.0, 6.0, 0.22], "s": [64, 0.4, 5], "m": "accent"},
+                {"id": "nh_post_1", "t": "pole", "p": [-0.34, 3.0, 0.22], "s": [1.1, 6, 1.1], "m": "metal"},
+                {"id": "nh_post_2", "t": "pole", "p": [-0.11, 3.0, 0.22], "s": [1.1, 6, 1.1], "m": "metal"},
+                {"id": "nh_post_3", "t": "pole", "p": [0.11, 3.0, 0.22], "s": [1.1, 6, 1.1], "m": "metal"},
+                {"id": "nh_post_4", "t": "pole", "p": [0.34, 3.0, 0.22], "s": [1.1, 6, 1.1], "m": "metal"},
+                {"id": "nh_tank", "t": "globe", "p": [-0.40, 9.0, -0.18], "s": [5, 5, 5], "m": "white"},
+                {"id": "nh_lagoon_step", "t": "pyramid", "p": [0.38, 8.0, -0.18], "s": [10, 3, 8], "m": "accent"},
+            ]},
+        },
+        "cam_ranh": {
+            "style": "airport_gateway",
+            "label": "Bến Cam Ranh — cửa ngõ sân bay",
+            "realBasis": "Cam Ranh là phường ven biển Khánh Hòa; sân bay quốc tế Cam Ranh phục vụ Khánh Hòa và các tỉnh cực Nam Trung Bộ, nên bến mang dáng cửa ngõ hàng không.",
+            "sourceUrl": "https://vi.wikipedia.org/wiki/S%C3%A2n_bay_qu%E1%BB%91c_t%E1%BA%BF_Cam_Ranh",
+            "accent": "#d95f2c", "roof": "flat", "utilityRoof": "flat",
+            "terminalH": 15, "canopyH": 6.0, "canopyW": 5.0, "sign": "tower",
+            "feature": {"id": "flight_board_tower", "label": "Tháp bảng chuyến bay ba tầng", "parts": [
+                {"id": "cr_tower", "t": "box", "p": [-0.34, 8.5, 0.34], "s": [8, 17, 7], "m": "accent"},
+                {"id": "cr_fin_1", "t": "box", "p": [-0.34, 11.0, 0.40], "s": [10, 0.8, 1], "m": "white"},
+                {"id": "cr_fin_2", "t": "box", "p": [-0.34, 13.0, 0.40], "s": [12, 0.8, 1], "m": "white"},
+                {"id": "cr_fin_3", "t": "box", "p": [-0.34, 15.0, 0.40], "s": [14, 0.8, 1], "m": "white"},
+                {"id": "cr_runway", "t": "box", "p": [0.10, 6.0, 0.0], "s": [54, 0.35, 2], "m": "metal"},
+                {"id": "cr_beacon", "t": "globe", "p": [0.20, 9.5, -0.20], "s": [4, 4, 4], "m": "white"},
+            ]},
+        },
+        "vinh_hao": {
+            "style": "expressway_stop",
+            "label": "Bến Vĩnh Hảo — nút cao tốc Tuy Phong",
+            "realBasis": "Vĩnh Hảo là xã ven biển Tuy Phong: QL1A, đường sắc Thống nhất và hai cao tốc Cam Lâm–Vĩnh Hảo, Vĩnh Hảo–Phan Thiết đi qua; nổi tiếng suối khoáng và nghề muối.",
+            "sourceUrl": "https://vi.wikipedia.org/wiki/Tuy_Phong_(huy%E1%BB%87n)",
+            "accent": "#8c3b2a", "roof": "pitched", "utilityRoof": "pitched",
+            "terminalH": 12, "canopyH": 5.4, "canopyW": 4.6, "sign": "arch",
+            "feature": {"id": "expressway_gantry", "label": "Cổng gantry cao tốc bắc qua lối vào", "parts": [
+                {"id": "vh_gantry", "t": "box", "p": [0.0, 11.0, 0.42], "s": [44, 1.2, 2], "m": "accent"},
+                {"id": "vh_pier_w", "t": "pole", "p": [-0.38, 5.5, 0.42], "s": [1.6, 11, 1.6], "m": "metal"},
+                {"id": "vh_pier_e", "t": "pole", "p": [0.38, 5.5, 0.42], "s": [1.6, 11, 1.6], "m": "metal"},
+                {"id": "vh_panel", "t": "box", "p": [0.0, 12.3, 0.42], "s": [22, 2.2, 0.8], "m": "white"},
+                {"id": "vh_reflect_w", "t": "box", "p": [-0.20, 10.8, 0.42], "s": [4, 0.4, 0.6], "m": "white"},
+                {"id": "vh_reflect_e", "t": "box", "p": [0.20, 10.8, 0.42], "s": [4, 0.4, 0.6], "m": "white"},
+            ]},
+        },
+        "phan_ri": {
+            "style": "fisher_market",
+            "label": "Bến Phan Rí Cửa — chợ cá ven biển",
+            "realBasis": "Phan Rí Cửa là xã ven biển đô thị loại IV (cũ), chợ Phan Rí Cửa nằm trên trục Lý Thường Kiệt; bến nhỏ phục vụ buýt/ghế/giường nằm/limousine và hải sản Tuy Phong.",
+            "sourceUrl": "https://vexe24h.vn/ben-xe-phan-ri-cua/",
+            "accent": "#a8325e", "roof": "hip", "utilityRoof": "hip",
+            "terminalH": 12, "canopyH": 5.4, "canopyW": 4.6, "sign": "board",
+            "feature": {"id": "fisher_market_nets", "label": "Lưới cá dựng tam giác + sạp chợ", "parts": [
+                {"id": "pri_net_1", "t": "pyramid", "p": [-0.32, 6.0, 0.20], "s": [12, 5, 8], "m": "accent"},
+                {"id": "pri_net_2", "t": "pyramid", "p": [0.0, 6.0, 0.20], "s": [12, 5, 8], "m": "accent"},
+                {"id": "pri_net_3", "t": "pyramid", "p": [0.32, 6.0, 0.20], "s": [12, 5, 8], "m": "accent"},
+                {"id": "pri_stall_1", "t": "box", "p": [-0.20, 2.4, -0.18], "s": [14, 4.8, 6], "m": "metal"},
+                {"id": "pri_stall_2", "t": "box", "p": [0.20, 2.4, -0.18], "s": [14, 4.8, 6], "m": "metal"},
+                {"id": "pri_buoy_w", "t": "globe", "p": [-0.40, 1.6, 0.38], "s": [2.4, 2.4, 2.4], "m": "white"},
+                {"id": "pri_buoy_e", "t": "globe", "p": [0.40, 1.6, 0.38], "s": [2.4, 2.4, 2.4], "m": "white"},
+            ]},
+        },
+        "ham_thuan": {
+            "style": "highland_gateway",
+            "label": "Bến Hàm Thuận — cửa ngõ đồi núi",
+            "realBasis": "Hàm Thuận nằm trên hành lang QL1A giữa Phan Thiết và Phan Rang; bến nhỏ lấy dáng bậc thềm đồi thấp của đoạn chuyển tiếp lên Tây Nguyên.",
+            "sourceUrl": "https://vi.wikipedia.org/wiki/Qu%E1%BB%91c_l%E1%BB%99_1",
+            "accent": "#6d4c9c", "roof": "pitched", "utilityRoof": "pitched",
+            "terminalH": 13, "canopyH": 5.6, "canopyW": 4.8, "sign": "board",
+            "feature": {"id": "highland_terrace", "label": "Ba bậc thềm lên dốc + mái núi", "parts": [
+                {"id": "ht_terrace_1", "t": "box", "p": [-0.34, 2.4, 0.18], "s": [20, 4.8, 12], "m": "concrete"},
+                {"id": "ht_terrace_2", "t": "box", "p": [-0.34, 5.2, 0.02], "s": [16, 4.8, 12], "m": "accent"},
+                {"id": "ht_terrace_3", "t": "box", "p": [-0.34, 8.0, -0.14], "s": [12, 4.8, 12], "m": "accent"},
+                {"id": "ht_peak", "t": "pyramid", "p": [-0.34, 12.0, -0.14], "s": [14, 5, 13], "m": "white"},
+                {"id": "ht_flagpole", "t": "pole", "p": [0.34, 6.0, 0.34], "s": [1.2, 12, 1.2], "m": "metal"},
+                {"id": "ht_flag", "t": "box", "p": [0.34, 11.2, 0.34], "s": [8, 1.6, 0.4], "m": "accent"},
+            ]},
+        },
+        "dau_giay": {
+            "style": "junction_hub",
+            "label": "Bến Dầu Giây — nút đón trả tấp nập",
+            "realBasis": "Bến xe Dầu Giây, 1A Xuân Thạnh, Thống Nhất: điểm đón/trả tấp nập nhất Đồng Nai, kiêm vận tải hàng, tuyến Sài Gòn/Bình Dương/Lâm Đồng.",
+            "sourceUrl": "https://vexe24h.vn/ben-xe-dau-giay/",
+            "accent": "#1f6f8b", "roof": "flat", "utilityRoof": "flat",
+            "terminalH": 14, "canopyH": 5.8, "canopyW": 4.9, "sign": "tower",
+            "feature": {"id": "junction_beacon", "label": "Cột đèn trạm + ba bảng tuyến", "parts": [
+                {"id": "dg_pole", "t": "pole", "p": [0.0, 8.0, 0.0], "s": [2.0, 16, 2.0], "m": "metal"},
+                {"id": "dg_beacon", "t": "globe", "p": [0.0, 16.0, 0.0], "s": [5, 5, 5], "m": "accent"},
+                {"id": "dg_arm_w", "t": "box", "p": [-0.20, 13.0, 0.0], "s": [24, 0.6, 0.6], "m": "accent"},
+                {"id": "dg_arm_e", "t": "box", "p": [0.20, 13.0, 0.0], "s": [24, 0.6, 0.6], "m": "accent"},
+                {"id": "dg_route_1", "t": "box", "p": [-0.20, 11.0, 0.30], "s": [12, 2.0, 0.6], "m": "white"},
+                {"id": "dg_route_2", "t": "box", "p": [0.20, 11.0, 0.30], "s": [12, 2.0, 0.6], "m": "white"},
+                {"id": "dg_route_3", "t": "box", "p": [0.0, 9.0, 0.42], "s": [16, 2.0, 0.6], "m": "accent"},
+            ]},
+        },
+        "long_thanh": {
+            "style": "airport_metro_span",
+            "label": "Bến Long Thành — giao điểm cao tốc và sân bay",
+            "realBasis": "Long Thành là phường của thành phố Đồng Nai, giao điểm cao tốc TP.HCM–Long Thành–Dầu Giây và Biên Hòa–Vũng Tàu; sân bay quốc tế Long Thành nằm trong địa bàn.",
+            "sourceUrl": "https://vi.wikipedia.org/wiki/Long_Th%C3%A0nh,_%C4%90%E1%BB%93ng_Nai",
+            "accent": "#b8791f", "roof": "flat", "utilityRoof": "flat",
+            "terminalH": 17, "canopyH": 6.2, "canopyW": 5.2, "sign": "arch",
+            "feature": {"id": "airport_metro_span", "label": "Hai nhịp vòm sân bay + tháp trung tâm", "parts": [
+                {"id": "lt_span_n", "t": "box", "p": [0.0, 13.0, 0.20], "s": [88, 1.0, 5], "m": "accent"},
+                {"id": "lt_span_s", "t": "box", "p": [0.0, 13.0, -0.20], "s": [88, 1.0, 5], "m": "accent"},
+                {"id": "lt_tower", "t": "box", "p": [0.0, 9.0, 0.0], "s": [10, 18, 8], "m": "metal"},
+                {"id": "lt_crown", "t": "pyramid", "p": [0.0, 19.0, 0.0], "s": [12, 4, 10], "m": "accent"},
+                {"id": "lt_pier_w", "t": "pole", "p": [-0.40, 6.5, 0.20], "s": [1.8, 13, 1.8], "m": "concrete"},
+                {"id": "lt_pier_e", "t": "pole", "p": [0.40, 6.5, -0.20], "s": [1.8, 13, 1.8], "m": "concrete"},
+                {"id": "lt_runway_strip", "t": "box", "p": [0.0, 13.8, 0.20], "s": [88, 0.3, 0.5], "m": "white"},
+            ]},
+        },
+        "bien_hoa": {
+            "style": "heritage_arcade",
+            "label": "Bến Biên Hòa — hàng hiên phố cũ",
+            "realBasis": "Bến xe Biên Hòa, số 4 Nguyễn Ái Quốc: bến cũ quy mô lớn, tập kết nhà xe Bắc–Nam, có bảo vệ/hỗ trợ 24/24 và xe chở hàng.",
+            "sourceUrl": "https://vexe24h.vn/ben-xe-bien-hoa/",
+            "accent": "#275d8c", "roof": "flat", "utilityRoof": "flat",
+            "terminalH": 16, "canopyH": 6.0, "canopyW": 5.0, "sign": "board",
+            "feature": {"id": "heritage_arcade", "label": "Hiên cột bê tông + parapet phố cũ", "parts": [
+                {"id": "bh_roof", "t": "box", "p": [0.0, 8.4, 0.26], "s": [70, 0.6, 6], "m": "accent"},
+                {"id": "bh_parapet", "t": "box", "p": [0.0, 9.4, 0.26], "s": [70, 1.4, 0.8], "m": "metal"},
+                {"id": "bh_col_1", "t": "pole", "p": [-0.36, 4.2, 0.26], "s": [1.4, 8.4, 1.4], "m": "concrete"},
+                {"id": "bh_col_2", "t": "pole", "p": [-0.12, 4.2, 0.26], "s": [1.4, 8.4, 1.4], "m": "concrete"},
+                {"id": "bh_col_3", "t": "pole", "p": [0.12, 4.2, 0.26], "s": [1.4, 8.4, 1.4], "m": "concrete"},
+                {"id": "bh_col_4", "t": "pole", "p": [0.36, 4.2, 0.26], "s": [1.4, 8.4, 1.4], "m": "concrete"},
+                {"id": "bh_backblock", "t": "box", "p": [0.0, 6.0, -0.30], "s": [36, 12, 9], "m": "wall"},
+            ]},
+        },
+        "ho_nai": {
+            "style": "rail_side",
+            "label": "Bến Hố Nai — nhà chờ sát đường sắt",
+            "realBasis": "Hố Nai là phường của thành phố Đồng Nai, có QL1 và trục đường sắt chạy qua cạnh khu dân cư/công nghiệp; bến vì thế có dáng nhà chờ dài, thấp.",
+            "sourceUrl": "https://vi.wikipedia.org/wiki/H%E1%BB%91_Nai",
+            "accent": "#9c4a2f", "roof": "pitched", "utilityRoof": "pitched",
+            "terminalH": 12, "canopyH": 5.4, "canopyW": 4.6, "sign": "board",
+            "feature": {"id": "rail_side_shelter", "label": "Mái tôn dài kiểu nhà ga + cột nhịp", "parts": [
+                {"id": "hn_roof", "t": "box", "p": [0.0, 6.6, 0.18], "s": [78, 0.35, 5], "m": "accent"},
+                {"id": "hn_ridge", "t": "pyramid", "p": [0.0, 8.0, 0.18], "s": [78, 2.6, 5], "m": "accent"},
+                {"id": "hn_post_w", "t": "pole", "p": [-0.36, 3.3, 0.18], "s": [1.0, 6.6, 1.0], "m": "metal"},
+                {"id": "hn_post_m", "t": "pole", "p": [0.0, 3.3, 0.18], "s": [1.0, 6.6, 1.0], "m": "metal"},
+                {"id": "hn_post_e", "t": "pole", "p": [0.36, 3.3, 0.18], "s": [1.0, 6.6, 1.0], "m": "metal"},
+                {"id": "hn_rail", "t": "box", "p": [0.0, 1.0, -0.26], "s": [80, 0.4, 0.8], "m": "metal"},
+                {"id": "hn_wait", "t": "box", "p": [-0.28, 2.7, -0.10], "s": [16, 5.4, 6], "m": "wall"},
+            ]},
+        },
+        "thu_duc": {
+            "style": "metro_edge",
+            "label": "Bến Thủ Đức — cạnh metro tuyến Đông",
+            "realBasis": "Thủ Đức là phường cửa ngõ phía Đông TP.HCM; tuyến 1 metro Bến Thành–Suối Tiên đi qua khu vực, nên bến lấy dáng metro trên cao đón khách chuyển sang xe liên tỉnh.",
+            "sourceUrl": "https://vi.wikipedia.org/wiki/Tuy%E1%BA%BFn_1_(%C4%90%C6%B0%E1%BB%9Dng_s%E1%BA%AFt_%C4%91%C3%B4_th%E1%BB%8B_Th%C3%A0nh_ph%E1%BB%91_H%E1%BB%93_Ch%C3%AD_Minh)",
+            "accent": "#4b6b2f", "roof": "flat", "utilityRoof": "flat",
+            "terminalH": 15, "canopyH": 6.0, "canopyW": 5.1, "sign": "tower",
+            "feature": {"id": "metro_edge_viaduct", "label": "Metro trên cao + mái đón bên dưới", "parts": [
+                {"id": "td_viaduct", "t": "box", "p": [0.0, 14.0, 0.0], "s": [92, 1.4, 6], "m": "concrete"},
+                {"id": "td_train", "t": "box", "p": [0.0, 15.8, 0.0], "s": [56, 2.4, 5], "m": "accent"},
+                {"id": "td_pier_1", "t": "pole", "p": [-0.34, 7.0, 0.0], "s": [1.8, 14, 1.8], "m": "concrete"},
+                {"id": "td_pier_2", "t": "pole", "p": [0.0, 7.0, 0.0], "s": [1.8, 14, 1.8], "m": "concrete"},
+                {"id": "td_pier_3", "t": "pole", "p": [0.34, 7.0, 0.0], "s": [1.8, 14, 1.8], "m": "concrete"},
+                {"id": "td_canopy", "t": "box", "p": [0.0, 5.6, 0.34], "s": [66, 0.4, 5], "m": "accent"},
+                {"id": "td_edge_band", "t": "box", "p": [0.0, 14.9, 0.18], "s": [92, 0.35, 0.5], "m": "white"},
+            ]},
+        },
+    }
+
+    # Layout sân bến — dùng CHUNG cho full regenerate và chế độ patch nhanh.
+    # termOx/termOz: tỉ lệ hw/hd đặt nhà ga (âm = sâu vào sân, xa đường).
+    # rows: số hàng bãi mục tiêu (thực tế bị giới hạn bởi bề rộng sân).
+    # util: biến thể bố trí quầy/nhà chờ/kho quanh nhà ga (0..3).
+    _STATION_LAYOUTS = {
+        "nam_tuy_hoa":   {"termOx": -0.34, "termOz": -0.62, "rows": 3, "util": 0},
+        "nha_trang":     {"termOx": -0.30, "termOz": -0.55, "rows": 3, "util": 1},
+        "phan_rang":     {"termOx": -0.42, "termOz": -0.48, "rows": 3, "util": 2},
+        "phan_thiet":    {"termOx": -0.25, "termOz": -0.70, "rows": 3, "util": 0},
+        "mien_dong_moi": {"termOx": -0.38, "termOz": -0.66, "rows": 4, "util": 3},
+        "mien_tay":      {"termOx": -0.22, "termOz": -0.52, "rows": 4, "util": 2},
+        "can_tho":       {"termOx": -0.35, "termOz": -0.60, "rows": 3, "util": 1},
+        "song_cau":      {"termOx": -0.28, "termOz": -0.50, "rows": 2, "util": 0},
+        "dong_hoa":      {"termOx": -0.40, "termOz": -0.58, "rows": 2, "util": 1},
+        "ninh_hoa":      {"termOx": -0.33, "termOz": -0.68, "rows": 3, "util": 2},
+        "cam_ranh":      {"termOx": -0.26, "termOz": -0.54, "rows": 3, "util": 3},
+        "vinh_hao":      {"termOx": -0.36, "termOz": -0.62, "rows": 2, "util": 0},
+        "phan_ri":       {"termOx": -0.30, "termOz": -0.72, "rows": 2, "util": 1},
+        "ham_thuan":     {"termOx": -0.42, "termOz": -0.52, "rows": 3, "util": 2},
+        "dau_giay":      {"termOx": -0.24, "termOz": -0.60, "rows": 2, "util": 3},
+        "long_thanh":    {"termOx": -0.34, "termOz": -0.56, "rows": 3, "util": 1},
+        "bien_hoa":      {"termOx": -0.28, "termOz": -0.66, "rows": 3, "util": 2},
+        "ho_nai":        {"termOx": -0.40, "termOz": -0.50, "rows": 2, "util": 0},
+        "thu_duc":       {"termOx": -0.32, "termOz": -0.64, "rows": 3, "util": 3},
+    }
+
+    @classmethod
+    def _station_layout(cls, sd):
+        """Layout riêng từng bến — deterministic, không random theo lần chạy."""
+        sid = str(sd.get("id") or "")
+        return dict(cls._STATION_LAYOUTS.get(sid, cls._STATION_LAYOUTS["nam_tuy_hoa"]))
+
+    @classmethod
+    def _station_plan(cls, sd):
+        """Tọa độ nhà ga/tiện ích/hàng bãi — nguồn thật cho generator + patch."""
+        layout = cls._station_layout(sd)
+        w = float(sd.get("w") or 160.0)
+        d = float(sd.get("d") or 120.0)
+        hw, hd = w * 0.5, d * 0.5
+        rot = float(sd.get("rot") or 0.0)
+        bay_count = int(sd.get("bays") or 0)
+
+        tb_w, tb_d = w * 0.34, d * 0.22
+        tb_ox = layout["termOx"] * hw
+        tb_oz = layout["termOz"] * hd
+
+        def clamp(v, lo, hi):
+            return max(lo, min(hi, v))
+        def cx(v):
+            return round(clamp(v, -hw + 14.0, hw - 14.0), 3)
+        def cz(v):
+            return round(clamp(v, -hd + 14.0, hd - 14.0), 3)
+
+        # Tiện ích ven sân: giữ nguyên vành ngoài, chỉ đổi biến thể quanh nhà ga
+        # để 19 bến không trông như một bản copy dán.
+        util = [
+            (-hw * 0.75,  hd * 0.55, "UTILITY",      10.0, 8.0, 4.5),
+            ( hw * 0.72, -hd * 0.50, "UTILITY",       9.0, 7.0, 4.0),
+            ( hw * 0.75,  hd * 0.50, "WAREHOUSE",    14.0,10.0, 6.0),
+            (-hw * 0.70, -hd * 0.10, "UTILITY",       8.0, 6.0, 3.6),
+            (-hw * 0.75, -hd * 0.30, "CANTEEN",      16.0,10.0, 5.0),
+        ]
+        variant = int(layout.get("util", 0))
+        if variant == 0:
+            near = [
+                (tb_ox, tb_oz + tb_d * 0.5 + 14.0, "WAITING_HALL", 24.0, 12.0, 6.0),
+                (tb_ox + tb_w * 0.5 + 10.0, tb_oz, "TICKET_OFFICE", 12.0, 8.0, 4.0),
+                (tb_ox - tb_w * 0.5 - 9.0, tb_oz + 4.0, "RESTROOM", 10.0, 7.0, 3.5),
+            ]
+        elif variant == 1:
+            near = [
+                (tb_ox, tb_oz - tb_d * 0.5 - 14.0, "WAITING_HALL", 24.0, 12.0, 6.0),
+                (tb_ox + tb_w * 0.5 + 8.0, tb_oz + 5.0, "TICKET_OFFICE", 12.0, 8.0, 4.0),
+                (tb_ox - tb_w * 0.5 - 9.0, tb_oz - 5.0, "RESTROOM", 10.0, 7.0, 3.5),
+            ]
+        elif variant == 2:
+            near = [
+                (tb_ox - tb_w * 0.5 - 14.0, tb_oz, "WAITING_HALL", 24.0, 12.0, 6.0),
+                (tb_ox, tb_oz + tb_d * 0.5 + 12.0, "TICKET_OFFICE", 12.0, 8.0, 4.0),
+                (tb_ox + tb_w * 0.5 + 7.0, tb_oz - 6.0, "RESTROOM", 10.0, 7.0, 3.5),
+            ]
+        else:
+            near = [
+                (tb_ox + tb_w * 0.5 + 6.0, tb_oz - tb_d * 0.5 - 12.0, "WAITING_HALL", 24.0, 12.0, 6.0),
+                (tb_ox - tb_w * 0.5 - 10.0, tb_oz + 8.0, "TICKET_OFFICE", 12.0, 8.0, 4.0),
+                (tb_ox, tb_oz + tb_d * 0.5 + 10.0, "RESTROOM", 10.0, 7.0, 3.5),
+            ]
+        util += near
+        if bay_count >= 24:
+            depot_oz = -hd + 30.0 if variant % 2 == 0 else hd - 30.0
+            util.append((-hw + 26.0, depot_oz, "DEPOT", 18.0, 12.0, 7.0))
+
+        structures = [{
+            "type": "TERMINAL", "ox": round(tb_ox, 3), "oz": round(tb_oz, 3),
+            "w": round(tb_w, 3), "d": round(tb_d, 3), "rot": round(rot, 4)
+        }]
+        util.append((hw - 24.0, -hd + 30.0, "GUARDHOUSE", 7.0, 6.0, 3.5))
+        for (ox, oz, typ, bw, bd, bh) in util:
+            structures.append({
+                "type": typ, "ox": cx(ox), "oz": cz(oz),
+                "w": round(bw, 3), "d": round(bd, 3), "rot": round(rot, 4)
+            })
+
+        # Bãi đỗ dàn thành NHIỀU HÀNG theo chiều vào sân (ox), không dồn
+        # quanh một lưng thắng như bản cũ. Số hàng thực tế phụ thuộc bề rộng.
+        tb_near_ox = tb_ox + tb_w * 0.5
+        row_start = max(tb_near_ox + 12.0, -hw + 20.0)
+        row_end = max(row_start + 16.0, min(hw - 30.0, hw * 0.62))
+        n_rows = min(int(layout.get("rows", 2)),
+                     max(2, int((row_end - row_start) // 12.0)))
+        spine_ox = (row_start + row_end) * 0.5
+        oz_lo, oz_hi = -hd + 26.0, hd - 26.0
+        if oz_hi <= oz_lo:
+            oz_lo, oz_hi = -hd * 0.5, hd * 0.5
+        per_row = max(1, int(math.ceil(bay_count / float(n_rows))))
+        rows = []
+        for r in range(n_rows):
+            ox_nose = lerp(row_start, row_end, (r + 0.5) / n_rows)
+            sgn = 1.0 if ox_nose >= spine_ox else -1.0
+            rows.append((round(ox_nose, 3), sgn))
+
+        bays = []
+        for ox_nose, sgn in rows:
+            for j in range(per_row):
+                if len(bays) >= bay_count:
+                    break
+                oz = lerp(oz_lo, oz_hi, (j + 0.5) / per_row)
+                sx, sz = sd["x"] + ox_nose * math.sin(rot) + oz * math.cos(rot), \
+                         sd["z"] + ox_nose * math.cos(rot) - oz * math.sin(rot)
+                bays.append({
+                    "x": round(sx, 2), "z": round(sz, 2),
+                    "heading": round(rot + sgn * (math.pi / 2.0), 3)
+                })
+
+        return {
+            "layout": layout,
+            "terminal": {"ox": round(tb_ox, 3), "oz": round(tb_oz, 3),
+                         "w": round(tb_w, 3), "d": round(tb_d, 3)},
+            "util": util,
+            "structures": structures,
+            "bayPlan": {"rows": rows, "perRow": per_row,
+                        "spineOx": round(spine_ox, 3),
+                        "spineHalf": 15.0,
+                        "ozLo": round(oz_lo, 3), "ozHi": round(oz_hi, 3),
+                        "bays": bays},
+        }
+
+    @classmethod
+    def _station_visual(cls, sd):
+        """Thông số diện mạo bến — deterministic, KHÔNG random theo lần chạy."""
+        sid = str(sd.get("id") or "")
+        spec = cls._STATION_STYLES.get(sid)
+        if spec is None:
+            # Bến mới chưa có research: vẫn phải có visual hợp lệ để không crash,
+            # nhưng audit sẽ báo style trùng — bắt buộc bổ sung spec thật.
+            spec = cls._STATION_STYLES["ham_thuan"]
+        return {
+            "styleId": sid,
+            "style": spec["style"],
+            "label": spec["label"],
+            "realBasis": spec["realBasis"],
+            "sourceUrl": spec["sourceUrl"],
+            "accent": spec["accent"],
+            "roof": spec["roof"],
+            "utilityRoof": spec["utilityRoof"],
+            "terminalH": spec["terminalH"],
+            "canopyH": spec["canopyH"],
+            "canopyW": spec["canopyW"],
+            "sign": spec["sign"],
+            "feature": spec["feature"],
+            "layout": cls._station_layout(sd),
+        }
+
     def _station_complex(self, sd, ql_nid, cx, cz, px, pz, tx_, tz_, rot,
                          access=None):
         """
@@ -12073,6 +12567,7 @@ class MapGenerator:
         (w) nam tren truc px,pz, chieu sau (d) song song voi duong.
         """
         w, d = sd["w"], sd["d"]
+        visual = self._station_visual(sd)
         # T-junction THẬT trên đường chính: chèn node tại DIEM TRÊN ĐƯỜNG
         # đúng đối diện sân bến (trước đây là tâm bến => nearest segment co
         # theo la mot duong le, va voi tam ben tren duong thi no tra ve QL
@@ -12160,33 +12655,18 @@ class MapGenerator:
                 fx, fz = w2(ox, oz)
                 self._reserve(fx, fz, 0.5)  # cột hàng rào
 
-        # --- nha ga (ticket building) : DINH NGhia TRUOC de tinh spine ---
-        tb_w, tb_d = w * 0.34, d * 0.22
-        tb_ox, tb_oz = -hw * 0.35, -hd * 0.62
+        # --- nha ga + tiện ích + bãi đỗ: CHUNG MỘT PLAN với chế độ patch ---
+        plan = self._station_plan(sd)
+        terminal = plan["terminal"]
+        tb_w, tb_d = terminal["w"], terminal["d"]
+        tb_ox, tb_oz = terminal["ox"], terminal["oz"]
         tb_x, tb_z = w2(tb_ox, tb_oz)
         self._add_facility_building(tb_x, tb_z, "TERMINAL", w=tb_w, d=tb_d,
-                                    h=13.0, rot=rot, roof="flat")
-        # mep nha ga gan sang tam hon (theo truc ox)
-        tb_near_ox = tb_ox + tb_w * 0.5
+                                    h=visual["terminalH"], rot=rot, roof="flat")
 
-        # --- utilities ---
         # Bến xe VN thật: quầy vé, nhà chờ, WC, căng-tin, bảo vệ, xưởng.
         # `_add_facility_building` tự REJECT khi vướng đường nên thêm thoải mái.
-        util = [(-hw * 0.75, hd * 0.55, "UTILITY", 10.0, 8.0, 4.5),
-                (hw * 0.72, -hd * 0.5, "UTILITY", 9.0, 7.0, 4.0),
-                (hw * 0.75, hd * 0.5, "WAREHOUSE", 14.0, 10.0, 6.0),
-                (-hw * 0.7, -hd * 0.1, "UTILITY", 8.0, 6.0, 3.6),
-                (-hw * 0.75, -hd * 0.30, "CANTEEN", 16.0, 10.0, 5.0),
-                (tb_ox, tb_oz + tb_d * 0.5 + 14.0, "WAITING_HALL",
-                 24.0, 12.0, 6.0),
-                (tb_ox + tb_w * 0.5 + 10.0, tb_oz, "TICKET_OFFICE",
-                 12.0, 8.0, 4.0),
-                (tb_ox - tb_w * 0.5 - 9.0, tb_oz + 4.0, "RESTROOM",
-                 10.0, 7.0, 3.5),
-                (hw - 24.0, -hd + 30.0, "GUARDHOUSE", 7.0, 6.0, 3.5)]
-        if int(sd["bays"]) >= 24:
-            # Bến lớn (Nha Trang / Miền Đông Mới): xưởng bảo dưỡng riêng.
-            util.append((-hw + 26.0, hd - 30.0, "DEPOT", 18.0, 12.0, 7.0))
+        util = plan["util"]   # đã gồm GUARDHOUSE, dùng chung với chế độ patch
         for (ox, oz, typ, bw, bd, bh) in util:
             ux, uz = w2(ox, oz)
             self._add_facility_building(ux, uz, typ, w=bw, d=bd, h=bh, rot=rot,
@@ -12214,19 +12694,20 @@ class MapGenerator:
                      "rot": round(rot, 3)}, 1.6)
                 self._reserve(lx, lz, 1.6)
 
-        # --- LUONG THANG: dat SAU mat truoc nha ga de mui lan do khong choc
-        #     nha ga (4/5 ben bi loi nay truoc khi sua) ---
-        ox_spine = max(hw * 0.16, tb_near_ox + 34.0)
-        lo_ox, hi_ox = -hw + 12.0, hw - 12.0
-        ox_spine = min(max(ox_spine, lo_ox + 26.0), hi_ox - 26.0)
-        spine_half = 15.0          # khoang cach mui xe -> luong thang
-        oz_lo, oz_hi = -hd + 26.0, hd - 26.0
+        # --- LƯNG THẮNG + BÃI ĐỖ: dùng plan chung với chế độ patch ---
+        # Bản cũ chỉ có 2 hàng quanh ox_spine => xe dồn giữa sân dù sân rộng.
+        # Plan mới dàn 2-4 hàng theo chiều vào sân, mỗi hàng vẫn treo vào
+        # lưng thắng riêng nên road network không bị cắt ngang.
+        bp = plan["bayPlan"]
+        rows = bp["rows"]
+        ox_spine = bp["spineOx"]
+        spine_half = bp["spineHalf"]
+        oz_lo, oz_hi = bp["ozLo"], bp["ozHi"]
         bay_count = int(sd["bays"])
-        n_side = 2 if (ox_spine - spine_half) > (tb_near_ox + 6.0) else 1
+        n_side = len(rows)
+        per_row = bp["perRow"]
 
-        # SỐ NODE LƯNG THẮNG SCALE THEO SỐ BÃI: mỗi node spine đỡ được
-        # (trần_bậc - 2) bãi. Cố định `span/46` cho Miền Đông Mới chỉ 4 node
-        # => 4 × (8-2) = 24 bãi < 50 .
+        # SỐ NODE LƯNG THẮNG SCALE THEO TỔNG SỐ BÃI (mỗi node đỡ ≤ cap-2).
         _cap_in = TOPO_DEGREE_CAP[5]
         n_spine = max(4, int(math.ceil(bay_count / float(max(1, _cap_in - 2)))),
                       int((oz_hi - oz_lo) / 46.0) + 1)
@@ -12238,24 +12719,17 @@ class MapGenerator:
         for k in range(len(spine) - 1):
             self.add_segment(spine[k], spine[k + 1], "INTERNAL",
                              width=13.0, lanes=2)
-        # 2 dau luong thang noi vao 2 GOC CUNG PHIA (khong cat ngang cac bai)
-        self.add_segment(cids[0], spine[0], "INTERNAL", width=12.0, lanes=1)
-        self.add_segment(cids[3], spine[-1], "INTERNAL", width=12.0, lanes=1)
+        # Nối 2 đầu lưng thắng vào 2 góc CÙNG phía ox (không cắt ngang bãi).
+        corner_ids = (cids[1], cids[2]) if ox_spine >= 0 else (cids[0], cids[3])
+        self.add_segment(corner_ids[0], spine[0], "INTERNAL", width=12.0, lanes=1)
+        self.add_segment(corner_ids[1], spine[-1], "INTERNAL", width=12.0, lanes=1)
 
-        # --- BAI DO: moi mui xe la 1 node rieng, noi vao 1 node spine rieng ---
         bays = []
-        per_row = max(1, int(math.ceil(bay_count / float(n_side))))
-        print("      [san %s] w=%.0f d=%.0f hw=%.1f tb_near_ox=%.1f "
-              "ox_spine=%.1f lo=%.1f hi=%.1f n_side=%d per_row=%d n_spine=%d "
-              "bays=%d"
-              % (sd["id"], w, d, hw, tb_near_ox, ox_spine, lo_ox, hi_ox,
-                 n_side, per_row, n_spine, bay_count))
+        print("      [san %s] w=%.0f d=%.0f ox_spine=%.1f rows=%d "
+              "per_row=%d n_spine=%d bays=%d"
+              % (sd["id"], w, d, ox_spine, n_side, per_row, n_spine, bay_count))
         placed = 0
-        for row in range(n_side):
-            sgn = -1.0 if row == 0 else 1.0
-            ox_nose = ox_spine + sgn * spine_half
-            if not (lo_ox + 6.0 <= ox_nose <= hi_ox - 6.0):
-                continue
+        for row_idx, (ox_nose, sgn) in enumerate(rows):
             prev_bn = None
             for j in range(per_row):
                 if placed >= bay_count:
@@ -12263,14 +12737,9 @@ class MapGenerator:
                 oz = lerp(oz_lo, oz_hi, (j + 0.5) / per_row)
                 bx, bz = w2(ox_nose, oz)
                 bn = self.add_node(bx, bz, "URBAN", n_type="bus_bay")
-                # PHÂN BỐ ĐỀU THEO CHỈ SỐ, không theo khoảng cách. Bản cũ
-                # chọn node spine gần nhất nên bãi dồn cục bộ (Nha Trang:
-                # spine[1] nhận 4 bãi = chạm trần 6, 2 bãi cuối không gán
-                # được -> 22/24). Chia đều: mỗi node đỡ ceil(per_row/n_spine)
-                # bãi ≤ trần-2, luôn đạt đủ.
+                # Chia đều theo CHỈ SỐ, không chọn node gần nhất (bản cũ làm
+                # dồn cục bộ: 4 bãi vào cùng 1 spine rồi rớt 2 bãi cuối).
                 si = min(len(spine) - 1, (j * len(spine)) // per_row)
-                # gan vao node spine tai nhat; node do da chap tran thi dung
-                # node spine ke tiep
                 for cand in (si, min(si + 1, len(spine) - 1),
                              max(si - 1, 0)):
                     if self._topo_has_budget(spine[cand]):
@@ -12280,14 +12749,11 @@ class MapGenerator:
                 else:
                     self._drop_node(bn)
                     continue
-                # hanh lang doc: noi mui xe nay voi mui xe ke ben canh
+                # Hành lang dọc: nối các mũi xe KẺ NHAU trong cùng hàng.
                 if prev_bn is not None:
                     self.add_segment(prev_bn, bn, "INTERNAL", width=6.5, lanes=1)
                 prev_bn = bn
-                # `node` = node MŨI của bãi. Cao độ bãi lấy từ node này SAU
-                # khi đường đã grade (P40): bãi ngồi trên mặt sân, nên cao độ
-                # của nó là cao độ đường tại đúng chỗ đó, không phải trung
-                # bình cả sân.
+                # Cao độ bãi lấy từ node mũi SAU khi đường đã grade (P40).
                 bays.append({"x": round(bx, 2),
                              "y": round(self.get_road_datum(bx, bz), 3),
                              "node": bn,
@@ -12296,7 +12762,7 @@ class MapGenerator:
                 placed += 1
 
         if placed != bay_count:
-            print("      ! san %s chi dat %d/%d bai (n_side=%d per_row=%d)"
+            print("      ! san %s chi dat %d/%d bai (rows=%d per_row=%d)"
                   % (sd["id"], placed, bay_count, n_side, per_row))
 
         # --- khu do xe / staging: dat GAN CONG, khong cat ngang hang bai ---
@@ -12375,6 +12841,7 @@ class MapGenerator:
             "yardSpineHalf": round(spine_half, 3),
             "structures": structures,
             "fence": fence_data,
+            "visual": visual,
             "region": self.determine_region(cz, cx)[1],
         })
 
@@ -14903,8 +15370,17 @@ class MapGenerator:
     # --------------------------------------------------------------------------
     # 4.13 EXPORT  (BẮT BUỘC rmtree trước)
     # --------------------------------------------------------------------------
+    # Mở rộng NHẸ mọi làn đường: +0.2m chiều rộng mặt đường => với đường 2
+    # chiều 2 làn, mỗi làn +0.1m. Áp 1 lần DUY NHẤT ở đây (không sửa từng
+    # ROAD_CLASS / add_segment) để segment bị tách-rồi-dựng-lại không bị cộng
+    # đôi, và mọi caller (kể cả width truyền tường minh) đều được phủ.
+    # Trần làn vẫn 4.5m như cũ -> không phình thành đường cao tốc 6 làn mỗi chiều.
+    LANE_EASE_M = 0.2
+
     def export(self):
         print("[8/8] Export (rmtree cũ trước) ...")
+        for seg in self.segments.values():
+            seg["width"] = round(float(seg.get("width") or 12) + self.LANE_EASE_M, 3)
         # Đảm bảo bảng u(z) tồn tại trước khi export (JS dùng thẳng, không tự dựng).
         if not getattr(self, "_uz", None):
             try:
@@ -16868,7 +17344,8 @@ def _tool_traffic_audit(argv=None):
     JS_FORMULA_MARKERS = [
         ("deriveLaneMeta", "hàm deriveLaneMeta bị xóa"),
         ("half - (i + 0.5) * this.laneW", "công thức tâm làn laneCenter() đổi"),
-        ("Math.min(4.5, Math.max(2.6, width / effTotal))", "công thức bề rộng làn đổi"),
+        ("Math.min(4.5, Math.max(2.8, width / effTotal))", "công thức bề rộng làn đổi"),
+        ("Math.max(5.6, seg.width || 12)", "chiều rộng đường tối thiểu đổi"),
         ("const lane0Center = half - laneW * 0.5", "lane0Center đổi"),
         ("shoulderLateral >= lane0Center + 0.5", "điều kiện tấp lề đổi"),
         ("getLaneMeta", "TrafficAI/Manager mất nguồn metadata (getLaneMeta)"),
@@ -16887,9 +17364,9 @@ def _tool_traffic_audit(argv=None):
         lanes_total = max(1, int(seg.get("lanes") or 1))
         lanes_per_dir = max(1, lanes_total // 2) if two_way else lanes_total
         eff_total = lanes_per_dir * 2 if two_way else lanes_total
-        width = max(4.0, float(seg.get("width") or 12))
+        width = max(5.6, float(seg.get("width") or 12))
         half = width * 0.5
-        lane_w = min(4.5, max(2.6, width / eff_total))
+        lane_w = min(4.5, max(2.8, width / eff_total))
         lane0_center = half - lane_w * 0.5
         shoulder_lateral = half - 1.0
         speed = float(seg.get("speed") or DEFAULT_SPEED_KMH.get(cls, 30))
@@ -17036,8 +17513,8 @@ def _tool_traffic_audit(argv=None):
             lanes = int(s.get("lanes") or 0)
             if width <= 0:
                 errors.append("segment %s không có width" % sid)
-            elif width < 4.0 or width > 40:
-                warnings.append("segment %s width %.1f ngoài khoảng 4-40m (class %s)" % (sid, width, cls))
+            elif width < 5.6 or width > 40:
+                warnings.append("segment %s width %.1f ngoài khoảng 5.6-40m (class %s)" % (sid, width, cls))
             if lanes < 1 or lanes > 8:
                 warnings.append("segment %s lanes=%s ngoài khoảng 1-8" % (sid, lanes))
             if s.get("speed") is not None and not (5 <= float(s["speed"]) <= 130):
@@ -17162,6 +17639,183 @@ def _tool_traffic_audit(argv=None):
         return 0 if not errors else 1
 
     return main()
+
+def _tool_station_audit(argv=None):
+    """Kiểm chứng 19 bến có styleId/feature riêng, khớp nguồn _station_visual().
+
+    Chạy: py tools/map_generator.py --station-audit
+    Không sửa data: chỉ đọc stations.json + bảng style trong generator.
+    """
+    import re
+
+    maps = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                        "generated", "maps")
+    path = os.path.join(maps, "stations.json")
+    if not os.path.isfile(path):
+        print("KẾT LUẬN: FAIL (thiếu %s)" % path)
+        return 1
+    with open(path, "r", encoding="utf-8") as fh:
+        stations = json.load(fh)
+    terminals = [s for s in stations
+                 if s.get("type") in ("BUS_STATION", "MAJOR_BUS_TERMINAL")]
+    errors = []
+    if len(terminals) != 19:
+        errors.append("so luong bến = %d (expected 19)" % len(terminals))
+    accents, style_ids, styles, roofs, heights = set(), set(), set(), set(), set()
+    features, feature_parts, signs = set(), set(), set()
+    bases, sources, part_prefixes = set(), set(), set()
+    for s in terminals:
+        sid = s.get("id", "<unknown>")
+        want = MapGenerator._station_visual(s)
+        got = s.get("visual")
+        if got != want:
+            errors.append("%s: visual %s != generator %s"
+                          % (sid, json.dumps(got, ensure_ascii=False),
+                             json.dumps(want, ensure_ascii=False)))
+        got = got or {}
+        if not re.fullmatch(r"#[0-9a-fA-F]{6}", str(got.get("accent", ""))):
+            errors.append("%s: accent khong hop le" % sid)
+        if got.get("styleId") != sid:
+            errors.append("%s: styleId %s khong khop id" % (sid, got.get("styleId")))
+        if not str(got.get("realBasis") or "").strip():
+            errors.append("%s: thieu realBasis" % sid)
+        if not re.match(r"^https?://", str(got.get("sourceUrl") or "")):
+            errors.append("%s: thieu sourceUrl" % sid)
+        feat = got.get("feature") or {}
+        parts = feat.get("parts") or []
+        if not feat.get("id") or len(parts) < 5:
+            errors.append("%s: feature khong du chi tiet (parts=%d)" % (sid, len(parts)))
+        part_ids = [str(p.get("id") or "") for p in parts]
+        if len(set(part_ids)) != len(part_ids) or any(not p for p in part_ids):
+            errors.append("%s: part id trung lap/rong" % sid)
+        for part in parts:
+            pp, ss = part.get("p"), part.get("s")
+            if not (isinstance(pp, list) and len(pp) == 3 and
+                    abs(pp[0]) <= 0.5 and abs(pp[2]) <= 0.5 and pp[1] >= 0):
+                errors.append("%s: part %s vi tri ngoai san" % (sid, part.get("id")))
+            if not (isinstance(ss, list) and len(ss) == 3 and
+                    all(isinstance(x, (int, float)) and x > 0 for x in ss)):
+                errors.append("%s: part %s scale khong hop le" % (sid, part.get("id")))
+        # Prefix ngan (vd pl_, nt_, pri_) la namespace cua bến, KHÔNG bat buoc
+        # bang full feature id. Yeu cau: cung 1 prefix trong toan feature va
+        # prefix do doc nhat voi 18 bến con lai.
+        prefixes = set(pid.split("_", 1)[0] for pid in part_ids if "_" in pid)
+        if len(prefixes) != 1:
+            errors.append("%s: part prefix khong nhat quan: %s" % (sid, sorted(prefixes)))
+        elif len(next(iter(prefixes))) < 2:
+            errors.append("%s: part prefix qua ngan" % sid)
+        part_prefixes.add(next(iter(prefixes)) if len(prefixes) == 1 else "")
+        accents.add(got.get("accent"))
+        style_ids.add(got.get("styleId"))
+        styles.add(got.get("style"))
+        roofs.add(got.get("roof"))
+        heights.add(got.get("terminalH"))
+        features.add(feat.get("id"))
+        signs.add(got.get("sign"))
+        feature_parts.update(part_ids)
+        bases.add(str(got.get("realBasis") or "").strip())
+        sources.add(str(got.get("sourceUrl") or "").strip())
+    if len(accents) != len(terminals):
+        errors.append("accent khong doc nhat: %d/%d" % (len(accents), len(terminals)))
+    if len(style_ids) != len(terminals):
+        errors.append("styleId khong doc nhat: %d/%d" % (len(style_ids), len(terminals)))
+    if len(styles) != len(terminals):
+        errors.append("style khong doc nhat: %d/%d" % (len(styles), len(terminals)))
+    if len(features) != len(terminals):
+        errors.append("feature khong doc nhat: %d/%d" % (len(features), len(terminals)))
+    if len(bases) != len(terminals):
+        errors.append("realBasis khong doc nhat: %d/%d" % (len(bases), len(terminals)))
+    if len(sources) < 10:
+        errors.append("sourceUrl qua it: %d (can >=10)" % len(sources))
+    if len(feature_parts) < len(terminals) * 5:
+        errors.append("chi %d feature part (can >=%d)" % (len(feature_parts), len(terminals) * 5))
+    if len(part_prefixes) != len(terminals) or "" in part_prefixes:
+        errors.append("prefix part khong doc nhat: %d/%d" % (len(part_prefixes), len(terminals)))
+    if len(roofs) < 2:
+        errors.append("chi %d dang mai" % len(roofs))
+    if len(heights) < 5:
+        errors.append("chieu cao nha ga rập khuon: %d gia tri" % len(heights))
+    if len(signs) < 4:
+        errors.append("chi %d kieu bien ten" % len(signs))
+    print("Bến: %d | styleId: %d | feature: %d | part: %d | prefix: %d | căn cứ: %d | nguồn: %d | dáng mái: %s | biển: %s | cao nhà ga: %s"
+          % (len(terminals), len(style_ids), len(features), len(feature_parts),
+             len(part_prefixes), len(bases), len(sources),
+             ",".join(sorted(str(x) for x in roofs)), ",".join(sorted(str(x) for x in signs)),
+             ",".join(str(x) for x in sorted(heights, key=lambda v: (v is None, v)))))
+    for e in errors:
+        print("  x " + e)
+    print("KẾT LUẬN: %s (%d lỗi)" % ("PASS" if not errors else "FAIL", len(errors)))
+    return 0 if not errors else 1
+
+
+def _tool_apply_station_visuals(argv=None):
+    """Áp layout/diện mạo bến từ generator mà không regenerate cả thế giới.
+
+    Chạy: py tools/map_generator.py --apply-station-visuals
+    Dùng khi chỉ đổi bảng _STATION_STYLES / _STATION_LAYOUTS: regenerate
+    topology/terrain mất >1h trên máy yếu. Chế độ này vẫn lấy MỌI tọa độ từ
+    `MapGenerator._station_plan()` (nguồn thật), ghi vào stations.json và
+    đồng bộ node bãi trong roads.json. Không đụng route/chunk/terrain.
+    """
+    maps = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                        "generated", "maps")
+    path = os.path.join(maps, "stations.json")
+    roads_path = os.path.join(maps, "roads.json")
+    if not os.path.isfile(path) or not os.path.isfile(roads_path):
+        print("KẾT LUẬN: FAIL (thiếu stations.json hoặc roads.json)")
+        return 1
+    with open(path, "r", encoding="utf-8") as fh:
+        stations = json.load(fh)
+    with open(roads_path, "r", encoding="utf-8") as fh:
+        roads = json.load(fh)
+    node_map = {n.get("id"): n for n in (roads.get("nodes") or [])}
+    terminals = [s for s in stations
+                 if s.get("type") in ("BUS_STATION", "MAJOR_BUS_TERMINAL")]
+    if len(terminals) != 19:
+        print("KẾT LUẬN: FAIL (so luong bến = %d, expected 19)" % len(terminals))
+        return 1
+    moved_nodes = 0
+    for s in terminals:
+        plan = MapGenerator._station_plan(s)
+        s["visual"] = MapGenerator._station_visual(s)
+        s["structures"] = plan["structures"]
+        old_slots = list(s.get("baySlots") or [])
+        new_slots = []
+        for i, b in enumerate(plan["bayPlan"]["bays"]):
+            old = old_slots[i] if i < len(old_slots) else {}
+            slot = {
+                "x": b["x"], "y": round(float(old.get("y", s.get("y", 0.0))), 3),
+                "z": b["z"], "heading": b["heading"]
+            }
+            if old.get("node"):
+                slot["node"] = old["node"]
+            new_slots.append(slot)
+        s["baySlots"] = new_slots
+        s["bays"] = len(new_slots)
+        bp = plan["bayPlan"]
+        s["yardOx"] = bp["spineOx"]
+        s["yardOz"] = round((bp["ozLo"] + bp["ozHi"]) * 0.5, 3)
+        s["yardHalfOz"] = round((bp["ozHi"] - bp["ozLo"]) * 0.5, 3)
+        s["yardSpineHalf"] = bp["spineHalf"]
+        # Road graph phải đi theo bãi: segment chỉ lưu from/to, update node là
+        # đủ để renderer/traffic/npc cùng thấy một chỗ đỗ duy nhất.
+        for slot in new_slots:
+            node = node_map.get(slot.get("node"))
+            if not node:
+                continue
+            node["x"] = slot["x"]
+            node["y"] = slot["y"]
+            node["z"] = slot["z"]
+            node["elev"] = slot["y"]
+            moved_nodes += 1
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(stations, fh, ensure_ascii=False, separators=(",", ":"))
+    with open(roads_path, "w", encoding="utf-8") as fh:
+        json.dump(roads, fh, ensure_ascii=False, separators=(",", ":"))
+    print("APPLY_STATION_VISUALS OK: %d terminals, %d bay nodes"
+          % (len(terminals), moved_nodes))
+    return 0
+
 
 def _tool_verify_parity(argv=None):
     import sys as _sys
@@ -17445,6 +18099,8 @@ if __name__ == "__main__":
         "--probe": _tool_probe_road_class,       # truoc day la tools/probe_road_class.py
         "--traffic-audit": _tool_traffic_audit,  # truoc day la tools/traffic_audit.py
         "--verify-parity": _tool_verify_parity,  # truoc day la tools/verify_parity.py
+        "--station-audit": _tool_station_audit,  # 19 bến: visual riêng, khớp generator
+        "--apply-station-visuals": _tool_apply_station_visuals,  # chỉ ghi field visual
     }
     _a = _sys.argv[1:]
     if _a and _a[0] in _TOOL_DISPATCH:
@@ -17458,6 +18114,8 @@ if __name__ == "__main__":
         print("  --probe          : doan truoc road class (truoc day la tools/probe_road_class.py)")
         print("  --traffic-audit  : kiem tra lane/giao thong offline (truoc day la tools/traffic_audit.py)")
         print("  --verify-parity  : parity js/map.js vs generator (truoc day la tools/verify_parity.py)")
+        print("  --station-audit  : kiểm tra 19 bến có styleId/feature riêng, khớp generator")
+        print("  --apply-station-visuals : ghi lại visual 19 bến từ generator (không regenerate map)")
         _sys.exit(2)
     gen = MapGenerator()
     gen.generate_topology()

@@ -48,6 +48,25 @@ const DECIDE_NEAR = 1 / 30;  // s: ra quyết định mỗi frame ở cự ly g�
 const DECIDE_MID = 1 / 12;
 const DECIDE_FAR = 1 / 4;
 
+// `_initPosition()` từng filter TOÀN BỘ ~12k segment mỗi lần spawn để lấy
+// đoạn hợp lệ, rồi manager lại gọi placeOnSegment() với đoạn đã chọn sẵn.
+// Road graph là dữ liệu tĩnh sau load, nên cache theo graph (WeakMap) — giữ
+// NGUYÊN chuỗi random và fallback như cũ, chỉ bỏ chi phí filter lặp lại.
+const _spawnSegmentCache = new WeakMap();
+function getSpawnableSegments(roadGraph) {
+    if (!roadGraph || !Array.isArray(roadGraph.segments)) return null;
+    const segments = roadGraph.segments;
+    if (!segments.length) return null;
+    const cached = _spawnSegmentCache.get(roadGraph);
+    const first = segments[0], last = segments[segments.length - 1];
+    if (cached && cached.length === segments.length && cached.first === first && cached.last === last) {
+        return cached.segments;
+    }
+    const valid = segments.filter(s => s.type !== 'tunnel' && s.type !== 'bus_station_road');
+    _spawnSegmentCache.set(roadGraph, { length: segments.length, first, last, segments: valid });
+    return valid;
+}
+
 // Nhân cách tài xế. Đơn vị: m, m/s, s.
 //   speedFactor      : hệ số trên tốc độ giới hạn của đoạn đường
 //   followingDistance: s0 — khoảng cách tối thiểu (bumper) theo mét
@@ -341,9 +360,10 @@ export class TrafficAI {
 
     // ---------------------------------------------------------- spawn
     _initPosition() {
-        if (!this.roadGraph.segments?.length) return;
-        const validSegs = this.roadGraph.segments.filter(s => s.type !== 'tunnel' && s.type !== 'bus_station_road');
-        const seg = validSegs[Math.floor(this.random() * validSegs.length)] || this.roadGraph.segments[0];
+        const allSegs = this.roadGraph && this.roadGraph.segments;
+        if (!allSegs || !allSegs.length) return;
+        const validSegs = getSpawnableSegments(this.roadGraph) || allSegs;
+        const seg = validSegs[Math.floor(this.random() * validSegs.length)] || allSegs[0];
         this.direction = seg.twoWay ? Math.floor(this.random() * 2) : 0;
         this.placeOnSegment(seg.id, this.direction, 0.1 + this.random() * 0.3, null);
     }

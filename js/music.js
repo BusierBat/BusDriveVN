@@ -72,9 +72,10 @@ export function createMusicPlayer({ volume = 0.6 } = {}) {
 
     audio = new Audio();
     audio.volume = volume;
+    audio.loop = false; // setLoop() đồng bộ; native loop liền mạch hơn ended+play
     audio.addEventListener('ended', () => {
-        if (loop) { audio.currentTime = 0; audio.play().catch(() => {}); }
-        else next();
+        // Chỉ dùng khi loop=false (chuyển bài). Loop bật -> audio.loop native xử lý liền mạch.
+        if (!audio.loop) next();
     });
     audio.addEventListener('error', () => {
         // Path này không đi qua play().catch() — nếu không reset thì icon vẫn là
@@ -187,7 +188,11 @@ export function createMusicPlayer({ volume = 0.6 } = {}) {
         updateTitle();
         if (playing) play();
     }
-    function setLoop(v) { loop = !!v; btnLoop.style.opacity = loop ? '1' : '0.5'; }
+    function setLoop(v) {
+        loop = !!v;
+        audio.loop = loop; // native seamless loop, tránh khoảng hở ended->play
+        btnLoop.style.opacity = loop ? '1' : '0.5';
+    }
     btnPlay.addEventListener('click', toggle);
     btnPrev.addEventListener('click', prev);
     btnNext.addEventListener('click', next);

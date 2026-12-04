@@ -1462,6 +1462,14 @@ export class MapLoader {
                     this._addChunkObjects(data.objects || [], g, false, null);
                 }
             }
+            // Group warmup dùng DATA THẬT (terrain + road + nhà/cây) nhưng chưa
+            // từng lên GPU. Nếu chỉ V8-warm rồi vứt đi, program của terrain
+            // (MeshLambert + USE_COLOR) vẫn sinh lần đầu khi chunk đầu tiên
+            // attach — đo được cú getProgramInfoLog 4.6s giữa chơi. Gọi hook
+            // có sẵn để initTexture + compileAsync ngay trong loading.
+            if (typeof this.prepareChunkForRender === "function") {
+                try { await this.prepareChunkForRender(g, null); } catch (e) { /* best-effort */ }
+            }
         } catch (e) { /* best-effort */ }
         console.log(`[map] warmup builders ${(performance.now() - t0).toFixed(0)}ms`);
     }
@@ -3751,7 +3759,27 @@ export class MapLoader {
     }
 
     // ------------------------------------------------------------ facilities
-    // Texture biển báo có chữ (bến xe / trạm dừng / cây xăng) — 1 canvas mỗi POI
+    // Nhiều POI cùng tên (Petrolimex, trạm nghỉ, bến...) trước đây mỗi cái tạo
+    // 1 CanvasTexture + 1 material riêng → upload/chuyển program thừa ngay frame
+    // đầu vào khu đông. Cache theo NỘI DUNG (chữ + màu + kích thước) để dùng lại
+    // material, không đổi chữ/màu/kích thước hiển thị. Cache theo loader instance
+    // và được clear trong dispose() để restart không lấy material đã giải phóng.
+    _getSignMat(text, bg, fg, cw, ch) {
+        const name = String(text || "").toUpperCase();
+        cw = cw || 512; ch = ch || 128;
+        const bgKey = bg || "#0d4f9c";
+        const fgKey = fg || "#ffffff";
+        const key = name + "|" + bgKey + "|" + fgKey + "|" + cw + "x" + ch;
+        if (!this._signMatCache) this._signMatCache = new Map();
+        let mat = this._signMatCache.get(key);
+        if (!mat) {
+            mat = this._makeSignMat(name, bgKey, fgKey, cw, ch);
+            this._signMatCache.set(key, mat);
+        }
+        return mat;
+    }
+
+    // Texture biển báo có chữ (bến xe / trạm dừng / cây xăng) — 1 canvas mỗi nội dung
     _makeSignMat(text, bg, fg, cw, ch) {
         const name = String(text || "").toUpperCase();
         // cw/ch tùy chọn: cột KM dùng canvas nhỏ (192x96) thay vì 512x128 —
@@ -3842,7 +3870,7 @@ export class MapLoader {
                 g.add(lamp);
             }
             if (f.name) {
-                const sm = this._makeSignMat(f.name, "#b22222");
+                const sm = this._getSignMat(f.name, "#b22222");
                 const board = new THREE.Mesh(GEO.unitBox, sm);
                 board.scale.set(Math.min(30, W * 0.8), Math.min(30, W * 0.8) * 0.25, 0.5);
                 board.position.set(0, 7.5, D * 0.46);
@@ -3900,7 +3928,7 @@ export class MapLoader {
             // ---------- BIỂN TÊN TRẠM DỪNG ----------
             if (f.name) {
                 const sw = Math.min(34, W * 0.7);
-                const sm = this._makeSignMat(f.name, "#0d6b3f");
+                const sm = this._getSignMat(f.name, "#0d6b3f");
                 const board = new THREE.Mesh(GEO.unitBox, sm);
                 board.scale.set(sw, sw * 0.25, 0.5);
                 board.position.set(0, 8.0, D * 0.48);
@@ -4007,7 +4035,7 @@ export class MapLoader {
 
         // biển tên
         if (s.name) {
-            const sm = this._makeSignMat(s.name, "#1f6fb2");
+            const sm = this._getSignMat(s.name, "#1f6fb2");
             const board = new THREE.Mesh(GEO.unitBox, sm);
             board.scale.set(Math.min(40, W * 0.8), Math.min(40, W * 0.8) * 0.25, 0.5);
             board.position.set(0, 10.0, D * 0.48);
@@ -4710,6 +4738,15 @@ export class MapLoader {
             g.position.set(s.x, s.y, s.z);
             g.rotation.y = s.rot || 0;
             const W = s.w || 180, D = s.d || 130;
+            // Diện mạo riêng của từng bến (từ generator -> stations.json).
+            // KHÔNG tự đoán theo id ở runtime: generator là nguồn thật.
+            const vis = s.visual || {};
+            const accentNum = parseInt(String(vis.accent || "#0d4f9c").slice(1), 16);
+            const accentMat = new THREE.MeshLambertMaterial({
+                color: Number.isFinite(accentNum) ? accentNum : 0x0d4f9c
+            });
+            this._stationAccentMats = this._stationAccentMats || [];
+            this._stationAccentMats.push(accentMat);
             // Đăng ký OBB tĩnh cho công trình BẰNG THẬT (nhà ga, kho, trụ mái,
             // rào/cổng). Trước đây bến chỉ vẽ mesh rồi freeze matrix nhưng
             // không register collider -> player/NPC đi xuyên tường. Quy ước
@@ -4806,21 +4843,34 @@ export class MapLoader {
             const tbLen = term ? term.w : W * 0.34;   // bề dài cục bộ (vuông góc đường)
             const tbX = term ? term.oz : -D * 0.12;   // = oz
             const tbZ = term ? term.ox : -W * 0.28;   // = ox
-            const tbH = 13;
+            const tbH = Number(vis.terminalH) || 13;
             const tb = new THREE.Mesh(this._geos.unitBox, M.wall);
             tb.scale.set(tbOut, tbH, tbLen);
             tb.position.set(tbX, tbH / 2 + this.world.yardLift, tbZ);
             g.add(tb);
             addStationCollider(tbX, tbH / 2 + this.world.yardLift, tbZ,
                 tbOut, tbH, tbLen);
-            const glassBand = new THREE.Mesh(this._geos.unitBox, M.glass);
+            const glassBand = new THREE.Mesh(this._geos.unitBox, accentMat);
             glassBand.scale.set(tbOut * 1.01, 3.4, tbLen * 1.01);
-            glassBand.position.set(tbX, 8.6 + this.world.yardLift, tbZ);
+            glassBand.position.set(tbX, tbH * 0.66 + this.world.yardLift, tbZ);
             g.add(glassBand);
-            const roof = new THREE.Mesh(this._geos.unitBox, M.roof);
+            const roof = new THREE.Mesh(this._geos.unitBox, accentMat);
             roof.scale.set(tbOut * 1.12, 0.7, tbLen * 1.15);
             roof.position.set(tbX, tbH + this.world.yardLift + 0.3, tbZ);
             g.add(roof);
+            // Dáng mái theo style: bến miền núi mái nhọn, bến biển mái vát
+            // 2 lớp, bến đô thị giữ mái phẳng (đỡ drawcall hơn).
+            if (vis.roof === "pitched") {
+                const pr = new THREE.Mesh(this._geos.roofPyramid, accentMat);
+                pr.scale.set(tbOut * 0.78, 3.4, tbLen * 0.78);
+                pr.position.set(tbX, tbH + this.world.yardLift + 2.3, tbZ);
+                g.add(pr);
+            } else if (vis.roof === "hip") {
+                const cap = new THREE.Mesh(this._geos.unitBox, accentMat);
+                cap.scale.set(tbOut * 0.86, 0.45, tbLen * 0.88);
+                cap.position.set(tbX, tbH + this.world.yardLift + 1.1, tbZ);
+                g.add(cap);
+            }
             // mái đón khách — nhô về phía CỔNG (+z cục bộ = +ox = hướng đường chính)
             const awn = new THREE.Mesh(this._geos.unitBox, M.metal);
             awn.scale.set(tbOut * 0.9, 0.3, 6);
@@ -4844,11 +4894,30 @@ export class MapLoader {
                 g.add(b);
                 addStationCollider(u.x, u.h / 2 + this.world.yardLift, u.z,
                     u.w, u.h, u.d);
-                const r = new THREE.Mesh(this._geos.roofPyramid, M.roof);
-                r.scale.set(u.w * 0.9, 2.0, u.d * 0.9);
-                r.position.set(u.x, u.h + 1.0 + this.world.yardLift, u.z);
-                r.rotation.y = Math.PI / 4;
-                g.add(r);
+                // Dải màu nhận diện + dáng mái theo style của BẾN (generator
+                // ghi `visual.utilityRoof`): bến núi mái nhọn, bến biển mái
+                // vát, bến đô thị mái phẳng. Không đổi footprint/collider.
+                const band = new THREE.Mesh(this._geos.unitBox, accentMat);
+                band.scale.set(u.w * 1.01, 0.35, u.d * 1.01);
+                band.position.set(u.x, u.h * 0.72 + this.world.yardLift, u.z);
+                g.add(band);
+                if (vis.utilityRoof === "flat") {
+                    const flatRoof = new THREE.Mesh(this._geos.unitBox, accentMat);
+                    flatRoof.scale.set(u.w * 1.05, 0.35, u.d * 1.05);
+                    flatRoof.position.set(u.x, u.h + this.world.yardLift + 0.2, u.z);
+                    g.add(flatRoof);
+                } else if (vis.utilityRoof === "hip") {
+                    const capRoof = new THREE.Mesh(this._geos.unitBox, accentMat);
+                    capRoof.scale.set(u.w * 0.95, 0.45, u.d * 0.95);
+                    capRoof.position.set(u.x, u.h + this.world.yardLift + 0.5, u.z);
+                    g.add(capRoof);
+                } else {
+                    const r = new THREE.Mesh(this._geos.roofPyramid, accentMat);
+                    r.scale.set(u.w * 0.9, 2.0, u.d * 0.9);
+                    r.position.set(u.x, u.h + 1.0 + this.world.yardLift, u.z);
+                    r.rotation.y = Math.PI / 4;
+                    g.add(r);
+                }
             }
 
             // 5) mái che + nan đỗ (theo baySlots thật từ generator)
@@ -4867,22 +4936,24 @@ export class MapLoader {
                 const baseY = (typeof slot.y === "number" && typeof s.y === "number")
                     ? (slot.y - s.y) : this.world.yardLift;
 
-                const canopy = new THREE.Mesh(this._geos.unitBox, M.metal);
+                const canopy = new THREE.Mesh(this._geos.unitBox, accentMat);
                 // mái che/nan bám TRỤC CỦA GROUP (lxx = dọc đường,
                 // lzz = trục đỗ xe) — không cần xoay thêm. Bản cũ đặt
                 // `rotation.y = −rot` ⇒ tổng quay = 0 (cố định theo WORLD)
                 // ⇒ mái che quay lệch so với hàng bãi.
-                canopy.scale.set(5.0, 0.35, 13);
-                canopy.position.set(lxx, baseY + 6.0, lzz);
+                const canopyH = Number(vis.canopyH) || 6.0;
+                const canopyW = Number(vis.canopyW) || 5.0;
+                canopy.scale.set(canopyW, 0.35, 13);
+                canopy.position.set(lxx, baseY + canopyH, lzz);
                 g.add(canopy);
 
                 for (const dz of [-5.5, 5.5]) {
-                    const pillar = new THREE.Mesh(G.pole, M.metal);
-                    pillar.scale.set(1.1, 6.0, 1.1);
-                    pillar.position.set(lxx, baseY + 3.0, lzz + dz);
+                    const pillar = new THREE.Mesh(G.pole, accentMat);
+                    pillar.scale.set(1.1, canopyH, 1.1);
+                    pillar.position.set(lxx, baseY + canopyH * 0.5, lzz + dz);
                     g.add(pillar);
-                    addStationCollider(lxx, baseY + 3.0, lzz + dz,
-                        1.1, 6.0, 1.1);
+                    addStationCollider(lxx, baseY + canopyH * 0.5, lzz + dz,
+                        1.1, canopyH, 1.1);
                 }
 
                 // vạch đỗ xe (trắng) — dùng chính data slot để xe đậu đúng chỗ
@@ -4894,12 +4965,12 @@ export class MapLoader {
                 const key = Math.round(lxx / 18);
                 if (!usedX.has(key)) {
                     usedX.add(key);
-                    const pillar2 = new THREE.Mesh(G.pole, M.metal);
-                    pillar2.scale.set(1.1, 6.0, 1.1);
-                    pillar2.position.set(lxx + 3.2, baseY + 3.0, lzz);
+                    const pillar2 = new THREE.Mesh(G.pole, accentMat);
+                    pillar2.scale.set(1.1, canopyH, 1.1);
+                    pillar2.position.set(lxx + 3.2, baseY + canopyH * 0.5, lzz);
                     g.add(pillar2);
-                    addStationCollider(lxx + 3.2, baseY + 3.0, lzz,
-                        1.1, 6.0, 1.1);
+                    addStationCollider(lxx + 3.2, baseY + canopyH * 0.5, lzz,
+                        1.1, canopyH, 1.1);
                 }
             }
 
@@ -4914,6 +4985,11 @@ export class MapLoader {
             // 8) HÀNG RÀO + CỔNG (ranh giới khuôn viên riêng, không phải bãi đất trống)
             this._addStationFence(g, s, W, D, addStationCollider);
 
+            // 9) ĐẶC SẢN RIÊNG CỦA TỪNG BẾN — generator gửi `visual.feature`,
+            // JS dựng mesh có tên để integration test soi scene graph thật.
+            // KHÔNG register collider ở đây: giữ nguyên footprint/đường/collider.
+            this._addStationFeature(g, s, vis, W, D, accentMat);
+
             this.stationGroup.add(g);
             track(g, s, 2600);
         }
@@ -4924,10 +5000,11 @@ export class MapLoader {
     _addStationSign(g, s, W, D) {
         const M = this._mats;
         const name = String(s.name || "BEN XE").toUpperCase();
+        const accent = String((s.visual || {}).accent || "#0d4f9c");
         const cv = document.createElement("canvas");
         cv.width = 512; cv.height = 128;
         const c = cv.getContext("2d");
-        c.fillStyle = "#0d4f9c"; c.fillRect(0, 0, 512, 128);
+        c.fillStyle = accent; c.fillRect(0, 0, 512, 128);
         c.fillStyle = "#ffffff"; c.fillRect(0, 0, 512, 8);
         c.fillStyle = "#f7c948"; c.fillRect(0, 120, 512, 8);
         c.fillStyle = "#ffffff";
@@ -4959,6 +5036,83 @@ export class MapLoader {
             post.position.set(sx, 4.75, W * 0.42);
             g.add(post);
         }
+        // Kiểu biển cũng là một phần của "mặt riêng": arch/tower/wave/board.
+        // Chỉ thêm mesh tên riêng, không đổi footprint hay collider.
+        const signStyle = String((s.visual || {}).sign || "board");
+        if (signStyle === "arch") {
+            const arch = new THREE.Mesh(this._geos.unitBox, mat);
+            arch.name = `signArch_${s.id}`;
+            arch.scale.set(sw * 1.1, 1.0, 0.8);
+            arch.position.set(0, 11.6, W * 0.42);
+            g.add(arch);
+        } else if (signStyle === "tower") {
+            for (const sx of [-sw * 0.52, sw * 0.52]) {
+                const tall = new THREE.Mesh(this._geos.pole, M.metal);
+                tall.name = `signTowerPost_${s.id}`;
+                tall.scale.set(1.1, 14.5, 1.1);
+                tall.position.set(sx, 7.25, W * 0.42);
+                g.add(tall);
+            }
+        } else if (signStyle === "wave") {
+            for (const sx of [-sw * 0.38, sw * 0.38]) {
+                const fin = new THREE.Mesh(this._geos.roofPyramid, mat);
+                fin.name = `signWaveFin_${s.id}`;
+                fin.scale.set(6, 2.6, 2);
+                fin.position.set(sx, 12.0, W * 0.42);
+                fin.rotation.z = sx < 0 ? 0.22 : -0.22;
+                g.add(fin);
+            }
+        } else {
+            const cap = new THREE.Mesh(this._geos.unitBox, mat);
+            cap.name = `signBoardCap_${s.id}`;
+            cap.scale.set(sw * 1.04, 0.8, 0.7);
+            cap.position.set(0, 11.2, W * 0.42);
+            g.add(cap);
+        }
+    }
+
+    // ĐẶC SẢN RIÊNG 19 BẾN — đọc hoàn toàn từ generator. Mỗi part có tên
+    // riêng để phase-9 integration chứng minh renderer đã dùng, không phải
+    // chỉ data có field đẹp. Không đăng ký collider: không đổi vật lý/đường.
+    _addStationFeature(g, s, vis, W, D, accentMat) {
+        const feat = vis.feature;
+        if (!feat || !Array.isArray(feat.parts) || !feat.parts.length) return;
+        const M = this._mats, G = this._geos;
+        const byMat = {
+            accent: accentMat,
+            metal: M.metal,
+            concrete: M.concrete,
+            white: M.paintWhite,
+            wall: M.wall,
+        };
+        const byGeo = {
+            box: G.unitBox,
+            pole: G.pole,
+            pyramid: G.roofPyramid,
+            globe: G.canopy,
+        };
+        const fg = new THREE.Group();
+        fg.name = `feature_${feat.id}`;
+        fg.userData = {
+            styleId: vis.styleId || s.id,
+            style: vis.style || "",
+            featureId: feat.id,
+            partIds: feat.parts.map(p => p.id),
+        };
+        for (const part of feat.parts) {
+            const geo = byGeo[part.t];
+            const mat = byMat[part.m] || accentMat;
+            if (!geo || !Array.isArray(part.p) || !Array.isArray(part.s)) continue;
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.name = `featurePart_${part.id}`;
+            // p=[u,y,v]: u nhân D (dọc đường), v nhân W (hướng vào sân).
+            mesh.position.set((part.p[0] || 0) * D, part.p[1] || 0,
+                              (part.p[2] || 0) * W);
+            mesh.scale.set(part.s[0], part.s[1], part.s[2]);
+            mesh.rotation.y = part.r || 0;
+            fg.add(mesh);
+        }
+        g.add(fg);
     }
 
     // ĐÈN SÂN BẾN + CÂY CẢNH — instanced để không nhân draw call
@@ -6112,6 +6266,9 @@ export class MapLoader {
             for (const m of this._signMats) { disposeTex(m.map); disposeMat(m); }
             this._signMats.length = 0;
         }
+        // Material màu riêng của 19 bến nằm trong stationGroup nên đã đi qua
+        // disposeStaticTree(); chỉ xoá cache tham chiếu để restart không giữ cũ.
+        if (this._stationAccentMats) this._stationAccentMats.length = 0;
         // Biển CSGT dùng chung 1 CanvasTexture cho mọi chốt của ĐÚNG map instance
         // này — trước đây không ai dispose -> +1 texture mỗi lần về menu.
         if (this._csgtMats) {
@@ -6122,6 +6279,7 @@ export class MapLoader {
         // sẽ trả về material ĐÃ GIẢI THỎA => biển đen/không hiện chữ.
         if (this._hwSignMats) this._hwSignMats.clear();
         if (this._kmSignMats) this._kmSignMats.clear();
+        if (this._signMatCache) this._signMatCache.clear();
         for (const m of this._facadeMats.values()) disposeMat(m);
         for (const m of this._roofMats.values()) disposeMat(m);
         };

@@ -1,1 +1,1 @@
-{"-625_-961":{"buildings":[],"facilities":[],"objects":[{"x":-159882.84,"y":28.109,"z":-245755.92,"type":"RICE_FIELD","w":52.8,"d":50.2,"rot":-1.384}]}}
+{"-625_-961":{"buildings":[{"x":-159760.61,"y":28.129,"z":-245755.38,"type":"nha_go_mai_ton","w":7.0,"d":12.0,"height":6.3,"roof_type":"pitched","roof_color":7024431,"color":15132380,"rot":0.1872,"awning":true,"nf":2,"mir":1,"fl":4544}],"facilities":[],"objects":[{"x":-159737.02,"y":28.082,"z":-245792.03,"type":"RICE_FIELD","w":82.7,"d":87.0,"rot":-1.384}]}}

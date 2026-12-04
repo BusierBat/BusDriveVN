@@ -583,8 +583,10 @@ export const ContactShadowShader = {
         varying vec2 vUv;
 
         float readDepth(vec2 uv) {
-            vec4 packed = texture2D(tDepth, uv);
-            return packed.r + packed.g * (1.0/255.0) + packed.b * (1.0/65025.0) + packed.a * (1.0/16581375.0);
+            // Do not name it packed: reserved word in GLSL ES 3.00, the dialect
+            // three.js r160 uses to compile ShaderMaterial.
+            vec4 packedDepth = texture2D(tDepth, uv);
+            return packedDepth.r + packedDepth.g * (1.0/255.0) + packedDepth.b * (1.0/65025.0) + packedDepth.a * (1.0/16581375.0);
         }
 
         float linearizeDepth(float d) {

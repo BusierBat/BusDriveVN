@@ -755,55 +755,76 @@ export function createDriverCabin(groups) {
     driverHeaderPad.raycast = () => {};
 
     // -------------------------------------------------------------------
-    // 2) TÁP-LÔ CONG NHIỀU LỚP: pad mềm / piano / nhôm / LED + mặt trên thật
+    // 2) DASHBOARD WRAPAROUND COCKPIT THACO MOBIHOME 120 — bo cong ôm ghế lái
     // -------------------------------------------------------------------
-    // Bán kính 15m trước đây chỉ cong ~4cm ở 2 đầu — nhìn như thước kẻ.
-    // Giảm còn 3.4–3.8m: đầu táp-lô lùi ~18–20cm, bo rõ như mui xe thật.
-    // Dải trên cao hơn để ôm trọn cụm đồng hồ + màn trung tâm; 2 vùng lõm được
-    // tạo ngay trên dải này (không dựng hộp riêng rồi gọi là "tích hợp").
+    // Dùng curvedBand có sẵn: dải táp-lô là mặt cong thật quanh trục y, hai đầu
+    // lùi về phía kính. Vỏ cứng, pad mềm và dải trim cùng bo; thiết bị nằm trong
+    // hốc lõm tạo trực tiếp trên pad — không dựng hộp rời rồi gọi là tích hợp.
     const DASH_RECESS_Z = DASH_FACE_Z + 0.105;   // 6.005: đáy lõm, sau mặt thiết bị
+    const DASH_PAD_Z = DASH_FACE_Z - 0.025;      // 5.875: mặt pad trước tài xế
+    const DASH_SHELL_Z = DASH_RECESS_Z + 0.018;  // 6.023: vỏ cứng phía sau
+    const DASH_RADIUS = 2.90;                    // bo rõ hơn bản 3.6m cũ
+    const DASH_TILT = 0.09;                      // mặt điều khiển nghiêng ~5°
+    const DASH_FACE_Y_TOP = 2.45;
+    const DASH_FACE_Y_BOT = 1.72;
+    // Một vùng lõm duy nhất trùm toàn bộ thiết bị (đồng hồ + TV + nút). Đáy lõm
+    // phẳng ở z=6.005 song song mặt thiết bị, nên không cái nào bị pad che; pad
+    // chỉ còn viền trên/dưới và hai đầu bo cong -> đúng kiểu ốp táp-lô.
     const DASH_RECESSES = [
-        { x0: -0.16, x1: 0.30, fx: 0.08, y0: 2.05, y1: 2.35, fy: 0.07, z: DASH_RECESS_Z },
-        { x0: 0.30, x1: 1.04, fx: 0.10, y0: 2.05, y1: 2.33, fy: 0.07, z: DASH_RECESS_Z }
+        { x0: -0.24, x1: 1.10, fx: 0.05, y0: 1.96, y1: 2.40, fy: 0.03, z: DASH_RECESS_Z }
     ];
-    curvedBand(DashboardUpper, M.softTop, 3.6, 0.52, 5.875, 2.12, "cabinDashTopPad", DASH_RECESSES);
-    curvedBand(DashboardLower, M.piano, 3.4, 0.22, 5.842, 1.80, "cabinDashLowerPad");
-    // Dải trim nằm TRÊN gờ lõm, không cắt ngang mặt đồng hồ/màn hình.
-    curvedBand(DashboardUpper, M.brushed, 3.8, 0.014, 5.870, 2.372, "cabinDashBrushedSweep");
-    curvedBand(DashboardUpper, M.accent, 3.7, 0.006, 5.872, 2.353, "cabinDashNeonSweep");
-    // Mép trên/dưới bo tròn bằng nửa trụ đặt ngang, không để cạnh hộp cắt ngang.
-    // Mép cuộn dời lùi: để z=5.875 nó cắt ngang tầm nhìn tới 2 mặt đồng hồ.
-    cyl(DashboardUpper, M.softTop, 0.050, 0.050, 2.26, 16, 0, 2.392, 5.950, 0, 0, Math.PI / 2);
-    cyl(DashboardLower, M.piano, 0.034, 0.034, 2.26, 14, 0, 1.690, 5.842, 0, 0, Math.PI / 2);
-    glowStrip(DashboardLower, 2.20, 0.004, 0.010, 0, 1.78, 5.62, "cabinDashAmbientLower");
-    // Mặt trên có chiều dày, bo mềm và nằm SAU màn hình — nếu để z=5.818
-    // tấm cap này cắn ngang màn trung tâm (z≈5.801) và chắn ray/cữ chữ.
+    // KHÔNG xoay cả dải pad quanh trục cylinder (z≈8.8): chỉ 5° cũng đẩy mặt pad
+    // lên ~25cm, làm lệch hốc lõm và che đồng hồ. Độ nghiêng do mặt thiết bị,
+    // ốp trên và cụm nút đảm nhiệm.
+    curvedBand(DashboardUpper, M.softTop, DASH_RADIUS, 0.58,
+        DASH_PAD_Z, 2.15, "cabinDashTopPad", DASH_RECESSES);
+    curvedBand(DashboardLower, M.piano, DASH_RADIUS, 0.22,
+        DASH_PAD_Z - 0.033, 1.80, "cabinDashLowerPad");
+    // 2.1) Vỏ cứng bo cong phía sau pad: tạo chiều sâu thật cho cockpit, nằm
+    //      trong khoang táp-lô (z ~6.02–6.25) — không ôm nhầm khoang hành khách.
+    const dashShell = curvedBand(DashboardUpper, M.carbon, DASH_RADIUS + 0.06,
+        DASH_FACE_Y_TOP - DASH_FACE_Y_BOT, DASH_SHELL_Z,
+        (DASH_FACE_Y_TOP + DASH_FACE_Y_BOT) / 2, "cabinDashWrapShell");
+
+    // 2.2) Bềnh ôm phía tài xế (+x): nối táp-lô với cột A, bo mềm, nằm DƯỚI cửa
+    // gió để không che cửa gió/cụm đồng hồ.
+    roundedBox(DashboardUpper, M.soft, 0.10, 0.36, 0.30, 0.030, 0.005,
+        1.06, 2.02, DASH_PAD_Z + 0.03, 0, -0.38, 0, "cabinDashDriverWrap");
+
+    // 2.3) Dải trim chạy trên viền pad phía trên thiết bị (không cắt ngang mặt
+    //      đồng hồ/TV): pad cao 1.86–2.44, hốc lõm 1.96–2.40.
+    curvedBand(DashboardUpper, M.brushed, DASH_RADIUS + 0.20, 0.014,
+        DASH_PAD_Z - 0.005, 2.421, "cabinDashBrushedSweep");
+    curvedBand(DashboardUpper, M.accent, DASH_RADIUS + 0.10, 0.006,
+        DASH_PAD_Z - 0.003, 2.409, "cabinDashNeonSweep");
+    cyl(DashboardUpper, M.softTop, 0.050, 0.050, 2.26, 16, 0, 2.442, DASH_PAD_Z + 0.06, 0, 0, Math.PI / 2);
+    cyl(DashboardLower, M.piano, 0.034, 0.034, 2.26, 14, 0, 1.690, DASH_PAD_Z - 0.033, 0, 0, Math.PI / 2);
+    glowStrip(DashboardLower, 2.20, 0.004, 0.010, 0, 1.715, DASH_PAD_Z - 0.041, "cabinDashAmbientLower");
+    // Mặt trên bo mềm, nằm trên mép pad, lùi sau để không cắn màn hình.
     roundedBox(DashboardUpper, M.softTop, 2.18, 0.048, 0.08, 0.020, 0.005,
-        0, 2.405, 5.930, 0, 0, 0, "cabinDashUpperCap");
+        0, 2.462, DASH_PAD_Z + 0.02, 0, 0, 0, "cabinDashUpperCap");
     // Mặt trước tách 2 vùng nghiêng + bệ gối dưới vô lăng; chân ga vẫn hở.
     roundedBox(DashboardLower, M.soft, 0.66, 0.20, 0.06, 0.035, 0.006,
-        -0.56, 1.94, 5.79, 0, 0, -0.12, "cabinDashLowerLeftPanel");
+        -0.56, 1.94, DASH_PAD_Z - 0.08, DASH_TILT * 0.4, 0, -0.12, "cabinDashLowerLeftPanel");
     roundedBox(DashboardLower, M.soft, 0.66, 0.20, 0.06, 0.035, 0.006,
-        0.56, 1.94, 5.79, 0, 0, 0.12, "cabinDashLowerRightPanel");
+        0.56, 1.94, DASH_PAD_Z - 0.08, DASH_TILT * 0.4, 0, 0.12, "cabinDashLowerRightPanel");
     roundedBox(DashboardLower, M.softTop, 0.42, 0.18, 0.10, 0.035, 0.006,
-        0.65, 1.86, 5.82, 0, 0, 0, "cabinDriverKneeBolster");
-    // Hốc đựng đồ phụ xe (-x): đáy nông + mặt trước + hai thành, nằm sát táp-lô.
-    // Bản cũ dùng mặt phẳng sâu 0.72m nên bị nhìn như cái bàn — bỏ hẳn.
-    const trayX = -0.62, trayY = 2.300, trayZ = 5.68;
-    box(PassengerSection, M.softTop, 0.96, 0.030, 0.34, trayX, trayY, trayZ);
-    box(PassengerSection, M.piano, 0.96, 0.22, 0.030, trayX, trayY - 0.11, trayZ - 0.175);
-    box(PassengerSection, M.brushed, 0.96, 0.006, 0.018, trayX, trayY + 0.018, trayZ - 0.170);
-    for (const ex of [-1.10, -0.14]) {
-        box(PassengerSection, M.soft, 0.022, 0.060, 0.34, ex, trayY + 0.026, trayZ);
+        0.65, 1.86, DASH_PAD_Z - 0.05, DASH_TILT * 0.3, 0, 0, "cabinDriverKneeBolster");
+    // Phụ xe (-x): bệ tựa tay phẳng, thấp, rộng, bo nhẹ. Không màn hình/đồng hồ
+    // /nhiên liệu/nút giả/bảng phức tạp/bàn to/hộp cao. Easter egg đặt trên bệ.
+    // Bệ ăn sâu về táp-lô (z tới 5.95) + 2 chân đỡ mảnh: không lơ lửng giữa cabin.
+    const armX = -0.62, armY = 2.02, armZ = DASH_PAD_Z - 0.175;
+    roundedBox(PassengerSection, M.softTop, 1.00, 0.055, 0.50, 0.030, 0.006,
+        armX, armY, armZ, 0, 0, 0, "cabinPassengerArmrest");
+    for (const bx of [-0.98, -0.26]) {
+        rod(PassengerSection, M.dark,
+            new THREE.Vector3(bx, armY - 0.028, armZ + 0.16),
+            new THREE.Vector3(bx, 1.815, 5.99), 0.016);
     }
     box(DashboardMain, M.piano, 2.26, 0.32, 0.05, 0, 1.70, FRONT_Z - 0.48);
     for (const ex of [-1.115, 1.115]) box(DashboardLower, M.dark, 0.045, 0.62, 0.86, ex, 1.97, 5.55);
 
-    // Phụ xe (-x): hốc táp-lô nông làm chỗ đặt 5 easter egg, không đồng hồ/nút điều khiển.
-
-    // Hốc đồng hồ LÀ MỘT VÙNG CỦA DẢI TÁP-LÔ (xem DASH_RECESSES ở trên).
-    // Không có hộp, không có mui rời, không có bệ phụ: chỉ có mặt lõm và thiết bị
-    // nằm ngay trên mặt lõm đó. faceZ là mặt thiết bị, nằm trước đáy lõm ~2.5cm.
+    // Mặt thiết bị nằm trong hốc lõm của pad nghiêng (trước đáy lõm ~2.5cm).
     const faceZ = DASH_RECESS_Z - 0.025;   // 5.980
     // Camera ghế lái ở y≈2.56: 2.17 giữ số đọc được mà vẫn sát vô lăng.
     const clusterY = 2.17;
@@ -930,13 +951,15 @@ export function createDriverCabin(groups) {
     // táp-lô: không vỏ hộp, không bezel rời. Viền mỏng là một phần của táp-lô.
     const stackX = 0.10, stackY = 2.215;
     const stackFaceZ = faceZ - 0.010;
+    // Khung hộp màn hình: dày 0.050 nối từ mép TV tới đáy lõm 6.005 -> TV không
+    // lơ lửng, không thấy khe hở từ ghế phụ.
     for (const sy of [-1, 1]) {
-        box(DashboardUpper, M.brushed, 0.42, 0.006, 0.006,
-            stackX, stackY + sy * 0.126, DASH_RECESS_Z - 0.012);
+        box(CenterConsole, M.brushed, 0.42, 0.008, 0.050,
+            stackX, stackY + sy * 0.123, DASH_RECESS_Z - 0.017);
     }
     for (const sx of [-1, 1]) {
-        box(DashboardUpper, M.brushed, 0.006, 0.24, 0.006,
-            stackX + sx * 0.207, stackY, DASH_RECESS_Z - 0.012);
+        box(CenterConsole, M.brushed, 0.008, 0.246, 0.050,
+            stackX + sx * 0.206, stackY, DASH_RECESS_Z - 0.017);
     }
     // GIỮ NGUYÊN object/texture/callback: chỉ đổi nhóm cha trong cùng Dashboard.
     plane(CenterConsole, 0.396, 0.231, tvScreenMat, stackX, stackY, stackFaceZ - 0.006,
@@ -956,26 +979,40 @@ export function createDriverCabin(groups) {
         }
     }
 
-    // Nút ENGINE START/STOP + 5 nút chức năng (đèn/gạt mưa/khóa cửa).
-    const startButton = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.012, 20), M.piano);
-    startButton.rotation.x = Math.PI / 2;
-    startButton.position.set(-0.12, 2.070, stackFaceZ - 0.012);
+    // Cụm nút tích hợp trên mặt nghiêng phải táp-lô (phía tài xế nhìn sang phải).
+    // Giữ nguyên tên cabinButton1-6, logic, thứ tự; chỉ thay bệ/bố cục vật lý.
+    const btnPanelY = 2.03, btnPanelZ = stackFaceZ - 0.010;
+    // Bệ nút dày 0.052, ăn từ mặt nút tới đáy lõm 6.005 -> cụm nút gắn vào táp-lô.
+    roundedBox(CenterConsole, M.piano, 0.34, 0.12, 0.052, 0.016, 0.003,
+        0.02, btnPanelY, btnPanelZ + 0.027, DASH_TILT, 0, 0, "cabinButtonPanel");
+    roundedBox(CenterConsole, M.brushed, 0.33, 0.004, 0.024, 0.010, 0.002,
+        0.02, btnPanelY + 0.060, btnPanelZ + 0.011, DASH_TILT, 0, 0, "cabinButtonPanelTrim");
+
+    const startButton = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.012, 20), M.piano);
+    startButton.rotation.x = Math.PI / 2 + DASH_TILT;
+    startButton.position.set(-0.10, btnPanelY + 0.010, btnPanelZ - 0.004);
     startButton.name = "cabinButton1";
     CenterConsole.add(startButton);
-    const startRing = new THREE.Mesh(new THREE.TorusGeometry(0.029, 0.004, 8, 20), M.chrome);
-    startRing.position.set(-0.12, 2.070, stackFaceZ - 0.004);
+    const startRing = new THREE.Mesh(new THREE.TorusGeometry(0.027, 0.0035, 8, 20), M.chrome);
+    startRing.position.set(-0.10, btnPanelY + 0.010, btnPanelZ - 0.004);
+    startRing.rotation.x = DASH_TILT;
+    startRing.raycast = () => {};
     CenterConsole.add(startRing);
-    const startIndicator = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.003, 0.003), M.accent);
-    startIndicator.position.set(-0.12, 2.086, stackFaceZ - 0.002);
+    const startIndicator = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.003, 0.003), M.accent);
+    startIndicator.position.set(-0.10, btnPanelY + 0.028, btnPanelZ - 0.002);
+    startIndicator.rotation.x = DASH_TILT;
+    startIndicator.raycast = () => {};
     CenterConsole.add(startIndicator);
-    const smallBtnGeo = roundedBoxGeometry(0.032, 0.030, 0.014, 0.006, 0.002);
+
+    const smallBtnGeo = roundedBoxGeometry(0.030, 0.028, 0.014, 0.006, 0.002);
     const buttonColors = [0xff4040, 0xffd23f, 0x2fb6ff, 0xf2f4f0, 0x35ffd6];
     buttonColors.forEach((hex, i) => {
         const mat = trackMat(new THREE.MeshStandardMaterial({
             color: 0x101016, emissive: hex, emissiveIntensity: 1.6, roughness: 0.36
         }));
         const btn = new THREE.Mesh(smallBtnGeo, mat);
-        btn.position.set(0.005 + i * 0.045, 2.070, stackFaceZ - 0.012);
+        btn.position.set(-0.03 + i * 0.042, btnPanelY - 0.002, btnPanelZ - 0.004);
+        btn.rotation.x = DASH_TILT;
         btn.name = `cabinButton${i + 2}`;
         CenterConsole.add(btn);
     });
@@ -1085,9 +1122,12 @@ export function createDriverCabin(groups) {
     // 4) 5 EASTER EGG — ĐẶT TRÊN TÁP-LÔ PHỤ XE (-x), đúng thứ tự cửa → phụ → lái.
     //    Giữ nguyên tên object để runtime/test/logic nhận diện.
     // -------------------------------------------------------------------
+    // Easter egg phải NẰM TRÊN bệ tựa tay (bệ: x -1.12..-0.12, z 5.45..5.95,
+    // mặt trên y≈2.048). Bản trước đặt z 5.34..5.52 nên phone/bút/tờ giấy
+    // lơ lửng trước mép bệ — đã dồn hết vào trong mặt bệ, không còn object bay.
     const rubik = new THREE.Group();
     rubik.name = "driverRubikCube";
-    rubik.position.set(-0.84, 2.330, 5.46);
+    rubik.position.set(-0.30, 2.087, 5.82);
     rubik.rotation.y = -0.35;
     PassengerSection.add(rubik);
     const rubikBody = new THREE.Mesh(new THREE.BoxGeometry(0.078, 0.078, 0.078), M.dark);
@@ -1111,9 +1151,9 @@ export function createDriverCabin(groups) {
 
     const logbook = new THREE.Group();
     logbook.name = "driverPaxLogbook";
-    logbook.position.set(-0.98, 2.318, 5.74);
+    logbook.position.set(-0.95, 2.086, 5.78);
     logbook.rotation.y = 0.12;
-    logbook.rotation.x = -0.32;   // nghiêng về cabin để đọc được dòng chữ
+    logbook.rotation.x = -0.28;   // nghiêng nhẹ, nằm gọn trên bệ tựa tay
     PassengerSection.add(logbook);
     const coverMat = M.bookCover;
     box(logbook, coverMat, 0.104, 0.008, 0.244, -0.055, 0, 0);
@@ -1124,8 +1164,8 @@ export function createDriverCabin(groups) {
 
     const phone = new THREE.Group();
     phone.name = "driverPhone";
-    phone.position.set(-0.94, 2.335, 5.46);
-    phone.rotation.x = -0.45;   // hơi dựng lên để màn hình hướng về ghế phụ
+    phone.position.set(-0.60, 2.083, 5.80);
+    phone.rotation.x = -0.40;
     phone.rotation.y = -0.18;
     PassengerSection.add(phone);
     const phoneBody = new THREE.Mesh(new THREE.BoxGeometry(0.080, 0.012, 0.150), M.phone);
@@ -1139,7 +1179,7 @@ export function createDriverCabin(groups) {
     pen.name = "driverPen";
     // Bút nằm TRƯỚC tờ giấy (z nhỏ hơn): nếu đặt sau giấy, raycast từ ghế phụ
     // first hit là driverTrustNote và bút bị giấu dù vẫn có trong scene.
-    pen.position.set(-0.82, 2.310, 5.40);
+    pen.position.set(-0.40, 2.058, 5.56);
     pen.rotation.y = 0.35;
     PassengerSection.add(pen);
     const penBody = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.12, 10), M.pen);
@@ -1152,7 +1192,7 @@ export function createDriverCabin(groups) {
     box(pen, M.brushed, 0.050, 0.003, 0.006, -0.020, 0.009, 0);
     bucket(pen)?.flush();
 
-    plane(PassengerSection, 0.200, 0.100, noteMat, -0.70, 2.306, 5.42,
+    plane(PassengerSection, 0.200, 0.100, noteMat, -0.75, 2.080, 5.55,
         "driverTrustNote", -Math.PI / 2 - 0.70, 0, -0.12);
 
     // -------------------------------------------------------------------
@@ -1160,9 +1200,9 @@ export function createDriverCabin(groups) {
     // -------------------------------------------------------------------
     const wheel = new THREE.Group();
     wheel.name = "cockpitWheel";
-    // Cụm số đã hạ xuống 2.19, nên vành phải hạ thêm 3cm (y=2.04) để ray
-    // không đập vào TorusGeometry trước khi tới màn hình.
-    wheel.position.set(0.65, 2.04, 5.58);
+    // Vành trên (y≈2.23) không được cắt mép trên màn số (y≈2.17): hạ vô lăng
+    // xuống 2.00, vẫn cao hơn đùi và không cấn táp-lô (z 5.58).
+    wheel.position.set(0.65, 2.00, 5.58);
     wheel.scale.setScalar(0.90);
     wheel.rotation.x = 0.42;
     SteeringAssembly.add(wheel);
