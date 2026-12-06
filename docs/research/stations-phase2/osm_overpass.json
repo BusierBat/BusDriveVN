@@ -1,0 +1,437 @@
+{
+  "nam_tuy_hoa": {
+    "ok": true,
+    "count": 1,
+    "elements": [
+      {
+        "type": "way",
+        "id": 1472940794,
+        "center": {
+          "lat": 13.0411323,
+          "lon": 109.3118952
+        },
+        "tags": {
+          "amenity": "bus_station",
+          "name": "Phu Yen bus station",
+          "name:vi": "Bến Xe Liên Tỉnh Phú Yên"
+        }
+      }
+    ]
+  },
+  "nha_trang": {
+    "ok": true,
+    "count": 1,
+    "source": "openstreetmap-mcp+osm-api",
+    "note": "OSM way 162811418 \"Bến Xe Bắc Nha Trang\" (amenity=bus_station) matches project coords; polygon measured.",
+    "elements": [
+      {
+        "type": "way",
+        "id": 162811418,
+        "name": "Bến Xe Bắc Nha Trang",
+        "tags": {
+          "amenity": "bus_station",
+          "name": "Bến Xe Bắc Nha Trang",
+          "name:en": "Futa Buses to Cam Ranh and Phan Rang (start/final)"
+        }
+      }
+    ]
+  },
+  "phan_rang": {
+    "ok": true,
+    "count": 2,
+    "elements": [
+      {
+        "type": "node",
+        "id": 6678202185,
+        "lat": 11.5860355,
+        "lon": 108.9864476,
+        "tags": {
+          "addr:city": "Phan Rang-Tháp Chàm",
+          "addr:housenumber": "52",
+          "addr:province": "Ninh Thuận",
+          "addr:street": "Quốc lộ 1A",
+          "addr:subdistrict": "Đài Sơn",
+          "amenity": "bus_station",
+          "bus": "yes",
+          "name": "Bến xe khách Ninh Thuận",
+          "name:en": "Ninh Thuan bus station",
+          "name:fr": "Gare routière de Ninh Thuan",
+          "name:vi": "Bến xe khách Ninh Thuận",
+          "public_transport": "station"
+        }
+      },
+      {
+        "type": "node",
+        "id": 14427743882,
+        "lat": 11.5842063,
+        "lon": 108.985051,
+        "tags": {
+          "amenity": "bus_station",
+          "bus": "yes",
+          "name": "Hien An",
+          "network": "Hien An",
+          "operator": "Hien An",
+          "public_transport": "station"
+        }
+      }
+    ]
+  },
+  "phan_thiet": {
+    "ok": true,
+    "count": 2,
+    "elements": [
+      {
+        "type": "way",
+        "id": 261183242,
+        "center": {
+          "lat": 10.9395628,
+          "lon": 108.1027989
+        },
+        "tags": {
+          "amenity": "bus_station",
+          "bus": "yes",
+          "public_transport": "station"
+        }
+      },
+      {
+        "type": "way",
+        "id": 671959431,
+        "center": {
+          "lat": 10.9396351,
+          "lon": 108.1029065
+        },
+        "tags": {
+          "amenity": "bus_station",
+          "building": "yes",
+          "bus": "yes",
+          "name": "Bến Xe Khách Bình Thuận, Phan Thiết",
+          "name:en": "Phan Thiết Bus Station",
+          "public_transport": "station",
+          "transport": "yes"
+        }
+      }
+    ]
+  },
+  "mien_dong_moi": {
+    "ok": true,
+    "count": 3,
+    "elements": [
+      {
+        "type": "node",
+        "id": 11868497849,
+        "lat": 10.8802354,
+        "lon": 106.8154992,
+        "tags": {
+          "amenity": "bus_station",
+          "bus": "yes",
+          "name": "Bến xe Miền Đông mới",
+          "name:th": "สถานีขนส่งซ้วยเตียน",
+          "public_transport": "station"
+        }
+      },
+      {
+        "type": "way",
+        "id": 718066047,
+        "center": {
+          "lat": 10.8744915,
+          "lon": 106.8076274
+        },
+        "tags": {
+          "addr:city": "Dĩ An",
+          "addr:province": "Bình Dương",
+          "addr:street": "Nguyễn Hiền",
+          "addr:subdistrict": "Đông Hòa",
+          "amenity": "bus_station",
+          "bus": "yes",
+          "name": "Bến xe khu A đại học quốc gia (mới)",
+          "public_transport": "station"
+        }
+      },
+      {
+        "type": "way",
+        "id": 1178249798,
+        "center": {
+          "lat": 10.8795527,
+          "lon": 106.8161871
+        },
+        "tags": {
+          "addr:street": "Xa lộ Hà Nội",
+          "amenity": "bus_station",
+          "bus": "yes",
+          "name": "Bến xe Miền Đông Mới",
+          "public_transport": "station"
+        }
+      }
+    ]
+  },
+  "mien_tay": {
+    "ok": true,
+    "count": 1,
+    "elements": [
+      {
+        "type": "way",
+        "id": 227520322,
+        "center": {
+          "lat": 10.7400828,
+          "lon": 106.6191788
+        },
+        "tags": {
+          "addr:street": "Đường Kinh Dương Vương",
+          "amenity": "bus_station",
+          "bus": "yes",
+          "name": "Bến xe Miền Tây",
+          "name:fr": "Gare Routière de l'Ouest",
+          "public_transport": "station"
+        }
+      }
+    ]
+  },
+  "can_tho": {
+    "ok": true,
+    "count": 1,
+    "elements": [
+      {
+        "type": "node",
+        "id": 4220621789,
+        "lat": 10.005344,
+        "lon": 105.7713117,
+        "tags": {
+          "addr:street": "Quốc Lộ 1A",
+          "amenity": "bus_station",
+          "name": "Bến xe Trung tâm tp.Cần Thơ",
+          "name:ja": "カントーバス停",
+          "name:vi": "Bến xe Trung tâm tp.Cần Thơ"
+        }
+      }
+    ]
+  },
+  "song_cau": {
+    "ok": true,
+    "count": 1,
+    "elements": [
+      {
+        "type": "way",
+        "id": 1309995036,
+        "center": {
+          "lat": 13.4601594,
+          "lon": 109.2085031
+        },
+        "tags": {
+          "amenity": "bus_station",
+          "bus": "yes",
+          "name": "Bến xe Thị xã Sông Cầu",
+          "public_transport": "station"
+        }
+      }
+    ],
+    "source": "overpass-api.de-retry"
+  },
+  "dong_hoa": {
+    "ok": false,
+    "count": null,
+    "error": "HTTP 502 on first batch; kumi retry returned non-JSON",
+    "note": "needs re-query"
+  },
+  "ninh_hoa": {
+    "ok": true,
+    "count": 0,
+    "elements": [],
+    "source": "kumi-retry"
+  },
+  "cam_ranh": {
+    "ok": true,
+    "count": 2,
+    "elements": [
+      {
+        "type": "node",
+        "id": 4874565621,
+        "lat": 11.9165024,
+        "lon": 109.1450202,
+        "tags": {
+          "amenity": "bus_station",
+          "name": "Trạm xe Phương Trang đi Nha Trang",
+          "name:en": "Bus to Center Nha Trang"
+        }
+      },
+      {
+        "type": "way",
+        "id": 1408821725,
+        "center": {
+          "lat": 11.9183294,
+          "lon": 109.146669
+        },
+        "tags": {
+          "addr:city": "Cam Ranh",
+          "addr:housenumber": "1",
+          "addr:province": "Khánh Hòa",
+          "addr:street": "Lê Duẩn",
+          "addr:subdistrict": "Cam Lộc",
+          "amenity": "bus_station",
+          "bus": "yes",
+          "name": "Bến xe Cam Ranh",
+          "public_transport": "station"
+        }
+      }
+    ]
+  },
+  "vinh_hao": {
+    "ok": false,
+    "count": null,
+    "error": "HTTP 502 on first batch; kumi retry returned non-JSON",
+    "note": "needs re-query"
+  },
+  "phan_ri": {
+    "ok": true,
+    "count": 1,
+    "elements": [
+      {
+        "type": "node",
+        "id": 1613898132,
+        "lat": 11.1736079,
+        "lon": 108.5680489,
+        "tags": {
+          "amenity": "bus_station",
+          "name": "Bến Xe Khách Phan Rí Cửa"
+        }
+      }
+    ],
+    "source": "kumi-retry"
+  },
+  "ham_thuan": {
+    "ok": true,
+    "count": 2,
+    "elements": [
+      {
+        "type": "node",
+        "id": 11878252553,
+        "lat": 10.9152584,
+        "lon": 107.3990049,
+        "tags": {
+          "amenity": "bus_station",
+          "bus": "yes",
+          "name": "Bến xe khách Xuân Lộc",
+          "public_transport": "station"
+        }
+      },
+      {
+        "type": "way",
+        "id": 972748183,
+        "center": {
+          "lat": 10.9153772,
+          "lon": 107.3984701
+        },
+        "tags": {
+          "amenity": "bus_station",
+          "bus": "yes",
+          "name": "Bến xe Xuân Lộc",
+          "public_transport": "station"
+        }
+      }
+    ]
+  },
+  "dau_giay": {
+    "ok": true,
+    "count": 2,
+    "elements": [
+      {
+        "type": "node",
+        "id": 11878284535,
+        "lat": 10.9426142,
+        "lon": 107.153726,
+        "tags": {
+          "amenity": "bus_station",
+          "bus": "yes",
+          "name": "Bến xe Dầu Giây",
+          "public_transport": "station"
+        }
+      },
+      {
+        "type": "way",
+        "id": 973228296,
+        "center": {
+          "lat": 10.9432597,
+          "lon": 107.1537862
+        },
+        "tags": {
+          "amenity": "bus_station",
+          "bus": "yes",
+          "name": "Bến xe Dầu Giây",
+          "public_transport": "station"
+        }
+      }
+    ]
+  },
+  "long_thanh": {
+    "ok": true,
+    "count": 0,
+    "elements": [],
+    "source": "overpass-api.de-retry"
+  },
+  "bien_hoa": {
+    "ok": true,
+    "count": 1,
+    "elements": [
+      {
+        "type": "way",
+        "id": 970251629,
+        "center": {
+          "lat": 10.9542189,
+          "lon": 106.8090877
+        },
+        "tags": {
+          "addr:city": "Thành phố Biên Hòa",
+          "addr:housenumber": "4",
+          "addr:province": "Tỉnh Đồng Nai",
+          "addr:street": "Đường Nguyễn Ái Quốc",
+          "addr:subdistrict": "Phường Quang Vinh",
+          "amenity": "bus_station",
+          "bus": "yes",
+          "internet_access": "yes",
+          "name": "Bến xe Biên Hòa",
+          "phone": "02513843397;19006597;19006786",
+          "public_transport": "station"
+        }
+      }
+    ],
+    "source": "overpass-api.de-retry"
+  },
+  "ho_nai": {
+    "ok": true,
+    "count": 2,
+    "elements": [
+      {
+        "type": "node",
+        "id": 11874238080,
+        "lat": 10.9669328,
+        "lon": 106.8865886,
+        "tags": {
+          "amenity": "bus_station",
+          "bus": "yes",
+          "name": "Bến xe Hố Nai",
+          "public_transport": "station"
+        }
+      },
+      {
+        "type": "way",
+        "id": 970341390,
+        "center": {
+          "lat": 10.9670494,
+          "lon": 106.8865069
+        },
+        "tags": {
+          "amenity": "bus_station",
+          "bus": "yes",
+          "layer": "2",
+          "name": "Bến xe Hố Nai",
+          "public_transport": "station"
+        }
+      }
+    ]
+  },
+  "thu_duc": {
+    "ok": true,
+    "count": 0,
+    "elements": [],
+    "source": "overpass-api.de-retry"
+  }
+}

@@ -1,0 +1,264 @@
+[
+  {
+    "station_id": "nam_tuy_hoa",
+    "project_w_m": 190.0,
+    "project_d_m": 140.0,
+    "project_area_m2": 26600.0,
+    "osm_polygon": 1472940794,
+    "osm_name": "Phu Yen bus station",
+    "osm_w_m": 125.12,
+    "osm_h_m": 118.49,
+    "osm_area_m2": 7986.5,
+    "osm_over_project": 0.3,
+    "web_claims_m2": [
+      8250
+    ]
+  },
+  {
+    "station_id": "nha_trang",
+    "project_w_m": 240.0,
+    "project_d_m": 170.0,
+    "project_area_m2": 40800.0,
+    "osm_polygon": 162811418,
+    "osm_name": "Bến Xe Bắc Nha Trang",
+    "osm_w_m": 128.0,
+    "osm_h_m": 92.88,
+    "osm_area_m2": 8467.1,
+    "osm_over_project": 0.21,
+    "web_claims_m2": [
+      12000
+    ]
+  },
+  {
+    "station_id": "phan_rang",
+    "project_w_m": 220.0,
+    "project_d_m": 150.0,
+    "project_area_m2": 33000.0,
+    "osm_polygon": null,
+    "osm_name": null,
+    "osm_w_m": null,
+    "osm_h_m": null,
+    "osm_area_m2": null,
+    "osm_over_project": null,
+    "web_claims_m2": [
+      620
+    ]
+  },
+  {
+    "station_id": "phan_thiet",
+    "project_w_m": 220.0,
+    "project_d_m": 150.0,
+    "project_area_m2": 33000.0,
+    "osm_polygon": 261183242,
+    "osm_name": null,
+    "osm_w_m": 121.84,
+    "osm_h_m": 150.19,
+    "osm_area_m2": 9966.3,
+    "osm_over_project": 0.3,
+    "web_claims_m2": []
+  },
+  {
+    "station_id": "mien_dong_moi",
+    "project_w_m": 340.0,
+    "project_d_m": 200.0,
+    "project_area_m2": 68000.0,
+    "osm_polygon": 1178249798,
+    "osm_name": "Bến xe Miền Đông Mới",
+    "osm_w_m": 535.61,
+    "osm_h_m": 625.42,
+    "osm_area_m2": 156804.7,
+    "osm_over_project": 2.31,
+    "web_claims_m2": [
+      160000,
+      166742
+    ]
+  },
+  {
+    "station_id": "mien_tay",
+    "project_w_m": 340.0,
+    "project_d_m": 200.0,
+    "project_area_m2": 68000.0,
+    "osm_polygon": 227520322,
+    "osm_name": "Bến xe Miền Tây",
+    "osm_w_m": 282.27,
+    "osm_h_m": 355.75,
+    "osm_area_m2": 43788.5,
+    "osm_over_project": 0.64,
+    "web_claims_m2": [
+      39000,
+      47392.4,
+      47000
+    ]
+  },
+  {
+    "station_id": "can_tho",
+    "project_w_m": 240.0,
+    "project_d_m": 170.0,
+    "project_area_m2": 40800.0,
+    "osm_polygon": 543237684,
+    "osm_name": "Bến xe Trung tâm tp.Cần Thơ",
+    "osm_w_m": 396.9,
+    "osm_h_m": 348.7,
+    "osm_area_m2": 75698.4,
+    "osm_over_project": 1.86,
+    "web_claims_m2": [
+      39292
+    ]
+  },
+  {
+    "station_id": "song_cau",
+    "project_w_m": 140.0,
+    "project_d_m": 100.0,
+    "project_area_m2": 14000.0,
+    "osm_polygon": 1309995036,
+    "osm_name": "Bến xe Thị xã Sông Cầu",
+    "osm_w_m": 276.16,
+    "osm_h_m": 150.43,
+    "osm_area_m2": 24436.3,
+    "osm_over_project": 1.75,
+    "web_claims_m2": []
+  },
+  {
+    "station_id": "dong_hoa",
+    "project_w_m": 160.0,
+    "project_d_m": 120.0,
+    "project_area_m2": 19200.0,
+    "osm_polygon": null,
+    "osm_name": null,
+    "osm_w_m": null,
+    "osm_h_m": null,
+    "osm_area_m2": null,
+    "osm_over_project": null,
+    "web_claims_m2": []
+  },
+  {
+    "station_id": "ninh_hoa",
+    "project_w_m": 180.0,
+    "project_d_m": 130.0,
+    "project_area_m2": 23400.0,
+    "osm_polygon": null,
+    "osm_name": null,
+    "osm_w_m": null,
+    "osm_h_m": null,
+    "osm_area_m2": null,
+    "osm_over_project": null,
+    "web_claims_m2": []
+  },
+  {
+    "station_id": "cam_ranh",
+    "project_w_m": 200.0,
+    "project_d_m": 140.0,
+    "project_area_m2": 28000.0,
+    "osm_polygon": 1408821725,
+    "osm_name": "Bến xe Cam Ranh",
+    "osm_w_m": 104.78,
+    "osm_h_m": 99.6,
+    "osm_area_m2": 5648.4,
+    "osm_over_project": 0.2,
+    "web_claims_m2": []
+  },
+  {
+    "station_id": "vinh_hao",
+    "project_w_m": 170.0,
+    "project_d_m": 120.0,
+    "project_area_m2": 20400.0,
+    "osm_polygon": null,
+    "osm_name": null,
+    "osm_w_m": null,
+    "osm_h_m": null,
+    "osm_area_m2": null,
+    "osm_over_project": null,
+    "web_claims_m2": []
+  },
+  {
+    "station_id": "phan_ri",
+    "project_w_m": 140.0,
+    "project_d_m": 100.0,
+    "project_area_m2": 14000.0,
+    "osm_polygon": null,
+    "osm_name": null,
+    "osm_w_m": null,
+    "osm_h_m": null,
+    "osm_area_m2": null,
+    "osm_over_project": null,
+    "web_claims_m2": []
+  },
+  {
+    "station_id": "ham_thuan",
+    "project_w_m": 150.0,
+    "project_d_m": 110.0,
+    "project_area_m2": 16500.0,
+    "osm_polygon": 972748183,
+    "osm_name": "Bến xe Xuân Lộc",
+    "osm_w_m": 152.07,
+    "osm_h_m": 73.03,
+    "osm_area_m2": 5586.1,
+    "osm_over_project": 0.34,
+    "web_claims_m2": []
+  },
+  {
+    "station_id": "dau_giay",
+    "project_w_m": 180.0,
+    "project_d_m": 130.0,
+    "project_area_m2": 23400.0,
+    "osm_polygon": 973228296,
+    "osm_name": "Bến xe Dầu Giây",
+    "osm_w_m": 91.32,
+    "osm_h_m": 172.06,
+    "osm_area_m2": 15207.4,
+    "osm_over_project": 0.65,
+    "web_claims_m2": []
+  },
+  {
+    "station_id": "long_thanh",
+    "project_w_m": 160.0,
+    "project_d_m": 120.0,
+    "project_area_m2": 19200.0,
+    "osm_polygon": null,
+    "osm_name": null,
+    "osm_w_m": null,
+    "osm_h_m": null,
+    "osm_area_m2": null,
+    "osm_over_project": null,
+    "web_claims_m2": []
+  },
+  {
+    "station_id": "bien_hoa",
+    "project_w_m": 220.0,
+    "project_d_m": 160.0,
+    "project_area_m2": 35200.0,
+    "osm_polygon": 970251629,
+    "osm_name": "Bến xe Biên Hòa",
+    "osm_w_m": 130.57,
+    "osm_h_m": 155.36,
+    "osm_area_m2": 11939.1,
+    "osm_over_project": 0.34,
+    "web_claims_m2": []
+  },
+  {
+    "station_id": "ho_nai",
+    "project_w_m": 150.0,
+    "project_d_m": 120.0,
+    "project_area_m2": 18000.0,
+    "osm_polygon": 970341390,
+    "osm_name": "Bến xe Hố Nai",
+    "osm_w_m": 88.64,
+    "osm_h_m": 105.46,
+    "osm_area_m2": 5125.5,
+    "osm_over_project": 0.28,
+    "web_claims_m2": []
+  },
+  {
+    "station_id": "thu_duc",
+    "project_w_m": 180.0,
+    "project_d_m": 130.0,
+    "project_area_m2": 23400.0,
+    "osm_polygon": null,
+    "osm_name": null,
+    "osm_w_m": null,
+    "osm_h_m": null,
+    "osm_area_m2": null,
+    "osm_over_project": null,
+    "web_claims_m2": []
+  }
+]

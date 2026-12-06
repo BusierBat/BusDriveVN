@@ -1,0 +1,234 @@
+[
+  {
+    "file": "mien_tay_station_map_bxmt.jpg",
+    "url": "https://bxmt.com.vn/storage/so-do-ben-xe.jpg",
+    "note": "Official Mien Tay station map (bxmt.com.vn)",
+    "bytes": 522694,
+    "status": "ok"
+  },
+  {
+    "file": "commons_mien_dong_old_terminal.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Nh%C3%A0_ga_b%E1%BA%BFn_xe_mi%E1%BB%81n_%C4%90%C3%B4ng.JPG",
+    "note": "Wikimedia Commons CC BY-SA: Nhà ga bến xe miền Đông (old)",
+    "bytes": 2546507,
+    "status": "ok"
+  },
+  {
+    "file": "commons_mien_tay_futa_bus.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/3/36/001_B%E1%BA%BFn_xe_Nam_%C4%90%E1%BB%8Bnh_%28c%C5%A9%29.jpg",
+    "note": "Wikimedia Commons sample (Nam Dinh old station) - MISLABELED filename, not Mien Tay",
+    "bytes": 436616,
+    "status": "ok"
+  },
+  {
+    "file": "commons_ben_xe_my_dinh.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/53/My_Dinh_Coach_Station.jpg",
+    "note": "Wikimedia Commons - My Dinh Coach Station",
+    "bytes": 3950197,
+    "status": "ok"
+  },
+  {
+    "file": "commons_mien_tay_sleeper_bus.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Sleeper_bus_in_Vietnam_02.JPG",
+    "note": "Wikimedia Commons CC BY-SA 4.0 Ilya Plekhanov - Sleeper bus at Mien Tay terminal (original)",
+    "status": "err",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "file": "commons_ben_xe_binh_duong.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/6e/B%E1%BA%BFn_xe_B%C3%ACnh_D%C6%B0%C6%A1ng.jpg",
+    "note": "Wikimedia Commons - Bến xe Bình Dương",
+    "bytes": 343416,
+    "status": "ok"
+  },
+  {
+    "file": "commons_mien_tay_futa_buslines.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/6b/FUTA_Buslines_terminal_in_Ho_Chi_Minh_City.JPG",
+    "note": "Wikimedia Commons CC BY-SA 4.0 Ilya Plekhanov - FUTA Buslines at Mien Tay terminal (original)",
+    "status": "err",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "file": "commons_mien_tay_daewoo_bs106.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/3/33/Daewoo_BS106_in_Vietnam.jpg",
+    "note": "Wikimedia Commons CC BY-SA 4.0 Ilya Plekhanov - Daewoo BS106 at Mien Tay terminal (original)",
+    "status": "err",
+    "error": "HTTP Error 429: Too many requests (f061ab2)"
+  },
+  {
+    "file": "osm_bien_hoa_18.png",
+    "url": "https://www.openstreetmap.org/#map=18/10.954215/106.809114",
+    "note": "OSM map screenshot (z18) around project coords for bien_hoa - context only, not survey/layout proof",
+    "bytes": 239018,
+    "status": "ok",
+    "station_id": "bien_hoa",
+    "kind": "osm_screenshot"
+  },
+  {
+    "file": "osm_cam_ranh_18.png",
+    "url": "https://www.openstreetmap.org/#map=18/11.918344/109.146673",
+    "note": "OSM map screenshot (z18) around project coords for cam_ranh - context only, not survey/layout proof",
+    "bytes": 23151,
+    "status": "ok",
+    "station_id": "cam_ranh",
+    "kind": "osm_screenshot"
+  },
+  {
+    "file": "osm_can_tho_18.png",
+    "url": "https://www.openstreetmap.org/#map=18/10.005344/105.771312",
+    "note": "OSM map screenshot (z18) around project coords for can_tho - context only, not survey/layout proof",
+    "bytes": 23151,
+    "status": "ok",
+    "station_id": "can_tho",
+    "kind": "osm_screenshot"
+  },
+  {
+    "file": "osm_dau_giay_17.png",
+    "url": "https://www.openstreetmap.org/#map=17/10.943607/107.153792",
+    "note": "OSM map screenshot (z17) around project coords for dau_giay - context only, not survey/layout proof",
+    "bytes": 24460,
+    "status": "ok",
+    "station_id": "dau_giay",
+    "kind": "osm_screenshot"
+  },
+  {
+    "file": "osm_dong_hoa_18.png",
+    "url": "https://www.openstreetmap.org/#map=18/12.999679/109.362157",
+    "note": "OSM map screenshot (z18) around project coords for dong_hoa - context only, not survey/layout proof",
+    "bytes": 72885,
+    "status": "ok",
+    "station_id": "dong_hoa",
+    "kind": "osm_screenshot"
+  },
+  {
+    "file": "osm_ho_nai_18.png",
+    "url": "https://www.openstreetmap.org/#map=18/10.96704/106.886525",
+    "note": "OSM map screenshot (z18) around project coords for ho_nai - context only, not survey/layout proof",
+    "bytes": 23151,
+    "status": "ok",
+    "station_id": "ho_nai",
+    "kind": "osm_screenshot"
+  },
+  {
+    "file": "osm_long_thanh_16.png",
+    "url": "https://www.openstreetmap.org/#map=16/10.780518/106.952321",
+    "note": "OSM map screenshot (z16) around project coords for long_thanh - context only, not survey/layout proof",
+    "bytes": 80357,
+    "status": "ok",
+    "station_id": "long_thanh",
+    "kind": "osm_screenshot"
+  },
+  {
+    "file": "osm_mien_dong_moi_18.png",
+    "url": "https://www.openstreetmap.org/#map=18/10.879596/106.815964",
+    "note": "OSM map screenshot (z18) around project coords for mien_dong_moi - context only, not survey/layout proof",
+    "bytes": 290284,
+    "status": "ok",
+    "station_id": "mien_dong_moi",
+    "kind": "osm_screenshot"
+  },
+  {
+    "file": "osm_mien_tay_17.png",
+    "url": "https://www.openstreetmap.org/#map=17/10.740127/106.619401",
+    "note": "OSM map screenshot (z17) around project coords for mien_tay - context only, not survey/layout proof",
+    "bytes": 330920,
+    "status": "ok",
+    "station_id": "mien_tay",
+    "kind": "osm_screenshot"
+  },
+  {
+    "file": "osm_nam_tuy_hoa_18.png",
+    "url": "https://www.openstreetmap.org/#map=18/13.041118/109.311939",
+    "note": "OSM map screenshot (z18) around project coords for nam_tuy_hoa - context only, not survey/layout proof",
+    "bytes": 23151,
+    "status": "ok",
+    "station_id": "nam_tuy_hoa",
+    "kind": "osm_screenshot"
+  },
+  {
+    "file": "osm_nha_trang_bac_18.png",
+    "url": "https://www.openstreetmap.org/#map=18/12.288685/109.190585",
+    "note": "OSM map screenshot (z18) around project coords for nha_trang_bac - context only, not survey/layout proof",
+    "bytes": 74470,
+    "status": "ok",
+    "station_id": "nha_trang_bac",
+    "kind": "osm_screenshot"
+  },
+  {
+    "file": "osm_ninh_hoa_18.png",
+    "url": "https://www.openstreetmap.org/#map=18/12.476838/109.129042",
+    "note": "OSM map screenshot (z18) around project coords for ninh_hoa - context only, not survey/layout proof",
+    "bytes": 74573,
+    "status": "ok",
+    "station_id": "ninh_hoa",
+    "kind": "osm_screenshot"
+  },
+  {
+    "file": "osm_phan_rang_18.png",
+    "url": "https://www.openstreetmap.org/#map=18/11.586036/108.986448",
+    "note": "OSM map screenshot (z18) around project coords for phan_rang - context only, not survey/layout proof",
+    "bytes": 63155,
+    "status": "ok",
+    "station_id": "phan_rang",
+    "kind": "osm_screenshot"
+  },
+  {
+    "file": "osm_phan_ri_18.png",
+    "url": "https://www.openstreetmap.org/#map=18/11.173608/108.568049",
+    "note": "OSM map screenshot (z18) around project coords for phan_ri - context only, not survey/layout proof",
+    "bytes": 131189,
+    "status": "ok",
+    "station_id": "phan_ri",
+    "kind": "osm_screenshot"
+  },
+  {
+    "file": "osm_phan_thiet_18.png",
+    "url": "https://www.openstreetmap.org/#map=18/10.939661/108.102923",
+    "note": "OSM map screenshot (z18) around project coords for phan_thiet - context only, not survey/layout proof",
+    "bytes": 49892,
+    "status": "ok",
+    "station_id": "phan_thiet",
+    "kind": "osm_screenshot"
+  },
+  {
+    "file": "osm_song_cau_17.png",
+    "url": "https://www.openstreetmap.org/#map=17/13.46011/109.208427",
+    "note": "OSM map screenshot (z17) around project coords for song_cau - context only, not survey/layout proof",
+    "bytes": 23159,
+    "status": "ok",
+    "station_id": "song_cau",
+    "kind": "osm_screenshot"
+  },
+  {
+    "file": "osm_thu_duc_16.png",
+    "url": "https://www.openstreetmap.org/#map=16/10.849/106.753",
+    "note": "OSM map screenshot (z16) around project coords for thu_duc - context only, not survey/layout proof",
+    "bytes": 100795,
+    "status": "ok",
+    "station_id": "thu_duc",
+    "kind": "osm_screenshot"
+  },
+  {
+    "file": "osm_vinh_hao_17.png",
+    "url": "https://www.openstreetmap.org/#map=17/11.309292/108.742025",
+    "note": "OSM map screenshot (z17) around project coords for vinh_hao - context only, not survey/layout proof",
+    "bytes": 77925,
+    "status": "ok",
+    "station_id": "vinh_hao",
+    "kind": "osm_screenshot"
+  },
+  {
+    "file": "mien_dong_moi_official_map.png",
+    "url": "https://benxemiendongmoi.com.vn/images/uploads/t1tongthe.png",
+    "note": "Official Mien Dong Moi terminal floor-1 map (waiting area, ticket area, counters 01-120)",
+    "bytes": 321219,
+    "status": "ok"
+  },
+  {
+    "file": "mien_dong_moi_official_map_b1.png",
+    "url": "https://benxemiendongmoi.com.vn/images/uploads/b1tongthe.png",
+    "note": "Official Mien Dong Moi basement B1 map (arrival/departure, gates N-T, parking in/out)",
+    "bytes": 410287,
+    "status": "ok"
+  }
+]

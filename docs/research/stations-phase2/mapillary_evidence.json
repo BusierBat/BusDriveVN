@@ -1,0 +1,724 @@
+{
+  "nha_trang": {
+    "files": [
+      "nha_trang_1547190716546553.jpg",
+      "nha_trang_1446932996823083.jpg",
+      "nha_trang_2077043526423927.jpg",
+      "nha_trang_731648169825626.jpg",
+      "nha_trang_1292819102892405.jpg",
+      "nha_trang_1411905880604945.jpg"
+    ],
+    "available_images_total": 67,
+    "nearest_m": 60.3,
+    "capture_dates": [
+      "2025-03-10"
+    ],
+    "ocr": [
+      {
+        "file": "nha_trang_1547190716546553.jpg",
+        "text": "1901"
+      }
+    ],
+    "bus_detected_count": 0,
+    "top_detections": [
+      [
+        "void--unlabeled",
+        336
+      ],
+      [
+        "nature--vegetation",
+        212
+      ],
+      [
+        "nature--sky",
+        117
+      ],
+      [
+        "construction--structure--building",
+        107
+      ],
+      [
+        "construction--flat--road",
+        34
+      ],
+      [
+        "construction--flat--sidewalk",
+        26
+      ],
+      [
+        "construction--barrier--curb",
+        21
+      ],
+      [
+        "object--vehicle--car",
+        18
+      ]
+    ]
+  },
+  "phan_thiet": {
+    "files": [
+      "phan_thiet_956713589529739.jpg",
+      "phan_thiet_478845011509570.jpg",
+      "phan_thiet_346252888528055.jpg",
+      "phan_thiet_7791752440879764.jpg",
+      "phan_thiet_828055122612171.jpg",
+      "phan_thiet_1414328839256099.jpg"
+    ],
+    "available_images_total": 32,
+    "nearest_m": 50.5,
+    "capture_dates": [
+      "2024-07-13"
+    ],
+    "ocr": [
+      {
+        "file": "phan_thiet_346252888528055.jpg",
+        "text": "MASSAGE"
+      },
+      {
+        "file": "phan_thiet_7791752440879764.jpg",
+        "text": "Whdl/\\g/"
+      },
+      {
+        "file": "phan_thiet_828055122612171.jpg",
+        "text": "Eng Ii | • English | THC | 1.1 | $1. | M? & Em Bé | concun6"
+      },
+      {
+        "file": "phan_thiet_1414328839256099.jpg",
+        "text": "N/ YOKOHAMA | SOBEK"
+      }
+    ],
+    "bus_detected_count": 7,
+    "top_detections": [
+      [
+        "void--unlabeled",
+        1633
+      ],
+      [
+        "construction--structure--building",
+        330
+      ],
+      [
+        "object--wire-group",
+        171
+      ],
+      [
+        "nature--vegetation",
+        148
+      ],
+      [
+        "nature--sky",
+        120
+      ],
+      [
+        "void--static",
+        114
+      ],
+      [
+        "construction--flat--sidewalk",
+        83
+      ],
+      [
+        "object--vehicle--motorcycle",
+        79
+      ]
+    ]
+  },
+  "mien_dong_moi": {
+    "files": [
+      "mien_dong_moi_1763718664411667.jpg",
+      "mien_dong_moi_1113748836889950.jpg",
+      "mien_dong_moi_1354691589218056.jpg",
+      "mien_dong_moi_886302643270446.jpg",
+      "mien_dong_moi_460327773098110.jpg",
+      "mien_dong_moi_9480528091997738.jpg"
+    ],
+    "available_images_total": 142,
+    "nearest_m": 93.8,
+    "capture_dates": [
+      "2024-04-05",
+      "2025-01-29"
+    ],
+    "ocr": [],
+    "bus_detected_count": 0,
+    "top_detections": [
+      [
+        "void--unlabeled",
+        334
+      ],
+      [
+        "nature--vegetation",
+        85
+      ],
+      [
+        "nature--sky",
+        67
+      ],
+      [
+        "construction--structure--building",
+        65
+      ],
+      [
+        "construction--flat--road",
+        59
+      ],
+      [
+        "construction--barrier--curb",
+        38
+      ],
+      [
+        "object--street-light",
+        36
+      ],
+      [
+        "nature--terrain",
+        34
+      ]
+    ]
+  },
+  "mien_tay": {
+    "files": [
+      "mien_tay_581771204628792.jpg",
+      "mien_tay_1697761550801674.jpg",
+      "mien_tay_1284782172749339.jpg",
+      "mien_tay_1276065810359057.jpg",
+      "mien_tay_576091245342433.jpg",
+      "mien_tay_929398252740674.jpg"
+    ],
+    "available_images_total": 200,
+    "nearest_m": 12.5,
+    "capture_dates": [
+      "2025-01-18",
+      "2025-01-26"
+    ],
+    "ocr": [
+      {
+        "file": "mien_tay_1276065810359057.jpg",
+        "text": "THÜdNG LO BYNH AN | HAVE A GOOD TRIP | 478.\" | THUöNG"
+      },
+      {
+        "file": "mien_tay_576091245342433.jpg",
+        "text": "üdNG LO BiNH AN | HAVE •A GOOD TRIP | BÅNHCÅNH"
+      }
+    ],
+    "bus_detected_count": 3,
+    "top_detections": [
+      [
+        "void--unlabeled",
+        491
+      ],
+      [
+        "construction--structure--building",
+        135
+      ],
+      [
+        "void--dynamic",
+        80
+      ],
+      [
+        "nature--vegetation",
+        73
+      ],
+      [
+        "void--static",
+        56
+      ],
+      [
+        "construction--flat--road",
+        50
+      ],
+      [
+        "nature--sky",
+        46
+      ],
+      [
+        "construction--barrier--wall",
+        42
+      ]
+    ]
+  },
+  "dong_hoa": {
+    "files": [
+      "dong_hoa_222604526299894.jpg",
+      "dong_hoa_589482859120409.jpg",
+      "dong_hoa_118391226930618.jpg",
+      "dong_hoa_319566562933909.jpg",
+      "dong_hoa_214891017106867.jpg",
+      "dong_hoa_223069859678599.jpg"
+    ],
+    "available_images_total": 52,
+    "nearest_m": 28.4,
+    "capture_dates": [
+      "2015-05-06",
+      "2018-03-26"
+    ],
+    "ocr": [
+      {
+        "file": "dong_hoa_589482859120409.jpg",
+        "text": "CM4"
+      },
+      {
+        "file": "dong_hoa_118391226930618.jpg",
+        "text": "[Ill! | 111/1)"
+      },
+      {
+        "file": "dong_hoa_319566562933909.jpg",
+        "text": "cM4"
+      },
+      {
+        "file": "dong_hoa_214891017106867.jpg",
+        "text": "cM4"
+      },
+      {
+        "file": "dong_hoa_223069859678599.jpg",
+        "text": "iCM4"
+      }
+    ],
+    "bus_detected_count": 0,
+    "top_detections": [
+      [
+        "object--support--utility-pole",
+        7
+      ],
+      [
+        "object--support--pole",
+        6
+      ],
+      [
+        "information--general-directions--g1",
+        3
+      ],
+      [
+        "general--traffic-sign--g1",
+        3
+      ],
+      [
+        "object--sign--store",
+        1
+      ],
+      [
+        "object--traffic-light--general-single",
+        1
+      ]
+    ]
+  },
+  "ninh_hoa": {
+    "files": [
+      "ninh_hoa_1838608413537764.jpg",
+      "ninh_hoa_1215997669975192.jpg",
+      "ninh_hoa_1435629534548479.jpg",
+      "ninh_hoa_1236231378000057.jpg"
+    ],
+    "available_images_total": 14,
+    "nearest_m": 9.8,
+    "capture_dates": [
+      "2025-06-01"
+    ],
+    "ocr": [
+      {
+        "file": "ninh_hoa_1435629534548479.jpg",
+        "text": "GARAGE -010 | KHItM"
+      },
+      {
+        "file": "ninh_hoa_1236231378000057.jpg",
+        "text": "KHIÉM"
+      }
+    ],
+    "bus_detected_count": 1,
+    "top_detections": [
+      [
+        "void--unlabeled",
+        640
+      ],
+      [
+        "construction--structure--building",
+        139
+      ],
+      [
+        "object--wire-group",
+        130
+      ],
+      [
+        "nature--sky",
+        96
+      ],
+      [
+        "nature--vegetation",
+        88
+      ],
+      [
+        "void--static",
+        71
+      ],
+      [
+        "object--support--utility-pole",
+        52
+      ],
+      [
+        "construction--barrier--fence",
+        41
+      ]
+    ]
+  },
+  "cam_ranh": {
+    "files": [
+      "cam_ranh_4634115173481318.jpg",
+      "cam_ranh_1183676149525446.jpg",
+      "cam_ranh_2044626432599758.jpg",
+      "cam_ranh_1494291681965892.jpg",
+      "cam_ranh_473465245594957.jpg",
+      "cam_ranh_1553135222220519.jpg"
+    ],
+    "available_images_total": 21,
+    "nearest_m": 68.4,
+    "capture_dates": [
+      "2024-08-30"
+    ],
+    "ocr": [
+      {
+        "file": "cam_ranh_2044626432599758.jpg",
+        "text": "F.Stuc\\io"
+      },
+      {
+        "file": "cam_ranh_473465245594957.jpg",
+        "text": "F. Studio | spgr•-r"
+      },
+      {
+        "file": "cam_ranh_1553135222220519.jpg",
+        "text": "F.StQclio"
+      }
+    ],
+    "bus_detected_count": 0,
+    "top_detections": [
+      [
+        "void--unlabeled",
+        775
+      ],
+      [
+        "void--static",
+        223
+      ],
+      [
+        "construction--structure--building",
+        185
+      ],
+      [
+        "object--wire-group",
+        121
+      ],
+      [
+        "nature--vegetation",
+        102
+      ],
+      [
+        "construction--barrier--curb",
+        101
+      ],
+      [
+        "nature--sky",
+        89
+      ],
+      [
+        "void--ground",
+        67
+      ]
+    ]
+  },
+  "ham_thuan": {
+    "files": [
+      "ham_thuan_1202628857552532.jpg",
+      "ham_thuan_811663261145763.jpg",
+      "ham_thuan_1073463741011404.jpg",
+      "ham_thuan_383175531218275.jpg",
+      "ham_thuan_799163575438122.jpg",
+      "ham_thuan_500677742669361.jpg"
+    ],
+    "available_images_total": 35,
+    "nearest_m": 77.9,
+    "capture_dates": [
+      "2024-08-19"
+    ],
+    "ocr": [],
+    "bus_detected_count": 0,
+    "top_detections": [
+      [
+        "void--unlabeled",
+        1275
+      ],
+      [
+        "construction--structure--building",
+        345
+      ],
+      [
+        "object--wire-group",
+        206
+      ],
+      [
+        "nature--vegetation",
+        160
+      ],
+      [
+        "nature--sky",
+        149
+      ],
+      [
+        "void--ground",
+        133
+      ],
+      [
+        "construction--flat--sidewalk",
+        111
+      ],
+      [
+        "construction--barrier--curb",
+        110
+      ]
+    ]
+  },
+  "long_thanh": {
+    "files": [
+      "long_thanh_8085178171583643.jpg",
+      "long_thanh_8901758743238375.jpg",
+      "long_thanh_570130942071687.jpg",
+      "long_thanh_438494108999428.jpg",
+      "long_thanh_491121877311549.jpg",
+      "long_thanh_1265746664765812.jpg"
+    ],
+    "available_images_total": 33,
+    "nearest_m": 20.0,
+    "capture_dates": [
+      "2024-11-08"
+    ],
+    "ocr": [
+      {
+        "file": "long_thanh_8901758743238375.jpg",
+        "text": "conc | AGRIBANk"
+      }
+    ],
+    "bus_detected_count": 0,
+    "top_detections": [
+      [
+        "void--unlabeled",
+        1792
+      ],
+      [
+        "construction--structure--building",
+        396
+      ],
+      [
+        "nature--vegetation",
+        186
+      ],
+      [
+        "object--wire-group",
+        174
+      ],
+      [
+        "construction--flat--road",
+        139
+      ],
+      [
+        "void--static",
+        122
+      ],
+      [
+        "void--dynamic",
+        115
+      ],
+      [
+        "void--ground",
+        108
+      ]
+    ]
+  },
+  "bien_hoa": {
+    "files": [
+      "bien_hoa_422612053669246.jpg",
+      "bien_hoa_2566717187049396.jpg",
+      "bien_hoa_1481364406073952.jpg",
+      "bien_hoa_1775229359678472.jpg",
+      "bien_hoa_3722823147956411.jpg",
+      "bien_hoa_1998738737258021.jpg"
+    ],
+    "available_images_total": 167,
+    "nearest_m": 37.9,
+    "capture_dates": [
+      "2024-08-06",
+      "2024-09-11",
+      "2024-09-12"
+    ],
+    "ocr": [],
+    "bus_detected_count": 2,
+    "top_detections": [
+      [
+        "void--unlabeled",
+        1338
+      ],
+      [
+        "construction--structure--building",
+        262
+      ],
+      [
+        "nature--vegetation",
+        193
+      ],
+      [
+        "object--support--pole",
+        102
+      ],
+      [
+        "construction--flat--road",
+        90
+      ],
+      [
+        "construction--barrier--curb",
+        86
+      ],
+      [
+        "nature--sky",
+        84
+      ],
+      [
+        "marking--continuous--dashed",
+        78
+      ]
+    ]
+  },
+  "ho_nai": {
+    "files": [
+      "ho_nai_1283697329285396.jpg",
+      "ho_nai_8676119559113628.jpg",
+      "ho_nai_1321525578730692.jpg",
+      "ho_nai_1594690137809747.jpg",
+      "ho_nai_1106218204407310.jpg",
+      "ho_nai_894216525958732.jpg"
+    ],
+    "available_images_total": 94,
+    "nearest_m": 39.3,
+    "capture_dates": [
+      "2024-09-12",
+      "2024-09-30"
+    ],
+    "ocr": [
+      {
+        "file": "ho_nai_1283697329285396.jpg",
+        "text": "Y,c.rvcs"
+      },
+      {
+        "file": "ho_nai_1594690137809747.jpg",
+        "text": "KCVA | 1 * rtN | grn"
+      },
+      {
+        "file": "ho_nai_1106218204407310.jpg",
+        "text": "_ryyc"
+      },
+      {
+        "file": "ho_nai_894216525958732.jpg",
+        "text": "DAY"
+      }
+    ],
+    "bus_detected_count": 6,
+    "top_detections": [
+      [
+        "void--unlabeled",
+        1782
+      ],
+      [
+        "construction--structure--building",
+        291
+      ],
+      [
+        "object--wire-group",
+        183
+      ],
+      [
+        "nature--sky",
+        158
+      ],
+      [
+        "object--support--utility-pole",
+        97
+      ],
+      [
+        "void--ground",
+        89
+      ],
+      [
+        "object--sign--advertisement",
+        65
+      ],
+      [
+        "marking--continuous--dashed",
+        62
+      ]
+    ]
+  },
+  "thu_duc": {
+    "files": [
+      "thu_duc_331523763069230.jpg",
+      "thu_duc_345206818121076.jpg",
+      "thu_duc_319893007587232.jpg",
+      "thu_duc_200216099811049.jpg",
+      "thu_duc_1545122829590998.jpg",
+      "thu_duc_367530605757087.jpg"
+    ],
+    "available_images_total": 135,
+    "nearest_m": 24.4,
+    "capture_dates": [
+      "2023-12-07",
+      "2023-12-08"
+    ],
+    "ocr": [
+      {
+        "file": "thu_duc_331523763069230.jpg",
+        "text": "SON DAM XE TAY GA"
+      },
+      {
+        "file": "thu_duc_345206818121076.jpg",
+        "text": "SON | SON •"
+      },
+      {
+        "file": "thu_duc_200216099811049.jpg",
+        "text": "CONG TY | HÄN GIAO | QI ANGANH A' A | Rin.... | . iii"
+      },
+      {
+        "file": "thu_duc_367530605757087.jpg",
+        "text": "'HAN \"HONG"
+      }
+    ],
+    "bus_detected_count": 1,
+    "top_detections": [
+      [
+        "void--unlabeled",
+        1572
+      ],
+      [
+        "construction--structure--building",
+        237
+      ],
+      [
+        "object--wire-group",
+        230
+      ],
+      [
+        "nature--sky",
+        170
+      ],
+      [
+        "object--vehicle--motorcycle",
+        117
+      ],
+      [
+        "void--dynamic",
+        97
+      ],
+      [
+        "nature--vegetation",
+        84
+      ],
+      [
+        "object--sign--store",
+        78
+      ]
+    ]
+  }
+}

@@ -1,0 +1,2854 @@
+{
+  "nam_tuy_hoa": {
+    "class": "C",
+    "confidence": 0.6,
+    "official_name_candidates": [
+      "Bến xe Nam Tuy Hòa",
+      "Bến xe khách Phú Lâm"
+    ],
+    "address_evidence": [
+      "507 Nguyễn Văn Linh, P. Phú Lâm, TP Tuy Hòa, Phú Yên (vexe24h/other sources in code comments)"
+    ],
+    "coords_project": {
+      "lat": 13.041118,
+      "lon": 109.311939
+    },
+    "osm": {
+      "status": "OSM way 1472940794 \"Phu Yen bus station\" center 13.0411323,109.3118952 (matches project coords)."
+    },
+    "sources": [
+      {
+        "title": "OSM overpass batch",
+        "url": "https://www.openstreetmap.org/",
+        "type": "osm",
+        "notes": "Queried by project coords via Overpass API; matched elements recorded in osm_overpass.json"
+      },
+      {
+        "title": "VinWonders - Ben xe Nam Tuy Hoa",
+        "url": "https://vinwonders.com/vi/wonderpedia/news/ben-xe-nam-tuy-hoa-dia-chi-so-dien-thoai-cac-nha-xe/",
+        "type": "secondary",
+        "notes": "address/overview text; not layout blueprint"
+      },
+      {
+        "title": "vexe24h - Ben xe Nam Tuy Hoa",
+        "url": "https://vexe24h.vn/ben-xe-nam-tuy-hoa/",
+        "type": "secondary",
+        "notes": "address + route listing"
+      },
+      {
+        "title": "XeThienTri - Bến xe Nam Tuy Hòa (photos/article)",
+        "url": "https://xethientri.com/ben-xe-nam-tuy-hoa-cua-ngo-giao-thong-quan-trong-phu-yen/",
+        "type": "web-article-photo",
+        "notes": "Has photos (yard/terminal/gate area) and address 507 Nguyen Van Linh Phu Lam; useful for qualitative layout, not metric."
+      },
+      {
+        "title": "Vinpearl - Bến xe Nam Tuy Hòa",
+        "url": "https://vinpearl.com/vi/ben-xe-nam-tuy-hoa-phu-yen-daklak",
+        "type": "web-article",
+        "notes": "Address 507 Nguyễn Văn Linh, Phú Yên, Đắk Lắk (old Phú Lâm, Phú Yên); confirms context."
+      }
+    ],
+    "verified": [
+      "OSM way 1472940794 Phu Yen bus station (coords match).",
+      "Project has coordinates/name/address candidate; station exists as named POI in sources.",
+      "OSM footprint estimate: bbox 125.12x118.49m, area ~7986.5m2, ratio 1.056 (OSM way polygon, equirectangular approx).",
+      "Web area claim(s): [8250] m2 (see sources).",
+      "Web photo article exists (XeThienTri) showing yard/terminal/gate context; qualitative only, no metric plan.",
+      "OSM way 1472940794 tagged amenity=bus_station, tên 'Phu Yen bus station', cách anchor ~5 m (Nguyễn Văn Linh).",
+      "OSM polygon W1472940794 đo được ~125,1 x 119,3 m, diện tích ~8.043 m2 — nhỏ hơn đáng kể so với hình chữ nhật project 190x140 m (26.600 m2).",
+      "Nguồn du lịch gọi bến là 'Bến xe Phú Lâm' (phường Phú Lâm, Tuy Hòa); mô tả có quầy vé, phòng chờ, bãi đỗ cho xe liên tỉnh + xe buýt nội tỉnh + xe trung chuyển (xethientri.com, 2025 — bài giới thiệu, không phải hồ sơ kỹ thuật)."
+    ],
+    "unverified": [
+      "Land boundary",
+      "Gate positions/count",
+      "Internal road layout",
+      "Bus bay orientation from aerial",
+      "Terminal/depot building footprint",
+      "Canopy positions"
+    ],
+    "phase4": "Keep current footprint only as placeholder; must confirm gate/yard geometry via satellite/street imagery before rebuild.",
+    "size_ratio": {
+      "osm_bbox_m": {
+        "w": 125.12,
+        "h": 118.49
+      },
+      "osm_area_m2": 7986.5,
+      "osm_bbox_ratio": 1.056,
+      "web_area_claims_m2": [
+        8250
+      ],
+      "project_w_d_m": [
+        190.0,
+        140.0
+      ],
+      "project_ratio_w_over_d": 1.357,
+      "note": ""
+    },
+    "layout_90pct": "no",
+    "layout_evidence": "partial_photos_plus_osm_bbox+osm_service_roads+osm_station_feature+osm_polygon_measured",
+    "mapillary": {
+      "available_images_total": 0,
+      "downloaded": 0,
+      "files": [],
+      "note": "No Mapillary street-level coverage found within the queried grid in this pass."
+    },
+    "osm_layout": {
+      "bus_stations": [
+        {
+          "osm": "W1472940794",
+          "name": "Phu Yen bus station",
+          "lat": 13.0411323,
+          "lon": 109.3118952,
+          "dist_m": 5.0
+        }
+      ],
+      "gates": [],
+      "parking": [],
+      "service_roads": 2,
+      "entrances": 0,
+      "named_buildings": [],
+      "public_transport": [],
+      "landuse": [
+        "residential"
+      ],
+      "reference": {
+        "type": "nearest bus_station feature",
+        "osm": "W1472940794",
+        "name": "Phu Yen bus station",
+        "dist_from_project_m": 5.0
+      },
+      "gates_inside_polygon": []
+    }
+  },
+  "nha_trang": {
+    "class": "C",
+    "confidence": 0.62,
+    "official_name_candidates": [
+      "Bến xe phía Nam Nha Trang",
+      "Bến xe phía Bắc Nha Trang",
+      "Bến xe khách Nha Trang"
+    ],
+    "address_evidence": [
+      "Phía Nam: 58 đường 23/10, TP Nha Trang, Khánh Hòa (vexe24h).",
+      "Phía Bắc: 01 đường 2/4, Vĩnh Hòa, Nha Trang (public listings)."
+    ],
+    "coords_project": {
+      "lat": 12.288685,
+      "lon": 109.190585
+    },
+    "osm": {
+      "status": "OSM way 162811418 \"Bến Xe Bắc Nha Trang\" (name:en Futa Buses to Cam Ranh and Phan Rang) center 12.2887127,109.1904757 matches project coords exactly."
+    },
+    "sources": [
+      {
+        "title": "vexe24h - Ben xe Phia Nam Nha Trang",
+        "url": "https://vexe24h.vn/ben-xe-phia-nam-nha-trang/",
+        "type": "secondary",
+        "notes": "address 58 23/10; states ~12000m2, >300 coaches/day; near rail/sea/QL1C"
+      },
+      {
+        "title": "vexe24h - Ben xe Phia Bac Nha Trang",
+        "url": "https://vexe24h.vn/ben-xe-phia-bac-nha-trang/",
+        "type": "secondary",
+        "notes": "address 01 đường 2/4"
+      },
+      {
+        "title": "Bến xe Bắc Nha Trang - Vexere (address)",
+        "url": "https://vexere.com/vi-VN/ben-xe-phia-bac-nha-trang",
+        "type": "web-directory",
+        "notes": "Address listed as 1 Điện Biên Phủ, Nha Trang, Khánh Hòa (old). Confirms Bắc Nha Trang identity/coords context."
+      },
+      {
+        "title": "PTH VINA - Hệ thống giữ xe Bến xe Bắc Nha Trang",
+        "url": "https://barriertudongthongminh.com/he-thong-giu-xe-ben-xe-bac-nha-trang-14892.html",
+        "type": "web-project-case",
+        "notes": "Describes gate lanes (2 motorbike lanes, car/bus lanes), barriers/cameras/RFID/UHF/LED; useful for gate/access control layout cues, not full site plan."
+      }
+    ],
+    "verified": [
+      "Mapillary street-level imagery available (6 downloaded, nearest ~60.3m, captured 2025-03-10).",
+      "OSM way 162811418 Bến Xe Bắc Nha Trang at same coords as project node. Identity is likely Bắc Nha Trang / FUTA-linked terminal, not \"phía Nam\".",
+      "There are multiple major bus stations in Nha Trang (north/south naming exists).",
+      "Web area claim(s): [12000] m2 (see sources).",
+      "Access-control case study indicates separated motorbike/car-bus gate lanes at Bắc Nha Trang (layout cue only).",
+      "OSM way 162811418 'Bến Xe Bắc Nha Trang' cách anchor ~12,3 m; 7 đoạn highway=service trong 280 m."
+    ],
+    "unverified": [
+      "Which station the game node represents",
+      "Exact footprint/gates/internal circulation",
+      "Whether layout should be north or south terminal",
+      "Size/ratio note: Project coords/name point to Bắc Nha Trang (way 162811418) not the South station on 23/10. Web claim 12.000m2 was for phía Nam (different station). Must not reuse south-station layout/size for this node."
+    ],
+    "phase4": "Do NOT claim 90%. Resolve identity conflict first (north vs south) using map imagery + local official source.",
+    "size_ratio": {
+      "osm_bbox_m": null,
+      "osm_area_m2": null,
+      "osm_bbox_ratio": null,
+      "web_area_claims_m2": [
+        12000
+      ],
+      "project_w_d_m": [
+        240.0,
+        170.0
+      ],
+      "project_ratio_w_over_d": 1.412,
+      "note": "Không có polygon OSM trong pass. Web claim 12.000m2 cho \"bến phía Nam\" (vexe24h) nhưng identity game node chưa chốt Bắc/Nam."
+    },
+    "layout_90pct": "no",
+    "layout_evidence": "partial_osm_bbox_plus_gate_cues+osm_service_roads+osm_station_feature+mapillary_photos+osm_polygon_measured",
+    "mapillary": {
+      "available_images_total": 67,
+      "downloaded": 6,
+      "files": [
+        "nha_trang_1547190716546553.jpg",
+        "nha_trang_1446932996823083.jpg",
+        "nha_trang_2077043526423927.jpg",
+        "nha_trang_731648169825626.jpg",
+        "nha_trang_1292819102892405.jpg",
+        "nha_trang_1411905880604945.jpg"
+      ],
+      "capture_dates": [
+        "2025-03-10"
+      ],
+      "nearest_m": 60.3,
+      "note": "Street-level imagery downloaded from Mapillary Graph API (CC BY-SA 4.0, © Mapillary contributors). Qualitative layout/gate/sign evidence only; not a metric plan."
+    },
+    "osm_layout": {
+      "bus_stations": [
+        {
+          "osm": "W162811418",
+          "name": "Bến Xe Bắc Nha Trang",
+          "lat": 12.2887127,
+          "lon": 109.1904757,
+          "dist_m": 12.3
+        }
+      ],
+      "gates": [],
+      "parking": [],
+      "service_roads": 7,
+      "entrances": 0,
+      "named_buildings": [],
+      "public_transport": [],
+      "landuse": [],
+      "reference": {
+        "type": "nearest bus_station feature",
+        "osm": "W162811418",
+        "name": "Bến Xe Bắc Nha Trang",
+        "dist_from_project_m": 12.3
+      },
+      "gates_inside_polygon": []
+    },
+    "vision_cloud_groq": {
+      "model": "qwen/qwen3.8-27b",
+      "file": "nha_trang_1547190716546553.jpg",
+      "dist_m": 60.3,
+      "status": 200,
+      "text": "Dựa trên các hình ảnh được cung cấp (bao gồm cả ảnh tổng thể và ảnh phóng to chi tiết), dưới là mô tả chi tiết:\n\n**1) Công trình/nhà cửa chính và môi trường xung quanh**\n*   Thời điểm chụp là ban đêm, đường phố có nhiều đèn đường và đèn hiệu.\n*   Nổi bật nhất là một tòa nhà cao tầng màu trắng (nhiều tầng) nằm ở phía trước bên phải.\n*   Bên phải đường là dãy nhà thấp tầng (nhà dân dụng hoặc mặt bằng kinh doanh) với mái hiên che.\n*   Có nhiều cây xanh (cây cọ/cây cảnh) trồng dọc vỉa hè.\n*   Hệ thống dây điện chằng chịt trên không.\n\n**2) Cổng vào/ra, lối xe ra vào bến (nếu thấy)**\n*   Không rõ: Trong khung hình không thấy rõ cổng rào hay lối vào riêng biệt của một bến xe khách.\n\n**3) Biển hiệu/chữ đọc được - trích nguyên văn**\n*   Trên nóc tòa nhà cao tầng: **\"HOTEL 1901\"** (chữ \"HOTEL\" màu vàng, số \"1901\" màu đỏ).\n*   Các biển hiệu khác dọc đường: không đọc được (do mờ và ánh sáng ban đêm).\n\n**4) Xe khách/xe buýt đỗ hoặc chạy, bãi đỗ, hướng đỗ**\n*   Không thấy xe khách hay xe buýt.\n*   Trung tâm ảnh: Một chiếc ô tô con màu trắng (dạng SUV) đang chạy phía trước, đèn hậu đỏ đang bật.\n*   Bên trái: Một chiếc ô tô màu xanh dương (có vẻ là xe bán tải hoặc SUV) đang chạy.\n*   Dọc vỉa hè bên phải: Có một số xe máy đang để/đỗ.\n\n**5) Dấu hiệu luồng đón/trả khách, nhà chờ, quầy vé**\n*   Không rõ: Không thấy nhà chờ, quầy vé hay các vạch kẻ đường dành riêng cho luồng đón/trả khách của bến xe.",
+      "caveat": "Groq cloud qwen3.8-27b vision via API. Street-level Mapillary photo; sign transcription may contain model errors - cross-check OCR/OSM. Not layout proof."
+    },
+    "vision_cloud_groq_round2": {
+      "count": 5,
+      "records": [
+        {
+          "file": "nha_trang_1446932996823083.jpg",
+          "dist_m": 81.5,
+          "text": "Dưới đây là mô tả các chi tiết quan sát được trong ảnh:\n\n*   **Công trình chính và môi trường:** Ảnh chụp ban đêm từ trong xe, đường phố có nhiều cây xanh hai bên và các tòa nhà thương mại dọc vỉa hè.\n*   **Cổng vào/ra hoặc lối xe:** Không thấy rõ cổng vào bến xe hay lối xe riêng biệt trong khung hình.\n*   **Biển hiệu/chữ đọc được:** Các biển hiệu trên tòa nhà bên phải bị mờ do tốc độ và ánh sáng, **không đọc được**.\n*   **Xe khách đỗ/chạy:** Không thấy xe khách lớn; có một xe ô tô con màu trắng đang chạy phía trước và một xe van màu trắng đỗ bên phải.\n*   **Dấu hiệu đón/trả khách:** Không thấy rõ nhà chờ, quầy vé hay các biển báo hiệu đón/trả khách đặc thù của bến xe."
+        },
+        {
+          "file": "nha_trang_2077043526423927.jpg",
+          "dist_m": 82.2,
+          "text": "Dựa trên các hình ảnh được cung cấp, đây là mô tả chi tiết:\n\n*   **Công trình chính và môi trường:** Ảnh chụp vào ban đêm, đường phố có ánh đèn xe và đèn đường chiếu sáng. Bên phải là một tòa nhà có mái hiên màu đỏ, bên trái là các công trình thấp tầng.\n*   **Cổng vào/ra hoặc lối xe:** Không thấy rõ cổng chính hay lối xe riêng biệt của bến xe; chỉ thấy mặt đường giao thông thông thường.\n*   **Biển hiệu/chữ đọc được:** Biển hiệu đèn neon màu đỏ và xanh lá cây trên tòa nhà bên phải ghi \"LÀM ĐẸP MÀY\" (chữ màu xanh lá cây).\n*   **Xe khách đỗ/chạy:** Không thấy xe khách. Có một chiếc ô tô SUV màu trắng đang đỗ bên phải và một chiếc xe máy đang chạy phía trước.\n*   **Dấu hiệu đón/trả khách:** Không thấy rõ nhà chờ, quầy vé hay các biển báo hiệu dành riêng cho việc đón/trả khách của bến xe."
+        },
+        {
+          "file": "nha_trang_731648169825626.jpg",
+          "dist_m": 85.0,
+          "text": "Dựa trên các hình ảnh được cung cấp, đây là mô tả chi tiết:\n\n*   **Công trình chính và môi trường:** Cảnh quay ban đêm từ trong xe, mặt đường ướt phản chiếu ánh đèn. Hai bên đường là các dãy nhà thấp tầng, phía trước có cây xanh che khuất một phần mặt tiền.\n*   **Cổng vào/ra hoặc lối xe:** Không thấy rõ cổng chính hay lối xe riêng biệt của bến xe; chỉ thấy mặt đường giao thông thông thường.\n*   **Biển hiệu/chữ đọc được:** Biển LED màu đỏ phía bên phải có chữ không rõ (do độ phân giải thấp và ánh sáng lóa).\n*   **Xe khách đỗ/chạy:** Không thấy xe khách. Có một chiếc ô tô SUV màu trắng đang di chuyển sang phải và nhiều xe máy đang chạy trên đường.\n*   **Dấu hiệu đón/trả khách:** Không thấy rõ nhà chờ, quầy vé hay các biển báo hiệu dành riêng cho việc đón/trả khách của bến xe."
+        },
+        {
+          "file": "nha_trang_1292819102892405.jpg",
+          "dist_m": 86.9,
+          "text": "Dưới đây là mô tả các chi tiết quan sát được trong ảnh:\n\n*   **Công trình chính và môi trường:** Ảnh chụp ban đêm từ trong xe, đường phố có cây xanh hai bên, các cửa hàng ven đường đang bật đèn sáng.\n*   **Cổng vào/ra hoặc lối xe:** Không rõ (không thấy cổng đặc trưng của bến xe trong khung hình).\n*   **Biển hiệu/chữ đọc được:** Không đọc được (do ảnh mờ và ánh sáng lóa).\n*   **Xe khách đỗ/chạy:** Thấy một xe ô tô con màu trắng đang chạy phía trước và một số xe máy, ô tô khác đỗ hoặc di chuyển ở hai bên đường; không thấy xe khách lớn.\n*   **Dấu hiệu đón/trả khách:** Không rõ (không thấy nhà chờ hay quầy vé đặc trưng)."
+        },
+        {
+          "file": "nha_trang_1411905880604945.jpg",
+          "dist_m": 87.7,
+          "text": "Dưới đây là mô tả dựa trên các hình ảnh được cung cấp:\n\n*   **Công trình chính và môi trường:** Ảnh chụp ban đêm từ trong xe, đường phố có mặt đường ướt, hai bên là các tòa nhà thấp tầng và cây xanh.\n*   **Cổng vào/ra hoặc lối xe:** Không thấy rõ cổng chính hay lối xe riêng biệt của bến xe, chỉ thấy mặt đường giao thông và vạch kẻ đường (vạch vệt) cắt ngang.\n*   **Biển hiệu/chữ đọc được:** Có một biển hiệu phát sáng màu đỏ-đỏ cam phía bên phải nhưng bị mờ và nhiễu, **không đọc được**.\n*   **Xe khách đỗ/chạy:** Không thấy xe khách lớn, chỉ thấy các xe máy đang chạy và một vài ô tô con (màu trắng) đang di chuyển hoặc dừng chờ.\n*   **Dấu hiệu đón/trả khách:** Không thấy rõ nhà chờ, quầy vé hay khu vực đón trả khách chuyên dụng; chỉ thấy một vài người đứng gần khu vực có biển hiệu đỏ bên phải."
+        }
+      ],
+      "caveat": "Groq cloud qwen3.8-27b, street-level photos. Sign transcription may contain model errors. Cross-check OCR/OSM; not layout proof."
+    }
+  },
+  "phan_rang": {
+    "class": "C",
+    "confidence": 0.55,
+    "official_name_candidates": [
+      "Bến xe Phan Rang",
+      "Bến xe khách Ninh Thuận"
+    ],
+    "address_evidence": [
+      "Nominatim/OSM: 52 Lê Duẩn, Phường Bảo An, Phan Rang – Tháp Chàm, Khánh Hòa(NT admin label in OSM) .",
+      "VinWonders: 52 Lê Duẩn, TX Phan Rang-Tháp Chàm.",
+      "vexe24h: 23 đường Thống Nhất, TP Phan Rang (conflict)."
+    ],
+    "coords_project": {
+      "lat": 11.586036,
+      "lon": 108.986448
+    },
+    "osm": {
+      "status": "nominatim hit for Ben xe khach Ninh Thuan at 11.5860355,108.9864476 (matches project coords)"
+    },
+    "sources": [
+      {
+        "title": "OSM Nominatim result",
+        "url": "https://nominatim.openstreetmap.org/",
+        "type": "osm",
+        "notes": "Bến xe khách Ninh Thuận, 52 Lê Duẩn"
+      },
+      {
+        "title": "VinWonders Phan Rang station",
+        "url": "https://vinwonders.com/vi/wonderpedia/news/ben-xe-phan-rang/",
+        "type": "secondary",
+        "notes": "52 Le Duan; ~620m2; 2 floors; >20 ticket counters; >90 operators"
+      },
+      {
+        "title": "vexe24h Phan Rang",
+        "url": "https://vexe24h.vn/ben-xe-phan-rang/",
+        "type": "secondary",
+        "notes": "conflicting address 23 Thong Nhat"
+      },
+      {
+        "title": "Bến xe Phan Rang – thông tin chi tiết",
+        "url": "https://ivexe.vn/ve-xe-khach/ben-xe/phan-rang/",
+        "type": "web article",
+        "notes": "620 m2 + mô tả bố trí định tính; số liệu không kiểm chứng độc lập."
+      }
+    ],
+    "verified": [
+      "Project coordinates align with OSM/Nominatim station point (52 Le Duan).",
+      "Likely small/medium station footprint (~620m2 reported by secondary source).",
+      "Web area claim(s): [620] m2 (see sources).",
+      "Web (ivexe.vn) mô tả: tổng diện tích 620 m2, nhà 2 tầng, bãi đỗ phân làn, luồng đón-trả tách biệt; địa chỉ 52 QL1A, P. Đài Sơn — khớp OSM node 6678202185 đã xác minh trước đó (chưa đo được polygon)."
+    ],
+    "unverified": [
+      "Actual boundary polygon",
+      "Gate/entry-exit",
+      "Parking bay layout/orientation",
+      "Whether 23 Thong Nhat refers to another office/old location",
+      "Size/ratio note: OSM node 6678202185 khớp coords; không có way polygon => không đo bbox/area từ OSM. Web claim 620m2 (VinWonders, secondary) có vẻ nhỏ bất thường so với bến tỉnh - cần xác minh."
+    ],
+    "phase4": "Use OSM point as anchor; obtain aerial/satellite for boundary and bay layout before geometry rebuild.",
+    "size_ratio": {
+      "osm_bbox_m": null,
+      "osm_area_m2": null,
+      "osm_bbox_ratio": null,
+      "web_area_claims_m2": [
+        620
+      ],
+      "project_w_d_m": [
+        220.0,
+        150.0
+      ],
+      "project_ratio_w_over_d": 1.467,
+      "note": "OSM node 6678202185 khớp coords; không có way polygon => không đo bbox/area từ OSM. Web claim 620m2 (VinWonders, secondary) có vẻ nhỏ bất thường so với bến tỉnh - cần xác minh."
+    },
+    "layout_90pct": "no",
+    "mapillary": {
+      "available_images_total": 0,
+      "downloaded": 0,
+      "files": [],
+      "note": "No Mapillary street-level coverage found within the queried grid in this pass."
+    },
+    "osm_layout": {
+      "bus_stations": [
+        {
+          "osm": "N6678202185",
+          "name": "Bến xe khách Ninh Thuận",
+          "lat": 11.5860355,
+          "lon": 108.9864476,
+          "dist_m": 0.1
+        },
+        {
+          "osm": "N14427743882",
+          "name": "Hien An",
+          "lat": 11.5842063,
+          "lon": 108.985051,
+          "dist_m": 254.4
+        }
+      ],
+      "gates": [],
+      "parking": [],
+      "service_roads": 0,
+      "entrances": 0,
+      "named_buildings": [],
+      "public_transport": [
+        {
+          "osm": "N6678202185",
+          "name": "Bến xe khách Ninh Thuận"
+        },
+        {
+          "osm": "N14427743882",
+          "name": "Hien An"
+        }
+      ],
+      "landuse": [
+        "residential"
+      ],
+      "reference": {
+        "type": "nearest bus_station feature",
+        "osm": "N6678202185",
+        "name": "Bến xe khách Ninh Thuận",
+        "dist_from_project_m": 0.1
+      },
+      "gates_inside_polygon": []
+    },
+    "layout_evidence": "osm_station_feature"
+  },
+  "phan_thiet": {
+    "class": "C",
+    "confidence": 0.58,
+    "official_name_candidates": [
+      "Bến xe Phan Thiết",
+      "Bến xe khách Phan Thiết"
+    ],
+    "address_evidence": [
+      "vexe24h: Trần Quý Cáp, P. Đức Long, Phan Thiết, Bình Thuận."
+    ],
+    "coords_project": {
+      "lat": 10.939661,
+      "lon": 108.102923
+    },
+    "osm": {
+      "status": "OSM way 671959431 \"Bến Xe Khách Bình Thuận, Phan Thiết\" center 10.9396351,108.1029065 (matches project coords)."
+    },
+    "sources": [
+      {
+        "title": "OSM overpass batch",
+        "url": "https://www.openstreetmap.org/",
+        "type": "osm",
+        "notes": "Queried by project coords via Overpass API; matched elements recorded in osm_overpass.json"
+      },
+      {
+        "title": "vexe24h Phan Thiet",
+        "url": "https://vexe24h.vn/ben-xe-phan-thiet/",
+        "type": "secondary",
+        "notes": "address and long-running major station in province"
+      },
+      {
+        "title": "Dự án Bến xe trung tâm TP. Phan Thiết: Kêu gọi đầu tư theo hình thức BOT",
+        "url": "https://baolamdong.vn/du-an-ben-xe-trung-tam-tp-phan-thiet-keu-goi-dau-tu-theo-hinh-thuc-bot-336353.html",
+        "type": "news",
+        "notes": "diện tích quy hoạch 2,7–3 ha tại Phong Nẫm; không phải bến hiện hữu."
+      }
+    ],
+    "verified": [
+      "Mapillary street-level imagery available (6 downloaded, nearest ~50.5m, captured 2024-07-13).",
+      "OSM way 671959431 Bến Xe Khách Bình Thuận, Phan Thiết (coords match).",
+      "Name/address candidate from secondary source.",
+      "OSM footprint estimate: bbox 121.84x150.19m, area ~9966.3m2, ratio 1.233 (OSM way polygon, equirectangular approx).",
+      "OSM: way 671959431 'Bến Xe Khách Bình Thuận, Phan Thiết' (building=yes, amenity=bus_station) cách anchor ~3,4 m; way 261183242 là khu bến chưa đặt tên cách ~17 m. 15 đoạn highway=service trong 280 m.",
+      "Quy hoạch bến xe trung tâm Phan Thiết mới tại xã Phong Nẫm: ~2,7–3 ha, giáp QL1A và Lê Duẩn (báo Lâm Đồng, 2021) — đây là dự án quy hoạch, KHÔNG phải bến hiện tại trong game."
+    ],
+    "unverified": [
+      "Boundary/gates/internal circulation/bay layout/depots.",
+      "Size/ratio note: OSM có 2 way gần coords: way 671959431 \"Bến Xe Khách Bình Thuận, Phan Thiết\" bbox 50.43x42.89m area 943.4m2 (rất nhỏ, có thể chỉ tòa/quầy) và way 261183242 (không tên) bbox 121.84x150.19m area 9966.3m2. CHƯA chốt way nào là ranh bến đầy đủ."
+    ],
+    "phase4": "Need OSM way + satellite trace; current generic yard likely not evidence-based.",
+    "size_ratio": {
+      "osm_bbox_m": {
+        "w": 121.84,
+        "h": 150.19
+      },
+      "osm_area_m2": 9966.3,
+      "osm_bbox_ratio": 1.233,
+      "web_area_claims_m2": [],
+      "project_w_d_m": [
+        220.0,
+        150.0
+      ],
+      "project_ratio_w_over_d": 1.467,
+      "note": "OSM có 2 way gần coords: way 671959431 \"Bến Xe Khách Bình Thuận, Phan Thiết\" bbox 50.43x42.89m area 943.4m2 (rất nhỏ, có thể chỉ tòa/quầy) và way 261183242 (không tên) bbox 121.84x150.19m area 9966.3m2. CHƯA chốt way nào là ranh bến đầy đủ."
+    },
+    "layout_90pct": "no",
+    "mapillary": {
+      "available_images_total": 32,
+      "downloaded": 6,
+      "files": [
+        "phan_thiet_956713589529739.jpg",
+        "phan_thiet_478845011509570.jpg",
+        "phan_thiet_346252888528055.jpg",
+        "phan_thiet_7791752440879764.jpg",
+        "phan_thiet_828055122612171.jpg",
+        "phan_thiet_1414328839256099.jpg"
+      ],
+      "capture_dates": [
+        "2024-07-13"
+      ],
+      "nearest_m": 50.5,
+      "note": "Street-level imagery downloaded from Mapillary Graph API (CC BY-SA 4.0, © Mapillary contributors). Qualitative layout/gate/sign evidence only; not a metric plan."
+    },
+    "layout_evidence": "mapillary_bus_detected+osm_service_roads+osm_station_feature+mapillary_photos+osm_polygon_measured",
+    "osm_layout": {
+      "bus_stations": [
+        {
+          "osm": "W261183242",
+          "name": null,
+          "lat": 10.9395628,
+          "lon": 108.1027989,
+          "dist_m": 17.4
+        },
+        {
+          "osm": "W671959431",
+          "name": "Bến Xe Khách Bình Thuận, Phan Thiết",
+          "lat": 10.9396351,
+          "lon": 108.1029065,
+          "dist_m": 3.4
+        }
+      ],
+      "gates": [],
+      "parking": [],
+      "service_roads": 15,
+      "entrances": 0,
+      "named_buildings": [
+        {
+          "osm": "N1612954366",
+          "name": "Khách sạn TTC Palace"
+        },
+        {
+          "osm": "W671959431",
+          "name": "Bến Xe Khách Bình Thuận, Phan Thiết"
+        }
+      ],
+      "public_transport": [
+        {
+          "osm": "W261183242",
+          "name": null
+        },
+        {
+          "osm": "W671959431",
+          "name": "Bến Xe Khách Bình Thuận, Phan Thiết"
+        }
+      ],
+      "landuse": [],
+      "reference": {
+        "type": "nearest bus_station feature",
+        "osm": "W671959431",
+        "name": "Bến Xe Khách Bình Thuận, Phan Thiết",
+        "dist_from_project_m": 3.4
+      },
+      "gates_inside_polygon": []
+    },
+    "vision_cloud_groq": {
+      "model": "qwen/qwen3.8-27b",
+      "file": "phan_thiet_956713589529739.jpg",
+      "dist_m": 50.5,
+      "status": 200,
+      "text": "Dựa trên các hình ảnh được cung cấp, dưới đây là mô tả chi tiết:\n\n**1) Công trình/nhà cửa chính và môi trường xung quanh**\n*   Bên trái: Tòa nhà lớn màu trắng có mái vòm màu xanh dương đặc trưng (có chữ \"PALACE KHÁCH SẠN THUẬN\" trên nóc).\n*   Bên phải: Nhà điều hành nhỏ màu trắng, mái bằng, có hàng rào sắt và cây xanh bao quanh.\n*   Xa hơn bên phải: Tòa nhà văn phòng màu trắng có logo \"TTO english\".\n*   Môi trường: Đường nhựa rộng, trời nhiều mây, có nhiều cột điện và dây điện chằng chịt.\n\n**2) Cổng vào/ra, lối xe ra vào bến**\n*   Bên phải: Có cổng sắt màu trắng (đang mở) và một thanh chắn cổng tự động (sọc trắng đỏ) đang ở vị trí hạ xuống.\n*   Bên trái: Có một cổng sắt màu trắng khác, phía sau là khu vực trông giữ xe.\n\n**3) Biển hiệu/chữ đọc được**\n*   Biển hiệu lớn màu xanh lá cây bên phải:\n    *   \"CTY TNHH VẬN TẢI HÀNH KHÁCH & HÀNG HÓA\"\n    *   \"TRUNG NGÃ\"\n    *   \"CHẠP TUYẾN: HÀ NỘI - THÁI NGUYÊN - TP HÀ GIANG - HÀ GIANG\"\n    *   \"ĐIỂM ĐÓN KHÁCH: ĐƯỜNG LÊ ĐỨC THỌ - ĐƯỜNG LÊ ĐỨC THỌ - ĐƯỜNG LÊ ĐỨC THỌ\" (chữ nhỏ dưới cùng, có thể là tên các tuyến đường cụ thể nhưng hơi mờ).\n*   Biển chỉ dẫn đường màu xanh dương (bên trái):\n    *   \"QUẢNG NINH\"\n    *   \"HỒ ĐẮC BÌ\"\n    *   \"THANH HÓA\"\n    *   \"TP HÀ NỘI\"\n*   Biển hiệu quán ăn (bên trái): \"TRÁI CÂY BỐN MÙA\", \"BÚN BÒ HUẾ\", \"BÚN BÒ BÀ NÀ\".\n*   Biển hiệu tòa nhà (bên trái): \"PALACE KHÁCH SẠN THUẬN\".\n*   Biển hiệu tòa nhà (xa bên phải): \"TTO english\".\n\n**4) Xe khách/xe buýt đỗ hoặc chạy, bãi đỗ, hướng đỗ**\n*   Bên trái: Một xe tải nhỏ màu xanh dương đang đỗ sát mép đường.\n*   Xa hơn bên trái: Một xe khách (bus) màu trắng/xanh lá đang chạy trên đường.\n*   Xa hơn bên trái: Một vài ô tô con (màu đỏ, màu trắng) đang đỗ hoặc chạy.\n*   Nhiều xe",
+      "caveat": "Groq cloud qwen3.8-27b vision via API. Street-level Mapillary photo; sign transcription may contain model errors - cross-check OCR/OSM. Not layout proof."
+    },
+    "vision_cloud_groq_round2": {
+      "count": 5,
+      "records": [
+        {
+          "file": "phan_thiet_478845011509570.jpg",
+          "dist_m": 78.6,
+          "text": "Dưới đây là mô tả các chi tiết quan sát được từ ảnh:\n\n*   **Công trình chính và môi trường:** Ảnh chụp góc nhìn đường phố (street-level) với mặt đường nhựa rộng, hai bên là các dãy nhà thấp tầng, cây xanh và hệ thống dây điện, cột điện chạy dọc.\n*   **Cổng vào/ra hoặc lối xe:** Không thấy rõ cổng vào/ra bến xe; chỉ quan sát thấy các lối ra vào của các cửa hàng, nhà dân dọc theo vỉa hè.\n*   **Biển hiệu/chữ đọc được:**\n    *   Biển đỏ bên trái: \"BUỐC\" (dòng chữ bên dưới không rõ).\n    *   Biển trắng bên trái: \"ĐC\" (phần còn lại không rõ).\n    *   Biển dọc bên phải: \"ONE... HAI\" (chữ không rõ).\n    *   Biển trắng bên phải: \"GHE\" (dòng chữ bên dưới không rõ).\n*   **Xe khách đỗ/chạy, bãi đỗ:** Không thấy xe khách lớn; chỉ có xe máy đang lưu thông trên đường và một vài xe ô tô con (màu đỏ, màu đen) đang chạy hoặc dừng ven đường.\n*   **Dấu hiệu đón/trả khách, nhà chờ, quầy vé:** Không thấy rõ nhà chờ, quầy vé hay các biển báo hiệu đón/trả khách của bến xe trong khung hình."
+        },
+        {
+          "file": "phan_thiet_346252888528055.jpg",
+          "dist_m": 82.9,
+          "text": "Dựa trên các hình ảnh được cung cấp, đây là mô tả chi tiết theo yêu cầu:\n\n*   **Công trình chính và môi trường:** Ảnh chụp đường phố rộng, trời nhiều mây. Hai bên đường có cây xanh, cột điện và các công trình thương mại thấp tầng (trạm xăng dầu, cửa hàng).\n*   **Cổng vào/ra hoặc lối xe:** Không thấy rõ cổng chính của bến xe; chỉ thấy các lối ra vào của các cửa hàng và trạm xăng ven đường.\n*   **Biển hiệu/chữ đọc được:**\n    *   \"GHE MASSAGE\" (trên biển hiệu đen).\n    *   \"HANA\" (trên biển hiệu trắng lớn).\n    *   \"28\" (số nhà).\n    *   \"TRÀ SỮA\" (trên biển hiệu nhỏ màu đỏ).\n    *   Các chữ khác trên biển hiệu trạm xăng và biển quảng cáo lớn phía xa: \"không đọc được\".\n*   **Xe khách đỗ/chạy, bãi đỗ:** Không thấy xe khách lớn. Trên đường có xe ô tô con (màu đỏ, màu đen) và nhiều xe máy đang lưu thông.\n*   **Dấu hiệu đón/trả khách, nhà chờ:** Không thấy nhà chờ hay quầy vé đặc trưng của bến xe. Có một mái che nhỏ màu trắng ở phía xa bên trái (gần trạm xăng)."
+        },
+        {
+          "file": "phan_thiet_7791752440879764.jpg",
+          "dist_m": 83.6,
+          "text": "Dưới đây là mô tả dựa trên các hình ảnh được cung cấp:\n\n1) **Công trình chính và môi trường:** Đường phố trải nhựa rộng, hai bên là các dãy nhà dân dụng và thương mại thấp tầng (chủ yếu 2-3 tầng), có nhiều cây xanh và hệ thống dây điện chằng chịt trên cao.\n2) **Cổng vào/ra hoặc lối xe:** Không thấy rõ cổng vào/ra của bến xe; chỉ là các lối ra vào tự do từ các nhà mặt tiền ra đường.\n3) **Biển hiệu/chữ đọc được:** \"KHÁCH SẠN\", \"HẢI SẢN\", \"TUYỂN DỤNG BÁN HÀNG\", \"TUYỂN NHÂN VIÊN\", \"Hôm NAY\".\n4) **Xe khách đỗ/chạy:** Không thấy xe khách lớn; trên đường có nhiều xe máy đang lưu thông và một số xe máy, ô tô nhỏ đỗ ven đường.\n5) **Dấu hiệu đón/trả khách:** Không thấy nhà chờ hay quầy vé đặc thù của bến xe; chỉ có một mái che nhỏ (có ô dù) bên phải đường trông giống điểm bán hàng tạp hóa hoặc ăn uống."
+        },
+        {
+          "file": "phan_thiet_828055122612171.jpg",
+          "dist_m": 83.6,
+          "text": "Dưới đây là mô tả các chi tiết quan sát được từ ảnh:\n\n*   **Công trình chính và môi trường:** Trung tâm giao lộ có đài hoa lớn màu xanh dương và vàng, xung quanh là các tòa nhà cao tầng, nhà dân và cửa hàng kinh doanh.\n*   **Cổng vào/ra hoặc lối xe:** Không thấy rõ cổng vào/ra bến xe trong khung hình, chỉ thấy các lối rẽ giao thông và vạch kẻ đường.\n*   **Biển hiệu/chữ đọc được:**\n    *   \"CHÚC MỪNG\" (trên đài hoa).\n    *   \"conchung.com\" và \"BẦU ĐẾN LÁ TANG\" (trên biển hiệu màu hồng).\n    *   \"1990\" (trên mặt tiền nhà).\n    *   \"English\" (trên biển hiệu tòa nhà).\n    *   \"THU\" (trên biển hiệu vàng).\n*   **Xe khách đỗ/chạy:** Không thấy xe khách trong ảnh, chỉ có xe máy và một xe ô tô con màu trắng đang lưu thông.\n*   **Dấu hiệu đón/trả khách:** Không thấy rõ nhà chờ, quầy vé hay khu vực đón/trả khách riêng biệt trong ảnh."
+        },
+        {
+          "file": "phan_thiet_1414328839256099.jpg",
+          "dist_m": 85.5,
+          "text": "Dưới đây là mô tả các chi tiết trong ảnh:\n\n*   **Công trình chính và môi trường:** Ảnh chụp góc đường phố với trời nhiều mây; bên trái có các tòa nhà kinh doanh (biển hiệu lớn màu đỏ, trắng), bên phải là hàng cây xanh và các sạp hàng nhỏ ven đường.\n*   **Cổng vào/ra hoặc lối xe:** Không thấy cổng chính của bến xe trong khung hình; chỉ thấy mặt đường nhựa rộng với vạch kẻ đường vàng đứt quãng.\n*   **Biển hiệu/chữ đọc được:** Biển hiệu lớn màu đỏ ghi \"ARTS\"; biển hiệu trắng ghi \"YOKOHAMA CLUB\"; biển hiệu vàng ghi \"DUNLOP\"; biển hiệu trắng ghi \"SOBEK\"; biển hiệu xanh dương ghi \"RỬA XE TÔ - XEMAY\"; biển hiệu sạp hàng ghi \"VÉN CÔ, NẤ NÓP - CAFE - NƯỚC MÍA\", \"XÀ LÁCH - RAU MÀ ĐẬU KANH\", \"SỐ 1\", \"TƯ VẤN T...\", \"ĐT: 0937.322...\".\n*   **Xe khách đỗ/chạy:** Không thấy xe khách lớn; có một chiếc xe ô tô SUV màu bạc đang chạy trên đường và một chiếc xe máy màu đen đỗ bên phải.\n*   **Dấu hiệu đón/trả khách:** Không thấy nhà chờ hay quầy vé chính thức của bến xe; chỉ thấy một sạp hàng nhỏ ven đường có lều che màu vàng (ghi chữ \"BONCHA\") và một người đàn ông mặc áo xanh đứng cạnh biển hiệu \"RỬA XE\"."
+        }
+      ],
+      "caveat": "Groq cloud qwen3.8-27b, street-level photos. Sign transcription may contain model errors. Cross-check OCR/OSM; not layout proof."
+    }
+  },
+  "mien_dong_moi": {
+    "class": "B",
+    "confidence": 0.8,
+    "official_name_candidates": [
+      "Bến xe Miền Đông mới"
+    ],
+    "address_evidence": [
+      "Official site: 501 Hoàng Hữu Nam, P. Long Bình, TP Thủ Đức, TP HCM."
+    ],
+    "coords_project": {
+      "lat": 10.879596,
+      "lon": 106.815964
+    },
+    "osm": {
+      "status": "OSM node 11868497849 \"Bến xe Miền Đông mới\" at 10.8802354,106.8154992 + official site layout description."
+    },
+    "sources": [
+      {
+        "title": "OSM overpass batch",
+        "url": "https://www.openstreetmap.org/",
+        "type": "osm",
+        "notes": "Queried by project coords via Overpass API; matched elements recorded in osm_overpass.json"
+      },
+      {
+        "title": "Official station site - intro",
+        "url": "https://benxemiendongmoi.com.vn/Post/Detail/s/gioi-thieu",
+        "type": "official",
+        "notes": "16ha; 3 floors + 2 basements central station; ~70 dropoff/190 waiting parking ground; B1 ~140 dropoff+250 waiting; connected to QL1/Hoang Huu Nam; near metro line 1"
+      },
+      {
+        "title": "Official station site - home",
+        "url": "https://benxemiendongmoi.com.vn/",
+        "type": "official",
+        "notes": "services/parking/floor functions"
+      },
+      {
+        "title": "OSM node",
+        "url": "https://www.openstreetmap.org/node/11868497849",
+        "type": "osm",
+        "notes": "name/coords"
+      },
+      {
+        "title": "MapGo parking page",
+        "url": "https://mapgo.vn/bai-xe/bai-do-xe-ben-xe-mien-dong-moi-thu-duc",
+        "type": "secondary",
+        "notes": "parking capacity estimate; not authoritative layout"
+      },
+      {
+        "title": "Sơ đồ bến xe Miền Đông mới (t1tongthe.png)",
+        "url": "https://benxemiendongmoi.com.vn/images/uploads/t1tongthe.png",
+        "type": "official diagram",
+        "notes": "sơ đồ tầng 1: khu đón khách, khu bán vé, quầy 01–120; không thước tỉ lệ."
+      },
+      {
+        "title": "Sơ đồ bến xe Miền Đông mới (b1tongthe.png)",
+        "url": "https://benxemiendongmoi.com.vn/images/uploads/b1tongthe.png",
+        "type": "official diagram",
+        "notes": "sơ đồ B1: cửa N–T, cổng vào/ra bãi giữ xe riêng; không thước tỉ lệ."
+      }
+    ],
+    "verified": [
+      "Mapillary street-level imagery available (6 downloaded, nearest ~93.8m, captured 2024-04-05, 2025-01-29).",
+      "Official site provides internal functional numbers (arrival/waiting/dropoff parking counts, floor areas) but no public metric floor-plan image captured in this pass.",
+      "OSM node 11868497849 Bến xe Miền Đông mới (coords near project).",
+      "Official address and operator context.",
+      "Large complex (~16ha) with central terminal building + multi-level parking/dropoff/waiting areas.",
+      "Project coord near OSM station node.",
+      "OSM footprint estimate: bbox 535.61x625.42m, area ~156804.7m2, ratio 1.168 (OSM way polygon, equirectangular approx).",
+      "Web area claim(s): [160000, 166742] m2 (see sources).",
+      "Sơ đồ chính thức benxemiendongmoi.com.vn (t1tongthe.png): tầng 1 gồm 'Khu vực đón khách', 2 khu 'Khu vực bán vé', quầy đánh số 01–120, 'Lối thoát hiểm', 'Cửa I/II' (đọc bằng OCR trên ảnh sơ đồ chính thức, không có thước tỉ lệ).",
+      "Sơ đồ chính thức b1tongthe.png: tầng hầm B1 có 'Khu đón trả', 'Khu trả khách', các cửa N/O/P/Q/R/S/T, 'Cổng vào bãi giữ xe' và 'Cổng ra bãi giữ xe' riêng, 'Lối xuống tầng hầm B1/B2', 'Thang cuốn lên tầng 1' (OCR sơ đồ chính thức).",
+      "Website chính thức: nhà ga trung tâm 4 tầng nổi + 2 tầng hầm, diện tích sàn xây dựng ~49.680 m2; giai đoạn 1 gồm nhà ga, khu đậu xe chờ tài, khu đón trả khách, hạ tầng kỹ thuật, trạm xử lý nước thải."
+    ],
+    "unverified": [
+      "Exact gate locations/counts",
+      "Exact bus bay geometry by operator/route",
+      "Internal one-way lanes and turning loops",
+      "Fence line and service-yard boundaries",
+      "Size/ratio note: OSM way 1178249798 \"Bến xe Miền Đông Mới\" bbox 535.61x625.42m area 156804.7m2 (~15.68ha) khớp claim >16ha. Way 718066047 là \"Bến xe khu A ĐHQG (mới)\" (khác bến, gần đó) - KHÔNG dùng làm footprint Miền Đông Mới."
+    ],
+    "phase4": "Can start evidence-based zoning (terminal block, dropoff, waiting parking, internal ring) but must not claim 90% without satellite/plan overlay.",
+    "size_ratio": {
+      "osm_bbox_m": {
+        "w": 535.61,
+        "h": 625.42
+      },
+      "osm_area_m2": 156804.7,
+      "osm_bbox_ratio": 1.168,
+      "web_area_claims_m2": [
+        160000,
+        166742
+      ],
+      "project_w_d_m": [
+        340.0,
+        200.0
+      ],
+      "project_ratio_w_over_d": 1.7,
+      "note": "OSM way 1178249798 \"Bến xe Miền Đông Mới\" bbox 535.61x625.42m area 156804.7m2 (~15.68ha) khớp claim >16ha. Way 718066047 là \"Bến xe khu A ĐHQG (mới)\" (khác bến, gần đó) - KHÔNG dùng làm footprint Miền Đông Mới."
+    },
+    "layout_90pct": "no",
+    "layout_evidence": "partial_official_text_plus_osm_footprint+osm_parking+osm_service_roads+osm_station_feature+mapillary_photos+osm_polygon_measured",
+    "mapillary": {
+      "available_images_total": 142,
+      "downloaded": 6,
+      "files": [
+        "mien_dong_moi_1763718664411667.jpg",
+        "mien_dong_moi_1113748836889950.jpg",
+        "mien_dong_moi_1354691589218056.jpg",
+        "mien_dong_moi_886302643270446.jpg",
+        "mien_dong_moi_460327773098110.jpg",
+        "mien_dong_moi_9480528091997738.jpg"
+      ],
+      "capture_dates": [
+        "2024-04-05",
+        "2025-01-29"
+      ],
+      "nearest_m": 93.8,
+      "note": "Street-level imagery downloaded from Mapillary Graph API (CC BY-SA 4.0, © Mapillary contributors). Qualitative layout/gate/sign evidence only; not a metric plan."
+    },
+    "osm_layout": {
+      "bus_stations": [
+        {
+          "osm": "N11868497849",
+          "name": "Bến xe Miền Đông mới",
+          "lat": 10.8802354,
+          "lon": 106.8154992,
+          "dist_m": 87.5
+        },
+        {
+          "osm": "W1178249798",
+          "name": "Bến xe Miền Đông Mới",
+          "lat": 10.8795527,
+          "lon": 106.8161871,
+          "dist_m": 24.9
+        }
+      ],
+      "gates": [],
+      "parking": [
+        {
+          "osm": "W1301575066",
+          "name": null,
+          "capacity": null,
+          "lat": 10.8816381,
+          "lon": 106.8167631
+        }
+      ],
+      "service_roads": 37,
+      "entrances": 1,
+      "named_buildings": [
+        {
+          "osm": "W1047604524",
+          "name": "Ga Bến Xe Suối Tiên"
+        }
+      ],
+      "public_transport": [
+        {
+          "osm": "N11586280307",
+          "name": "Bến xe Suối Tiên"
+        },
+        {
+          "osm": "N11868497849",
+          "name": "Bến xe Miền Đông mới"
+        },
+        {
+          "osm": "W1047604524",
+          "name": "Ga Bến Xe Suối Tiên"
+        },
+        {
+          "osm": "W1178249798",
+          "name": "Bến xe Miền Đông Mới"
+        }
+      ],
+      "landuse": [
+        "meadow",
+        "construction",
+        "residential",
+        "commercial",
+        "residential",
+        "commercial",
+        "commercial"
+      ],
+      "reference": {
+        "type": "nearest bus_station feature",
+        "osm": "W1178249798",
+        "name": "Bến xe Miền Đông Mới",
+        "dist_from_project_m": 24.9
+      },
+      "gates_inside_polygon": []
+    },
+    "vision_cloud_groq": {
+      "model": "qwen/qwen3.8-27b",
+      "file": "mien_dong_moi_1763718664411667.jpg",
+      "dist_m": 93.8,
+      "status": 200,
+      "text": "Dưới đây là mô tả chi tiết dựa trên các hình ảnh được cung cấp:\n\n**1) Công trình/nhà cửa chính và môi trường xung quanh**\n*   Công trình chính là một tòa nhà lớn, hiện đại, có mặt tiền sử dụng nhiều kính và các cột trụ bê tông màu nâu đất.\n*   Bên trong tòa nhà có hệ thống đèn chiếu sáng trắng, sàn nhà lát gạch bóng.\n*   Môi trường xung quanh là ban đêm, trời tối.\n*   Phía trước tòa nhà là một khoảng sân rộng bằng nhựa, có dải phân cách cỏ và cây xanh thấp.\n*   Có các cột đèn đường cao đang bật sáng.\n\n**2) Cổng vào/ra, lối xe ra vào bến**\n*   Không thấy cổng rào chắn (cổng tự động) trong khung hình.\n*   Lối xe ra vào là khoảng sân nhựa rộng, thông thoáng, có vạch kẻ đường màu trắng mờ trên mặt đường.\n*   Có một trụ đèn báo hiệu màu đỏ trắng (trụ cảnh báo) đặt ở góc tường tòa nhà.\n\n**3) Biển hiệu/chữ đọc được**\n*   Trên cột trụ tòa nhà có một tấm biển nhỏ màu xanh dương và một tấm biển trắng nhỏ hơn bên dưới: **không đọc được** (do độ phân giải thấp và ánh sáng yếu).\n*   Không thấy các biển hiệu lớn khác.\n\n**4) Xe khách/xe buýt đỗ hoặc chạy, bãi đỗ, hướng đỗ**\n*   Trong khung hình **không thấy** xe khách hay xe buýt nào đang đỗ hoặc chạy.\n*   Khoảng sân trước tòa nhà trống, không có phương tiện.\n\n**5) Dấu hiệu luồng đón/trả khách, nhà chờ, quầy vé**\n*   Khu vực có mái che ngay trước mặt tiền tòa nhà (có thể là khu vực đón/trả khách hoặc sảnh chờ).\n*   Có các thùng rác công cộng màu xanh lá cây đặt ở khu vực lối đi.\n*   Không thấy rõ các quầy vé hay biển chỉ dẫn luồng xe cụ thể.",
+      "caveat": "Groq cloud qwen3.8-27b vision via API. Street-level Mapillary photo; sign transcription may contain model errors - cross-check OCR/OSM. Not layout proof."
+    },
+    "vision_cloud_groq_round2": {
+      "count": 5,
+      "records": [
+        {
+          "file": "mien_dong_moi_1113748836889950.jpg",
+          "dist_m": 96.9,
+          "text": "Dưới đây là mô tả dựa trên các hình ảnh được cung cấp:\n\n*   **Công trình và môi trường:** Tòa nhà lớn hiện đại với mặt tiền kính và cột trụ bê tông, chụp vào ban đêm. Phía trước là khu vực đường nhựa rộng, có cây xanh và đèn đường chiếu sáng.\n*   **Cổng/Lối xe:** Không thấy cổng rào chắn; lối xe là khoảng sân rộng thông thoáng dẫn thẳng vào khu vực có mái che của tòa nhà.\n*   **Biển hiệu/chữ:** Không đọc được (do ảnh chụp đêm, độ phân giải thấp và không có biển hiệu lớn nào nổi bật trong khung hình).\n*   **Xe khách/Bãi đỗ:** Không thấy xe khách nào đang đỗ hoặc chạy trong khung hình; mặt đường trống trải.\n*   **Dấu hiệu đón/trả khách:** Có khu vực mái che phía trước tòa nhà (có thể là lối vào sảnh), bên cạnh có 2 thùng rác màu xanh lá cây; không thấy rõ nhà chờ riêng hay quầy vé."
+        },
+        {
+          "file": "mien_dong_moi_1354691589218056.jpg",
+          "dist_m": 100.9,
+          "text": "Dưới đây là mô tả dựa trên những gì quan sát được trong ảnh:\n\n*   **Công trình chính và môi trường:** Ảnh chụp vào ban đêm, có thể thấy một phần mái che công trình lớn ở phía bên phải và hàng rào cây xanh cách ly ở phía trước.\n*   **Cổng vào/ra hoặc lối xe:** Không rõ (ảnh bị tối và mờ, không thấy rõ cấu trúc cổng hay lối xe).\n*   **Biển hiệu/chữ đọc được:** Không đọc được.\n*   **Xe khách đỗ/chạy:** Không thấy xe khách trong khung hình.\n*   **Dấu hiệu đón/trả khách:** Không rõ (không thấy nhà chờ hay quầy vé)."
+        },
+        {
+          "file": "mien_dong_moi_886302643270446.jpg",
+          "dist_m": 101.4,
+          "text": "Dưới đây là mô tả các chi tiết trong ảnh:\n\n1) Công trình chính là nhà ga hiện đại với mái che kính cong lớn, cột trụ trắng và mặt tiền kính; xung quanh là đường nhựa rộng và dải cây xanh.\n2) Lối xe chạy sát mặt tiền nhà ga, có vạch kẻ đường vàng và trắng, không thấy cổng rào chắn.\n3) Biển hiệu/chữ: không đọc được.\n4) Không thấy xe khách đang đỗ hay chạy; khu vực đường trước nhà ga trống trải.\n5) Có khu vực nhà chờ dưới mái che sát mặt tiền kính; không rõ vị trí quầy vé cụ thể."
+        },
+        {
+          "file": "mien_dong_moi_460327773098110.jpg",
+          "dist_m": 103.2,
+          "text": "Dưới đây là mô tả các chi tiết quan sát được trong ảnh:\n\n*   **Công trình và môi trường:** Tòa nhà lớn có mái che cong màu trắng, mặt tiền kính, nằm bên cạnh khu vực đường nhựa rộng và bãi cỏ trồng cây xanh.\n*   **Lối xe:** Đường nhựa trải dài dẫn thẳng vào khu vực mái che của tòa nhà, có vạch kẻ đường trắng.\n*   **Biển hiệu:** Có các biển chỉ dẫn nhỏ trên cột (như biển số 12, 13) nhưng chữ không rõ; biển màu xanh lá cây gần thùng rác không đọc được.\n*   **Xe cộ:** Có một chiếc xe màu xanh dương đang chạy trên đường phía xa; không thấy xe khách lớn nào đang đỗ.\n*   **Khu vực đón/trả khách:** Dãy cột trụ và mái che phía trước tòa nhà tạo thành lối đi bộ, có thùng rác nhiều màu đặt ở mép đường."
+        },
+        {
+          "file": "mien_dong_moi_9480528091997738.jpg",
+          "dist_m": 104.4,
+          "text": "Dưới đây là mô tả dựa trên những gì quan sát được trong ảnh:\n\n*   **Công trình chính và môi trường:** Ảnh chụp ban đêm từ trong xe, chỉ thấy mặt đường nhựa, dải phân cách có cây xanh và các cột đèn đường; không thấy rõ công trình chính của bến xe.\n*   **Cổng vào/ra hoặc lối xe:** Không rõ, chỉ thấy mặt đường và dải phân cách.\n*   **Biển hiệu/chữ đọc được:** Không đọc được (không có biển hiệu nào xuất hiện trong khung hình).\n*   **Xe khách đỗ/chạy:** Không thấy xe khách nào trong ảnh.\n*   **Dấu hiệu đón/trả khách:** Không rõ, không thấy nhà chờ hay quầy vé."
+        }
+      ],
+      "caveat": "Groq cloud qwen3.8-27b, street-level photos. Sign transcription may contain model errors. Cross-check OCR/OSM; not layout proof."
+    }
+  },
+  "mien_tay": {
+    "class": "B",
+    "confidence": 0.78,
+    "official_name_candidates": [
+      "Bến xe Miền Tây"
+    ],
+    "address_evidence": [
+      "Official listing/site refs: 395 Kinh Dương Vương, P. An Lạc, Bình Tân, TP HCM."
+    ],
+    "coords_project": {
+      "lat": 10.740127,
+      "lon": 106.619401
+    },
+    "osm": {
+      "status": "OSM way 227520322 \"Bến xe Miền Tây\" center 10.7400828,106.6191788 (matches project coords)."
+    },
+    "sources": [
+      {
+        "title": "Bến xe Miền Tây - Sơ đồ nhà ga (official station map image)",
+        "url": "https://bxmt.com.vn/storage/so-do-ben-xe.jpg",
+        "type": "official-image-map",
+        "notes": "Official site-hosted station map image; shows labeled zones/gates/areas. Downloaded as sources/mien_tay_station_map_bxmt.jpg. Not a metric survey drawing."
+      },
+      {
+        "title": "OSM overpass batch",
+        "url": "https://www.openstreetmap.org/",
+        "type": "osm",
+        "notes": "Queried by project coords via Overpass API; matched elements recorded in osm_overpass.json"
+      },
+      {
+        "title": "Official website",
+        "url": "http://www.bxmt.com.vn/",
+        "type": "official-secondary",
+        "notes": "official domain listed by sources; content not fully extracted this run"
+      },
+      {
+        "title": "SaigonHelp place page",
+        "url": "https://saigonhelp.com/places/mien-tay-bus-station/",
+        "type": "secondary",
+        "notes": "address/24h/contact/official site link"
+      },
+      {
+        "title": "xembando historical/info page",
+        "url": "http://www.xembando.vn/2199/Ben_Xe_Mien_Tay.aspx",
+        "type": "secondary",
+        "notes": "history, address, area 39000m2 historical note; old but useful context"
+      }
+    ],
+    "verified": [
+      "Mapillary street-level imagery available (6 downloaded, nearest ~12.5m, captured 2025-01-18, 2025-01-26).",
+      "Official sơ đồ nhà ga image exists (bxmt.com.vn/storage/so-do-ben-xe.jpg) showing labeled station layout zones/gates/areas - strong layout reference but not metric/scale-certified in-image.",
+      "OSM way 227520322 Bến xe Miền Tây (coords match).",
+      "Address and identity.",
+      "Large western HCMC interprovincial terminal.",
+      "OSM footprint estimate: bbox 282.27x355.75m, area ~43788.5m2, ratio 1.26 (OSM way polygon, equirectangular approx).",
+      "Web area claim(s): [39000, 47392.4, 47000] m2 (see sources).",
+      "OSM way 227520322 'Bến xe Miền Tây' được đo ~282,3 x 355,8 m / ~43.789 m2 (polygon OSM) — đây là bến hiện hữu; hình chữ nhật project 340x200 m = 68.000 m2 lớn hơn polygon ~1,55 lần.",
+      "Point-in-polygon: 2/3 gate node (N11285620733 access=private, N2361894702 access=private) nằm TRONG polygon W227520322 → bằng chứng OSM có cổng vào/ra bến; gate N6739621230 (access=no) nằm ngoài polygon.",
+      "OSM: 46 đoạn highway=service trong 280 m quanh bến — mạng đường nội bộ dày, dùng làm bằng chứng topology (không phải số đo làn)."
+    ],
+    "unverified": [
+      "Current gate count/positions",
+      "Current internal circulation and bay arrangement",
+      "Post-renovation footprint details",
+      "Need to transcribe zone/gate labels from official map image into structured layout spec; measurements still approximate from OSM/web claims, not from this raster alone."
+    ],
+    "phase4": "Use official site + satellite map for gate/bay layout; do not copy Miền Đông Mới style.",
+    "size_ratio": {
+      "osm_bbox_m": {
+        "w": 282.27,
+        "h": 355.75
+      },
+      "osm_area_m2": 43788.5,
+      "osm_bbox_ratio": 1.26,
+      "web_area_claims_m2": [
+        39000,
+        47392.4,
+        47000
+      ],
+      "project_w_d_m": [
+        340.0,
+        200.0
+      ],
+      "project_ratio_w_over_d": 1.7,
+      "note": ""
+    },
+    "layout_90pct": "no",
+    "layout_evidence": "partial_official_map_image+mapillary_bus_detected+osm_gates+osm_service_roads+osm_station_feature+mapillary_photos+osm_gates_inside_polygon+osm_polygon_measured",
+    "mapillary": {
+      "available_images_total": 200,
+      "downloaded": 6,
+      "files": [
+        "mien_tay_581771204628792.jpg",
+        "mien_tay_1697761550801674.jpg",
+        "mien_tay_1284782172749339.jpg",
+        "mien_tay_1276065810359057.jpg",
+        "mien_tay_576091245342433.jpg",
+        "mien_tay_929398252740674.jpg"
+      ],
+      "capture_dates": [
+        "2025-01-18",
+        "2025-01-26"
+      ],
+      "nearest_m": 12.5,
+      "note": "Street-level imagery downloaded from Mapillary Graph API (CC BY-SA 4.0, © Mapillary contributors). Qualitative layout/gate/sign evidence only; not a metric plan."
+    },
+    "osm_layout": {
+      "bus_stations": [
+        {
+          "osm": "W227520322",
+          "name": "Bến xe Miền Tây",
+          "lat": 10.7400828,
+          "lon": 106.6191788,
+          "dist_m": 24.8
+        },
+        {
+          "osm": "W1546250106",
+          "name": "Nhà chờ Phương Trang",
+          "lat": 10.7407578,
+          "lon": 106.6201054,
+          "dist_m": 104.2
+        }
+      ],
+      "gates": [
+        {
+          "osm": "N11285620733",
+          "name": null,
+          "lat": 10.7404722,
+          "lon": 106.618329,
+          "access": "private",
+          "dist_m": 102.6,
+          "side": "W",
+          "bearing": 295.0
+        },
+        {
+          "osm": "N2361894702",
+          "name": null,
+          "lat": 10.7414567,
+          "lon": 106.6193803,
+          "access": "private",
+          "dist_m": 154.5,
+          "side": "N",
+          "bearing": 8.2
+        },
+        {
+          "osm": "N6739621230",
+          "name": null,
+          "lat": 10.7399758,
+          "lon": 106.6173253,
+          "access": "no",
+          "dist_m": 203.1,
+          "side": "W",
+          "bearing": 266.6
+        }
+      ],
+      "parking": [],
+      "service_roads": 46,
+      "entrances": 0,
+      "named_buildings": [
+        {
+          "osm": "W459133512",
+          "name": "Khu B - Chẩn Đoán"
+        },
+        {
+          "osm": "W715838875",
+          "name": "Comeco"
+        },
+        {
+          "osm": "W1546456896",
+          "name": "Khu A - Cấp Cứu"
+        }
+      ],
+      "public_transport": [
+        {
+          "osm": "W227520322",
+          "name": "Bến xe Miền Tây"
+        },
+        {
+          "osm": "W1546250106",
+          "name": "Nhà chờ Phương Trang"
+        }
+      ],
+      "landuse": [],
+      "reference": {
+        "type": "nearest bus_station feature",
+        "osm": "W227520322",
+        "name": "Bến xe Miền Tây",
+        "dist_from_project_m": 24.8
+      },
+      "gates_inside_polygon": [
+        {
+          "gate": "N11285620733",
+          "inside": [
+            "W227520322"
+          ]
+        },
+        {
+          "gate": "N2361894702",
+          "inside": [
+            "W227520322"
+          ]
+        }
+      ]
+    },
+    "vision_local": {
+      "model": "moondream:latest",
+      "file": "mien_tay_581771204628792.jpg",
+      "dist_m": 12.5,
+      "captured": "2026-12-05 (GMT+7)",
+      "text": "The image shows a busy street scene with a large number of buses and cars. There are at least ten buses visible, with some parked and others in motion. A few cars can also be seen on the street, contributing to the bustling atmosphere. The vehicles are parked in various positions, with some closer to the foreground and others further away.\n\nA person is visible in the scene, standing near the middle of the image, possibly waiting for a bus or simply observing the busy street. The overall scene captures the essence of a bustling urban environment with a focus on the vehicles and people navigating through it.",
+      "caveat": "Tiny local model (moondream 1.8B) via MCP vision -> Ollama. Generic street-level description; counts/details may be hallucinated - not layout proof. Ollama paused at user request 2026-12-05."
+    },
+    "vision_cloud_groq_round2": {
+      "count": 4,
+      "records": [
+        {
+          "file": "mien_tay_1697761550801674.jpg",
+          "dist_m": 14.8,
+          "text": "Dưới đây là mô tả dựa trên các khung hình được cung cấp:\n\n*   **Công trình chính và môi trường:** Khu vực đường nội bộ rộng, nền trời tối đen (ban đêm), mặt đường ướt phản chiếu ánh đèn, có các cột đèn chiếu sáng.\n*   **Cổng vào/ra hoặc lối xe:** Không rõ (ảnh chụp từ trong xe đang di chuyển, không thấy rõ cấu trúc cổng).\n*   **Biển hiệu/chữ đọc được:** Không đọc được (do độ mờ và ánh sáng ban đêm).\n*   **Xe khách đỗ/chạy:** Nhiều xe khách lớn (màu đỏ, xanh) và xe con đang di chuyển hoặc dừng chờ, đèn hậu đỏ sáng rực, hướng di chuyển nhìn từ phía sau.\n*   **Dấu hiệu đón/trả khách:** Có bóng người đang di chuyển gần đuôi xe khách (có thể đang lên/xuống xe), không thấy rõ nhà chờ hay quầy vé."
+        },
+        {
+          "file": "mien_tay_1284782172749339.jpg",
+          "dist_m": 27.1,
+          "text": "Dưới đây là mô tả các chi tiết trong ảnh:\n\n1) **Công trình chính và môi trường:** Ảnh chụp từ trong xe nhìn ra, phía trước là thùng xe tải lớn màu xám bạc, xung quanh là khu vực đường sá, bãi đỗ xe với trời nhiều mây.\n2) **Cổng vào/ra hoặc lối xe:** Không thấy rõ cổng vào/ra hay các biển báo chỉ dẫn lối xe trong khung hình.\n3) **Biển hiệu/chữ đọc được:** \n   - Trên xe tải: \"50G - 016.93\" và \"50G - 016.93\" (trên cửa sau).\n   - Trên xe khách: \"KIA\", \"50F-024.25\", \"GRAND IRO\", \"Cần Thơ - TP.HCM\".\n4) **Xe khách đỗ/chạy:** Có nhiều xe khách màu đỏ (thương hiệu KIA) đang di chuyển hoặc chờ đợi, trong đó nổi bật là xe mang biển số \"50F-024.25\" đang chạy song song với xe tải.\n5) **Dấu hiệu đón/trả khách:** Không thấy rõ nhà chờ, quầy vé hay các biển hiệu chỉ dẫn khu vực đón/trả khách trong ảnh."
+        },
+        {
+          "file": "mien_tay_1276065810359057.jpg",
+          "dist_m": 107.3,
+          "text": "Dưới đây là mô tả các chi tiết quan sát được trong ảnh:\n\n*   **Công trình và môi trường:** Khu vực đường phố có mái che cổng lớn, phía sau là các dãy nhà dân thấp tầng và cây xanh.\n*   **Cổng vào/ra:** Có một cổng vòm lớn với mái che màu trắng, xe cộ đang lưu thông qua lại.\n*   **Biển hiệu:**\n    *   Trên cổng: \"THƯƠNG LỘ BÌNH AN\" và \"HAVE A GOOD TRIP\".\n    *   Trên xe tải: \"XE CHUYỂN ĐẢO\", \"51D-478.80\".\n    *   Trên xe khách: \"FUTA Bus Lines\", \"SHB\", \"VIETNAM TOP 10 BANKING REPUTATION AWARD 2024\", \"NGÂN HÀ...\", \"THƯƠNG MẠI CÔ...\", \"UY TÍ...\".\n*   **Xe cộ:** Một xe tải thùng màu đỏ đang chạy ra phía trước, một xe khách màu vàng-đỏ đang chạy song song bên phải.\n*   **Dấu hiệu đón/trả khách:** Không rõ (không thấy nhà chờ hay quầy vé riêng biệt trong khung hình)."
+        },
+        {
+          "file": "mien_tay_929398252740674.jpg",
+          "dist_m": 114.2,
+          "text": "Dựa trên các hình ảnh được cung cấp, đây là mô tả chi tiết:\n\n*   **Công trình chính và môi trường:** Khu vực cổng ra vào có mái che, phía bên phải là dãy nhà với cửa cuốn kim loại đang đóng. Xung quanh có nhiều cây xanh và trời quang đãng.\n*   **Cổng vào/ra:** Có một cổng lớn với biển chỉ dẫn \"CỔNG SỐ 2 - GATE 2\" nằm ngay phía trên lối xe lưu thông.\n*   **Biển hiệu/chữ đọc được:**\n    *   Biển lớn trên cổng: \"NG LỘ BÌNH AN\" và \"AVE A GOOD TRIP\" (phần đầu chữ bị cắt).\n    *   Biển nhỏ dưới mái che: \"CỔNG SỐ 2 - GATE 2\".\n    *   Trên thùng xe tải: \"XN CHU HẢO\", \"51D-478.80\".\n*   **Xe cộ:** Một xe tải thùng màu đỏ đang lưu thông ra khỏi cổng, phía sau có nhiều xe máy và người đi bộ.\n*   **Dấu hiệu đón/trả khách:** Không thấy rõ nhà chờ hay quầy vé; chỉ thấy một người đàn ông đứng cạnh xe máy gần dãy cửa cuốn đóng."
+        }
+      ],
+      "caveat": "Groq cloud qwen3.8-27b, street-level photos. Sign transcription may contain model errors. Cross-check OCR/OSM; not layout proof."
+    }
+  },
+  "can_tho": {
+    "class": "B",
+    "confidence": 0.72,
+    "official_name_candidates": [
+      "Bến xe Trung tâm Cần Thơ",
+      "Bến xe Cần Thơ (old naming in some sources)"
+    ],
+    "address_evidence": [
+      "Project/OSM note: 91B Trần Hoàng Na, P. Cái Răng, TP Cần Thơ.",
+      "vexe24h: Nguyễn Trãi, P. An Hội, Q. Ninh Kiều, TP Cần Thơ (conflict/old)."
+    ],
+    "coords_project": {
+      "lat": 10.005344,
+      "lon": 105.771312
+    },
+    "osm": {
+      "status": "OSM node 4220621789 \"Bến xe Trung tâm tp.Cần Thơ\" 10.005344,105.7713117 (matches project coords)."
+    },
+    "sources": [
+      {
+        "title": "Bến Xe Khách Trung Tâm TP Cần Thơ (official bxtp.vn page)",
+        "url": "https://bxtp.vn/don-vi-truc-thuoc/ben-xe-khach-trung-tam-thanh-pho-can-tho/",
+        "type": "official-company-site",
+        "notes": "States total 39,292m2, bus waiting parking 6,000m2, other vehicle parking 3,400m2, passenger waiting room 1,000m2; ~40,000 pax/day, ~1,000 vehicles/day; located in Nam Can Tho urban area (QL1, Hung Thanh, Cai Rang)."
+      },
+      {
+        "title": "Cantho tourism - Bến xe khách trung tâm TP Cần Thơ",
+        "url": "https://canthotourism.vn/vi/desutility/?id=3634",
+        "type": "official-tourism",
+        "notes": "Repeats 39,292m2 total, 6,000m2 bus waiting, 3,400m2 other parking, 1,000m2 waiting room; address KDT Nam Can Tho, QL1, Hung Thanh, Cai Rang."
+      },
+      {
+        "title": "OSM overpass batch",
+        "url": "https://www.openstreetmap.org/",
+        "type": "osm",
+        "notes": "Queried by project coords via Overpass API; matched elements recorded in osm_overpass.json"
+      },
+      {
+        "title": "vexe24h Can Tho",
+        "url": "https://vexe24h.vn/ben-xe-can-tho/",
+        "type": "secondary",
+        "notes": "lists older address"
+      },
+      {
+        "title": "Project OSM note in STATION_DEFS",
+        "url": "https://www.openstreetmap.org/node/4220621789",
+        "type": "osm-ref",
+        "notes": "needs verification fetch"
+      }
+    ],
+    "verified": [
+      "Gate-in/gate-out are separate points (Exa place evidence: Cổng Vào 2Q4F+74R / Cổng Ra 2Q4C+6VW, separate).",
+      "Official bxtp.vn states total 39,292m2 and internal area split (6,000m2 bus waiting, 3,400m2 other parking, 1,000m2 waiting room).",
+      "OSM node confirms Bến xe Trung tâm TP Cần Thơ (QL1A/Hưng Thạnh/Cái Răng area context from sources).",
+      "OSM node 4220621789 Bến xe Trung tâm tp.Cần Thơ (coords match).",
+      "Station exists; project has OSM-referenced coordinates.",
+      "OSM node 4220621789 + way 543237684 'Bến xe Trung tâm tp.Cần Thơ'; 17 đoạn highway=service trong 280 m (mạng đường nội bộ).",
+      "Lưu ý: polygon W543237684 đo ~396,9 x 348,7 m / ~75.698 m2 — lớn hơn nhiều so với diện tích chính thức 39.292 m2; way này có thể bao gồm đất lân cận, không dùng làm diện tích bến."
+    ],
+    "unverified": [
+      "Current official address/name formatting",
+      "Layout/gates/bays/terminal footprint",
+      "Size/ratio note: Node OSM match 4220621789, không có polygon.",
+      "Size/ratio note: Identity is Trung tâm Cần Thơ (new), not 91B Nguyễn Văn Linh/Ninh Kiều. No polygon in pass.",
+      "Need official/OSM polygon or plan image to map internal layout (gate positions relative to yard, bay rows, platform)."
+    ],
+    "phase4": "Resolve address conflict before geometry edits.",
+    "size_ratio": {
+      "osm_bbox_m": null,
+      "osm_area_m2": null,
+      "osm_bbox_ratio": null,
+      "web_area_claims_m2": [],
+      "project_w_d_m": [
+        240.0,
+        170.0
+      ],
+      "project_ratio_w_over_d": 1.412,
+      "note": "Node OSM match 4220621789, không có polygon."
+    },
+    "layout_90pct": "no",
+    "layout_evidence": "partial_official_text_plus_gate_points_no_plan+osm_service_roads+osm_station_feature+osm_polygon_measured",
+    "mapillary": {
+      "available_images_total": 0,
+      "downloaded": 0,
+      "files": [],
+      "note": "No Mapillary street-level coverage found within the queried grid in this pass."
+    },
+    "osm_layout": {
+      "bus_stations": [
+        {
+          "osm": "N4220621789",
+          "name": "Bến xe Trung tâm tp.Cần Thơ",
+          "lat": 10.005344,
+          "lon": 105.7713117,
+          "dist_m": 0.0
+        }
+      ],
+      "gates": [],
+      "parking": [],
+      "service_roads": 17,
+      "entrances": 0,
+      "named_buildings": [
+        {
+          "osm": "W1050165463",
+          "name": "Warehouse_SECWarehouseCanTho Stories 1"
+        },
+        {
+          "osm": "W1464992312",
+          "name": "Abahoa Tattoo Cần Thơ"
+        },
+        {
+          "osm": "W1464992313",
+          "name": "Biwoco"
+        },
+        {
+          "osm": "W1467607468",
+          "name": "WinMart"
+        }
+      ],
+      "public_transport": [
+        {
+          "osm": "W543237684",
+          "name": "Bến xe Trung tâm tp.Cần Thơ"
+        }
+      ],
+      "landuse": [
+        "residential",
+        "residential",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "farmland"
+      ],
+      "reference": {
+        "type": "nearest bus_station feature",
+        "osm": "N4220621789",
+        "name": "Bến xe Trung tâm tp.Cần Thơ",
+        "dist_from_project_m": 0.0
+      },
+      "gates_inside_polygon": []
+    }
+  },
+  "song_cau": {
+    "class": "C",
+    "confidence": 0.5,
+    "official_name_candidates": [
+      "Bến xe Sông Cầu"
+    ],
+    "address_evidence": [
+      "vexe24h: Sông Cầu, Tx. Sông Cầu, Phú Yên (vague)."
+    ],
+    "coords_project": {
+      "lat": 13.46011,
+      "lon": 109.208427
+    },
+    "osm": {
+      "status": "OSM way 1309995036 \"Bến xe Thị xã Sông Cầu\" center ~13.4601594,109.2085031 (matches project coords)."
+    },
+    "sources": [
+      {
+        "title": "OSM overpass/OSM API lookup",
+        "url": "https://www.openstreetmap.org/",
+        "type": "osm",
+        "notes": "Queried by project coords; matched element recorded."
+      },
+      {
+        "title": "vexe24h Song Cau",
+        "url": "https://vexe24h.vn/ben-xe-song-cau/",
+        "type": "secondary",
+        "notes": "vague address only"
+      },
+      {
+        "title": "Bến xe Sông Cầu – VeXeRe",
+        "url": "https://vexere.com/vi-VN/ben-xe-song-cau",
+        "type": "web",
+        "notes": "địa chỉ đường 1/4, quy mô 25.000 m2, bến loại 2."
+      },
+      {
+        "title": "Địa chỉ tất cả các bến xe Phú Yên",
+        "url": "https://tuyhoago.com/dia-chi-ben-xe-phu-yen/",
+        "type": "web",
+        "notes": "bến hoạt động 2018, 25.000 m2, các khu chức năng."
+      }
+    ],
+    "verified": [
+      "OSM way 1309995036 Bến xe Thị xã Sông Cầu (coords match).",
+      "Name exists in secondary source.",
+      "OSM footprint estimate: bbox 276.16x150.43m, area ~24436.3m2, ratio 1.836 (OSM way polygon, equirectangular approx).",
+      "OSM way 1309995036 'Bến xe Thị xã Sông Cầu' (amenity=bus_station) + 2 node barrier=gate trong 280 m (cách anchor ~9,9 m tới tâm bến).",
+      "OSM polygon W1309995036 đo được ~276,2 x 151,5 m, diện tích ~24.609 m2 — khớp claim web ~25.000 m2.",
+      "Nguồn du lịch: bến xe loại 2, diện tích ~25.000 m2, đưa vào hoạt động 2018, có bãi đỗ, phòng chờ, khu đón trả, vệ sinh, cây xanh (vexere.com + tuyhoago.com — số liệu web, chưa đo độc lập).",
+      "Point-in-polygon: 2 gate N12128947646/N12128947645 nằm NGOÀI polygon W1309995036 (cách 81,6 và 92,7 m từ tâm bến) — có thể là cổng đường ven, chưa chốt là cổng bến."
+    ],
+    "unverified": [
+      "Exact address",
+      "Boundary/layout/gates/bays",
+      "Size/ratio note: OSM way 1309995036 bbox 276.16x150.43m area 24436.3m2 (polygon)."
+    ],
+    "phase4": "Needs map imagery and local confirmation.",
+    "size_ratio": {
+      "osm_bbox_m": {
+        "w": 276.16,
+        "h": 150.43
+      },
+      "osm_area_m2": 24436.3,
+      "osm_bbox_ratio": 1.836,
+      "web_area_claims_m2": [],
+      "project_w_d_m": [
+        140.0,
+        100.0
+      ],
+      "project_ratio_w_over_d": 1.4,
+      "note": "OSM way 1309995036 bbox 276.16x150.43m area 24436.3m2 (polygon)."
+    },
+    "layout_90pct": "no",
+    "mapillary": {
+      "available_images_total": 0,
+      "downloaded": 0,
+      "files": [],
+      "note": "No Mapillary street-level coverage found within the queried grid in this pass."
+    },
+    "osm_layout": {
+      "bus_stations": [
+        {
+          "osm": "W1309995036",
+          "name": "Bến xe Thị xã Sông Cầu",
+          "lat": 13.4601594,
+          "lon": 109.2085031,
+          "dist_m": 9.9
+        }
+      ],
+      "gates": [
+        {
+          "osm": "N12128947646",
+          "name": null,
+          "lat": 13.4604484,
+          "lon": 109.2091962,
+          "access": null,
+          "dist_m": 81.6,
+          "side": "E",
+          "bearing": 66.8
+        },
+        {
+          "osm": "N12128947645",
+          "name": null,
+          "lat": 13.4607445,
+          "lon": 109.2078942,
+          "access": null,
+          "dist_m": 92.7,
+          "side": "W",
+          "bearing": 314.7
+        }
+      ],
+      "parking": [],
+      "service_roads": 1,
+      "entrances": 0,
+      "named_buildings": [],
+      "public_transport": [
+        {
+          "osm": "W1309995036",
+          "name": "Bến xe Thị xã Sông Cầu"
+        }
+      ],
+      "landuse": [
+        "residential"
+      ],
+      "reference": {
+        "type": "nearest bus_station feature",
+        "osm": "W1309995036",
+        "name": "Bến xe Thị xã Sông Cầu",
+        "dist_from_project_m": 9.9
+      },
+      "gates_inside_polygon": []
+    },
+    "layout_evidence": "osm_gates+osm_service_roads+osm_station_feature+osm_polygon_measured"
+  },
+  "dong_hoa": {
+    "class": "C",
+    "confidence": 0.35,
+    "official_name_candidates": [
+      "Bến xe Đông Hòa"
+    ],
+    "address_evidence": [
+      "Project coords from OSM lookup note; no station-layout source captured."
+    ],
+    "coords_project": {
+      "lat": 12.999679,
+      "lon": 109.362157
+    },
+    "osm": {
+      "status": "OSM node 4556582878 amenity=bus_station at 12.9996785,109.362157 (matches project coords); no name tag."
+    },
+    "sources": [
+      {
+        "title": "Wikipedia Dong Hoa (weak, locality only)",
+        "url": "https://vi.wikipedia.org/wiki/%C4%90%C3%B4ng_H%C3%B2a_(th%E1%BB%8B_x%C3%A3)",
+        "type": "weak-context",
+        "notes": "not bus-station evidence"
+      }
+    ],
+    "verified": [
+      "Mapillary street-level imagery available (6 downloaded, nearest ~28.4m, captured 2015-05-06, 2018-03-26).",
+      "OSM node 4556582878 bus_station matches project coords (unnamed).",
+      "Coords present in project."
+    ],
+    "unverified": [
+      "Everything layout-specific; official station identity.",
+      "Size/ratio note: Overpass/lookup chưa trả polygon trong pass này.",
+      "Size/ratio note: Coords match an unnamed OSM bus_station node; identity/name/footprint still unverified."
+    ],
+    "phase4": "Must find actual station POI imagery before any 90% claim.",
+    "size_ratio": {
+      "osm_bbox_m": null,
+      "osm_area_m2": null,
+      "osm_bbox_ratio": null,
+      "web_area_claims_m2": [],
+      "project_w_d_m": [
+        160.0,
+        120.0
+      ],
+      "project_ratio_w_over_d": 1.333,
+      "note": "Overpass/lookup chưa trả polygon trong pass này."
+    },
+    "layout_90pct": "no",
+    "mapillary": {
+      "available_images_total": 52,
+      "downloaded": 6,
+      "files": [
+        "dong_hoa_222604526299894.jpg",
+        "dong_hoa_589482859120409.jpg",
+        "dong_hoa_118391226930618.jpg",
+        "dong_hoa_319566562933909.jpg",
+        "dong_hoa_214891017106867.jpg",
+        "dong_hoa_223069859678599.jpg"
+      ],
+      "capture_dates": [
+        "2015-05-06",
+        "2018-03-26"
+      ],
+      "nearest_m": 28.4,
+      "note": "Street-level imagery downloaded from Mapillary Graph API (CC BY-SA 4.0, © Mapillary contributors). Qualitative layout/gate/sign evidence only; not a metric plan."
+    },
+    "layout_evidence": "osm_station_feature+mapillary_photos",
+    "osm_layout": {
+      "bus_stations": [
+        {
+          "osm": "N4556582878",
+          "name": null,
+          "lat": 12.9996785,
+          "lon": 109.362157,
+          "dist_m": 0.1
+        }
+      ],
+      "gates": [],
+      "parking": [],
+      "service_roads": 0,
+      "entrances": 0,
+      "named_buildings": [],
+      "public_transport": [
+        {
+          "osm": "N4556582878",
+          "name": null
+        },
+        {
+          "osm": "N6514295662",
+          "name": "Phú Hiệp"
+        }
+      ],
+      "landuse": [
+        "residential"
+      ],
+      "reference": {
+        "type": "nearest bus_station feature",
+        "osm": "N4556582878",
+        "name": null,
+        "dist_from_project_m": 0.1
+      },
+      "gates_inside_polygon": []
+    },
+    "vision_local": {
+      "model": "moondream:latest",
+      "file": "dong_hoa_222604526299894.jpg",
+      "dist_m": 28.4,
+      "captured": "2026-12-05 (GMT+7)",
+      "text": "The image shows a train passing by a small town with houses and buildings. The train is on the tracks, and the houses and buildings are visible in the background. The scene captures the essence of a small town, with the train providing a sense of movement and connection to the outside world. The houses and buildings, along with the train tracks, create a picturesque and charming atmosphere.",
+      "caveat": "Tiny local model (moondream 1.8B) via MCP vision -> Ollama. Generic street-level description; counts/details may be hallucinated - not layout proof. Ollama paused at user request 2026-12-05."
+    },
+    "vision_cloud_groq_round2": {
+      "count": 5,
+      "records": [
+        {
+          "file": "dong_hoa_589482859120409.jpg",
+          "dist_m": 30.9,
+          "text": "Dưới đây là mô tả dựa trên các hình ảnh được cung cấp:\n\n1) **Công trình chính và môi trường:** Tuyến đường sắt chạy thẳng về phía trước, hai bên là dải cỏ, hàng rào trắng có sọc đỏ và một số nhà dân, cây xanh.\n2) **Cổng vào/ra hoặc lối xe:** Không thấy cổng vào/ra bến xe hay lối xe nào trong khung hình.\n3) **Biển hiệu/chữ đọc được:** Không đọc được (chỉ thấy một tấm biển quảng cáo lớn phía xa bên phải nhưng chữ bị mờ).\n4) **Xe khách đỗ/chạy, bãi đỗ:** Không thấy xe khách, bãi đỗ hay hướng đỗ nào trong ảnh.\n5) **Dấu hiệu đón/trả khách, nhà chờ, quầy vé:** Không thấy nhà chờ, quầy vé hay các dấu hiệu đón/trả khách."
+        },
+        {
+          "file": "dong_hoa_118391226930618.jpg",
+          "dist_m": 83.7,
+          "text": "Dưới đây là mô tả các chi tiết quan sát được trong ảnh:\n\n1) **Công trình chính và môi trường:** Ảnh chụp dọc theo một tuyến đường sắt (hai đường ray) chạy thẳng tắp. Bên trái là hàng rào bê tông và dải phân cách sơn trắng - đỏ, bên phải là khu dân cư với các mái tôn, cây cối và một cây dừa cao.\n2) **Cổng vào/ra hoặc lối xe:** Không thấy cổng vào/ra bến xe hay lối xe nào trong khung hình.\n3) **Biển hiệu/chữ đọc được:** Trên mái nhà phía bên trái có dòng chữ màu vàng, tuy nhiên do khoảng cách và độ phân giải nên **không đọc được**.\n4) **Xe khách/bãi đỗ:** Không thấy xe khách, bãi đỗ hay các phương tiện giao thông nào trong ảnh.\n5) **Dấu hiệu đón/trả khách:** Không thấy nhà chờ, quầy vé hay các khu vực dành cho hành khách."
+        },
+        {
+          "file": "dong_hoa_319566562933909.jpg",
+          "dist_m": 83.8,
+          "text": "Dưới đây là mô tả dựa trên các hình ảnh được cung cấp:\n\n*   **Công trình chính và môi trường:** Ảnh chụp từ trên cao (có thể là từ cầu vượt) nhìn xuống một đoạn đường sắt chạy thẳng. Hai bên đường ray là các khu nhà dân thấp tầng, mái tôn và nhiều cây xanh, bụi rậm mọc hoang.\n*   **Cổng vào/ra hoặc lối xe:** Không thấy cổng vào/ra hay lối xe nào trong khung hình.\n*   **Biển hiệu/chữ đọc được:** Không đọc được (chỉ thấy dòng chữ ghi đè của ứng dụng Mapillary: \"CM4 06:43:04:20\").\n*   **Xe khách đỗ/chạy, bãi đỗ:** Không thấy xe khách, không có bãi đỗ xe.\n*   **Dấu hiệu đón/trả khách, nhà chờ, quầy vé:** Không thấy nhà chờ, quầy vé hay các khu vực đón trả khách."
+        },
+        {
+          "file": "dong_hoa_214891017106867.jpg",
+          "dist_m": 88.4,
+          "text": "Dưới đây là mô tả các chi tiết quan sát được trong ảnh:\n\n*   **Công trình chính và môi trường:** Trung tâm ảnh là một tuyến đường sắt chạy thẳng tắp, hai bên là hàng rào chắn màu trắng - đỏ. Xung quanh là các ngôi nhà dân, cây cối và một con đường bê tông chạy song song.\n*   **Cổng vào/ra hoặc lối xe:** Có một cổng sắt màu đen lớn nằm ở phía bên trái, dẫn vào một khu vực có tường bao.\n*   **Biển hiệu/chữ đọc được:** Trên bức tường phía sau cổng sắt có một dòng chữ màu đỏ, tuy nhiên do khoảng cách và độ phân giải nên **không đọc được**.\n*   **Xe khách đỗ/chạy, bãi đỗ:** Không có xe khách nào xuất hiện trong khung hình. Chỉ thấy một chiếc xe máy màu trắng đang dựng ngay trước cổng sắt bên trái.\n*   **Dấu hiệu đón/trả khách, nhà chờ, quầy vé:** Không thấy có nhà chờ, quầy vé hay bất kỳ biển báo nào liên quan đến việc đón/trả khách."
+        },
+        {
+          "file": "dong_hoa_223069859678599.jpg",
+          "dist_m": 88.5,
+          "text": "Dưới đây là mô tả dựa trên các hình ảnh được cung cấp:\n\n1) Công trình chính là hệ thống đường sắt (đường đôi) chạy xuyên qua khu vực dân cư, hai bên đường ray là cây cối rậm rạp và các mái nhà lợp tôn, mái ngói.\n2) Không thấy cổng vào/ra hay lối xe dành cho xe cơ giới cắt ngang đường ray trong khung hình.\n3) Biển hiệu/chữ đọc được: không đọc được (chỉ thấy các biển báo tín hiệu đường sắt màu đen ở xa).\n4) Không thấy xe khách, bãi đỗ xe hay các phương tiện giao thông đường bộ nào trong ảnh.\n5) Không có dấu hiệu đón/trả khách, nhà chờ hay quầy vé; đây là đoạn đường sắt đi qua khu dân cư, không phải khu vực ga."
+        }
+      ],
+      "caveat": "Groq cloud qwen3.8-27b, street-level photos. Sign transcription may contain model errors. Cross-check OCR/OSM; not layout proof."
+    }
+  },
+  "ninh_hoa": {
+    "class": "C",
+    "confidence": 0.35,
+    "official_name_candidates": [
+      "Bến xe Ninh Hòa"
+    ],
+    "address_evidence": [
+      "Nominatim: Bến xe Ninh Hoà, Quốc lộ 1, Phường Hòa Thắng, Khánh Hòa (coords match project)."
+    ],
+    "coords_project": {
+      "lat": 12.476838,
+      "lon": 109.129042
+    },
+    "osm": {
+      "status": "nominatim hit matches project coords"
+    },
+    "sources": [
+      {
+        "title": "Nominatim result",
+        "url": "https://nominatim.openstreetmap.org/",
+        "type": "osm",
+        "notes": "name/address match"
+      }
+    ],
+    "verified": [
+      "Mapillary street-level imagery available (4 downloaded, nearest ~9.8m, captured 2025-06-01).",
+      "OSM/Nominatim station name+coords match project."
+    ],
+    "unverified": [
+      "Boundary/gates/layout/bays.",
+      "Size/ratio note: Nominatim match tên/coords; Overpass không trả polygon trong bán kính test.",
+      "OSM layout query 280 m quanh anchor KHÔNG trả về amenity=bus_station nào (chỉ 2 service road + landuse quarry), dù Nominatim trước đó khớp tên 'Bến xe Ninh Hoà'. Cần xác minh lại vị trí bến thực tế."
+    ],
+    "phase4": "Use OSM anchor + satellite trace.",
+    "size_ratio": {
+      "osm_bbox_m": null,
+      "osm_area_m2": null,
+      "osm_bbox_ratio": null,
+      "web_area_claims_m2": [],
+      "project_w_d_m": [
+        180.0,
+        130.0
+      ],
+      "project_ratio_w_over_d": 1.385,
+      "note": "Nominatim match tên/coords; Overpass không trả polygon trong bán kính test."
+    },
+    "layout_90pct": "no",
+    "mapillary": {
+      "available_images_total": 14,
+      "downloaded": 4,
+      "files": [
+        "ninh_hoa_1838608413537764.jpg",
+        "ninh_hoa_1215997669975192.jpg",
+        "ninh_hoa_1435629534548479.jpg",
+        "ninh_hoa_1236231378000057.jpg"
+      ],
+      "capture_dates": [
+        "2025-06-01"
+      ],
+      "nearest_m": 9.8,
+      "note": "Street-level imagery downloaded from Mapillary Graph API (CC BY-SA 4.0, © Mapillary contributors). Qualitative layout/gate/sign evidence only; not a metric plan."
+    },
+    "layout_evidence": "mapillary_bus_detected+osm_service_roads+mapillary_photos",
+    "osm_layout": {
+      "bus_stations": [],
+      "gates": [],
+      "parking": [],
+      "service_roads": 2,
+      "entrances": 0,
+      "named_buildings": [],
+      "public_transport": [],
+      "landuse": [
+        "residential",
+        "quarry"
+      ],
+      "reference": {
+        "type": "project anchor (no bus_station feature within 280 m)"
+      },
+      "gates_inside_polygon": []
+    },
+    "vision_cloud_groq": {
+      "model": "qwen/qwen3.8-27b",
+      "file": "ninh_hoa_1838608413537764.jpg",
+      "dist_m": 9.8,
+      "status": 200,
+      "text": "Dưới đây là mô tả các chi tiết quan sát được từ bộ ảnh:\n\n**1) Công trình/nhà cửa chính và môi trường xung quanh**\n- Ảnh chụp từ trên xe đang di chuyển trên một con đường lớn (có dải phân cách bê tông và lan can sắt ở giữa).\n- Bên phải đường là khu vực tập trung các công trình thương mại, nhà xưởng và trạm xăng.\n- Có hàng rào sắt màu trắng bao quanh các khu đất bên phải.\n- Nhiều dây điện và cột điện chạy dọc theo hai bên đường.\n- Thời tiết trời quang, nhiều mây trắng.\n\n**2) Cổng vào/ra, lối xe ra vào bến (nếu thấy)**\n- Có các lối ra vào từ các khu đất bên phải ra đường chính (khu vực trạm xăng và các nhà hàng).\n- Không quan sát thấy cổng chính của bến xe khách trong các khung hình này.\n\n**3) Biển hiệu/chữ đọc được - trích nguyên văn**\n- Biển báo đường: \"H1\", \"147\".\n- Biển hiệu trạm xăng: \"PETROLIMEX\", \"PETRO\".\n- Biển hiệu nhà hàng: \"KENG\", \"BÚN BÒ HUẾ\", \"BÚN BÒ HUẾ KENG\".\n- Biển hiệu khác: \"ĐÀO TẠO\", \"ĐÀO TẠO LÁI XE\", \"ĐÀO TẠO LÁI XE Ô TÔ\", \"ĐÀO TẠO LÁI XE Ô TÔ HẠNG B\", \"ĐÀO TẠO LÁI XE Ô TÔ HẠNG C\", \"ĐÀO TẠO LÁI XE Ô TÔ HẠNG D\", \"ĐÀO TẠO LÁI XE Ô TÔ HẠNG E\", \"ĐÀO TẠO LÁI XE Ô TÔ HẠNG F\", \"ĐÀO TẠO LÁI XE Ô TÔ HẠNG G\", \"ĐÀO TẠO LÁI XE Ô TÔ HẠNG H\", \"ĐÀO TẠO LÁI XE Ô TÔ HẠNG I\", \"ĐÀO TẠO LÁI XE Ô TÔ HẠNG J\", \"ĐÀO TẠO LÁI XE Ô TÔ HẠNG K\", \"ĐÀO TẠO LÁI XE Ô TÔ HẠNG L\", \"ĐÀO TẠO LÁI XE Ô TÔ HẠNG M\", \"ĐÀO TẠO LÁI XE Ô TÔ HẠNG N\", \"ĐÀO TẠO LÁI XE Ô TÔ HẠNG O\", \"ĐÀO TẠO LÁ",
+      "caveat": "Groq cloud qwen3.8-27b vision via API. Street-level Mapillary photo; sign transcription may contain model errors - cross-check OCR/OSM. Not layout proof."
+    },
+    "vision_cloud_groq_round2": {
+      "count": 1,
+      "records": [
+        {
+          "file": "ninh_hoa_1215997669975192.jpg",
+          "dist_m": 92.5,
+          "text": "Dưới đây là mô tả các chi tiết trong ảnh:\n\n*   **Công trình chính và môi trường:** Một con đường nhựa trải dài, bên trái là dải phân cách bê tông có lưới chắn, bên phải là dãy nhà mặt tiền và cây xanh.\n*   **Cổng vào/ra hoặc lối xe:** Không thấy rõ cổng vào/ra bến xe; chỉ thấy lối đi bộ và vỉa hè trước các nhà mặt tiền.\n*   **Biển hiệu/chữ đọc được:** Biển hiệu màu xanh lớn ghi \"QUÝ TRANG\", \"ĐIỂM BÁN VÉ\", \"THUÊ XE\", \"LỐP NHƯ AC\".\n*   **Xe khách đỗ/chạy:** Không thấy xe khách trong khung hình; chỉ thấy một chiếc xe ô tô nhỏ màu đỏ đang chạy ở phía xa.\n*   **Dấu hiệu đón/trả khách:** Có một mái che nhỏ trước cửa nhà (có thể là quầy bán vé hoặc khu vực chờ), nhưng không thấy rõ nhà chờ lớn hay khu vực đón trả khách tập trung."
+        }
+      ],
+      "caveat": "Groq cloud qwen3.8-27b, street-level photos. Sign transcription may contain model errors. Cross-check OCR/OSM; not layout proof."
+    }
+  },
+  "cam_ranh": {
+    "class": "C",
+    "confidence": 0.5,
+    "official_name_candidates": [
+      "Bến xe Cam Ranh"
+    ],
+    "address_evidence": [
+      "Nominatim: Bến xe Cam Ranh, 1 Lê Duẩn, Cam Ranh, Khánh Hòa (coords match project)."
+    ],
+    "coords_project": {
+      "lat": 11.918344,
+      "lon": 109.146673
+    },
+    "osm": {
+      "status": "OSM way 1408821725 \"Bến xe Cam Ranh\" center 11.9183294,109.146669 (matches project coords)."
+    },
+    "sources": [
+      {
+        "title": "OSM overpass batch",
+        "url": "https://www.openstreetmap.org/",
+        "type": "osm",
+        "notes": "Queried by project coords via Overpass API; matched elements recorded in osm_overpass.json"
+      },
+      {
+        "title": "Nominatim result",
+        "url": "https://nominatim.openstreetmap.org/",
+        "type": "osm",
+        "notes": "name/address match"
+      }
+    ],
+    "verified": [
+      "Mapillary street-level imagery available (6 downloaded, nearest ~68.4m, captured 2024-08-30).",
+      "OSM way 1408821725 Bến xe Cam Ranh (coords match).",
+      "OSM/Nominatim station name+coords match project.",
+      "OSM footprint estimate: bbox 104.78x99.6m, area ~5648.4m2, ratio 1.052 (OSM way polygon, equirectangular approx).",
+      "OSM way 1408821725 'Bến xe Cam Ranh', địa chỉ 1 Lê Duẩn, cách anchor ~1,7 m; thêm node 4874565621 'Trạm xe Phương Trang đi Nha Trang' cách ~273 m."
+    ],
+    "unverified": [
+      "Boundary/gates/layout/bays."
+    ],
+    "phase4": "Use OSM anchor + satellite trace.",
+    "size_ratio": {
+      "osm_bbox_m": {
+        "w": 104.78,
+        "h": 99.6
+      },
+      "osm_area_m2": 5648.4,
+      "osm_bbox_ratio": 1.052,
+      "web_area_claims_m2": [],
+      "project_w_d_m": [
+        200.0,
+        140.0
+      ],
+      "project_ratio_w_over_d": 1.429,
+      "note": ""
+    },
+    "layout_90pct": "no",
+    "mapillary": {
+      "available_images_total": 21,
+      "downloaded": 6,
+      "files": [
+        "cam_ranh_4634115173481318.jpg",
+        "cam_ranh_1183676149525446.jpg",
+        "cam_ranh_2044626432599758.jpg",
+        "cam_ranh_1494291681965892.jpg",
+        "cam_ranh_473465245594957.jpg",
+        "cam_ranh_1553135222220519.jpg"
+      ],
+      "capture_dates": [
+        "2024-08-30"
+      ],
+      "nearest_m": 68.4,
+      "note": "Street-level imagery downloaded from Mapillary Graph API (CC BY-SA 4.0, © Mapillary contributors). Qualitative layout/gate/sign evidence only; not a metric plan."
+    },
+    "layout_evidence": "osm_service_roads+osm_station_feature+mapillary_photos+osm_polygon_measured",
+    "osm_layout": {
+      "bus_stations": [
+        {
+          "osm": "N4874565621",
+          "name": "Trạm xe Phương Trang đi Nha Trang",
+          "lat": 11.9165024,
+          "lon": 109.1450202,
+          "dist_m": 272.8
+        },
+        {
+          "osm": "W1408821725",
+          "name": "Bến xe Cam Ranh",
+          "lat": 11.9183294,
+          "lon": 109.146669,
+          "dist_m": 1.7
+        }
+      ],
+      "gates": [],
+      "parking": [],
+      "service_roads": 3,
+      "entrances": 0,
+      "named_buildings": [
+        {
+          "osm": "W324504911",
+          "name": "Co.op Mart Cam Ranh"
+        },
+        {
+          "osm": "W406696105",
+          "name": "Petrolimex"
+        }
+      ],
+      "public_transport": [
+        {
+          "osm": "W1408821725",
+          "name": "Bến xe Cam Ranh"
+        }
+      ],
+      "landuse": [],
+      "reference": {
+        "type": "nearest bus_station feature",
+        "osm": "W1408821725",
+        "name": "Bến xe Cam Ranh",
+        "dist_from_project_m": 1.7
+      },
+      "gates_inside_polygon": []
+    },
+    "vision_local": {
+      "model": "moondream:latest",
+      "file": "cam_ranh_4634115173481318.jpg",
+      "dist_m": 68.4,
+      "captured": "2026-12-05 (GMT+7)",
+      "text": "The image shows a car driving down a street with a sidewalk on one side and a row of buildings on the other side. The sky is cloudy, and the car is passing by a park with trees. The car's windshield is covered in condensation, indicating that the car is running. The scene captures the essence of a typical urban environment with various elements such as buildings, trees, and a sidewalk.",
+      "caveat": "Tiny local model (moondream 1.8B) via MCP vision -> Ollama. Generic street-level description; counts/details may be hallucinated - not layout proof. Ollama paused at user request 2026-12-05."
+    },
+    "vision_cloud_groq_round2": {
+      "count": 4,
+      "records": [
+        {
+          "file": "cam_ranh_1183676149525446.jpg",
+          "dist_m": 80.9,
+          "text": "Dưới đây là mô tả các chi tiết quan sát được từ ảnh:\n\n*   **Công trình chính và môi trường:** Tòa nhà nhiều tầng màu trắng với các ô cửa sổ màu đỏ và xanh dương nằm bên phải đường; bên trái là dải phân cách có cây xanh và bồn hoa.\n*   **Cổng vào/ra hoặc lối xe:** Không thấy cổng chính của bến xe; chỉ thấy mặt đường nhựa trải dài và lối vào các cửa hàng nhỏ bên phải.\n*   **Biển hiệu/chữ đọc được:** \"NHÀ KHÓA MỸ AN\" (trên tòa nhà lớn), \"HOTEL\" và \"LILY\" (trên biển hiệu nhỏ bên phải).\n*   **Xe khách đỗ/chạy:** Không thấy xe khách; chỉ thấy một xe tải nhỏ màu trắng đỗ ở khoảng sân bên trái và một xe máy dựng trước cửa hàng bên phải.\n*   **Dấu hiệu đón/trả khách:** Không thấy nhà chờ, quầy vé hay khu vực đón trả khách đặc thù của bến xe."
+        },
+        {
+          "file": "cam_ranh_2044626432599758.jpg",
+          "dist_m": 83.0,
+          "text": "Dựa trên các hình ảnh được cung cấp, đây là mô tả chi tiết:\n\n*   **Công trình chính và môi trường:** Tòa nhà thương mại hiện đại màu xám (F.Studio) và tòa nhà màu đỏ (Elip) nằm bên phải, cạnh một ngã tư có đảo giao thông và cây xanh.\n*   **Cổng vào/ra hoặc lối xe:** Không thấy rõ cổng vào/ra của bến xe; chỉ thấy lối vào của các cửa hàng và bãi đỗ xe máy trước mặt tiền tòa nhà.\n*   **Biển hiệu/chữ đọc được:** \"F.Studio by FPT\", \"Elip\", \"16 NĂM\".\n*   **Xe khách đỗ/chạy, bãi đỗ:** Không thấy xe khách; chỉ có xe máy và xe ô tô con đang di chuyển trên đường hoặc đỗ trước cửa hàng.\n*   **Dấu hiệu đón/trả khách, nhà chờ, quầy vé:** Không thấy các dấu hiệu đặc thù của bến xe (nhà chờ, quầy vé, khu vực đón trả khách)."
+        },
+        {
+          "file": "cam_ranh_1494291681965892.jpg",
+          "dist_m": 85.9,
+          "text": "Dưới đây là mô tả dựa trên các hình ảnh được cung cấp:\n\n*   **Công trình chính và môi trường:** Ảnh chụp từ trong xe nhìn ra một con đường nhựa trải dài, hai bên có cây xanh và các công trình xây dựng. Bên phải nổi bật là một tòa nhà nhiều tầng (có vẻ là khách sạn) với mặt tiền sơn màu trắng, đỏ và xanh dương.\n*   **Cổng vào/ra hoặc lối xe:** Không thấy rõ cổng vào/ra bến xe trong khung hình; chỉ thấy mặt đường chính và vỉa hè.\n*   **Biển hiệu/chữ đọc được:**\n    *   Biển hiệu lớn màu vàng đỏ: \"HOTEL LILY\"\n    *   Biển hiệu màu xanh lá cây: \"VIETTEL\"\n    *   Biển hiệu màu vàng: \"BẾN GIAO...\" (phần còn lại không rõ)\n    *   Biển hiệu màu xanh dương (bên trái): \"không đọc được\"\n*   **Xe khách đỗ/chạy:** Không thấy xe khách lớn trong ảnh; chỉ thấy một chiếc xe máy (màu trắng) đang đỗ trên vỉa hè bên phải và một chiếc xe nhỏ ở phía xa trên đường.\n*   **Dấu hiệu đón/trả khách:** Không thấy rõ nhà chờ, quầy vé hay khu vực đón/trả khách chuyên dụng của bến xe trong các góc chụp này."
+        },
+        {
+          "file": "cam_ranh_473465245594957.jpg",
+          "dist_m": 87.1,
+          "text": "Dựa trên các hình ảnh được cung cấp, đây là mô tả chi tiết:\n\n*   **Công trình chính và môi trường:** Ảnh chụp từ trong xe nhìn ra một ngã tư đường phố rộng, có dải phân cách trồng cây xanh. Bên phải là một tòa nhà thương mại hiện đại với mặt tiền màu đen và đỏ, phía sau có các công trình thấp tầng và cây xanh.\n*   **Cổng vào/ra hoặc lối xe:** Không thấy cổng vào/ra của bến xe; chỉ thấy mặt đường giao thông và các lối rẽ tại ngã tư.\n*   **Biển hiệu/chữ đọc được:**\n    *   \"F.Studio by FPT\" (trên mặt tiền màu đen).\n    *   \"ELIP SPORT\" (trên mặt tiền màu đỏ).\n    *   \"QUỐC THẮNG\" (trên mái hiên công trình thấp tầng bên cạnh).\n    *   \"16 NAM\" (trên biển quảng cáo lớn màu đỏ).\n*   **Xe khách đỗ/chạy:** Không thấy xe khách lớn; chỉ thấy một vài xe máy và ô tô con nhỏ đang di chuyển hoặc dừng chờ đèn đỏ ở phía xa.\n*   **Dấu hiệu đón/trả khách:** Không thấy nhà chờ, quầy vé hay các biển báo đặc thù của bến xe; khu vực vỉa hè bên phải chủ yếu là lối đi bộ trước các cửa hàng."
+        }
+      ],
+      "caveat": "Groq cloud qwen3.8-27b, street-level photos. Sign transcription may contain model errors. Cross-check OCR/OSM; not layout proof."
+    }
+  },
+  "vinh_hao": {
+    "class": "C",
+    "confidence": 0.25,
+    "official_name_candidates": [
+      "Bến xe Vĩnh Hảo"
+    ],
+    "address_evidence": [
+      "Project comment references OSM node 11197199499 on QL1, Xa Vinh Hao."
+    ],
+    "coords_project": {
+      "lat": 11.309292,
+      "lon": 108.742025
+    },
+    "osm": {
+      "status": "No amenity=bus_station found within 1500m by OSM nearby query; project refs old node 11197199499."
+    },
+    "sources": [
+      {
+        "title": "Project code comment / OSM node ref",
+        "url": "https://www.openstreetmap.org/node/11197199499",
+        "type": "osm-ref",
+        "notes": "needs fetch/verification"
+      }
+    ],
+    "verified": [
+      "Project has OSM node reference."
+    ],
+    "unverified": [
+      "Identity as full terminal vs stop; layout.",
+      "Size/ratio note: Overpass/lookup chưa trả polygon trong pass này; có node ref cũ trong code.",
+      "Size/ratio note: Need manual OSM object verification for node 11197199499 and imagery.",
+      "Reverse geocode tại đúng anchor trả về ga đường sắt 'Vĩnh Hảo' (OSM node 11197199499, railway=station) — anchor của game đang nằm trên ga tàu, KHÔNG phải bến xe. Không có amenity=bus_station trong 280 m. Tên 'Bến xe Vĩnh Hảo' trong game có thể là điểm dừng ven QL1A, cần xác minh lại danh tính/vị trí."
+    ],
+    "phase4": "Verify node tags and physical layout from imagery.",
+    "size_ratio": {
+      "osm_bbox_m": null,
+      "osm_area_m2": null,
+      "osm_bbox_ratio": null,
+      "web_area_claims_m2": [],
+      "project_w_d_m": [
+        170.0,
+        120.0
+      ],
+      "project_ratio_w_over_d": 1.417,
+      "note": "Overpass/lookup chưa trả polygon trong pass này; có node ref cũ trong code."
+    },
+    "layout_90pct": "no",
+    "mapillary": {
+      "available_images_total": 0,
+      "downloaded": 0,
+      "files": [],
+      "note": "No Mapillary street-level coverage found within the queried grid in this pass."
+    },
+    "osm_layout": {
+      "bus_stations": [],
+      "gates": [],
+      "parking": [],
+      "service_roads": 0,
+      "entrances": 0,
+      "named_buildings": [],
+      "public_transport": [
+        {
+          "osm": "N11197199499",
+          "name": "Vĩnh Hảo"
+        }
+      ],
+      "landuse": [],
+      "reference": {
+        "type": "project anchor (no bus_station feature within 280 m)"
+      },
+      "gates_inside_polygon": []
+    },
+    "layout_evidence": "none"
+  },
+  "phan_ri": {
+    "class": "C",
+    "confidence": 0.45,
+    "official_name_candidates": [
+      "Bến xe Phan Rí",
+      "Bến xe Phan Rí Cửa"
+    ],
+    "address_evidence": [
+      "vexe24h has Phan Rí Cửa page (URL seen), but details not extracted."
+    ],
+    "coords_project": {
+      "lat": 11.173608,
+      "lon": 108.568049
+    },
+    "osm": {
+      "status": "OSM node 1613898132 \"Bến Xe Khách Phan Rí Cửa\" at 11.1736079,108.5680489 (matches project coords)."
+    },
+    "sources": [
+      {
+        "title": "OSM overpass/OSM API lookup",
+        "url": "https://www.openstreetmap.org/",
+        "type": "osm",
+        "notes": "Queried by project coords; matched element recorded."
+      },
+      {
+        "title": "vexe24h Phan Ri Cua",
+        "url": "https://vexe24h.vn/ben-xe-phan-ri-cua/",
+        "type": "secondary",
+        "notes": "needs extraction"
+      }
+    ],
+    "verified": [
+      "OSM node 1613898132 Bến Xe Khách Phan Rí Cửa (coords match).",
+      "Possible related station name exists (Phan Ri Cua).",
+      "OSM node 1613898132 'Bến Xe Khách Phan Rí Cửa' (amenity=bus_station) nằm đúng anchor (đường Cao Thắng, Phan Rí Cửa)."
+    ],
+    "unverified": [
+      "Whether project node is same station; layout.",
+      "Size/ratio note: OSM node 1613898132 \"Bến Xe Khách Phan Rí Cửa\" match coords. Không polygon.",
+      "Địa chỉ web ghi 'Số 2 Lý Thường Kiệt, Phan Rí Cửa' trong khi OSM ghi đường Cao Thắng — cần xác minh địa chỉ/cổng thực tế."
+    ],
+    "phase4": "Resolve identity and anchor with OSM/imagery.",
+    "size_ratio": {
+      "osm_bbox_m": null,
+      "osm_area_m2": null,
+      "osm_bbox_ratio": null,
+      "web_area_claims_m2": [],
+      "project_w_d_m": [
+        140.0,
+        100.0
+      ],
+      "project_ratio_w_over_d": 1.4,
+      "note": "OSM node 1613898132 \"Bến Xe Khách Phan Rí Cửa\" match coords. Không polygon."
+    },
+    "layout_90pct": "no",
+    "mapillary": {
+      "available_images_total": 0,
+      "downloaded": 0,
+      "files": [],
+      "note": "No Mapillary street-level coverage found within the queried grid in this pass."
+    },
+    "osm_layout": {
+      "bus_stations": [
+        {
+          "osm": "N1613898132",
+          "name": "Bến Xe Khách Phan Rí Cửa",
+          "lat": 11.1736079,
+          "lon": 108.5680489,
+          "dist_m": 0.0
+        }
+      ],
+      "gates": [],
+      "parking": [],
+      "service_roads": 18,
+      "entrances": 0,
+      "named_buildings": [],
+      "public_transport": [],
+      "landuse": [],
+      "reference": {
+        "type": "nearest bus_station feature",
+        "osm": "N1613898132",
+        "name": "Bến Xe Khách Phan Rí Cửa",
+        "dist_from_project_m": 0.0
+      },
+      "gates_inside_polygon": []
+    },
+    "layout_evidence": "osm_service_roads+osm_station_feature"
+  },
+  "ham_thuan": {
+    "class": "C",
+    "confidence": 0.55,
+    "official_name_candidates": [
+      "Bến xe khách Xuân Lộc (project name)",
+      "id ham_thuan kept for compatibility"
+    ],
+    "address_evidence": [
+      "vexe24h: Thị Trấn Gia Ray, Xuân Lộc, Đồng Nai. Project note: OSM node 11878252553 Hung Vuong, P. Xuan Loc."
+    ],
+    "coords_project": {
+      "lat": 10.915376,
+      "lon": 107.39847
+    },
+    "osm": {
+      "status": "OSM way 972748183 \"Bến xe Xuân Lộc\" center 10.9153772,107.3984701; node 11878252553 \"Bến xe khách Xuân Lộc\" (matches project coords/name)."
+    },
+    "sources": [
+      {
+        "title": "OSM overpass batch",
+        "url": "https://www.openstreetmap.org/",
+        "type": "osm",
+        "notes": "Queried by project coords via Overpass API; matched elements recorded in osm_overpass.json"
+      },
+      {
+        "title": "vexe24h Xuan Loc",
+        "url": "https://vexe24h.vn/ben-xe-xuan-loc/",
+        "type": "secondary",
+        "notes": "Gia Ray, Xuan Loc"
+      },
+      {
+        "title": "Project OSM node ref",
+        "url": "https://www.openstreetmap.org/node/11878252553",
+        "type": "osm-ref",
+        "notes": "needs verification"
+      }
+    ],
+    "verified": [
+      "Mapillary street-level imagery available (6 downloaded, nearest ~77.9m, captured 2024-08-19).",
+      "OSM way 972748183 / node 11878252553 Bến xe khách Xuân Lộc (coords+name match).",
+      "Identity likely Xuan Loc station; id/name mismatch documented in code.",
+      "OSM footprint estimate: bbox 152.07x73.03m, area ~5586.1m2, ratio 2.082 (OSM way polygon, equirectangular approx).",
+      "OSM way 972748183 'Bến xe Xuân Lộc' + node 11878252553 'Bến xe khách Xuân Lộc' (Hùng Vương, Gia Ray 1); way cách anchor ~0,1 m."
+    ],
+    "unverified": [
+      "Exact footprint/layout/gates."
+    ],
+    "phase4": "Keep id compatibility; rebuild geometry by Xuan Loc evidence only.",
+    "size_ratio": {
+      "osm_bbox_m": {
+        "w": 152.07,
+        "h": 73.03
+      },
+      "osm_area_m2": 5586.1,
+      "osm_bbox_ratio": 2.082,
+      "web_area_claims_m2": [],
+      "project_w_d_m": [
+        150.0,
+        110.0
+      ],
+      "project_ratio_w_over_d": 1.364,
+      "note": ""
+    },
+    "layout_90pct": "no",
+    "mapillary": {
+      "available_images_total": 35,
+      "downloaded": 6,
+      "files": [
+        "ham_thuan_1202628857552532.jpg",
+        "ham_thuan_811663261145763.jpg",
+        "ham_thuan_1073463741011404.jpg",
+        "ham_thuan_383175531218275.jpg",
+        "ham_thuan_799163575438122.jpg",
+        "ham_thuan_500677742669361.jpg"
+      ],
+      "capture_dates": [
+        "2024-08-19"
+      ],
+      "nearest_m": 77.9,
+      "note": "Street-level imagery downloaded from Mapillary Graph API (CC BY-SA 4.0, © Mapillary contributors). Qualitative layout/gate/sign evidence only; not a metric plan."
+    },
+    "layout_evidence": "osm_service_roads+osm_station_feature+mapillary_photos+osm_polygon_measured",
+    "osm_layout": {
+      "bus_stations": [
+        {
+          "osm": "N11878252553",
+          "name": "Bến xe khách Xuân Lộc",
+          "lat": 10.9152584,
+          "lon": 107.3990049,
+          "dist_m": 59.9
+        },
+        {
+          "osm": "W972748183",
+          "name": "Bến xe Xuân Lộc",
+          "lat": 10.9153772,
+          "lon": 107.3984701,
+          "dist_m": 0.1
+        }
+      ],
+      "gates": [],
+      "parking": [],
+      "service_roads": 4,
+      "entrances": 0,
+      "named_buildings": [],
+      "public_transport": [
+        {
+          "osm": "N11878252553",
+          "name": "Bến xe khách Xuân Lộc"
+        },
+        {
+          "osm": "W972748183",
+          "name": "Bến xe Xuân Lộc"
+        }
+      ],
+      "landuse": [],
+      "reference": {
+        "type": "nearest bus_station feature",
+        "osm": "W972748183",
+        "name": "Bến xe Xuân Lộc",
+        "dist_from_project_m": 0.1
+      },
+      "gates_inside_polygon": []
+    },
+    "vision_local": {
+      "model": "moondream:latest",
+      "file": "ham_thuan_1202628857552532.jpg",
+      "dist_m": 77.9,
+      "captured": "2026-12-05 (GMT+7)",
+      "text": "The image shows a street scene with a car and a motorcycle driving down the road. The car is positioned on the left side of the street, while the motorcycle is on the right side. The street appears to be empty, with no other vehicles or pedestrians visible in the scene. The perspective of the image is taken from inside a car, giving a unique view of the street and its surroundings.",
+      "caveat": "Tiny local model (moondream 1.8B) via MCP vision -> Ollama. Generic street-level description; counts/details may be hallucinated - not layout proof. Ollama paused at user request 2026-12-05."
+    },
+    "vision_cloud_groq_round2": {
+      "count": 5,
+      "records": [
+        {
+          "file": "ham_thuan_811663261145763.jpg",
+          "dist_m": 80.4,
+          "text": "Dưới đây là mô tả các chi tiết quan sát được trong ảnh:\n\n*   **Công trình chính và môi trường:** Ảnh chụp góc rộng (360 độ) từ trên xe máy đang di chuyển trên một con đường nhựa lớn, hai bên có cây xanh, cột điện và các công trình thương mại (như showroom xe máy).\n*   **Cổng vào/ra hoặc lối xe:** Không thấy rõ cổng chính hay lối xe riêng biệt của bến xe khách trong khung hình.\n*   **Biển hiệu/chữ đọc được:** Biển hiệu nổi bật nhất là \"HONDA\" (màu đỏ trên nền trắng) ở phía bên trái. Các biển hiệu khác không đọc được.\n*   **Xe khách đỗ/chạy:** Không thấy xe khách lớn nào đang chạy hay đỗ trong khung hình.\n*   **Dấu hiệu đón/trả khách:** Không thấy rõ nhà chờ, quầy vé hay khu vực đón/trả khách đặc trưng của bến xe."
+        },
+        {
+          "file": "ham_thuan_1073463741011404.jpg",
+          "dist_m": 80.7,
+          "text": "Dưới đây là mô tả các chi tiết quan sát được trong ảnh:\n\n*   **Công trình chính và môi trường:** Ảnh chụp góc rộng (360 độ) từ trên xe máy đang di chuyển trên một con đường nhựa rộng, hai bên đường có nhiều cây xanh, cột điện và một vài công trình thấp tầng.\n*   **Cổng vào/ra hoặc lối xe:** Có thể thấy một lối rẽ vào khu vực bên trái (có hàng rào và cổng), nhưng không rõ ràng có phải là cổng chính của bến xe hay không.\n*   **Biển hiệu/chữ đọc được:** Không đọc được (không có biển hiệu lớn nào nổi bật trong tầm nhìn).\n*   **Xe khách đỗ/chạy, bãi đỗ:** Không thấy xe khách lớn nào đang chạy hay đỗ trong khung hình; chỉ có xe máy và một vài xe con nhỏ ở xa.\n*   **Dấu hiệu đón/trả khách, nhà chờ, quầy vé:** Không rõ (không thấy các khu vực nhà chờ, quầy vé hay biển báo đón trả khách đặc trưng của bến xe)."
+        },
+        {
+          "file": "ham_thuan_383175531218275.jpg",
+          "dist_m": 81.4,
+          "text": "Dưới đây là mô tả các chi tiết quan sát được trong ảnh:\n\n*   **Công trình chính và môi trường:** Hai bên đường là các dãy nhà thấp tầng (trái là dãy nhà mái bằng, phải là showroom ô tô Honda) và nhiều cây xanh lớn; mặt đường nhựa rộng, trời quang mây trắng.\n*   **Cổng vào/ra hoặc lối xe:** Không thấy cổng vào/ra bến xe khách; chỉ thấy lối vào các cửa hàng và showroom xe máy.\n*   **Biển hiệu/chữ đọc được:** Biển hiệu màu đỏ trắng bên phải ghi \"HONDA\"; các biển hiệu khác (như \"Bếp...\" bên trái) bị che khuất hoặc mờ, không đọc được.\n*   **Xe khách đỗ/chạy:** Không thấy xe khách chạy hay đỗ; chỉ có một xe máy đang chạy ở giữa đường và nhiều xe máy, ô tô con đỗ trước các cửa hàng.\n*   **Dấu hiệu đón/trả khách:** Không thấy nhà chờ, quầy vé hay các khu vực đón/trả khách đặc trưng của bến xe."
+        },
+        {
+          "file": "ham_thuan_799163575438122.jpg",
+          "dist_m": 81.9,
+          "text": "Dưới đây là mô tả các chi tiết quan sát được trong ảnh:\n\n*   **Công trình chính và môi trường:** Khu vực ven đường rộng rãi, nhiều cây xanh rợp bóng mát; phía bên trái có một tòa nhà cao tầng màu trắng với các ô cửa sổ lớn.\n*   **Cổng vào/ra hoặc lối xe:** Không thấy rõ cổng chính hay lối xe riêng biệt cho bến xe, chỉ thấy các lối rẽ vào các khu vực nhà dân hoặc công trình phụ hai bên đường.\n*   **Biển hiệu/chữ đọc được:** Biển hiệu màu xanh dương phía bên trái có chữ \"NHÀ HÀNG\"; các biển hiệu khác không đọc được.\n*   **Xe khách đỗ/chạy, bãi đỗ:** Không thấy xe khách lớn nào đang chạy hay đỗ trong khung hình; chỉ có một vài xe máy đang lưu thông và một chiếc xe máy đang dừng chờ đèn đỏ.\n*   **Dấu hiệu đón/trả khách:** Không thấy rõ nhà chờ, quầy vé hay các biển báo hiệu chỉ dẫn đón/trả khách của bến xe."
+        },
+        {
+          "file": "ham_thuan_500677742669361.jpg",
+          "dist_m": 82.6,
+          "text": "Dưới đây là mô tả các chi tiết quan sát được trong ảnh:\n\n*   **Công trình chính:** Hai bên đường là các dãy nhà kinh doanh và cây xanh. Nổi bật nhất là một showroom ô tô lớn màu trắng - đỏ bên phải và một dãy nhà thấp tầng bên trái.\n*   **Lối xe:** Ảnh chụp từ góc nhìn người đi xe máy trên một con đường nhựa trải dài, có vạch kẻ đường vàng ở giữa và vạch trắng phân làn.\n*   **Biển hiệu:** Biển hiệu lớn bên phải ghi rõ **\"HONDA\"**; các biển hiệu khác (như \"MAY MẮN\" bên trái) bị mờ hoặc khuất nên **không đọc được** rõ ràng.\n*   **Xe khách:** Trong khung hình **không rõ** có xe khách lớn nào đang chạy hay đỗ; chỉ thấy các xe máy và một vài ô tô nhỏ ở khoảng cách xa.\n*   **Dấu hiệu đón/trả khách:** **Không rõ** có nhà chờ hay quầy vé của bến xe; chỉ thấy các xe máy được để tập trung trước các cửa hàng và showroom."
+        }
+      ],
+      "caveat": "Groq cloud qwen3.8-27b, street-level photos. Sign transcription may contain model errors. Cross-check OCR/OSM; not layout proof."
+    }
+  },
+  "dau_giay": {
+    "class": "C",
+    "confidence": 0.55,
+    "official_name_candidates": [
+      "Bến xe Dầu Giây"
+    ],
+    "address_evidence": [
+      "vexe24h: 1A, Xuân Thạnh, Thống Nhất, Đồng Nai."
+    ],
+    "coords_project": {
+      "lat": 10.943607,
+      "lon": 107.153792
+    },
+    "osm": {
+      "status": "OSM way 973228296 \"Bến xe Dầu Giây\" center 10.9432597,107.1537862 (matches project coords)."
+    },
+    "sources": [
+      {
+        "title": "OSM overpass batch",
+        "url": "https://www.openstreetmap.org/",
+        "type": "osm",
+        "notes": "Queried by project coords via Overpass API; matched elements recorded in osm_overpass.json"
+      },
+      {
+        "title": "vexe24h Dau Giay",
+        "url": "https://vexe24h.vn/ben-xe-dau-giay/",
+        "type": "secondary",
+        "notes": "address present"
+      }
+    ],
+    "verified": [
+      "OSM way 973228296 Bến xe Dầu Giây (coords match).",
+      "Address candidate.",
+      "OSM footprint estimate: bbox 91.32x172.06m, area ~15207.4m2, ratio 1.884 (OSM way polygon, equirectangular approx).",
+      "OSM way 973228296 'Bến xe Dầu Giây' (amenity=bus_station) cách anchor ~38,7 m; node 11878284535 cùng tên; 2 node barrier=gate trong 280 m.",
+      "Point-in-polygon: CẢ 2 gate N9719529892 + N9719529893 nằm trong polygon W973228296 → bằng chứng có ít nhất 1 cặp cổng vào/ra của bến (OSM chưa ghi access).",
+      "OSM polygon W973228296 đo ~91,3 x 173,3 m / ~15.207 m2; project 180x130 m = 23.400 m2 → project phình ~1,54 lần."
+    ],
+    "unverified": [
+      "Layout/gates/bays."
+    ],
+    "phase4": "Need OSM + aerial imagery.",
+    "size_ratio": {
+      "osm_bbox_m": {
+        "w": 91.32,
+        "h": 172.06
+      },
+      "osm_area_m2": 15207.4,
+      "osm_bbox_ratio": 1.884,
+      "web_area_claims_m2": [],
+      "project_w_d_m": [
+        180.0,
+        130.0
+      ],
+      "project_ratio_w_over_d": 1.385,
+      "note": ""
+    },
+    "layout_90pct": "no",
+    "mapillary": {
+      "available_images_total": 0,
+      "downloaded": 0,
+      "files": [],
+      "note": "No Mapillary street-level coverage found within the queried grid in this pass."
+    },
+    "osm_layout": {
+      "bus_stations": [
+        {
+          "osm": "N11878284535",
+          "name": "Bến xe Dầu Giây",
+          "lat": 10.9426142,
+          "lon": 107.153726,
+          "dist_m": 110.8
+        },
+        {
+          "osm": "W973228296",
+          "name": "Bến xe Dầu Giây",
+          "lat": 10.9432597,
+          "lon": 107.1537862,
+          "dist_m": 38.7
+        }
+      ],
+      "gates": [
+        {
+          "osm": "N9719529892",
+          "name": null,
+          "lat": 10.9428811,
+          "lon": 107.1538313,
+          "access": null,
+          "dist_m": 42.4,
+          "side": "S",
+          "bearing": 173.3
+        },
+        {
+          "osm": "N9719529893",
+          "name": null,
+          "lat": 10.9428846,
+          "lon": 107.1535559,
+          "access": null,
+          "dist_m": 48.8,
+          "side": "S",
+          "bearing": 211.1
+        }
+      ],
+      "parking": [],
+      "service_roads": 1,
+      "entrances": 0,
+      "named_buildings": [],
+      "public_transport": [
+        {
+          "osm": "N11878284535",
+          "name": "Bến xe Dầu Giây"
+        },
+        {
+          "osm": "W973228296",
+          "name": "Bến xe Dầu Giây"
+        }
+      ],
+      "landuse": [
+        "residential",
+        "residential"
+      ],
+      "reference": {
+        "type": "nearest bus_station feature",
+        "osm": "W973228296",
+        "name": "Bến xe Dầu Giây",
+        "dist_from_project_m": 38.7
+      },
+      "gates_inside_polygon": [
+        {
+          "gate": "N9719529892",
+          "inside": [
+            "W973228296"
+          ]
+        },
+        {
+          "gate": "N9719529893",
+          "inside": [
+            "W973228296"
+          ]
+        }
+      ]
+    },
+    "layout_evidence": "osm_gates+osm_service_roads+osm_station_feature+osm_gates_inside_polygon+osm_polygon_measured"
+  },
+  "long_thanh": {
+    "class": "C",
+    "confidence": 0.25,
+    "official_name_candidates": [
+      "Bến xe Long Thành"
+    ],
+    "address_evidence": [
+      "Nominatim lookup returned unrelated \"Bến xe Hố Nai\" near Long Binh; no direct Long Thanh station confirmed."
+    ],
+    "coords_project": {
+      "lat": 10.780518,
+      "lon": 106.952321
+    },
+    "osm": {
+      "status": "No amenity=bus_station found within 2000m by OSM nearby query around project coords."
+    },
+    "sources": [
+      {
+        "title": "Nominatim test",
+        "url": "https://nominatim.openstreetmap.org/",
+        "type": "osm",
+        "notes": "query returned unrelated station result; identity unresolved"
+      }
+    ],
+    "verified": [
+      "Mapillary street-level imagery available (6 downloaded, nearest ~20.0m, captured 2024-11-08).",
+      "No confirmed direct OSM hit in this run."
+    ],
+    "unverified": [
+      "Whether station exists at project coords/name; layout.",
+      "Size/ratio note: Không có OSM bus_station quanh coords project. Danh tính bến chưa chốt.",
+      "Size/ratio note: Identity unresolved; no OSM bus_station at project point."
+    ],
+    "phase4": "Must resolve identity before any rebuild.",
+    "size_ratio": {
+      "osm_bbox_m": null,
+      "osm_area_m2": null,
+      "osm_bbox_ratio": null,
+      "web_area_claims_m2": [],
+      "project_w_d_m": [
+        160.0,
+        120.0
+      ],
+      "project_ratio_w_over_d": 1.333,
+      "note": "Không có OSM bus_station quanh coords project. Danh tính bến chưa chốt."
+    },
+    "layout_90pct": "no",
+    "mapillary": {
+      "available_images_total": 33,
+      "downloaded": 6,
+      "files": [
+        "long_thanh_8085178171583643.jpg",
+        "long_thanh_8901758743238375.jpg",
+        "long_thanh_570130942071687.jpg",
+        "long_thanh_438494108999428.jpg",
+        "long_thanh_491121877311549.jpg",
+        "long_thanh_1265746664765812.jpg"
+      ],
+      "capture_dates": [
+        "2024-11-08"
+      ],
+      "nearest_m": 20.0,
+      "note": "Street-level imagery downloaded from Mapillary Graph API (CC BY-SA 4.0, © Mapillary contributors). Qualitative layout/gate/sign evidence only; not a metric plan."
+    },
+    "layout_evidence": "osm_service_roads+mapillary_photos",
+    "osm_layout": {
+      "bus_stations": [],
+      "gates": [],
+      "parking": [],
+      "service_roads": 5,
+      "entrances": 0,
+      "named_buildings": [],
+      "public_transport": [],
+      "landuse": [],
+      "reference": {
+        "type": "project anchor (no bus_station feature within 280 m)"
+      },
+      "gates_inside_polygon": []
+    },
+    "vision_cloud_groq": {
+      "model": "qwen/qwen3.8-27b",
+      "file": "long_thanh_8085178171583643.jpg",
+      "dist_m": 20.0,
+      "status": 200,
+      "text": "Dựa vào các hình ảnh được cung cấp, đây là mô tả chi tiết:\n\n**1) Công trình/nhà cửa chính và môi trường xung quanh**\n*   Khu vực giao lộ đường phố rộng, nhiều phương tiện qua lại.\n*   Bên trái: Hàng quán nhỏ, mái che thấp, cây xanh lớn che bóng.\n*   Bên phải: Tòa nhà lớn màu hồng/đỏ, các tòa nhà cao tầng màu trắng phía xa.\n*   Bầu trời quang đãng, nắng chiếu mạnh.\n\n**2) Cổng vào/ra, lối xe ra vào bến (nếu thấy)**\n*   Không thấy cổng vào/ra bến xe hay lối xe chuyên dụng nào trong khung hình.\n\n**3) Biển hiệu/chữ đọc được - trích nguyên văn**\n*   Trên xe tải ba bánh màu xanh (bên phải): **\"VL XD\"** và **\"1253\"**.\n*   Trên biển hiệu tòa nhà màu hồng (bên phải): **\"BẢO HIỂM\"**.\n*   Trên biển hiệu tòa nhà màu trắng (phía xa bên phải): **\"VIETCOMBANK\"**.\n*   Các biển hiệu khác: **không đọc được**.\n\n**4) Xe khách/xe buýt đỗ hoặc chạy, bãi đỗ, hướng đỗ**\n*   Không thấy xe khách hoặc xe buýt trong ảnh.\n*   Có xe tải ba bánh (thùng xanh) đang chạy.\n*   Có xe ô tô con màu bạc đang chạy.\n*   Nhiều xe máy, xe đạp điện đang lưu thông.\n\n**5) Dấu hiệu luồng đón/trả khách, nhà chờ, quầy vé**\n*   Không thấy nhà chờ, quầy vé hay các biển báo chỉ dẫn luồng đón/trả khách.",
+      "caveat": "Groq cloud qwen3.8-27b vision via API. Street-level Mapillary photo; sign transcription may contain model errors - cross-check OCR/OSM. Not layout proof."
+    },
+    "vision_cloud_groq_round2": {
+      "count": 4,
+      "records": [
+        {
+          "file": "long_thanh_8901758743238375.jpg",
+          "dist_m": 31.2,
+          "text": "Dưới đây là mô tả các chi tiết quan sát được từ ảnh:\n\n*   **Công trình chính và môi trường xung quanh:** Ảnh chụp góc rộng (panorama) tại một nút giao lộ lớn, đường nhựa rộng rãi, nhiều cây xanh và cột điện. Xung quanh có các tòa nhà 2-3 tầng, nổi bật là tòa nhà màu trắng có biển hiệu lớn màu đỏ.\n*   **Cổng vào/ra hoặc lối xe:** Không thấy rõ cổng rào hay lối vào riêng biệt của bến xe; giao thông xe máy và ô tô lưu thông tự do trên đường lớn.\n*   **Biển hiệu/chữ đọc được:**\n    *   Biển hiệu lớn màu đỏ trên tòa nhà trắng: \"BẾN XE LONG THÀNH\".\n    *   Biển hiệu màu hồng bên trái: \"cong...\".\n    *   Biển hiệu màu xanh lá cây bên phải: \"NH BAO VIET\".\n*   **Xe khách đỗ/chạy, bãi đỗ:** Không thấy xe khách lớn nào đang chạy hay đỗ trong khung hình. Có một xe ô tô tải nhỏ màu bạc đang chạy và một xe ô tô con màu trắng đang dừng/đỗ bên phải.\n*   **Dấu hiệu đón/trả khách, nhà chờ, quầy vé:** Không thấy rõ khu vực nhà chờ hay quầy vé đón trả khách trong tầm nhìn của ảnh."
+        },
+        {
+          "file": "long_thanh_570130942071687.jpg",
+          "dist_m": 85.1,
+          "text": "Dưới đây là mô tả dựa trên các hình ảnh được cung cấp:\n\n1) **Công trình chính và môi trường:** Giao lộ đường nhựa rộng, hai bên là các dãy nhà mặt tiền 3-4 tầng (có tòa nhà màu hồng nổi bật), cây xanh ven đường và cột điện.\n2) **Cổng vào/ra hoặc lối xe:** Không thấy cổng vào/ra bến xe; chỉ thấy các lối rẽ và ngã tư giao nhau thông thường.\n3) **Biển hiệu/chữ đọc được:** \"Bánh Gia\", \"Bánh Mì\", \"Bánh Tráng\", \"Bánh Nướng\", \"Bánh Xèo\", \"Bánh Chưng\", \"Bánh Giỏ\", \"Bánh Khọt\", \"Bánh Xèo\", \"Bánh Mì\", \"Bánh Tráng\", \"Bánh Nướng\", \"Bánh Chưng\", \"Bánh Giỏ\", \"Bánh Khọt\", \"Bánh Xèo\", \"Bánh Mì\", \"Bánh Tráng\", \"Bánh Nướng\", \"Bánh Chưng\", \"Bánh Giỏ\", \"Bánh Khọt\", \"Bánh Xèo\", \"Bánh Mì\", \"Bánh Tráng\", \"Bánh Nướng\", \"Bánh Chưng\", \"Bánh Giỏ\", \"Bánh Khọt\", \"Bánh Xèo\", \"Bánh Mì\", \"Bánh Tráng\", \"Bánh Nướng\", \"Bánh Chưng\", \"Bánh Giỏ\", \"Bánh Khọt\", \"Bánh Xèo\", \"Bánh Mì\", \"Bánh Tráng\", \"Bánh Nướng\", \"Bánh Chưng\", \"Bánh Giỏ\", \"Bánh Khọt\", \"Bánh Xèo\", \"Bánh Mì\", \"Bánh Tráng\", \"Bánh Nướng\", \"Bánh Chưng\", \"Bánh Giỏ\", \"Bánh Khọt\", \"Bánh Xèo\", \"Bánh Mì\", \"Bánh Tráng\", \"Bánh Nướng\", \"Bánh Chưng\", \"Bánh Giỏ\", \"Bánh Khọt\", \"Bánh Xèo\", \"Bánh Mì\", \"Bánh Tráng\", \"Bánh Nướng\", \"Bánh Chưng\", \"Bánh Giỏ\", \"Bánh Khọt\", \"Bánh Xèo\","
+        },
+        {
+          "file": "long_thanh_438494108999428.jpg",
+          "dist_m": 86.7,
+          "text": "Dưới đây là mô tả các chi tiết quan sát được trong ảnh:\n\n*   **Công trình chính và môi trường:** Góc nhìn từ xe máy tại ngã tư đường phố. Bên phải là tòa nhà văn phòng nhiều tầng (có chữ \"My Ngoc\" trên nóc) và dãy nhà 1-2 tầng mặt tiền đường. Bên trái là các công trình thấp tầng và cây xanh.\n*   **Cổng vào/ra hoặc lối xe:** Không thấy rõ cổng vào bến xe; đây là giao lộ đường nhựa với vạch kẻ đường và vỉa hè lát gạch hoa.\n*   **Biển hiệu/chữ đọc được:** \"My Ngoc\", \"NOKIA\", \"Cherry\", \"Cherry\", \"BẢO HIỂM\", \"BẢO HIỂM\", \"BẢO HIỂM\".\n*   **Xe khách/bãi đỗ:** Không thấy xe khách. Trên đường có xe ô tô con màu bạc và màu trắng đang di chuyển, cùng nhiều xe máy.\n*   **Dấu hiệu đón/trả khách:** Không thấy nhà chờ, quầy vé hay khu vực đón trả khách đặc thù của bến xe trong khung hình."
+        },
+        {
+          "file": "long_thanh_491121877311549.jpg",
+          "dist_m": 92.5,
+          "text": "Dưới đây là mô tả các chi tiết quan sát được trong ảnh:\n\n1) **Công trình chính và môi trường:** Ảnh chụp góc rộng (360 độ) tại một ngã tư đường phố, xung quanh là các dãy nhà mặt tiền 2-3 tầng, cây xanh và cột điện.\n2) **Cổng vào/ra hoặc lối xe:** Không thấy rõ cổng vào/ra của bến xe; chỉ thấy các lối giao thông mở ra đường chính.\n3) **Biển hiệu/chữ đọc được:** Biển hiệu lớn màu vàng ghi \"BẾN XE LONG THÀNH\"; biển hiệu khác ghi \"CHỢ LONG THÀNH\"; biển hiệu màu hồng ghi \"Bánh tráng nướng\".\n4) **Xe khách đỗ/chạy:** Không thấy xe khách trong khung hình; chỉ có xe ô tô (SUV màu trắng, bán tải màu xám) và xe máy đang lưu thông.\n5) **Dấu hiệu đón/trả khách:** Không thấy rõ nhà chờ, quầy vé hay khu vực đón/trả khách riêng biệt trong tầm nhìn."
+        }
+      ],
+      "caveat": "Groq cloud qwen3.8-27b, street-level photos. Sign transcription may contain model errors. Cross-check OCR/OSM; not layout proof."
+    }
+  },
+  "bien_hoa": {
+    "class": "C",
+    "confidence": 0.55,
+    "official_name_candidates": [
+      "Bến xe Biên Hòa"
+    ],
+    "address_evidence": [
+      "vexe24h: Số 4 Nguyễn Ái Quốc, P. Quang Vinh, TP. Biên Hòa, Đồng Nai."
+    ],
+    "coords_project": {
+      "lat": 10.954215,
+      "lon": 106.809114
+    },
+    "osm": {
+      "status": "OSM way 970251629 \"Bến xe Biên Hòa\" center ~10.9542189,106.8090877 (matches project coords). (MCP query had endpoint hiccup but prior OSM API lookup confirmed way.)"
+    },
+    "sources": [
+      {
+        "title": "OSM overpass/OSM API lookup",
+        "url": "https://www.openstreetmap.org/",
+        "type": "osm",
+        "notes": "Queried by project coords; matched element recorded."
+      },
+      {
+        "title": "vexe24h Bien Hoa",
+        "url": "https://vexe24h.vn/ben-xe-bien-hoa/",
+        "type": "secondary",
+        "notes": "address present"
+      }
+    ],
+    "verified": [
+      "Mapillary street-level imagery available (6 downloaded, nearest ~37.9m, captured 2024-08-06, 2024-09-11, 2024-09-12).",
+      "OSM way 970251629 Bến xe Biên Hòa (coords match).",
+      "Address candidate.",
+      "OSM footprint estimate: bbox 130.57x155.36m, area ~11939.1m2, ratio 1.19 (OSM way polygon, equirectangular approx).",
+      "OSM way 970251629 'Bến xe Biên Hòa' cách anchor ~2,9 m; 12 đoạn highway=service + 1 barrier=gate + 2 entrance trong 280 m.",
+      "Point-in-polygon: gate N9731894480 nằm NGOÀI polygon W970251629 → chưa chốt là cổng bến (có thể cổng đường/khu lân cận)."
+    ],
+    "unverified": [
+      "Layout/gates/bays.",
+      "Size/ratio note: OSM way 970251629 bbox 130.57x155.36m area 11939.1m2 (polygon)."
+    ],
+    "phase4": "Need OSM + aerial imagery.",
+    "size_ratio": {
+      "osm_bbox_m": {
+        "w": 130.57,
+        "h": 155.36
+      },
+      "osm_area_m2": 11939.1,
+      "osm_bbox_ratio": 1.19,
+      "web_area_claims_m2": [],
+      "project_w_d_m": [
+        220.0,
+        160.0
+      ],
+      "project_ratio_w_over_d": 1.375,
+      "note": "OSM way 970251629 bbox 130.57x155.36m area 11939.1m2 (polygon)."
+    },
+    "layout_90pct": "no",
+    "mapillary": {
+      "available_images_total": 167,
+      "downloaded": 6,
+      "files": [
+        "bien_hoa_422612053669246.jpg",
+        "bien_hoa_2566717187049396.jpg",
+        "bien_hoa_1481364406073952.jpg",
+        "bien_hoa_1775229359678472.jpg",
+        "bien_hoa_3722823147956411.jpg",
+        "bien_hoa_1998738737258021.jpg"
+      ],
+      "capture_dates": [
+        "2024-08-06",
+        "2024-09-11",
+        "2024-09-12"
+      ],
+      "nearest_m": 37.9,
+      "note": "Street-level imagery downloaded from Mapillary Graph API (CC BY-SA 4.0, © Mapillary contributors). Qualitative layout/gate/sign evidence only; not a metric plan."
+    },
+    "layout_evidence": "mapillary_bus_detected+osm_gates+osm_service_roads+osm_station_feature+mapillary_photos+osm_polygon_measured",
+    "osm_layout": {
+      "bus_stations": [
+        {
+          "osm": "W970251629",
+          "name": "Bến xe Biên Hòa",
+          "lat": 10.9542189,
+          "lon": 106.8090877,
+          "dist_m": 2.9
+        }
+      ],
+      "gates": [
+        {
+          "osm": "N9731894480",
+          "name": null,
+          "lat": 10.9547018,
+          "lon": 106.808452,
+          "access": null,
+          "dist_m": 87.8,
+          "side": "W",
+          "bearing": 307.7
+        }
+      ],
+      "parking": [],
+      "service_roads": 12,
+      "entrances": 2,
+      "named_buildings": [
+        {
+          "osm": "W991022029",
+          "name": "Phòng Thi hành án dân sự khu vực 1 - Đồng Nai"
+        },
+        {
+          "osm": "W1034404648",
+          "name": "FPT Shop"
+        },
+        {
+          "osm": "W1041414658",
+          "name": "Thế giới Di động"
+        },
+        {
+          "osm": "W1041585897",
+          "name": "Highlands Coffee"
+        },
+        {
+          "osm": "W1166152011",
+          "name": "Hyundai"
+        },
+        {
+          "osm": "W1230240090",
+          "name": "Mắt kính BV Điện Biên Phủ"
+        }
+      ],
+      "public_transport": [
+        {
+          "osm": "W970251629",
+          "name": "Bến xe Biên Hòa"
+        }
+      ],
+      "landuse": [
+        "commercial",
+        "commercial",
+        "commercial",
+        "grass",
+        "grass",
+        "grass",
+        "commercial",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "grass",
+        "construction",
+        "grass",
+        "retail",
+        "retail",
+        "grass"
+      ],
+      "reference": {
+        "type": "nearest bus_station feature",
+        "osm": "W970251629",
+        "name": "Bến xe Biên Hòa",
+        "dist_from_project_m": 2.9
+      },
+      "gates_inside_polygon": []
+    },
+    "vision_local": {
+      "model": "moondream:latest",
+      "file": "bien_hoa_422612053669246.jpg",
+      "dist_m": 37.9,
+      "captured": "2026-12-05 (GMT+7)",
+      "text": "The image shows a car's windshield with a fisheye lens effect, giving the viewer a bird's eye view of the street scene. The car is positioned on the left side of the frame, and the street is lined with trees and buildings. There are several people walking on the sidewalk, and a few cars are parked or driving along the street. The perspective of the image provides a unique and immersive view of the urban environment.",
+      "caveat": "Tiny local model (moondream 1.8B) via MCP vision -> Ollama. Generic street-level description; counts/details may be hallucinated - not layout proof. Ollama paused at user request 2026-12-05."
+    },
+    "vision_cloud_groq_round2": {
+      "count": 5,
+      "records": [
+        {
+          "file": "bien_hoa_2566717187049396.jpg",
+          "dist_m": 39.2,
+          "text": "Dưới đây là mô tả dựa trên các hình ảnh được cung cấp:\n\n1) **Công trình chính và môi trường:** Một tòa nhà 2 tầng màu vàng nhạt với mái hiên màu đỏ nằm bên trái đường, xung quanh là cây xanh, hàng rào và một dải phân cách thấp.\n2) **Cổng vào/ra hoặc lối xe:** Có một lối mở rộng dẫn vào khu vực tòa nhà bên trái, nhưng không thấy cổng chắn xe hay hàng rào chắn rõ ràng.\n3) **Biển hiệu/chữ đọc được:** Trên mặt tiền tòa nhà có một biển hiệu màu đỏ, tuy nhiên do khoảng cách và độ phân giải, chữ trên biển **không đọc được**.\n4) **Xe khách đỗ/chạy, bãi đỗ:** Không thấy xe khách lớn nào đang đỗ hoặc chạy trong khung hình. Có một xe tải nhỏ màu trắng đang di chuyển trên đường và một xe tải lớn hơn ở phía xa.\n5) **Dấu hiệu đón/trả khách, nhà chờ, quầy vé:** Không thấy nhà chờ, quầy vé hay các biển báo hiệu đón/trả khách rõ ràng. Có một vài người đi bộ và xe máy di chuyển gần khu vực tòa nhà."
+        },
+        {
+          "file": "bien_hoa_1481364406073952.jpg",
+          "dist_m": 42.0,
+          "text": "Dưới đây là mô tả dựa trên các hình ảnh được cung cấp:\n\n1) **Công trình chính và môi trường:** Một tòa nhà 3 tầng màu vàng nhạt nằm bên trái đường, xung quanh là khu đất trống, cây xanh và một con đường nhựa lớn nhiều làn xe.\n2) **Cổng vào/ra hoặc lối xe:** Không thấy rõ cổng chính của bến xe; chỉ thấy lối vào khu đất trống bên cạnh tòa nhà màu vàng.\n3) **Biển hiệu/chữ đọc được:** Không đọc được (không có biển hiệu rõ ràng trong tầm nhìn).\n4) **Xe khách đỗ/chạy:** Có một xe tải thùng màu bạc đang đỗ bên phải đường và một xe tải thùng màu trắng đang chạy trên đường (phía xa bên trái).\n5) **Dấu hiệu đón/trả khách:** Không thấy rõ nhà chờ hay quầy vé; chỉ thấy một vài người đang ngồi trên nền đất trống gần tòa nhà màu vàng."
+        },
+        {
+          "file": "bien_hoa_1775229359678472.jpg",
+          "dist_m": 80.3,
+          "text": "Dưới đây là mô tả các chi tiết quan sát được trong ảnh:\n\n1) **Công trình chính và môi trường:** Khu vực là một nút giao lộ rộng rãi, mặt đường nhựa có nhiều vệt loang lổ. Xung quanh có cây xanh, dải phân cách sơn sọc đỏ trắng và một tòa nhà lớn màu vàng nhạt ở phía xa.\n2) **Cổng vào/ra:** Có một cổng rào kim loại màu trắng với hàng rào dây thép gai, bên trong là khu vực nhà chờ và các xe khách.\n3) **Biển hiệu/chữ đọc được:** Biển hiệu lớn màu đỏ phía trước cổng có dòng chữ \"BẾN XE BIÊN HÒA\". Biển báo giao thông nhỏ hơn ghi \"Đường nội bộ\".\n4) **Xe khách và bãi đỗ:** Có nhiều xe khách (màu xanh, đỏ) đang di chuyển hoặc đỗ trong khu vực bến xe. Phía ngoài cổng là các xe máy đang lưu thông.\n5) **Dấu hiệu đón/trả khách:** Có các nhà chờ mái tôn và một quầy bán vé nhỏ (màu xanh lá) nằm ngay bên trong cổng bến xe."
+        },
+        {
+          "file": "bien_hoa_3722823147956411.jpg",
+          "dist_m": 81.4,
+          "text": "Dưới đây là mô tả các chi tiết quan sát được trong ảnh:\n\n*   **Công trình chính và môi trường:** Tòa nhà 2 tầng màu xanh dương và vàng nằm bên phải, xung quanh là cây xanh, đường nhựa rộng và dải phân cách sơn đỏ trắng.\n*   **Cổng vào/ra:** Có cổng sắt màu trắng với 2 trụ cột bê tông, bên trong có thể thấy một phần mái nhà chờ và xe ô tô.\n*   **Biển hiệu/chữ:** Biển hiệu lớn màu xanh trên tòa nhà ghi \"BẾN XE BIÊN HÒA\". Biển hiệu màu đỏ bên trái có dòng chữ \"ĐIỂM DỪNG XE KHÁCH\" và \"BẾN XE BIÊN HÒA\".\n*   **Xe khách và bãi đỗ:** Không thấy xe khách lớn nào đang chạy hoặc đỗ ở khu vực cổng chính; bên trong cổng có một chiếc xe ô tô màu tối.\n*   **Dấu hiệu đón/trả khách:** Có một mái che nhỏ (nhà chờ) ngay trước cổng, một vài người đang đứng gần đó và một số xe máy đang di chuyển trên đường."
+        },
+        {
+          "file": "bien_hoa_1998738737258021.jpg",
+          "dist_m": 81.7,
+          "text": "Dưới đây là mô tả các chi tiết quan sát được trong ảnh:\n\n1) Công trình chính là tòa nhà màu vàng nhạt nhiều tầng, xung quanh có nhiều cây xanh (cây cọ, cây bóng mát) và vỉa hè lát gạch.\n2) Lối vào/ra là con đường nhựa rộng, có dải phân cách thấp và các trụ cột màu vàng nhạt ở khu vực cổng.\n3) Biển hiệu lớn màu nâu ghi nguyên văn: \"BẾN XE BÁT TRẠCH\" (dòng chữ nhỏ bên dưới không rõ).\n4) Không thấy xe khách nào đang đỗ hay chạy trong khung hình; chỉ có các xe máy đang lưu thông trên đường.\n5) Có một nhà chờ nhỏ màu vàng nằm ngay cạnh lối vào cổng, không thấy rõ quầy vé hay các biển báo đón/trả khách cụ thể."
+        }
+      ],
+      "caveat": "Groq cloud qwen3.8-27b, street-level photos. Sign transcription may contain model errors. Cross-check OCR/OSM; not layout proof."
+    }
+  },
+  "ho_nai": {
+    "class": "C",
+    "confidence": 0.55,
+    "official_name_candidates": [
+      "Bến xe Hố Nai",
+      "Bến xe Ngã tư Vũng Tàu / Hố Nai area (needs disambiguation)"
+    ],
+    "address_evidence": [
+      "Nominatim returned \"Bến xe Hố Nai, Xa lộ Hà Nội, Khu phố 7, Phường Long Bình, Đồng Nai\" at 10.9670401,106.8865254 (matches project coords)."
+    ],
+    "coords_project": {
+      "lat": 10.96704,
+      "lon": 106.886525
+    },
+    "osm": {
+      "status": "OSM way 970341390 \"Bến xe Hố Nai\" center 10.9670494,106.8865069 (matches project coords)."
+    },
+    "sources": [
+      {
+        "title": "OSM overpass batch",
+        "url": "https://www.openstreetmap.org/",
+        "type": "osm",
+        "notes": "Queried by project coords via Overpass API; matched elements recorded in osm_overpass.json"
+      },
+      {
+        "title": "Nominatim result",
+        "url": "https://nominatim.openstreetmap.org/",
+        "type": "osm",
+        "notes": "name/address/coords match project"
+      }
+    ],
+    "verified": [
+      "Mapillary street-level imagery available (6 downloaded, nearest ~39.3m, captured 2024-09-12, 2024-09-30).",
+      "OSM way 970341390 Bến xe Hố Nai (coords match).",
+      "OSM/Nominatim name+coords match project.",
+      "OSM footprint estimate: bbox 88.64x105.46m, area ~5125.5m2, ratio 1.19 (OSM way polygon, equirectangular approx).",
+      "OSM way 970341390 'Bến xe Hố Nai' cách anchor ~2,2 m; node 11874238080 cùng tên cách ~13,8 m."
+    ],
+    "unverified": [
+      "Layout/gates/bays/terminal structures."
+    ],
+    "phase4": "Use OSM anchor + satellite trace.",
+    "size_ratio": {
+      "osm_bbox_m": {
+        "w": 88.64,
+        "h": 105.46
+      },
+      "osm_area_m2": 5125.5,
+      "osm_bbox_ratio": 1.19,
+      "web_area_claims_m2": [],
+      "project_w_d_m": [
+        150.0,
+        120.0
+      ],
+      "project_ratio_w_over_d": 1.25,
+      "note": ""
+    },
+    "layout_90pct": "no",
+    "mapillary": {
+      "available_images_total": 94,
+      "downloaded": 6,
+      "files": [
+        "ho_nai_1283697329285396.jpg",
+        "ho_nai_8676119559113628.jpg",
+        "ho_nai_1321525578730692.jpg",
+        "ho_nai_1594690137809747.jpg",
+        "ho_nai_1106218204407310.jpg",
+        "ho_nai_894216525958732.jpg"
+      ],
+      "capture_dates": [
+        "2024-09-12",
+        "2024-09-30"
+      ],
+      "nearest_m": 39.3,
+      "note": "Street-level imagery downloaded from Mapillary Graph API (CC BY-SA 4.0, © Mapillary contributors). Qualitative layout/gate/sign evidence only; not a metric plan."
+    },
+    "layout_evidence": "mapillary_bus_detected+osm_service_roads+osm_station_feature+mapillary_photos+osm_polygon_measured",
+    "osm_layout": {
+      "bus_stations": [
+        {
+          "osm": "N11874238080",
+          "name": "Bến xe Hố Nai",
+          "lat": 10.9669328,
+          "lon": 106.8865886,
+          "dist_m": 13.8
+        },
+        {
+          "osm": "W970341390",
+          "name": "Bến xe Hố Nai",
+          "lat": 10.9670494,
+          "lon": 106.8865069,
+          "dist_m": 2.2
+        }
+      ],
+      "gates": [],
+      "parking": [],
+      "service_roads": 26,
+      "entrances": 0,
+      "named_buildings": [],
+      "public_transport": [
+        {
+          "osm": "N11874238080",
+          "name": "Bến xe Hố Nai"
+        },
+        {
+          "osm": "W970341390",
+          "name": "Bến xe Hố Nai"
+        }
+      ],
+      "landuse": [
+        "cemetery",
+        "retail",
+        "commercial",
+        "commercial",
+        "construction",
+        "commercial",
+        "commercial",
+        "commercial",
+        "commercial"
+      ],
+      "reference": {
+        "type": "nearest bus_station feature",
+        "osm": "W970341390",
+        "name": "Bến xe Hố Nai",
+        "dist_from_project_m": 2.2
+      },
+      "gates_inside_polygon": []
+    },
+    "vision_cloud_groq": {
+      "model": "qwen/qwen3.8-27b",
+      "file": "ho_nai_1283697329285396.jpg",
+      "dist_m": 39.3,
+      "status": 200,
+      "text": "Dưới đây là mô tả chi tiết dựa trên các hình ảnh được cung cấp:\n\n**1) Công trình/nhà cửa chính và môi trường xung quanh**\n*   Khu vực giao lộ rộng, đường nhựa trải dài, mặt đường có nhiều vũng nước đọng.\n*   Bên phải là một khu nhà xưởng lớn màu trắng, nhiều tầng, có nhiều cửa sổ và cửa cuốn.\n*   Bên trái là các dãy nhà dân, nhà hàng và cửa hàng kinh doanh dọc đường.\n*   Hệ thống dây điện và cột điện cao thế chạy dọc theo mép đường.\n*   Bầu trời nhiều mây, thời tiết có vẻ sau cơn mưa.\n\n**2) Cổng vào/ra, lối xe ra vào bến (nếu thấy)**\n*   Không thấy rõ cổng chính hay lối ra vào riêng biệt của bến xe.\n*   Có một dải phân cách thấp sơn sọc đỏ trắng nằm ở giữa khu vực giao lộ.\n*   Đường sá thông thoáng, các phương tiện di chuyển tự do qua lại.\n\n**3) Biển hiệu/chữ đọc được - trích nguyên văn**\n*   Trên container màu trắng: \"YANG MING\"\n*   Trên xe tải nhỏ màu đỏ: \"27D\"\n*   Trên biển hiệu nhà hàng bên trái: \"PHỐ XƯỞNG\"\n*   Các biển hiệu khác: không đọc được\n\n**4) Xe khách/xe buýt đỗ hoặc chạy, bãi đỗ, hướng đỗ**\n*   Không thấy xe khách hoặc xe buýt lớn.\n*   Có một xe tải container lớn màu trắng đang di chuyển hoặc dừng ở phía bên phải.\n*   Có một xe tải nhỏ (ba bánh) màu đỏ đang chạy trên đường.\n*   Nhiều xe máy đang di chuyển trên đường.\n*   Có một xe tải nhỏ màu xanh dương đỗ ở phía xa bên trái.\n\n**5) Dấu hiệu luồng đón/trả khách, nhà chờ, quầy vé**\n*   Không thấy nhà chờ, quầy vé hay các biển báo chỉ dẫn luồng đón/trả khách của bến xe.\n*   Không có các vạch kẻ đường đặc thù cho bến xe.",
+      "caveat": "Groq cloud qwen3.8-27b vision via API. Street-level Mapillary photo; sign transcription may contain model errors - cross-check OCR/OSM. Not layout proof."
+    },
+    "vision_cloud_groq_round2": {
+      "count": 5,
+      "records": [
+        {
+          "file": "ho_nai_8676119559113628.jpg",
+          "dist_m": 54.2,
+          "text": "Dưới đây là mô tả các chi tiết quan sát được trong ảnh:\n\n*   **Công trình chính và môi trường:** Khu vực giao lộ đường nhựa rộng, hai bên là các dãy nhà mặt tiền kinh doanh (cửa hàng vật liệu, điện tử) và một khu đất trống có hàng rào tôn ở phía đối diện.\n*   **Cổng vào/ra hoặc lối xe:** Không thấy rõ cổng chính của bến xe; chỉ thấy các lối ra vào tự do của các cửa hàng mặt tiền và một lối vào nhỏ phía trong khu đất trống.\n*   **Biển hiệu/chữ đọc được:** \"PHILIPS\", \"BẢO HIỂM XÃ HỘI\", \"BHXH\", \"30M\", \"ĐIỆN TỬ\", \"NHÀ THUỐC\".\n*   **Xe khách đỗ/chạy:** Có một xe khách màu trắng đang chạy trên đường (phía bên phải), một xe tải nhỏ màu xanh dương đang đỗ sát lề đường, và một xe tải thùng lớn đang di chuyển ở phía xa.\n*   **Dấu hiệu đón/trả khách:** Không thấy rõ nhà chờ hay quầy vé; chỉ thấy một xe tải nhỏ đang chất đống hàng hóa (có bao bì màu trắng, xanh) ngay trên vỉa hè cạnh các cửa hàng."
+        },
+        {
+          "file": "ho_nai_1321525578730692.jpg",
+          "dist_m": 54.4,
+          "text": "Dưới đây là mô tả các chi tiết quan sát được từ hình ảnh:\n\n*   **Công trình chính và môi trường:** Một tòa nhà 2 tầng với mặt tiền màu xanh dương nằm bên góc đường, xung quanh là các tuyến đường giao thông, cột điện và dây điện chằng chịt.\n*   **Cổng vào/ra hoặc lối xe:** Không thấy cổng lớn hay lối xe riêng biệt cho công trình chính; phía trước là vỉa hè và lối đi bộ ra đường.\n*   **Biển hiệu/chữ đọc được:**\n    *   \"MAX\"\n    *   \"PHI LONG\"\n    *   \"CHUYỂN PHÁT NHANH\"\n    *   \"CHUYỂN PHÁT NHANH TIẾP NHẬN HÀNG\"\n    *   \"CHUYỂN PHÁT NHANH GỬI HÀNG\"\n    *   \"BĐT\" (trên biển hiệu nhỏ màu đỏ ở xa)\n*   **Xe khách đỗ/chạy, bãi đỗ:** Không thấy xe khách lớn nào đang đỗ hay chạy; chỉ có xe tải thùng (màu trắng, phủ bạt đen) và xe con (màu trắng, màu xám) đang lưu thông hoặc dừng trên đường.\n*   **Dấu hiệu đón/trả khách, nhà chờ, quầy vé:** Không thấy nhà chờ, quầy vé hay các biển báo hiệu đón/trả khách; chỉ thấy một người ngồi trên ghế nhựa xanh trước cửa hàng."
+        },
+        {
+          "file": "ho_nai_1594690137809747.jpg",
+          "dist_m": 78.8,
+          "text": "Dưới đây là mô tả các chi tiết quan sát được trong ảnh:\n\n1) **Công trình và môi trường:** Một công trình lớn có mái che màu xanh lá cây nằm sát mặt đường nhựa rộng, xung quanh là vỉa hè lát gạch và các cột điện với nhiều dây chằng.\n2) **Lối xe:** Có lối vào rộng rãi từ đường chính đi thẳng vào bên trong khu vực mái che, hiện có một xe tải nhỏ đang lưu thông qua lối này.\n3) **Biển hiệu:** \n   - Biển lớn màu xanh lá: \"TIẾN ĐẠT\" (phần chữ phía trên không rõ).\n   - Biển phụ màu xanh dương: \"HOA PHAT - ĐỒ GỖ NỘI THẤT\".\n   - Biển trắng: \"TIẾN ĐẠT\".\n4) **Xe cộ:** Có một xe tải nhỏ màu trắng đang di chuyển trong khu vực mái che; trên đường chính có nhiều xe máy đang chạy và một xe ba bánh (xe kéo) đang lưu thông.\n5) **Dấu hiệu đón/trả khách:** Không thấy rõ các biển báo \"Bến xe\", nhà chờ hành khách hay quầy vé đặc trưng của bến xe; khu vực trước công trình có người đi bộ và một xe tải nhỏ đang dừng/đỗ."
+        },
+        {
+          "file": "ho_nai_1106218204407310.jpg",
+          "dist_m": 80.1,
+          "text": "Dưới đây là mô tả các chi tiết quan sát được trong ảnh:\n\n*   **Công trình chính và môi trường:** Tòa nhà 2 tầng màu trắng nằm bên phải mặt đường, mặt tiền có mái che và biển hiệu lớn. Xung quanh là đường nhựa rộng, vỉa hè lát gạch và các công trình thấp tầng khác.\n*   **Cổng vào/ra:** Lối vào chính của tòa nhà là một khoảng không gian mở (không có cánh cổng đóng), có mái che phía trên, dẫn vào bên trong khu vực đỗ xe.\n*   **Biển hiệu/chữ đọc được:**\n    *   \"MỘC COFFEE\" (biển lớn màu xanh lá).\n    *   \"MỘC TOURS\" (biển màu xanh dương).\n    *   \"QUA HÀNG\" (biển màu vàng).\n    *   \"PHÒNG TRỌ\" (biển màu đỏ ở tòa nhà bên cạnh).\n*   **Xe khách và bãi đỗ:** Không thấy xe khách lớn. Trong khu vực mái che của tòa nhà có một chiếc xe máy màu đỏ đang đỗ; ngoài đường có xe ô tô con và xe máy đang lưu thông.\n*   **Dấu hiệu đón/trả khách:** Không thấy nhà chờ hay quầy vé rõ ràng. Có một chiếc ô dù màu đỏ đặt trước cửa tòa nhà, bên cạnh là một chiếc xe đẩy hàng nhỏ."
+        },
+        {
+          "file": "ho_nai_894216525958732.jpg",
+          "dist_m": 81.8,
+          "text": "Dưới đây là mô tả các chi tiết quan sát được trong ảnh:\n\n*   **Công trình chính và môi trường:** Một dãy nhà xây dựng sát mép đường lớn, mặt tiền có mái che, bên trong là các xưởng sửa chữa và dịch vụ ô tô. Xung quanh là đường nhựa rộng, nhiều cột điện và dây điện.\n*   **Cổng vào/ra:** Có lối vào rộng rãi từ đường lớn vào khu vực các xưởng, không có cổng chắn, xe có thể ra vào tự do.\n*   **Biển hiệu/chữ đọc được:**\n    *   \"HOA PHAT\" (trên biển xanh và biển trắng).\n    *   \"THIÊN ĐẠT\" (trên biển trắng).\n    *   \"XƯỞNG SỬA CHỮA Ô TÔ\" (trên biển xanh).\n    *   \"BẢO HIỂM XÃ HỘI\" (trên biển xanh).\n    *   \"BẢO HIỂM XÃ HỘI\" (trên biển xanh).\n    *   \"BẢO HIỂM XÃ HỘI\" (trên biển xanh).\n    *   \"BẢO HIỂM XÃ HỘI\" (trên biển xanh).\n    *   \"BẢO HIỂM XÃ HỘI\" (trên biển xanh).\n    *   \"BẢO HIỂM XÃ HỘI\" (trên biển xanh).\n    *   \"BẢO HIỂM XÃ HỘI\" (trên biển xanh).\n    *   \"BẢO HIỂM XÃ HỘI\" (trên biển xanh).\n    *   \"BẢO HIỂM XÃ HỘI\" (trên biển xanh).\n    *   \"BẢO HIỂM XÃ HỘI\" (trên biển xanh).\n    *   \"BẢO HIỂM XÃ HỘI\" (trên biển xanh).\n    *   \"BẢO HIỂM XÃ HỘI\" (trên biển xanh).\n    *   \"BẢO HIỂM XÃ HỘI\" (trên biển xanh).\n    *   \"BẢO HIỂM XÃ HỘI\" (trên biển xanh).\n    *   \"BẢO HIỂM XÃ"
+        }
+      ],
+      "caveat": "Groq cloud qwen3.8-27b, street-level photos. Sign transcription may contain model errors. Cross-check OCR/OSM; not layout proof."
+    }
+  },
+  "thu_duc": {
+    "class": "C",
+    "confidence": 0.3,
+    "official_name_candidates": [
+      "Bến xe Thủ Đức (identity unresolved)"
+    ],
+    "address_evidence": [
+      "Nominatim query returned Thới An and Miền Đông mới nearby; no direct \"Bến xe Thủ Đức\" match at project coords."
+    ],
+    "coords_project": {
+      "lat": 10.849,
+      "lon": 106.753
+    },
+    "osm": {
+      "status": "No amenity=bus_station found within 2000m by OSM nearby query around project coords."
+    },
+    "sources": [
+      {
+        "title": "Nominatim test",
+        "url": "https://nominatim.openstreetmap.org/",
+        "type": "osm",
+        "notes": "nearby results were different stations"
+      }
+    ],
+    "verified": [
+      "Mapillary street-level imagery available (6 downloaded, nearest ~24.4m, captured 2023-12-07, 2023-12-08).",
+      "Project has node but identity unclear from OSM name search."
+    ],
+    "unverified": [
+      "Real station identity/name/address/layout.",
+      "Size/ratio note: Không có OSM bus_station quanh coords project. Danh tính bến chưa chốt.",
+      "Size/ratio note: Identity unresolved; nearby named stations differ (Thới An/Miền Đông mới).",
+      "OSM layout query 280 m quanh anchor KHÔNG trả về amenity=bus_station nào; 3 barrier=gate tìm thấy đều nằm NGOÀI polygon bến (không có polygon để đối chiếu) — cần xác minh lại vị trí bến Thủ Đức thực tế trên OSM."
+    ],
+    "phase4": "Resolve identity first; do not fabricate layout.",
+    "size_ratio": {
+      "osm_bbox_m": null,
+      "osm_area_m2": null,
+      "osm_bbox_ratio": null,
+      "web_area_claims_m2": [],
+      "project_w_d_m": [
+        180.0,
+        130.0
+      ],
+      "project_ratio_w_over_d": 1.385,
+      "note": "Không có OSM bus_station quanh coords project. Danh tính bến chưa chốt."
+    },
+    "layout_90pct": "no",
+    "mapillary": {
+      "available_images_total": 135,
+      "downloaded": 6,
+      "files": [
+        "thu_duc_331523763069230.jpg",
+        "thu_duc_345206818121076.jpg",
+        "thu_duc_319893007587232.jpg",
+        "thu_duc_200216099811049.jpg",
+        "thu_duc_1545122829590998.jpg",
+        "thu_duc_367530605757087.jpg"
+      ],
+      "capture_dates": [
+        "2023-12-07",
+        "2023-12-08"
+      ],
+      "nearest_m": 24.4,
+      "note": "Street-level imagery downloaded from Mapillary Graph API (CC BY-SA 4.0, © Mapillary contributors). Qualitative layout/gate/sign evidence only; not a metric plan."
+    },
+    "layout_evidence": "mapillary_bus_detected+osm_gates+osm_service_roads+mapillary_photos",
+    "osm_layout": {
+      "bus_stations": [],
+      "gates": [
+        {
+          "osm": "N13206334319",
+          "name": null,
+          "lat": 10.8505521,
+          "lon": 106.7524162,
+          "access": null,
+          "dist_m": 184.2,
+          "side": "N",
+          "bearing": 339.7
+        },
+        {
+          "osm": "N13887556963",
+          "name": null,
+          "lat": 10.8470935,
+          "lon": 106.7517499,
+          "access": "permissive",
+          "dist_m": 252.4,
+          "side": "S",
+          "bearing": 212.8
+        },
+        {
+          "osm": "N13887556966",
+          "name": null,
+          "lat": 10.8471733,
+          "lon": 106.7516112,
+          "access": "permissive",
+          "dist_m": 253.8,
+          "side": "S",
+          "bearing": 216.7
+        }
+      ],
+      "parking": [],
+      "service_roads": 48,
+      "entrances": 0,
+      "named_buildings": [
+        {
+          "osm": "W499426667",
+          "name": "Chợ Thủ Đức"
+        },
+        {
+          "osm": "W750620498",
+          "name": "Lan Phuong MHBR Tower"
+        },
+        {
+          "osm": "W1093068708",
+          "name": "Hi88 | Link Truy Cập Hi88 Không Bị Chặn Chính Thức Mới Nhất"
+        },
+        {
+          "osm": "W1576160898",
+          "name": "Đền thờ ông Tạ Dương Minh"
+        }
+      ],
+      "public_transport": [],
+      "landuse": [],
+      "reference": {
+        "type": "project anchor (no bus_station feature within 280 m)"
+      },
+      "gates_inside_polygon": []
+    },
+    "vision_cloud_groq": {
+      "model": "qwen/qwen3.8-27b",
+      "file": "thu_duc_331523763069230.jpg",
+      "dist_m": 24.4,
+      "status": 200,
+      "text": "Dưới đây là mô tả các chi tiết quan sát được từ ảnh:\n\n**1) Công trình/nhà cửa chính và môi trường xung quanh**\n*   Công trình chính là một tòa nhà 2 tầng (có tầng lửng) nằm ở góc đường, mặt tiền rộng.\n*   Bên cạnh là các dãy nhà, cửa hàng kinh doanh dọc theo hai bên đường.\n*   Đường phố rộng, mặt đường nhựa, thời tiết nhiều mây.\n*   Có nhiều xe máy đang di chuyển và dừng chờ trên đường.\n\n**2) Cổng vào/ra, lối xe ra vào bến**\n*   Không thấy cổng rào hay lối xe lớn riêng biệt.\n*   Lối vào công trình chính (tầng trệt) mở rộng ra sát vỉa hè, có thể là lối ra vào của các cửa hàng bên trong.\n\n**3) Biển hiệu/chữ đọc được**\n*   Trên tòa nhà chính: \"KLS\", \"CHUYỂN PHÁT NHANH\", \"LĐT - 0165.635.688\".\n*   Cửa hàng bên cạnh (màu xanh): \"Truemart\".\n*   Dãy nhà bên trái: \"HUNG\", \"SON DÂN XE TAY GA\", \"SON DÂN XE TAY GA - XE ĐẠP\", \"CÀM XE\".\n*   Dãy nhà bên phải: \"CÀM XE\", \"SON DÂN XE TAY GA\".\n*   Biển nhỏ phía dưới tầng trệt tòa nhà chính: \"CÀM XE\".\n\n**4) Xe khách/xe buýt đỗ hoặc chạy, bãi đỗ, hướng đỗ**\n*   Không thấy xe khách hoặc xe buýt trong khung hình.\n*   Có nhiều xe máy (xe tay ga) đang đỗ thành hàng ngay trước mặt tiền các cửa hàng (đặc biệt là trước cửa hàng KLS và dãy nhà bên trái).\n*   Một số xe máy đang chạy trên đường.\n\n**5) Dấu hiệu luồng đón/trả khách, nhà chờ, quầy vé**\n*   Không thấy nhà chờ, quầy vé hay các biển báo chỉ dẫn luồng đón/trả khách của bến xe.\n*   Tầng trệt của các tòa nhà có vẻ là các cửa hàng dịch vụ (chuyển phát nhanh, cầm đồ, xe máy) hơn là khu vực bán vé.",
+      "caveat": "Groq cloud qwen3.8-27b vision via API. Street-level Mapillary photo; sign transcription may contain model errors - cross-check OCR/OSM. Not layout proof."
+    },
+    "vision_cloud_groq_round2": {
+      "count": 5,
+      "records": [
+        {
+          "file": "thu_duc_345206818121076.jpg",
+          "dist_m": 25.1,
+          "text": "Dưới đây là mô tả các chi tiết quan sát được trong ảnh:\n\n*   **Công trình chính:** Một dãy nhà mặt tiền 1-2 tầng, có biển hiệu lớn ghi \"XƯA XE HÒA TÂY GÀ\" và \"SƠN TỈNH BIỂN\", nằm cạnh một giao lộ rộng.\n*   **Lối xe:** Không có cổng rào riêng; các lối vào ra của các cửa hàng mở trực tiếp ra đường, có mái che phía trước.\n*   **Biển hiệu:**\n    *   \"XƯA XE HÒA TÂY GÀ\" (chữ đỏ).\n    *   \"SƠN TỈNH BIỂN\" (chữ xanh).\n    *   \"TÂN LINH\" (chữ xanh).\n    *   \"HUNG\" (chữ đỏ).\n    *   \"SON TAY GA\" (chữ đỏ).\n*   **Xe khách:** Không thấy xe khách lớn nào đang chạy hay đỗ; chỉ có nhiều xe máy (xe tay ga) đang di chuyển trên đường và đỗ trước các cửa hàng.\n*   **Dấu hiệu đón/trả khách:** Không thấy nhà chờ hay quầy vé riêng biệt; phía trước cửa hàng \"HÒA TÂY GÀ\" có một số xe máy đỗ và người ngồi dưới mái che."
+        },
+        {
+          "file": "thu_duc_319893007587232.jpg",
+          "dist_m": 28.1,
+          "text": "Dưới đây là mô tả các chi tiết quan sát được trong ảnh:\n\n*   **Công trình chính và môi trường:** Khu vực giao lộ đường phố với các dãy nhà mặt tiền 3-4 tầng, mái tôn và mái bê tông. Bầu trời nhiều mây, đường nhựa rộng, vỉa hè lát gạch.\n*   **Cổng vào/ra hoặc lối xe:** Không thấy cổng vào/ra bến xe; chỉ là các lối ra vào tự do từ các cửa hàng và nhà dân ra đường.\n*   **Biển hiệu/chữ đọc được:** \"K+ STORE\", \"TÔN\", \"HÙNG\", \"PHÒNG CHÁY CHỮA CHÁY\", \"ĐIỆN THOẠI\", \"MÁY TÁM\", \"CỬA HÀNG SÁCH - VPP\", \"ĐIỆN THOẠI - PHỤ KIỆN\".\n*   **Xe khách đỗ/chạy:** Không thấy xe khách. Có nhiều xe máy (xe tay ga, xe số) đang chạy trên đường và đỗ dọc vỉa hè.\n*   **Dấu hiệu đón/trả khách:** Không thấy nhà chờ, quầy vé hay khu vực đón/trả khách của bến xe."
+        },
+        {
+          "file": "thu_duc_200216099811049.jpg",
+          "dist_m": 31.2,
+          "text": "Dưới đây là mô tả các chi tiết quan sát được từ hình ảnh:\n\n1) **Công trình và môi trường:** Đường phố đang trong quá trình thi công, mặt đường bị đào xới, lộ ra lớp đá dăm và đất. Xung quanh có các dãy nhà dân và nhà mặt tiền kinh doanh.\n2) **Lối xe:** Không thấy cổng vào/ra bến xe nào trong khung hình; chỉ thấy lối đi trên đường đang bị chia cắt do thi công.\n3) **Biển hiệu:**\n   - Trên xe tải: \"CÔNG TY C... HẬN GIAO NHẬN VẬN TẢI QUANG ANH 51C-897.73\".\n   - Trên nhà mặt tiền (phải): \"TÂN LINH\", \"ĐIỆN THOẠI - SỬA CHỮA MÀN HÌNH\", \"1530 Đ. LÊ VĂN KHẢI, Q.2\".\n4) **Xe khách:** Không thấy xe khách nào trong ảnh. Có một xe tải thùng lớn màu bạc đang di chuyển và nhiều xe máy đang lưu thông.\n5) **Dấu hiệu bến xe:** Không thấy nhà chờ, quầy vé hay khu vực đón/trả khách nào trong khung hình."
+        },
+        {
+          "file": "thu_duc_1545122829590998.jpg",
+          "dist_m": 80.6,
+          "text": "Dưới đây là mô tả các chi tiết quan sát được trong ảnh:\n\n*   **Công trình chính và môi trường:** Khu vực là một con đường nhỏ, hẹp với các nhà dân thấp tầng (2-3 tầng) và nhiều cây xanh rậm rạp bao quanh.\n*   **Cổng vào/ra hoặc lối xe:** Thấy rõ một cổng sắt màu xanh lá cây (có hoa văn) nằm ở góc tường nhà bên phải, bên trong có cây cối và chậu cây.\n*   **Biển hiệu/chữ đọc được:** Không đọc được (không có biển hiệu lớn nào xuất hiện trong khung hình).\n*   **Xe khách đỗ/chạy, bãi đỗ:** Không thấy xe khách. Chỉ có một xe ô tô con màu trắng (dạng MPV) đang đỗ bên trái và một xe ô tô màu trắng khác đang chạy ở phía xa bên phải.\n*   **Dấu hiệu đón/trả khách, nhà chờ, quầy vé:** Không thấy các dấu hiệu này (không có nhà chờ, quầy vé hay biển chỉ dẫn bến xe)."
+        },
+        {
+          "file": "thu_duc_367530605757087.jpg",
+          "dist_m": 82.2,
+          "text": "Dưới đây là mô tả dựa trên các hình ảnh được cung cấp:\n\n1) Công trình chính là một tòa nhà 2 tầng màu trắng có mái hiên, nằm ở góc đường; xung quanh là khu vực giao lộ với nhiều nhà dân, cửa hàng và hệ thống dây điện chằng chịt.\n2) Lối vào tòa nhà chính là một cổng mở rộng, không có cánh cổng đóng; mặt tiền tầng trệt có các ô cửa kính lớn.\n3) Biển hiệu trên tầng 2 của tòa nhà chính ghi rõ: \"NHÀ HÀNG NEM VIỆT NAM\". Các biển hiệu khác trong khu vực: \"XANH\", \"CHÁY\", \"Cơm tấm\", \"Bánh mì\".\n4) Có một xe buýt màu xanh dương đang chạy trên đường (hướng từ xa đến gần); một xe ô tô con màu bạc đang di chuyển; nhiều xe máy đang lưu thông và dừng chờ.\n5) Không thấy rõ các khu vực nhà chờ, quầy vé hay biển báo hiệu đón/trả khách chuyên dụng tại khu vực này."
+        }
+      ],
+      "caveat": "Groq cloud qwen3.8-27b, street-level photos. Sign transcription may contain model errors. Cross-check OCR/OSM; not layout proof."
+    }
+  }
+}

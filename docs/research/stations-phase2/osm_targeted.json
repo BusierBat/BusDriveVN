@@ -1,0 +1,73 @@
+{
+  "nha_trang": {
+    "error": "HTTP Error 502: Bad Gateway"
+  },
+  "phan_rang": [
+    {
+      "type": "node",
+      "id": 6678202185,
+      "lat": 11.5860355,
+      "lon": 108.9864476,
+      "tags": {
+        "addr:city": "Phan Rang-Tháp Chàm",
+        "addr:housenumber": "52",
+        "addr:province": "Ninh Thuận",
+        "addr:street": "Quốc lộ 1A",
+        "addr:subdistrict": "Đài Sơn",
+        "amenity": "bus_station",
+        "bus": "yes",
+        "name": "Bến xe khách Ninh Thuận",
+        "name:en": "Ninh Thuan bus station",
+        "name:fr": "Gare routière de Ninh Thuan",
+        "name:vi": "Bến xe khách Ninh Thuận",
+        "public_transport": "station"
+      }
+    },
+    {
+      "type": "node",
+      "id": 14427743882,
+      "lat": 11.5842063,
+      "lon": 108.985051,
+      "tags": {
+        "amenity": "bus_station",
+        "bus": "yes",
+        "name": "Hien An",
+        "network": "Hien An",
+        "operator": "Hien An",
+        "public_transport": "station"
+      }
+    }
+  ],
+  "can_tho": [
+    {
+      "type": "node",
+      "id": 4220621789,
+      "lat": 10.005344,
+      "lon": 105.7713117,
+      "tags": {
+        "addr:street": "Quốc Lộ 1A",
+        "amenity": "bus_station",
+        "name": "Bến xe Trung tâm tp.Cần Thơ",
+        "name:ja": "カントーバス停",
+        "name:vi": "Bến xe Trung tâm tp.Cần Thơ"
+      }
+    }
+  ],
+  "thu_duc": [],
+  "long_thanh": [],
+  "nam_tuy_hoa": [
+    {
+      "type": "way",
+      "id": 1472940794,
+      "center": {
+        "lat": 13.0411323,
+        "lon": 109.3118952
+      },
+      "tags": {
+        "amenity": "bus_station",
+        "name": "Phu Yen bus station",
+        "name:vi": "Bến Xe Liên Tỉnh Phú Yên"
+      }
+    }
+  ]
+}

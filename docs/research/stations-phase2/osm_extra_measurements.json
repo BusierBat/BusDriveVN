@@ -1,0 +1,37 @@
+[
+  {
+    "id": 162811418,
+    "name": "Bến Xe Bắc Nha Trang",
+    "tags": {
+      "amenity": "bus_station",
+      "name": "Bến Xe Bắc Nha Trang",
+      "name:en": "Futa Buses to Cam Ranh and Phan Rang (start/final)"
+    },
+    "bbox_m": {
+      "w": 128.0,
+      "h": 92.88
+    },
+    "area_m2": 8467.1,
+    "center": {
+      "lat": 12.2886642,
+      "lon": 109.1903364
+    }
+  },
+  {
+    "id": 243847444,
+    "name": null,
+    "tags": {
+      "building": "yes",
+      "source": "cadastre-dgi-fr source : Direction Générale des Finances Publiques - Cadastre. Mise à jour : 2013"
+    },
+    "bbox_m": {
+      "w": 12.53,
+      "h": 11.5
+    },
+    "area_m2": 94.5,
+    "center": {
+      "lat": 48.2589413,
+      "lon": -3.6944606
+    }
+  }
+]

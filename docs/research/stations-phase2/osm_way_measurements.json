@@ -1,0 +1,283 @@
+[
+ {
+  "id": 227520322,
+  "name": "Bến xe Miền Tây",
+  "tags": {
+   "addr:street": "Đường Kinh Dương Vương",
+   "amenity": "bus_station",
+   "bus": "yes",
+   "name": "Bến xe Miền Tây",
+   "name:fr": "Gare Routière de l'Ouest",
+   "public_transport": "station"
+  },
+  "bbox_m": {
+   "w": 282.27,
+   "h": 355.75
+  },
+  "area_m2": 43788.5,
+  "center": {
+   "lat": 10.7406471,
+   "lon": 106.6193905
+  }
+ },
+ {
+  "id": 261183242,
+  "name": null,
+  "tags": {
+   "amenity": "bus_station",
+   "bus": "yes",
+   "public_transport": "station"
+  },
+  "bbox_m": {
+   "w": 121.84,
+   "h": 150.19
+  },
+  "area_m2": 9966.3,
+  "center": {
+   "lat": 10.939509,
+   "lon": 108.1028022
+  }
+ },
+ {
+  "id": 671959431,
+  "name": "Bến Xe Khách Bình Thuận, Phan Thiết",
+  "tags": {
+   "amenity": "bus_station",
+   "building": "yes",
+   "bus": "yes",
+   "name": "Bến Xe Khách Bình Thuận, Phan Thiết",
+   "name:en": "Phan Thiết Bus Station",
+   "public_transport": "station",
+   "transport": "yes"
+  },
+  "bbox_m": {
+   "w": 50.43,
+   "h": 42.89
+  },
+  "area_m2": 943.4,
+  "center": {
+   "lat": 10.9396409,
+   "lon": 108.1028776
+  }
+ },
+ {
+  "id": 718066047,
+  "name": "Bến xe khu A đại học quốc gia (mới)",
+  "tags": {
+   "addr:city": "Dĩ An",
+   "addr:province": "Bình Dương",
+   "addr:street": "Nguyễn Hiền",
+   "addr:subdistrict": "Đông Hòa",
+   "amenity": "bus_station",
+   "bus": "yes",
+   "name": "Bến xe khu A đại học quốc gia (mới)",
+   "public_transport": "station"
+  },
+  "bbox_m": {
+   "w": 157.78,
+   "h": 133.96
+  },
+  "area_m2": 11388.0,
+  "center": {
+   "lat": 10.8744195,
+   "lon": 106.8077187
+  }
+ },
+ {
+  "id": 970341390,
+  "name": "Bến xe Hố Nai",
+  "tags": {
+   "amenity": "bus_station",
+   "bus": "yes",
+   "layer": "2",
+   "name": "Bến xe Hố Nai",
+   "public_transport": "station"
+  },
+  "bbox_m": {
+   "w": 88.64,
+   "h": 105.46
+  },
+  "area_m2": 5125.5,
+  "center": {
+   "lat": 10.9671343,
+   "lon": 106.8864936
+  }
+ },
+ {
+  "id": 972748183,
+  "name": "Bến xe Xuân Lộc",
+  "tags": {
+   "amenity": "bus_station",
+   "bus": "yes",
+   "name": "Bến xe Xuân Lộc",
+   "public_transport": "station"
+  },
+  "bbox_m": {
+   "w": 152.07,
+   "h": 73.03
+  },
+  "area_m2": 5586.1,
+  "center": {
+   "lat": 10.9154476,
+   "lon": 107.3984554
+  }
+ },
+ {
+  "id": 973228296,
+  "name": "Bến xe Dầu Giây",
+  "tags": {
+   "amenity": "bus_station",
+   "bus": "yes",
+   "name": "Bến xe Dầu Giây",
+   "public_transport": "station"
+  },
+  "bbox_m": {
+   "w": 91.32,
+   "h": 172.06
+  },
+  "area_m2": 15207.4,
+  "center": {
+   "lat": 10.9432706,
+   "lon": 107.1537296
+  }
+ },
+ {
+  "id": 1178249798,
+  "name": "Bến xe Miền Đông Mới",
+  "tags": {
+   "addr:street": "Xa lộ Hà Nội",
+   "amenity": "bus_station",
+   "bus": "yes",
+   "name": "Bến xe Miền Đông Mới",
+   "public_transport": "station"
+  },
+  "bbox_m": {
+   "w": 535.61,
+   "h": 625.42
+  },
+  "area_m2": 156804.7,
+  "center": {
+   "lat": 10.8806779,
+   "lon": 106.817115
+  }
+ },
+ {
+  "id": 1408821725,
+  "name": "Bến xe Cam Ranh",
+  "tags": {
+   "addr:city": "Cam Ranh",
+   "addr:housenumber": "1",
+   "addr:province": "Khánh Hòa",
+   "addr:street": "Lê Duẩn",
+   "addr:subdistrict": "Cam Lộc",
+   "amenity": "bus_station",
+   "bus": "yes",
+   "name": "Bến xe Cam Ranh",
+   "public_transport": "station"
+  },
+  "bbox_m": {
+   "w": 104.78,
+   "h": 99.6
+  },
+  "area_m2": 5648.4,
+  "center": {
+   "lat": 11.9183667,
+   "lon": 109.1465825
+  }
+ },
+ {
+  "id": 1472940794,
+  "name": "Phu Yen bus station",
+  "tags": {
+   "amenity": "bus_station",
+   "name": "Phu Yen bus station",
+   "name:vi": "Bến Xe Liên Tỉnh Phú Yên"
+  },
+  "bbox_m": {
+   "w": 125.12,
+   "h": 118.49
+  },
+  "area_m2": 7986.5,
+  "center": {
+   "lat": 13.0410661,
+   "lon": 109.3117889
+  }
+ },
+ {
+  "id": 1309995036,
+  "name": "Bến xe Thị xã Sông Cầu",
+  "tags": {
+   "amenity": "bus_station",
+   "bus": "yes",
+   "name": "Bến xe Thị xã Sông Cầu",
+   "public_transport": "station"
+  },
+  "bbox_m": {
+   "w": 276.16,
+   "h": 150.43
+  },
+  "area_m2": 24436.3,
+  "center": {
+   "lat": 13.4602568,
+   "lon": 109.2083513
+  }
+ },
+ {
+  "id": 970251629,
+  "name": "Bến xe Biên Hòa",
+  "tags": {
+   "addr:city": "Thành phố Biên Hòa",
+   "addr:housenumber": "4",
+   "addr:province": "Tỉnh Đồng Nai",
+   "addr:street": "Đường Nguyễn Ái Quốc",
+   "addr:subdistrict": "Phường Quang Vinh",
+   "amenity": "bus_station",
+   "bus": "yes",
+   "internet_access": "yes",
+   "name": "Bến xe Biên Hòa",
+   "phone": "02513843397;19006597;19006786",
+   "public_transport": "station"
+  },
+  "bbox_m": {
+   "w": 130.57,
+   "h": 155.36
+  },
+  "area_m2": 11939.1,
+  "center": {
+   "lat": 10.9543025,
+   "lon": 106.8091481
+  }
+ },
+ {
+  "id": 162811418,
+  "name": "Bến Xe Bắc Nha Trang",
+  "tags": {
+   "amenity": "bus_station",
+   "name": "Bến Xe Bắc Nha Trang",
+   "name:en": "Futa Buses to Cam Ranh and Phan Rang (start/final)"
+  },
+  "bbox_m": {
+   "w": 128.0,
+   "h": 92.88
+  },
+  "area_m2": 8467.1,
+  "center": {
+   "lat": 12.2886642,
+   "lon": 109.1903364
+  }
+ },
+ {
+  "id": 543237684,
+  "name": "Bến xe Trung tâm tp.Cần Thơ",
+  "tags": {
+   "public_transport": "station"
+  },
+  "bbox_m": {
+   "w": 396.9,
+   "h": 348.7
+  },
+  "area_m2": 75698.4,
+  "station_id": "can_tho",
+  "measurement_pass": "2026-12-05 extra polygons"
+ }
+]

@@ -1,0 +1,115 @@
+{
+  "model": "moondream:latest",
+  "model_size": "1.8B / 1.7GB, local Ollama",
+  "access_path": "MCP vision (mcp-vision-server@0.2.0) -> Ollama OpenAI-compatible http://127.0.0.1:11434/v1/chat/completions",
+  "captured": "2026-12-05 (GMT+7)",
+  "status": "vision viewed 65/70 downloaded photos (round1 12: 5 local moondream + 7 Groq; round2 Groq: 53). Groq daily token quota (TPD 200k) still exhausted for remaining files in 'pending' as of 2026-12-06; retry next session after quota reset. JPGs deleted per owner disk request; re-fetch via manifest. Ollama remains OFF.",
+  "prompt": "Describe this photo in detail: the main building, any gate or entrance, any signs with readable text (quote them), and any parked buses. Be specific. If unsure, say unknown.",
+  "max_tokens": 512,
+  "caveats": [
+    "Moondream 1.8B is a tiny vision model: descriptions are generic/low-detail and may hallucinate (e.g. bus counts, the 'train' claim for dong_hoa).",
+    "Model answered in English despite Vietnamese available in prompt variants tested earlier.",
+    "These are street-level Mapillary photos, mostly approaching the station from public roads - none of the 5 described photos clearly shows a station gate/bay layout.",
+    "Do NOT use model counts as measurements. Cross-check with OCR, Mapillary detection classes and OSM before drawing any layout conclusion.",
+    "layout_90pct remains 'no' for all stations."
+  ],
+  "described": [
+    {
+      "station_id": "mien_tay",
+      "file": "mien_tay_581771204628792.jpg",
+      "dist_m": 12.5,
+      "text": "The image shows a busy street scene with a large number of buses and cars. There are at least ten buses visible, with some parked and others in motion. A few cars can also be seen on the street, contributing to the bustling atmosphere. The vehicles are parked in various positions, with some closer to the foreground and others further away.\n\nA person is visible in the scene, standing near the middle of the image, possibly waiting for a bus or simply observing the busy street. The overall scene captures the essence of a bustling urban environment with a focus on the vehicles and people navigating through it."
+    },
+    {
+      "station_id": "bien_hoa",
+      "file": "bien_hoa_422612053669246.jpg",
+      "dist_m": 37.9,
+      "text": "The image shows a car's windshield with a fisheye lens effect, giving the viewer a bird's eye view of the street scene. The car is positioned on the left side of the frame, and the street is lined with trees and buildings. There are several people walking on the sidewalk, and a few cars are parked or driving along the street. The perspective of the image provides a unique and immersive view of the urban environment."
+    },
+    {
+      "station_id": "cam_ranh",
+      "file": "cam_ranh_4634115173481318.jpg",
+      "dist_m": 68.4,
+      "text": "The image shows a car driving down a street with a sidewalk on one side and a row of buildings on the other side. The sky is cloudy, and the car is passing by a park with trees. The car's windshield is covered in condensation, indicating that the car is running. The scene captures the essence of a typical urban environment with various elements such as buildings, trees, and a sidewalk."
+    },
+    {
+      "station_id": "dong_hoa",
+      "file": "dong_hoa_222604526299894.jpg",
+      "dist_m": 28.4,
+      "text": "The image shows a train passing by a small town with houses and buildings. The train is on the tracks, and the houses and buildings are visible in the background. The scene captures the essence of a small town, with the train providing a sense of movement and connection to the outside world. The houses and buildings, along with the train tracks, create a picturesque and charming atmosphere."
+    },
+    {
+      "station_id": "ham_thuan",
+      "file": "ham_thuan_1202628857552532.jpg",
+      "dist_m": 77.9,
+      "text": "The image shows a street scene with a car and a motorcycle driving down the road. The car is positioned on the left side of the street, while the motorcycle is on the right side. The street appears to be empty, with no other vehicles or pedestrians visible in the scene. The perspective of the image is taken from inside a car, giving a unique view of the street and its surroundings."
+    }
+  ],
+  "pending": [
+    {
+      "station_id": "mien_tay",
+      "file": "mien_tay_576091245342433.jpg",
+      "dist_m": 110.3
+    },
+    {
+      "station_id": "ninh_hoa",
+      "file": "ninh_hoa_1435629534548479.jpg",
+      "dist_m": 92.8
+    },
+    {
+      "station_id": "ninh_hoa",
+      "file": "ninh_hoa_1236231378000057.jpg",
+      "dist_m": 106.2
+    },
+    {
+      "station_id": "cam_ranh",
+      "file": "cam_ranh_1553135222220519.jpg",
+      "dist_m": 94.2
+    },
+    {
+      "station_id": "long_thanh",
+      "file": "long_thanh_1265746664765812.jpg",
+      "dist_m": 94.2
+    }
+  ],
+  "cloud_completed": {
+    "provider": "Groq",
+    "model": "qwen/qwen3.8-27b",
+    "stations": [
+      "ho_nai",
+      "mien_dong_moi",
+      "long_thanh",
+      "nha_trang",
+      "ninh_hoa",
+      "phan_thiet",
+      "thu_duc"
+    ],
+    "file": "sources/mapillary/vision_cloud_groq.json"
+  },
+  "round2": {
+    "provider": "Groq",
+    "model": "qwen/qwen3.8-27b",
+    "records": 53,
+    "stations": {
+      "bien_hoa": 5,
+      "cam_ranh": 4,
+      "dong_hoa": 5,
+      "ham_thuan": 5,
+      "ho_nai": 5,
+      "long_thanh": 4,
+      "mien_dong_moi": 5,
+      "mien_tay": 4,
+      "nha_trang": 5,
+      "ninh_hoa": 1,
+      "phan_thiet": 5,
+      "thu_duc": 5
+    }
+  },
+  "images_deleted": {
+    "date": "2026-12-06",
+    "count": 76,
+    "bytes": 16119082,
+    "reason": "Owner disk cleanup request; vision transcriptions preserved in json/md. Re-fetch via mapillary_manifest.json (image_id + url).",
+    "note": "6 pending files were re-downloaded for a quota retry and deleted again after processing."
+  }
+}

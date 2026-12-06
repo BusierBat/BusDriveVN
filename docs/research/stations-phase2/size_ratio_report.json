@@ -1,0 +1,792 @@
+[
+  {
+    "id": "nam_tuy_hoa",
+    "name": "Bến xe Nam Tuy Hòa",
+    "lat": 13.041118,
+    "lon": 109.311939,
+    "project_w": 190.0,
+    "project_d": 140.0,
+    "project_bays": 15,
+    "project_ratio_w_over_d": 1.357,
+    "osm_measurements": [
+      {
+        "id": 1472940794,
+        "name": "Phu Yen bus station",
+        "tags": {
+          "amenity": "bus_station",
+          "name": "Phu Yen bus station",
+          "name:vi": "Bến Xe Liên Tỉnh Phú Yên"
+        },
+        "bbox_m": {
+          "w": 125.12,
+          "h": 118.49
+        },
+        "area_m2": 7986.5,
+        "center": {
+          "lat": 13.0410661,
+          "lon": 109.3117889
+        }
+      }
+    ],
+    "osm_bbox_m": {
+      "w": 125.12,
+      "h": 118.49
+    },
+    "osm_area_m2": 7986.5,
+    "osm_bbox_ratio": 1.056,
+    "osm_note": "1472940794 Phu Yen bus station bbox 125.12x118.49m area 7986.5m2",
+    "web_facts": [
+      "Bao Phu Yen (2012): Bến xe Nam Tuy Hòa diện tích 8.250m2 (đổi tên từ Bến xe Phú Lâm). Bến xe liên tỉnh Phú Yên 2.840m2."
+    ],
+    "web_area_claims_m2": [
+      8250
+    ],
+    "sources": [
+      "https://baophuyen.vn/82/76140/doi-ten-ben-xe-lien-tinh-va-ben-xe-phu-lam.html",
+      "https://vinwonders.com/vi/wonderpedia/news/ben-xe-nam-tuy-hoa-dia-chi-so-dien-thoai-cac-nha-xe/"
+    ],
+    "confidence": "B",
+    "status": "partial"
+  },
+  {
+    "id": "nha_trang",
+    "name": "Bến xe Nha Trang",
+    "lat": 12.288685,
+    "lon": 109.190585,
+    "project_w": 240.0,
+    "project_d": 170.0,
+    "project_bays": 24,
+    "project_ratio_w_over_d": 1.412,
+    "osm_measurements": [
+      {
+        "id": 162811418,
+        "name": "Bến Xe Bắc Nha Trang",
+        "tags": {
+          "amenity": "bus_station",
+          "name": "Bến Xe Bắc Nha Trang",
+          "name:en": "Futa Buses to Cam Ranh and Phan Rang (start/final)"
+        },
+        "bbox_m": {
+          "w": 128.0,
+          "h": 92.88
+        },
+        "area_m2": 8467.1,
+        "center": {
+          "lat": 12.2886642,
+          "lon": 109.1903364
+        }
+      }
+    ],
+    "osm_bbox_m": {
+      "w": 128.0,
+      "h": 92.88
+    },
+    "osm_area_m2": 8467.1,
+    "osm_bbox_ratio": 1.378,
+    "osm_note": "162811418 Bến Xe Bắc Nha Trang bbox 128.0x92.88m area 8467.1m2 (matches project coords; name is Bắc Nha Trang / Futa)",
+    "web_facts": [
+      "vexe24h: Bến xe phía Nam Nha Trang ~12.000 m2, >300 nhà xe/ngày (nhưng identity game node chưa chốt Bắc/Nam)."
+    ],
+    "web_area_claims_m2": [
+      12000
+    ],
+    "sources": [
+      "https://vexe24h.vn/ben-xe-phia-nam-nha-trang/"
+    ],
+    "confidence": "C",
+    "status": "partial"
+  },
+  {
+    "id": "phan_rang",
+    "name": "Bến xe Phan Rang",
+    "lat": 11.586036,
+    "lon": 108.986448,
+    "project_w": 220.0,
+    "project_d": 150.0,
+    "project_bays": 20,
+    "project_ratio_w_over_d": 1.467,
+    "osm_measurements": [],
+    "osm_bbox_m": null,
+    "osm_area_m2": null,
+    "osm_bbox_ratio": null,
+    "osm_note": "",
+    "web_facts": [
+      "VinWonders: Bến xe Phan Rang ~620 m2, 2 tầng, >20 quầy vé, >90 hãng xe. Nguồn nhỏ/secondary; cần xác minh."
+    ],
+    "web_area_claims_m2": [
+      620
+    ],
+    "sources": [
+      "https://vinwonders.com/vi/wonderpedia/news/ben-xe-phan-rang/"
+    ],
+    "confidence": "C",
+    "status": "partial"
+  },
+  {
+    "id": "phan_thiet",
+    "name": "Bến xe Phan Thiết",
+    "lat": 10.939661,
+    "lon": 108.102923,
+    "project_w": 220.0,
+    "project_d": 150.0,
+    "project_bays": 20,
+    "project_ratio_w_over_d": 1.467,
+    "osm_measurements": [
+      {
+        "id": 671959431,
+        "name": "Bến Xe Khách Bình Thuận, Phan Thiết",
+        "tags": {
+          "amenity": "bus_station",
+          "building": "yes",
+          "bus": "yes",
+          "name": "Bến Xe Khách Bình Thuận, Phan Thiết",
+          "name:en": "Phan Thiết Bus Station",
+          "public_transport": "station",
+          "transport": "yes"
+        },
+        "bbox_m": {
+          "w": 50.43,
+          "h": 42.89
+        },
+        "area_m2": 943.4,
+        "center": {
+          "lat": 10.9396409,
+          "lon": 108.1028776
+        }
+      },
+      {
+        "id": 261183242,
+        "name": null,
+        "tags": {
+          "amenity": "bus_station",
+          "bus": "yes",
+          "public_transport": "station"
+        },
+        "bbox_m": {
+          "w": 121.84,
+          "h": 150.19
+        },
+        "area_m2": 9966.3,
+        "center": {
+          "lat": 10.939509,
+          "lon": 108.1028022
+        }
+      }
+    ],
+    "osm_bbox_m": {
+      "w": 121.84,
+      "h": 150.19
+    },
+    "osm_area_m2": 9966.3,
+    "osm_bbox_ratio": 1.233,
+    "osm_note": "671959431 Bến Xe Khách Bình Thuận, Phan Thiết bbox 50.43x42.89m area 943.4m2; 261183242 None bbox 121.84x150.19m area 9966.3m2",
+    "web_facts": [
+      "vexe24h: bến lớn tỉnh, địa chỉ Trần Quý Cáp; không thấy số m2 rõ."
+    ],
+    "web_area_claims_m2": [],
+    "sources": [
+      "https://vexe24h.vn/ben-xe-phan-thiet/"
+    ],
+    "confidence": "C",
+    "status": "partial"
+  },
+  {
+    "id": "mien_dong_moi",
+    "name": "Bến xe Miền Đông Mới",
+    "lat": 10.879596,
+    "lon": 106.815964,
+    "project_w": 340.0,
+    "project_d": 200.0,
+    "project_bays": 50,
+    "project_ratio_w_over_d": 1.7,
+    "osm_measurements": [
+      {
+        "id": 1178249798,
+        "name": "Bến xe Miền Đông Mới",
+        "tags": {
+          "addr:street": "Xa lộ Hà Nội",
+          "amenity": "bus_station",
+          "bus": "yes",
+          "name": "Bến xe Miền Đông Mới",
+          "public_transport": "station"
+        },
+        "bbox_m": {
+          "w": 535.61,
+          "h": 625.42
+        },
+        "area_m2": 156804.7,
+        "center": {
+          "lat": 10.8806779,
+          "lon": 106.817115
+        }
+      },
+      {
+        "id": 718066047,
+        "name": "Bến xe khu A đại học quốc gia (mới)",
+        "tags": {
+          "addr:city": "Dĩ An",
+          "addr:province": "Bình Dương",
+          "addr:street": "Nguyễn Hiền",
+          "addr:subdistrict": "Đông Hòa",
+          "amenity": "bus_station",
+          "bus": "yes",
+          "name": "Bến xe khu A đại học quốc gia (mới)",
+          "public_transport": "station"
+        },
+        "bbox_m": {
+          "w": 157.78,
+          "h": 133.96
+        },
+        "area_m2": 11388.0,
+        "center": {
+          "lat": 10.8744195,
+          "lon": 106.8077187
+        }
+      }
+    ],
+    "osm_bbox_m": {
+      "w": 535.61,
+      "h": 625.42
+    },
+    "osm_area_m2": 156804.7,
+    "osm_bbox_ratio": 1.168,
+    "osm_note": "1178249798 Bến xe Miền Đông Mới bbox 535.61x625.42m area 156804.7m2; 718066047 Bến xe khu A đại học quốc gia (mới) bbox 157.78x133.96m area 11388.0m2",
+    "web_facts": [
+      "Trang chính thức benxemiendongmoi.com.vn: tổng diện tích >16 ha (gần gấp 3 bến cũ), phục vụ >7 triệu lượt/năm, ~21.000 khách/ngày, 1.200 lượt xe/ngày; 52.000 khách ngày cao điểm. Nhà ga trung tâm 4 tầng + 2 hầm, sàn ~49.680m2; tầng trệt 30.054,5m2 (70 chỗ đón, 190 chỗ đậu chờ tài); hầm B1 15.680m2 + bãi 27.660m2 (140 trả khách, 250 chờ tài)."
+    ],
+    "web_area_claims_m2": [
+      160000,
+      166742
+    ],
+    "sources": [
+      "https://benxemiendongmoi.com.vn/Post/Detail/s/gioi-thieu",
+      "https://benxemiendongmoi.com.vn/"
+    ],
+    "confidence": "B",
+    "status": "partial"
+  },
+  {
+    "id": "mien_tay",
+    "name": "Bến xe Miền Tây",
+    "lat": 10.740127,
+    "lon": 106.619401,
+    "project_w": 340.0,
+    "project_d": 200.0,
+    "project_bays": 50,
+    "project_ratio_w_over_d": 1.7,
+    "osm_measurements": [
+      {
+        "id": 227520322,
+        "name": "Bến xe Miền Tây",
+        "tags": {
+          "addr:street": "Đường Kinh Dương Vương",
+          "amenity": "bus_station",
+          "bus": "yes",
+          "name": "Bến xe Miền Tây",
+          "name:fr": "Gare Routière de l'Ouest",
+          "public_transport": "station"
+        },
+        "bbox_m": {
+          "w": 282.27,
+          "h": 355.75
+        },
+        "area_m2": 43788.5,
+        "center": {
+          "lat": 10.7406471,
+          "lon": 106.6193905
+        }
+      }
+    ],
+    "osm_bbox_m": {
+      "w": 282.27,
+      "h": 355.75
+    },
+    "osm_area_m2": 43788.5,
+    "osm_bbox_ratio": 1.26,
+    "osm_note": "227520322 Bến xe Miền Tây bbox 282.27x355.75m area 43788.5m2",
+    "web_facts": [
+      "Trang chính thức bxmt.com.vn: diện tích mở rộng 39.000m2 (1975), sau đó 47.392,4m2 (2004); công suất quy hoạch bến mới (An Phú Tây) 19,64ha (chưa phải bến hiện hữu). MIA.vn: >47.000m2."
+    ],
+    "web_area_claims_m2": [
+      39000,
+      47392.4,
+      47000
+    ],
+    "sources": [
+      "http://www.bxmt.com.vn/vi/gioi-thieu-chung-ve-ben-xe-mien-tay.html",
+      "https://mia.vn/cam-nang-du-lich/thong-tin-ve-ben-xe-mien-tay-18169",
+      "https://tphcm.chinhphu.vn/quy-hoach-gan-20ha-lam-ben-xe-mien-tay-moi-10115061.htm"
+    ],
+    "confidence": "B",
+    "status": "partial"
+  },
+  {
+    "id": "can_tho",
+    "name": "Bến xe Trung tâm Cần Thơ",
+    "lat": 10.005344,
+    "lon": 105.771312,
+    "project_w": 240.0,
+    "project_d": 170.0,
+    "project_bays": 24,
+    "project_ratio_w_over_d": 1.412,
+    "osm_measurements": [],
+    "osm_bbox_m": null,
+    "osm_area_m2": null,
+    "osm_bbox_ratio": null,
+    "osm_note": "",
+    "web_facts": [
+      "vexe24h: có địa chỉ cũ Nguyễn Trãi/Ninh Kiều; chưa có số m2. OSM node 4220621789 \"Bến xe Trung tâm tp.Cần Thơ\" tại Trần Hoàng Na/Cái Răng (khớp project coords)."
+    ],
+    "web_area_claims_m2": [
+      39292
+    ],
+    "sources": [
+      "https://vexe24h.vn/ben-xe-can-tho/",
+      "https://www.openstreetmap.org/node/4220621789",
+      "https://bxtp.vn/don-vi-truc-thuoc/ben-xe-khach-trung-tam-thanh-pho-can-tho/",
+      "https://canthotourism.vn/vi/desutility/?id=3634"
+    ],
+    "confidence": "C",
+    "status": "partial",
+    "notes": "Official bxtp/canthotourism state total 39,292m2 (6,000m2 bus waiting, 3,400m2 other parking, 1,000m2 waiting room). No OSM polygon measured in this pass."
+  },
+  {
+    "id": "song_cau",
+    "name": "Bến xe Sông Cầu",
+    "lat": 13.46011,
+    "lon": 109.208427,
+    "project_w": 140.0,
+    "project_d": 100.0,
+    "project_bays": 10,
+    "project_ratio_w_over_d": 1.4,
+    "osm_measurements": [
+      {
+        "id": 1309995036,
+        "name": "Bến xe Thị xã Sông Cầu",
+        "tags": {
+          "amenity": "bus_station",
+          "bus": "yes",
+          "name": "Bến xe Thị xã Sông Cầu",
+          "public_transport": "station"
+        },
+        "bbox_m": {
+          "w": 276.16,
+          "h": 150.43
+        },
+        "area_m2": 24436.3,
+        "center": {
+          "lat": 13.4602568,
+          "lon": 109.2083513
+        }
+      }
+    ],
+    "osm_bbox_m": {
+      "w": 276.16,
+      "h": 150.43
+    },
+    "osm_area_m2": 24436.3,
+    "osm_bbox_ratio": 1.836,
+    "osm_note": "1309995036 Bến xe Thị xã Sông Cầu bbox 276.16x150.43m area 24436.3m2",
+    "web_facts": [
+      "vexe24h: chỉ có địa chỉ mơ hồ Sông Cầu, Phú Yên; không có m2/layout."
+    ],
+    "web_area_claims_m2": [],
+    "sources": [
+      "https://vexe24h.vn/ben-xe-song-cau/"
+    ],
+    "confidence": "C",
+    "status": "partial"
+  },
+  {
+    "id": "dong_hoa",
+    "name": "Bến xe Đông Hòa",
+    "lat": 12.999679,
+    "lon": 109.362157,
+    "project_w": 160.0,
+    "project_d": 120.0,
+    "project_bays": 12,
+    "project_ratio_w_over_d": 1.333,
+    "osm_measurements": [],
+    "osm_bbox_m": null,
+    "osm_area_m2": null,
+    "osm_bbox_ratio": null,
+    "osm_note": "",
+    "web_facts": [
+      "Chưa có nguồn web mô tả bến; chỉ có tọa độ project/OSM note cũ."
+    ],
+    "web_area_claims_m2": [],
+    "sources": [],
+    "confidence": "C",
+    "status": "partial"
+  },
+  {
+    "id": "ninh_hoa",
+    "name": "Bến xe Ninh Hòa",
+    "lat": 12.476838,
+    "lon": 109.129042,
+    "project_w": 180.0,
+    "project_d": 130.0,
+    "project_bays": 14,
+    "project_ratio_w_over_d": 1.385,
+    "osm_measurements": [],
+    "osm_bbox_m": null,
+    "osm_area_m2": null,
+    "osm_bbox_ratio": null,
+    "osm_note": "",
+    "web_facts": [
+      "Nominatim/OSM có tên \"Bến xe Ninh Hoà\" gần QL1 Hòa Thắng; chưa có m2 web."
+    ],
+    "web_area_claims_m2": [],
+    "sources": [
+      "https://nominatim.openstreetmap.org/"
+    ],
+    "confidence": "C",
+    "status": "partial"
+  },
+  {
+    "id": "cam_ranh",
+    "name": "Bến xe Cam Ranh",
+    "lat": 11.918344,
+    "lon": 109.146673,
+    "project_w": 200.0,
+    "project_d": 140.0,
+    "project_bays": 18,
+    "project_ratio_w_over_d": 1.429,
+    "osm_measurements": [
+      {
+        "id": 1408821725,
+        "name": "Bến xe Cam Ranh",
+        "tags": {
+          "addr:city": "Cam Ranh",
+          "addr:housenumber": "1",
+          "addr:province": "Khánh Hòa",
+          "addr:street": "Lê Duẩn",
+          "addr:subdistrict": "Cam Lộc",
+          "amenity": "bus_station",
+          "bus": "yes",
+          "name": "Bến xe Cam Ranh",
+          "public_transport": "station"
+        },
+        "bbox_m": {
+          "w": 104.78,
+          "h": 99.6
+        },
+        "area_m2": 5648.4,
+        "center": {
+          "lat": 11.9183667,
+          "lon": 109.1465825
+        }
+      }
+    ],
+    "osm_bbox_m": {
+      "w": 104.78,
+      "h": 99.6
+    },
+    "osm_area_m2": 5648.4,
+    "osm_bbox_ratio": 1.052,
+    "osm_note": "1408821725 Bến xe Cam Ranh bbox 104.78x99.6m area 5648.4m2",
+    "web_facts": [
+      "Nominatim/OSM: \"Bến xe Cam Ranh\", 1 Lê Duẩn, Cam Ranh; chưa có số m2 web rõ."
+    ],
+    "web_area_claims_m2": [],
+    "sources": [
+      "https://nominatim.openstreetmap.org/"
+    ],
+    "confidence": "C",
+    "status": "partial"
+  },
+  {
+    "id": "vinh_hao",
+    "name": "Bến xe Vĩnh Hảo",
+    "lat": 11.309292,
+    "lon": 108.742025,
+    "project_w": 170.0,
+    "project_d": 120.0,
+    "project_bays": 14,
+    "project_ratio_w_over_d": 1.417,
+    "osm_measurements": [],
+    "osm_bbox_m": null,
+    "osm_area_m2": null,
+    "osm_bbox_ratio": null,
+    "osm_note": "",
+    "web_facts": [
+      "Project ref OSM node 11197199499 (public_transport=station) trên QL1 Vĩnh Hảo; không thấy dữ liệu bến xe quy mô/m2."
+    ],
+    "web_area_claims_m2": [],
+    "sources": [
+      "https://www.openstreetmap.org/node/11197199499"
+    ],
+    "confidence": "C",
+    "status": "partial"
+  },
+  {
+    "id": "phan_ri",
+    "name": "Bến xe Phan Rí",
+    "lat": 11.173608,
+    "lon": 108.568049,
+    "project_w": 140.0,
+    "project_d": 100.0,
+    "project_bays": 10,
+    "project_ratio_w_over_d": 1.4,
+    "osm_measurements": [],
+    "osm_bbox_m": null,
+    "osm_area_m2": null,
+    "osm_bbox_ratio": null,
+    "osm_note": " OSM node 1613898132 \"Bến Xe Khách Phan Rí Cửa\" matches project coords; no polygon.",
+    "web_facts": [
+      "OSM node 1613898132 \"Bến Xe Khách Phan Rí Cửa\" tại 11.1736079,108.5680489 (khớp project coords). vexe24h có trang Phan Rí Cửa."
+    ],
+    "web_area_claims_m2": [],
+    "sources": [
+      "https://vexe24h.vn/ben-xe-phan-ri-cua/",
+      "https://www.openstreetmap.org/node/1613898132"
+    ],
+    "confidence": "C",
+    "status": "partial"
+  },
+  {
+    "id": "ham_thuan",
+    "name": "Bến xe khách Xuân Lộc",
+    "lat": 10.915376,
+    "lon": 107.39847,
+    "project_w": 150.0,
+    "project_d": 110.0,
+    "project_bays": 12,
+    "project_ratio_w_over_d": 1.364,
+    "osm_measurements": [
+      {
+        "id": 972748183,
+        "name": "Bến xe Xuân Lộc",
+        "tags": {
+          "amenity": "bus_station",
+          "bus": "yes",
+          "name": "Bến xe Xuân Lộc",
+          "public_transport": "station"
+        },
+        "bbox_m": {
+          "w": 152.07,
+          "h": 73.03
+        },
+        "area_m2": 5586.1,
+        "center": {
+          "lat": 10.9154476,
+          "lon": 107.3984554
+        }
+      }
+    ],
+    "osm_bbox_m": {
+      "w": 152.07,
+      "h": 73.03
+    },
+    "osm_area_m2": 5586.1,
+    "osm_bbox_ratio": 2.082,
+    "osm_note": "972748183 Bến xe Xuân Lộc bbox 152.07x73.03m area 5586.1m2",
+    "web_facts": [
+      "Project thực thể là Bến xe khách Xuân Lộc (OSM way 972748183 / node 11878252553). vexe24h: Thị trấn Gia Ray, Xuân Lộc, Đồng Nai."
+    ],
+    "web_area_claims_m2": [],
+    "sources": [
+      "https://vexe24h.vn/ben-xe-xuan-loc/",
+      "https://www.openstreetmap.org/way/972748183"
+    ],
+    "confidence": "C",
+    "status": "partial"
+  },
+  {
+    "id": "dau_giay",
+    "name": "Bến xe Dầu Giây",
+    "lat": 10.943607,
+    "lon": 107.153792,
+    "project_w": 180.0,
+    "project_d": 130.0,
+    "project_bays": 16,
+    "project_ratio_w_over_d": 1.385,
+    "osm_measurements": [
+      {
+        "id": 973228296,
+        "name": "Bến xe Dầu Giây",
+        "tags": {
+          "amenity": "bus_station",
+          "bus": "yes",
+          "name": "Bến xe Dầu Giây",
+          "public_transport": "station"
+        },
+        "bbox_m": {
+          "w": 91.32,
+          "h": 172.06
+        },
+        "area_m2": 15207.4,
+        "center": {
+          "lat": 10.9432706,
+          "lon": 107.1537296
+        }
+      }
+    ],
+    "osm_bbox_m": {
+      "w": 91.32,
+      "h": 172.06
+    },
+    "osm_area_m2": 15207.4,
+    "osm_bbox_ratio": 1.884,
+    "osm_note": "973228296 Bến xe Dầu Giây bbox 91.32x172.06m area 15207.4m2",
+    "web_facts": [
+      "vexe24h: 1A, Xuân Thạnh, Thống Nhất, Đồng Nai. OSM way/node khớp."
+    ],
+    "web_area_claims_m2": [],
+    "sources": [
+      "https://vexe24h.vn/ben-xe-dau-giay/",
+      "https://www.openstreetmap.org/way/973228296"
+    ],
+    "confidence": "C",
+    "status": "partial"
+  },
+  {
+    "id": "long_thanh",
+    "name": "Bến xe Long Thành",
+    "lat": 10.780518,
+    "lon": 106.952321,
+    "project_w": 160.0,
+    "project_d": 120.0,
+    "project_bays": 14,
+    "project_ratio_w_over_d": 1.333,
+    "osm_measurements": [],
+    "osm_bbox_m": null,
+    "osm_area_m2": null,
+    "osm_bbox_ratio": null,
+    "osm_note": "",
+    "web_facts": [
+      "Chưa có hit OSM bus_station quanh tọa độ project; nguồn web chưa cho địa chỉ/m2 rõ cho đúng bến Long Thành."
+    ],
+    "web_area_claims_m2": [],
+    "sources": [],
+    "confidence": "C",
+    "status": "partial"
+  },
+  {
+    "id": "bien_hoa",
+    "name": "Bến xe Biên Hòa",
+    "lat": 10.954215,
+    "lon": 106.809114,
+    "project_w": 220.0,
+    "project_d": 160.0,
+    "project_bays": 22,
+    "project_ratio_w_over_d": 1.375,
+    "osm_measurements": [
+      {
+        "id": 970251629,
+        "name": "Bến xe Biên Hòa",
+        "tags": {
+          "addr:city": "Thành phố Biên Hòa",
+          "addr:housenumber": "4",
+          "addr:province": "Tỉnh Đồng Nai",
+          "addr:street": "Đường Nguyễn Ái Quốc",
+          "addr:subdistrict": "Phường Quang Vinh",
+          "amenity": "bus_station",
+          "bus": "yes",
+          "internet_access": "yes",
+          "name": "Bến xe Biên Hòa",
+          "phone": "02513843397;19006597;19006786",
+          "public_transport": "station"
+        },
+        "bbox_m": {
+          "w": 130.57,
+          "h": 155.36
+        },
+        "area_m2": 11939.1,
+        "center": {
+          "lat": 10.9543025,
+          "lon": 106.8091481
+        }
+      }
+    ],
+    "osm_bbox_m": {
+      "w": 130.57,
+      "h": 155.36
+    },
+    "osm_area_m2": 11939.1,
+    "osm_bbox_ratio": 1.19,
+    "osm_note": "970251629 Bến xe Biên Hòa bbox 130.57x155.36m area 11939.1m2",
+    "web_facts": [
+      "vexe24h: Số 4 Nguyễn Ái Quốc, P. Quang Vinh, TP. Biên Hòa, Đồng Nai. Không có m2 rõ."
+    ],
+    "web_area_claims_m2": [],
+    "sources": [
+      "https://vexe24h.vn/ben-xe-bien-hoa/"
+    ],
+    "confidence": "C",
+    "status": "partial"
+  },
+  {
+    "id": "ho_nai",
+    "name": "Bến xe Hố Nai",
+    "lat": 10.96704,
+    "lon": 106.886525,
+    "project_w": 150.0,
+    "project_d": 120.0,
+    "project_bays": 12,
+    "project_ratio_w_over_d": 1.25,
+    "osm_measurements": [
+      {
+        "id": 970341390,
+        "name": "Bến xe Hố Nai",
+        "tags": {
+          "amenity": "bus_station",
+          "bus": "yes",
+          "layer": "2",
+          "name": "Bến xe Hố Nai",
+          "public_transport": "station"
+        },
+        "bbox_m": {
+          "w": 88.64,
+          "h": 105.46
+        },
+        "area_m2": 5125.5,
+        "center": {
+          "lat": 10.9671343,
+          "lon": 106.8864936
+        }
+      }
+    ],
+    "osm_bbox_m": {
+      "w": 88.64,
+      "h": 105.46
+    },
+    "osm_area_m2": 5125.5,
+    "osm_bbox_ratio": 1.19,
+    "osm_note": "970341390 Bến xe Hố Nai bbox 88.64x105.46m area 5125.5m2",
+    "web_facts": [
+      "OSM/Nominatim: Bến xe Hố Nai, Xa lộ Hà Nội, KP7, Long Bình, Đồng Nai (khớp coords)."
+    ],
+    "web_area_claims_m2": [],
+    "sources": [
+      "https://www.openstreetmap.org/way/970341390",
+      "https://nominatim.openstreetmap.org/"
+    ],
+    "confidence": "C",
+    "status": "partial"
+  },
+  {
+    "id": "thu_duc",
+    "name": "Bến xe Thủ Đức",
+    "lat": 10.849,
+    "lon": 106.753,
+    "project_w": 180.0,
+    "project_d": 130.0,
+    "project_bays": 15,
+    "project_ratio_w_over_d": 1.385,
+    "osm_measurements": [],
+    "osm_bbox_m": null,
+    "osm_area_m2": null,
+    "osm_bbox_ratio": null,
+    "osm_note": "",
+    "web_facts": [
+      "Không có OSM bus_station trùng coords project; danh tính \"Bến xe Thủ Đức\" cần chốt (khu vực Thủ Đức có nhiều bến/điểm)."
+    ],
+    "web_area_claims_m2": [],
+    "sources": [
+      "https://www.openstreetmap.org/"
+    ],
+    "confidence": "C",
+    "status": "partial"
+  }
+]

@@ -1,0 +1,166 @@
+{
+  "nam_tuy_hoa": [],
+  "nha_trang": [],
+  "phan_rang": [
+    {
+      "place_id": 257998798,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 6678202185,
+      "lat": "11.5860355",
+      "lon": "108.9864476",
+      "category": "amenity",
+      "type": "bus_station",
+      "place_rank": 30,
+      "importance": 4.5001144426596745e-05,
+      "addresstype": "amenity",
+      "name": "Bến xe khách Ninh Thuận",
+      "display_name": "Bến xe khách Ninh Thuận, 52, Lê Duẩn, Phường Bảo An, Phan Rang – Tháp Chàm, Tỉnh Khánh Hòa, Việt Nam",
+      "boundingbox": [
+        "11.5859855",
+        "11.5860855",
+        "108.9863976",
+        "108.9864976"
+      ]
+    }
+  ],
+  "can_tho": [],
+  "phan_ri": [],
+  "thu_duc": [
+    {
+      "place_id": 258812356,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 13622927385,
+      "lat": "10.8780773",
+      "lon": "106.6489276",
+      "category": "highway",
+      "type": "bus_stop",
+      "place_rank": 30,
+      "importance": 6.703364614323671e-05,
+      "addresstype": "highway",
+      "name": "Bến xe Thới An",
+      "display_name": "Bến xe Thới An, Lê Văn Khương, Khu phố 7, Phường Thới An, Thành phố Hồ Chí Minh, 71500, Việt Nam",
+      "boundingbox": [
+        "10.8780273",
+        "10.8781273",
+        "106.6488776",
+        "106.6489776"
+      ]
+    },
+    {
+      "place_id": 258664211,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 9593797952,
+      "lat": "10.8776323",
+      "lon": "106.6418865",
+      "category": "amenity",
+      "type": "bus_station",
+      "place_rank": 30,
+      "importance": 6.703364614323671e-05,
+      "addresstype": "amenity",
+      "name": "Bến xe buýt Hiệp Thành",
+      "display_name": "Bến xe buýt Hiệp Thành, Nguyễn Thị Tràng, Khu phố 20, Phường Tân Thới Hiệp, Thành phố Hồ Chí Minh, 71500, Việt Nam",
+      "boundingbox": [
+        "10.8775823",
+        "10.8776823",
+        "106.6418365",
+        "106.6419365"
+      ]
+    }
+  ],
+  "ho_nai": [],
+  "long_thanh": [
+    {
+      "place_id": 259053912,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "way",
+      "osm_id": 970341390,
+      "lat": "10.9670401",
+      "lon": "106.8865254",
+      "category": "amenity",
+      "type": "bus_station",
+      "place_rank": 30,
+      "importance": 5.591439688711402e-05,
+      "addresstype": "amenity",
+      "name": "Bến xe Hố Nai",
+      "display_name": "Bến xe Hố Nai, Xa lộ Hà Nội, Khu phố 7, Phường Long Bình, Đồng Nai, Thành phố Đồng Nai, 76134, Việt Nam",
+      "boundingbox": [
+        "10.9665724",
+        "10.9675264",
+        "106.8861014",
+        "106.8869125"
+      ]
+    },
+    {
+      "place_id": 259059663,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 11874238080,
+      "lat": "10.9669328",
+      "lon": "106.8865886",
+      "category": "amenity",
+      "type": "bus_station",
+      "place_rank": 30,
+      "importance": 5.591439688711402e-05,
+      "addresstype": "amenity",
+      "name": "Bến xe Hố Nai",
+      "display_name": "Bến xe Hố Nai, Xa lộ Hà Nội, Khu phố 2, Phường Long Bình, Đồng Nai, Thành phố Đồng Nai, 76134, Việt Nam",
+      "boundingbox": [
+        "10.9668828",
+        "10.9669828",
+        "106.8865386",
+        "106.8866386"
+      ]
+    }
+  ],
+  "cam_ranh": [
+    {
+      "place_id": 258982397,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "way",
+      "osm_id": 1408821725,
+      "lat": "11.9183436",
+      "lon": "109.1466728",
+      "category": "amenity",
+      "type": "bus_station",
+      "place_rank": 30,
+      "importance": 5.278019378953258e-05,
+      "addresstype": "amenity",
+      "name": "Bến xe Cam Ranh",
+      "display_name": "Bến xe Cam Ranh, 1, Lê Duẩn, Cam Ranh, Phường Cam Ranh, Tỉnh Khánh Hòa, Việt Nam",
+      "boundingbox": [
+        "11.9178789",
+        "11.9187799",
+        "109.1461880",
+        "109.1471500"
+      ]
+    }
+  ],
+  "ninh_hoa": [
+    {
+      "place_id": 258725217,
+      "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+      "osm_type": "node",
+      "osm_id": 4838570822,
+      "lat": "12.4768384",
+      "lon": "109.1290423",
+      "category": "highway",
+      "type": "bus_stop",
+      "place_rank": 30,
+      "importance": 4.5001144426596745e-05,
+      "addresstype": "highway",
+      "name": "Bến xe Ninh Hoà",
+      "display_name": "Bến xe Ninh Hoà, Quốc lộ 1, Phường Hòa Thắng, Tỉnh Khánh Hòa, 57000, Việt Nam",
+      "boundingbox": [
+        "12.4767884",
+        "12.4768884",
+        "109.1289923",
+        "109.1290923"
+      ]
+    }
+  ],
+  "dong_hoa": [],
+  "vinh_hao": []
+}

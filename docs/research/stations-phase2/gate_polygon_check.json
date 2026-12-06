@@ -1,0 +1,25 @@
+{
+  "method": "point-in-polygon ray casting on Overpass way geometry (out geom)",
+  "captured": "2026-12-05",
+  "note": "Chỉ kiểm tra các gate node tìm thấy trong bán kính 280 m của query layout. Gate nằm ngoài polygon có thể là cổng đường/hàng xóm, không phải cổng bến.",
+  "way_polygon_points": {
+    "W227520322": 22,
+    "W970251629": 19,
+    "W973228296": 10,
+    "W1309995036": 8,
+    "W1546250106": 14
+  },
+  "gates": [
+    {"station_id": "mien_tay", "gate": "N11285620733", "lat": 10.7404722, "lon": 106.618329, "inside": [{"way": "W227520322", "name": "Bến xe Miền Tây"}]},
+    {"station_id": "mien_tay", "gate": "N2361894702", "lat": 10.7414567, "lon": 106.6193803, "inside": [{"way": "W227520322", "name": "Bến xe Miền Tây"}]},
+    {"station_id": "mien_tay", "gate": "N6739621230", "lat": 10.7399758, "lon": 106.6173253, "inside": []},
+    {"station_id": "song_cau", "gate": "N12128947646", "lat": 13.4604484, "lon": 109.2091962, "inside": []},
+    {"station_id": "song_cau", "gate": "N12128947645", "lat": 13.4607445, "lon": 109.2078942, "inside": []},
+    {"station_id": "dau_giay", "gate": "N9719529892", "lat": 10.9428811, "lon": 107.1538313, "inside": [{"way": "W973228296", "name": "Bến xe Dầu Giây"}]},
+    {"station_id": "dau_giay", "gate": "N9719529893", "lat": 10.9428846, "lon": 107.1535559, "inside": [{"way": "W973228296", "name": "Bến xe Dầu Giây"}]},
+    {"station_id": "bien_hoa", "gate": "N9731894480", "lat": 10.9547018, "lon": 106.808452, "inside": []},
+    {"station_id": "thu_duc", "gate": "N13206334319", "lat": 10.8505521, "lon": 106.7524162, "inside": []},
+    {"station_id": "thu_duc", "gate": "N13887556963", "lat": 10.8470935, "lon": 106.7517499, "inside": []},
+    {"station_id": "thu_duc", "gate": "N13887556966", "lat": 10.8471733, "lon": 106.7516112, "inside": []}
+  ]
+}

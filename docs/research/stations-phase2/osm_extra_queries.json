@@ -1,0 +1,13 @@
+{
+  "ninh_hoa": {
+    "count": 0,
+    "elements": []
+  },
+  "phan_rang_way": {
+    "error": "HTTP Error 502: Bad Gateway"
+  },
+  "dong_hoa": {
+    "count": 0,
+    "elements": []
+  }
+}

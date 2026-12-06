@@ -1,0 +1,916 @@
+{
+  "nam_tuy_hoa": {
+    "bbox": "109.310141,13.039591,109.313737,13.042645",
+    "total_detections": 0,
+    "top": [],
+    "bus_related": {},
+    "facility_related": {}
+  },
+  "nha_trang": {
+    "bbox": "109.188562,12.287023,109.192608,12.290347",
+    "total_detections": 147,
+    "top": [
+      [
+        "object--sign--store",
+        41
+      ],
+      [
+        "object--support--utility-pole",
+        26
+      ],
+      [
+        "object--traffic-sign--front",
+        21
+      ],
+      [
+        "object--sign--advertisement",
+        20
+      ],
+      [
+        "object--street-light",
+        20
+      ],
+      [
+        "object--traffic-sign--direction-front",
+        6
+      ],
+      [
+        "object--traffic-sign--back",
+        3
+      ],
+      [
+        "regulatory--keep-right--g1",
+        2
+      ],
+      [
+        "marking--discrete--crosswalk-zebra",
+        2
+      ],
+      [
+        "marking--discrete--stop-line",
+        1
+      ],
+      [
+        "regulatory--maximum-speed-limit-40--g1",
+        1
+      ],
+      [
+        "information--pedestrians-crossing--g1",
+        1
+      ]
+    ],
+    "bus_related": {},
+    "facility_related": {
+      "object--sign--advertisement": 20,
+      "object--traffic-sign--back": 3,
+      "object--sign--store": 41,
+      "object--street-light": 20,
+      "object--traffic-sign--front": 21,
+      "marking--discrete--stop-line": 1,
+      "object--traffic-sign--direction-front": 6,
+      "object--traffic-sign--direction-back": 1,
+      "object--traffic-light--general-horizontal-front": 1,
+      "marking--discrete--crosswalk-zebra": 2,
+      "object--traffic-light--general-upright-front": 1
+    }
+  },
+  "phan_rang": {
+    "bbox": "108.984522,11.584464,108.988374,11.587608",
+    "total_detections": 6,
+    "top": [
+      [
+        "object--support--utility-pole",
+        2
+      ],
+      [
+        "object--sign--store",
+        1
+      ],
+      [
+        "object--sign--advertisement",
+        1
+      ],
+      [
+        "object--traffic-sign--front",
+        1
+      ],
+      [
+        "object--traffic-sign--back",
+        1
+      ]
+    ],
+    "bus_related": {},
+    "facility_related": {
+      "object--sign--store": 1,
+      "object--sign--advertisement": 1,
+      "object--traffic-sign--front": 1,
+      "object--traffic-sign--back": 1
+    }
+  },
+  "phan_thiet": {
+    "bbox": "108.101002,10.938089,108.104844,10.941233",
+    "total_detections": 131,
+    "top": [
+      [
+        "object--sign--advertisement",
+        34
+      ],
+      [
+        "object--support--utility-pole",
+        25
+      ],
+      [
+        "object--sign--store",
+        25
+      ],
+      [
+        "object--traffic-sign--front",
+        8
+      ],
+      [
+        "object--banner",
+        8
+      ],
+      [
+        "object--street-light",
+        7
+      ],
+      [
+        "object--traffic-sign--back",
+        7
+      ],
+      [
+        "marking--discrete--crosswalk-zebra",
+        4
+      ],
+      [
+        "regulatory--no-entry--g1",
+        3
+      ],
+      [
+        "regulatory--keep-right--g1",
+        3
+      ],
+      [
+        "object--traffic-sign--direction-front",
+        2
+      ],
+      [
+        "object--junction-box",
+        1
+      ]
+    ],
+    "bus_related": {},
+    "facility_related": {
+      "object--sign--advertisement": 34,
+      "marking--discrete--crosswalk-zebra": 4,
+      "object--street-light": 7,
+      "object--traffic-sign--front": 8,
+      "object--traffic-sign--back": 7,
+      "object--sign--store": 25,
+      "object--traffic-sign--direction-front": 2,
+      "object--traffic-light--general-single-front": 1,
+      "object--traffic-light--general-upright-front": 1,
+      "object--traffic-light--pedestrians-front": 1
+    }
+  },
+  "mien_dong_moi": {
+    "bbox": "106.813494,10.877799,106.818434,10.881393",
+    "total_detections": 1012,
+    "top": [
+      [
+        "object--support--utility-pole",
+        332
+      ],
+      [
+        "object--street-light",
+        206
+      ],
+      [
+        "object--traffic-sign--front",
+        103
+      ],
+      [
+        "object--sign--advertisement",
+        68
+      ],
+      [
+        "object--traffic-sign--back",
+        55
+      ],
+      [
+        "object--catch-basin",
+        23
+      ],
+      [
+        "object--traffic-sign--direction-front",
+        21
+      ],
+      [
+        "marking--discrete--other-marking",
+        21
+      ],
+      [
+        "object--sign--store",
+        18
+      ],
+      [
+        "object--manhole",
+        17
+      ],
+      [
+        "object--trash-can",
+        16
+      ],
+      [
+        "object--banner",
+        12
+      ]
+    ],
+    "bus_related": {
+      "regulatory--trams-and-buses-only--g1": 1,
+      "regulatory--no-motor-vehicles-except-motorcycles--g2": 2
+    },
+    "facility_related": {
+      "object--sign--advertisement": 68,
+      "object--sign--back": 4,
+      "object--street-light": 206,
+      "object--traffic-sign--back": 55,
+      "object--traffic-sign--direction-front": 21,
+      "object--traffic-sign--direction-back": 4,
+      "object--traffic-sign--front": 103,
+      "object--sign--store": 18,
+      "marking--discrete--other-marking": 21,
+      "marking--discrete--arrow--split-right-or-straight": 2,
+      "construction--barrier--temporary": 6,
+      "marking--discrete--arrow--straight": 11,
+      "regulatory--no-parking--g1": 7,
+      "object--sign--information": 10,
+      "object--support--traffic-sign-frame": 3,
+      "object--traffic-light--general-upright-front": 1,
+      "marking--discrete--crosswalk-zebra": 11,
+      "marking--discrete--arrow--right": 2,
+      "marking--discrete--text--other": 1,
+      "object--sign--other": 1
+    }
+  },
+  "mien_tay": {
+    "bbox": "106.616932,10.738330,106.621870,10.741924",
+    "total_detections": 1304,
+    "top": [
+      [
+        "object--sign--store",
+        271
+      ],
+      [
+        "object--support--utility-pole",
+        194
+      ],
+      [
+        "object--sign--advertisement",
+        190
+      ],
+      [
+        "object--traffic-sign--front",
+        131
+      ],
+      [
+        "object--street-light",
+        115
+      ],
+      [
+        "object--banner",
+        64
+      ],
+      [
+        "object--traffic-sign--back",
+        62
+      ],
+      [
+        "object--manhole",
+        42
+      ],
+      [
+        "construction--flat--driveway",
+        21
+      ],
+      [
+        "object--trash-can",
+        20
+      ],
+      [
+        "object--traffic-sign--direction-front",
+        18
+      ],
+      [
+        "object--catch-basin",
+        15
+      ]
+    ],
+    "bus_related": {
+      "regulatory--no-motor-vehicles-except-motorcycles--g2": 1
+    },
+    "facility_related": {
+      "object--sign--advertisement": 190,
+      "object--sign--store": 271,
+      "object--traffic-sign--front": 131,
+      "object--traffic-sign--direction-front": 18,
+      "marking--discrete--other-marking": 7,
+      "object--street-light": 115,
+      "object--traffic-sign--back": 62,
+      "marking--discrete--crosswalk-zebra": 8,
+      "object--traffic-sign--temporary-front": 4,
+      "object--traffic-light--pedestrians-front": 5,
+      "marking--discrete--text--other": 1,
+      "object--sign--information": 2,
+      "marking--discrete--stop-line": 2,
+      "object--traffic-light--pedestrians-side": 2,
+      "construction--barrier--temporary": 2,
+      "object--traffic-sign--information-parking": 1,
+      "object--sign--back": 3,
+      "object--traffic-sign--direction-back": 1,
+      "object--traffic-light--general-upright-front": 1,
+      "regulatory--no-parking--g1": 6,
+      "object--traffic-light--general-upright-side": 2,
+      "general--traffic-sign--g1": 10
+    }
+  },
+  "can_tho": {
+    "bbox": "105.769305,10.003682,105.773319,10.007006",
+    "total_detections": 0,
+    "top": [],
+    "bus_related": {},
+    "facility_related": {}
+  },
+  "song_cau": {
+    "bbox": "109.206857,13.458763,109.209997,13.461457",
+    "total_detections": 2,
+    "top": [
+      [
+        "object--sign--advertisement",
+        2
+      ]
+    ],
+    "bus_related": {},
+    "facility_related": {
+      "object--sign--advertisement": 2
+    }
+  },
+  "dong_hoa": {
+    "bbox": "109.360498,12.998242,109.363816,13.001116",
+    "total_detections": 55,
+    "top": [
+      [
+        "object--support--pole",
+        22
+      ],
+      [
+        "object--support--utility-pole",
+        15
+      ],
+      [
+        "information--general-directions--g1",
+        9
+      ],
+      [
+        "general--traffic-sign--g1",
+        6
+      ],
+      [
+        "object--sign--advertisement",
+        1
+      ],
+      [
+        "object--trash-can",
+        1
+      ],
+      [
+        "object--traffic-light--general-single",
+        1
+      ]
+    ],
+    "bus_related": {},
+    "facility_related": {
+      "general--traffic-sign--g1": 6,
+      "object--sign--advertisement": 1,
+      "object--traffic-light--general-single": 1
+    }
+  },
+  "ninh_hoa": {
+    "bbox": "109.127294,12.475356,109.130790,12.478320",
+    "total_detections": 40,
+    "top": [
+      [
+        "object--support--utility-pole",
+        14
+      ],
+      [
+        "object--sign--advertisement",
+        11
+      ],
+      [
+        "object--sign--store",
+        6
+      ],
+      [
+        "object--traffic-sign--front",
+        4
+      ],
+      [
+        "object--street-light",
+        3
+      ],
+      [
+        "construction--flat--driveway",
+        1
+      ],
+      [
+        "object--traffic-sign--back",
+        1
+      ]
+    ],
+    "bus_related": {},
+    "facility_related": {
+      "object--traffic-sign--back": 1,
+      "object--traffic-sign--front": 4,
+      "object--sign--advertisement": 11,
+      "object--street-light": 3,
+      "object--sign--store": 6
+    }
+  },
+  "cam_ranh": {
+    "bbox": "109.144837,11.916817,109.148509,11.919871",
+    "total_detections": 110,
+    "top": [
+      [
+        "object--street-light",
+        28
+      ],
+      [
+        "object--sign--advertisement",
+        21
+      ],
+      [
+        "object--sign--store",
+        19
+      ],
+      [
+        "object--support--utility-pole",
+        11
+      ],
+      [
+        "object--traffic-sign--front",
+        8
+      ],
+      [
+        "marking--discrete--crosswalk-zebra",
+        6
+      ],
+      [
+        "object--banner",
+        3
+      ],
+      [
+        "object--traffic-light--general-upright-front",
+        2
+      ],
+      [
+        "object--traffic-sign--back",
+        2
+      ],
+      [
+        "object--traffic-light--general-upright-side",
+        2
+      ],
+      [
+        "object--traffic-light--general-single-front",
+        1
+      ],
+      [
+        "object--traffic-light--general-upright-back",
+        1
+      ]
+    ],
+    "bus_related": {},
+    "facility_related": {
+      "marking--discrete--crosswalk-zebra": 6,
+      "object--traffic-sign--front": 8,
+      "object--sign--advertisement": 21,
+      "object--street-light": 28,
+      "object--traffic-light--general-upright-front": 2,
+      "object--traffic-sign--back": 2,
+      "object--traffic-light--general-single-front": 1,
+      "object--sign--store": 19,
+      "object--traffic-light--general-upright-back": 1,
+      "object--traffic-light--general-upright-side": 2,
+      "marking--discrete--stop-line": 1,
+      "regulatory--no-parking--g1": 1
+    }
+  },
+  "vinh_hao": {
+    "bbox": "108.740330,11.307855,108.743720,11.310729",
+    "total_detections": 10,
+    "top": [
+      [
+        "object--support--utility-pole",
+        9
+      ],
+      [
+        "object--support--pole",
+        1
+      ]
+    ],
+    "bus_related": {},
+    "facility_related": {}
+  },
+  "phan_ri": {
+    "bbox": "108.566492,11.172261,108.569606,11.174955",
+    "total_detections": 0,
+    "top": [],
+    "bus_related": {},
+    "facility_related": {}
+  },
+  "ham_thuan": {
+    "bbox": "107.396869,10.913984,107.400071,10.916768",
+    "total_detections": 253,
+    "top": [
+      [
+        "object--sign--advertisement",
+        60
+      ],
+      [
+        "object--support--utility-pole",
+        49
+      ],
+      [
+        "object--sign--store",
+        48
+      ],
+      [
+        "object--traffic-sign--front",
+        22
+      ],
+      [
+        "object--banner",
+        14
+      ],
+      [
+        "object--street-light",
+        14
+      ],
+      [
+        "object--trash-can",
+        9
+      ],
+      [
+        "construction--flat--driveway",
+        8
+      ],
+      [
+        "object--traffic-sign--back",
+        8
+      ],
+      [
+        "object--catch-basin",
+        5
+      ],
+      [
+        "object--junction-box",
+        4
+      ],
+      [
+        "marking--discrete--arrow--straight",
+        2
+      ]
+    ],
+    "bus_related": {},
+    "facility_related": {
+      "marking--discrete--arrow--straight": 2,
+      "object--sign--advertisement": 60,
+      "marking--discrete--crosswalk-zebra": 2,
+      "marking--discrete--other-marking": 1,
+      "object--street-light": 14,
+      "object--traffic-sign--back": 8,
+      "object--traffic-sign--direction-front": 2,
+      "object--sign--store": 48,
+      "object--sign--back": 1,
+      "object--traffic-sign--front": 22,
+      "warning--traffic-signals--g1": 1
+    }
+  },
+  "dau_giay": {
+    "bbox": "107.152054,10.942125,107.155530,10.945089",
+    "total_detections": 26,
+    "top": [
+      [
+        "object--support--utility-pole",
+        14
+      ],
+      [
+        "object--traffic-sign--front",
+        4
+      ],
+      [
+        "object--sign--advertisement",
+        3
+      ],
+      [
+        "object--traffic-sign--back",
+        2
+      ],
+      [
+        "object--traffic-sign--direction-front",
+        1
+      ],
+      [
+        "information--pedestrians-crossing--g1",
+        1
+      ],
+      [
+        "regulatory--keep-right--g1",
+        1
+      ]
+    ],
+    "bus_related": {},
+    "facility_related": {
+      "object--sign--advertisement": 3,
+      "object--traffic-sign--back": 2,
+      "object--traffic-sign--direction-front": 1,
+      "object--traffic-sign--front": 4
+    }
+  },
+  "long_thanh": {
+    "bbox": "106.950675,10.779081,106.953967,10.781955",
+    "total_detections": 198,
+    "top": [
+      [
+        "object--support--utility-pole",
+        64
+      ],
+      [
+        "object--sign--advertisement",
+        52
+      ],
+      [
+        "object--sign--store",
+        44
+      ],
+      [
+        "object--street-light",
+        19
+      ],
+      [
+        "object--traffic-sign--front",
+        6
+      ],
+      [
+        "warning--junction-with-a-side-road-perpendicular-right--g1",
+        3
+      ],
+      [
+        "object--trash-can",
+        3
+      ],
+      [
+        "object--traffic-sign--back",
+        3
+      ],
+      [
+        "object--banner",
+        2
+      ],
+      [
+        "regulatory--no-parking--g3",
+        1
+      ],
+      [
+        "warning--junction-with-a-side-road-perpendicular-left--g1",
+        1
+      ]
+    ],
+    "bus_related": {},
+    "facility_related": {
+      "object--sign--advertisement": 52,
+      "object--sign--store": 44,
+      "object--street-light": 19,
+      "object--traffic-sign--front": 6,
+      "object--traffic-sign--back": 3,
+      "regulatory--no-parking--g3": 1
+    }
+  },
+  "bien_hoa": {
+    "bbox": "106.807193,10.952598,106.811035,10.955832",
+    "total_detections": 1162,
+    "top": [
+      [
+        "object--sign--store",
+        240
+      ],
+      [
+        "object--sign--advertisement",
+        232
+      ],
+      [
+        "object--street-light",
+        172
+      ],
+      [
+        "object--support--utility-pole",
+        156
+      ],
+      [
+        "object--traffic-sign--front",
+        85
+      ],
+      [
+        "object--banner",
+        58
+      ],
+      [
+        "object--traffic-sign--back",
+        29
+      ],
+      [
+        "object--junction-box",
+        24
+      ],
+      [
+        "construction--flat--driveway",
+        23
+      ],
+      [
+        "object--traffic-sign--direction-front",
+        21
+      ],
+      [
+        "object--manhole",
+        17
+      ],
+      [
+        "object--trash-can",
+        16
+      ]
+    ],
+    "bus_related": {},
+    "facility_related": {
+      "object--street-light": 172,
+      "marking--discrete--crosswalk-zebra": 9,
+      "object--sign--store": 240,
+      "object--sign--advertisement": 232,
+      "object--sign--information": 1,
+      "object--sign--back": 5,
+      "object--traffic-sign--back": 29,
+      "object--traffic-sign--front": 85,
+      "object--traffic-sign--direction-front": 21,
+      "object--traffic-sign--direction-back": 2,
+      "object--traffic-light--general-upright-front": 3,
+      "marking--discrete--other-marking": 7,
+      "marking--discrete--stop-line": 1,
+      "warning--traffic-signals--g1": 1,
+      "object--traffic-light--general-upright-side": 3,
+      "object--traffic-light--pedestrians-side": 1,
+      "object--traffic-light--pedestrians-front": 1,
+      "object--traffic-light--general-horizontal-side": 1,
+      "object--traffic-sign--information-parking": 1,
+      "object--sign--other": 1
+    }
+  },
+  "ho_nai": {
+    "bbox": "106.884924,10.965603,106.888126,10.968477",
+    "total_detections": 755,
+    "top": [
+      [
+        "object--support--utility-pole",
+        212
+      ],
+      [
+        "object--sign--store",
+        187
+      ],
+      [
+        "object--sign--advertisement",
+        156
+      ],
+      [
+        "object--street-light",
+        48
+      ],
+      [
+        "object--banner",
+        29
+      ],
+      [
+        "construction--flat--driveway",
+        27
+      ],
+      [
+        "object--traffic-sign--front",
+        24
+      ],
+      [
+        "object--trash-can",
+        14
+      ],
+      [
+        "object--junction-box",
+        13
+      ],
+      [
+        "object--traffic-sign--back",
+        9
+      ],
+      [
+        "marking--discrete--crosswalk-zebra",
+        5
+      ],
+      [
+        "object--sign--information",
+        4
+      ]
+    ],
+    "bus_related": {},
+    "facility_related": {
+      "object--traffic-sign--front": 24,
+      "object--sign--store": 187,
+      "object--street-light": 48,
+      "object--sign--advertisement": 156,
+      "object--sign--information": 4,
+      "object--traffic-sign--back": 9,
+      "object--traffic-sign--direction-front": 3,
+      "marking--discrete--crosswalk-zebra": 5,
+      "marking--discrete--other-marking": 4,
+      "object--sign--back": 1,
+      "regulatory--no-parking--g1": 1
+    }
+  },
+  "thu_duc": {
+    "bbox": "106.751262,10.847518,106.754738,10.850482",
+    "total_detections": 1297,
+    "top": [
+      [
+        "object--sign--store",
+        435
+      ],
+      [
+        "object--sign--advertisement",
+        253
+      ],
+      [
+        "object--support--utility-pole",
+        173
+      ],
+      [
+        "object--street-light",
+        125
+      ],
+      [
+        "object--banner",
+        76
+      ],
+      [
+        "object--traffic-sign--front",
+        48
+      ],
+      [
+        "object--catch-basin",
+        41
+      ],
+      [
+        "object--junction-box",
+        25
+      ],
+      [
+        "object--manhole",
+        21
+      ],
+      [
+        "object--traffic-sign--back",
+        16
+      ],
+      [
+        "object--traffic-sign--direction-front",
+        15
+      ],
+      [
+        "construction--flat--driveway",
+        14
+      ]
+    ],
+    "bus_related": {
+      "regulatory--no-motor-vehicles-except-motorcycles--g2": 2
+    },
+    "facility_related": {
+      "object--sign--advertisement": 253,
+      "object--sign--store": 435,
+      "object--street-light": 125,
+      "object--traffic-sign--back": 16,
+      "object--traffic-sign--front": 48,
+      "marking--discrete--other-marking": 4,
+      "marking--discrete--crosswalk-zebra": 8,
+      "regulatory--no-parking--g1": 1,
+      "object--sign--information": 3,
+      "object--traffic-sign--direction-front": 15,
+      "marking--discrete--text--other": 1
+    }
+  }
+}

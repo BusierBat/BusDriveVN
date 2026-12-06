@@ -1,0 +1,65 @@
+[
+  {
+    "station_id": "ho_nai",
+    "file": "ho_nai_1283697329285396.jpg",
+    "dist_m": 39.3,
+    "model": "qwen/qwen3.8-27b",
+    "status": 200,
+    "text": "Dưới đây là mô tả chi tiết dựa trên các hình ảnh được cung cấp:\n\n**1) Công trình/nhà cửa chính và môi trường xung quanh**\n*   Khu vực giao lộ rộng, đường nhựa trải dài, mặt đường có nhiều vũng nước đọng.\n*   Bên phải là một khu nhà xưởng lớn màu trắng, nhiều tầng, có nhiều cửa sổ và cửa cuốn.\n*   Bên trái là các dãy nhà dân, nhà hàng và cửa hàng kinh doanh dọc đường.\n*   Hệ thống dây điện và cột điện cao thế chạy dọc theo mép đường.\n*   Bầu trời nhiều mây, thời tiết có vẻ sau cơn mưa.\n\n**2) Cổng vào/ra, lối xe ra vào bến (nếu thấy)**\n*   Không thấy rõ cổng chính hay lối ra vào riêng biệt của bến xe.\n*   Có một dải phân cách thấp sơn sọc đỏ trắng nằm ở giữa khu vực giao lộ.\n*   Đường sá thông thoáng, các phương tiện di chuyển tự do qua lại.\n\n**3) Biển hiệu/chữ đọc được - trích nguyên văn**\n*   Trên container màu trắng: \"YANG MING\"\n*   Trên xe tải nhỏ màu đỏ: \"27D\"\n*   Trên biển hiệu nhà hàng bên trái: \"PHỐ XƯỞNG\"\n*   Các biển hiệu khác: không đọc được\n\n**4) Xe khách/xe buýt đỗ hoặc chạy, bãi đỗ, hướng đỗ**\n*   Không thấy xe khách hoặc xe buýt lớn.\n*   Có một xe tải container lớn màu trắng đang di chuyển hoặc dừng ở phía bên phải.\n*   Có một xe tải nhỏ (ba bánh) màu đỏ đang chạy trên đường.\n*   Nhiều xe máy đang di chuyển trên đường.\n*   Có một xe tải nhỏ màu xanh dương đỗ ở phía xa bên trái.\n\n**5) Dấu hiệu luồng đón/trả khách, nhà chờ, quầy vé**\n*   Không thấy nhà chờ, quầy vé hay các biển báo chỉ dẫn luồng đón/trả khách của bến xe.\n*   Không có các vạch kẻ đường đặc thù cho bến xe.",
+    "error": ""
+  },
+  {
+    "station_id": "mien_dong_moi",
+    "file": "mien_dong_moi_1763718664411667.jpg",
+    "dist_m": 93.8,
+    "model": "qwen/qwen3.8-27b",
+    "status": 200,
+    "text": "Dưới đây là mô tả chi tiết dựa trên các hình ảnh được cung cấp:\n\n**1) Công trình/nhà cửa chính và môi trường xung quanh**\n*   Công trình chính là một tòa nhà lớn, hiện đại, có mặt tiền sử dụng nhiều kính và các cột trụ bê tông màu nâu đất.\n*   Bên trong tòa nhà có hệ thống đèn chiếu sáng trắng, sàn nhà lát gạch bóng.\n*   Môi trường xung quanh là ban đêm, trời tối.\n*   Phía trước tòa nhà là một khoảng sân rộng bằng nhựa, có dải phân cách cỏ và cây xanh thấp.\n*   Có các cột đèn đường cao đang bật sáng.\n\n**2) Cổng vào/ra, lối xe ra vào bến**\n*   Không thấy cổng rào chắn (cổng tự động) trong khung hình.\n*   Lối xe ra vào là khoảng sân nhựa rộng, thông thoáng, có vạch kẻ đường màu trắng mờ trên mặt đường.\n*   Có một trụ đèn báo hiệu màu đỏ trắng (trụ cảnh báo) đặt ở góc tường tòa nhà.\n\n**3) Biển hiệu/chữ đọc được**\n*   Trên cột trụ tòa nhà có một tấm biển nhỏ màu xanh dương và một tấm biển trắng nhỏ hơn bên dưới: **không đọc được** (do độ phân giải thấp và ánh sáng yếu).\n*   Không thấy các biển hiệu lớn khác.\n\n**4) Xe khách/xe buýt đỗ hoặc chạy, bãi đỗ, hướng đỗ**\n*   Trong khung hình **không thấy** xe khách hay xe buýt nào đang đỗ hoặc chạy.\n*   Khoảng sân trước tòa nhà trống, không có phương tiện.\n\n**5) Dấu hiệu luồng đón/trả khách, nhà chờ, quầy vé**\n*   Khu vực có mái che ngay trước mặt tiền tòa nhà (có thể là khu vực đón/trả khách hoặc sảnh chờ).\n*   Có các thùng rác công cộng màu xanh lá cây đặt ở khu vực lối đi.\n*   Không thấy rõ các quầy vé hay biển chỉ dẫn luồng xe cụ thể.",
+    "error": ""
+  },
+  {
+    "station_id": "long_thanh",
+    "file": "long_thanh_8085178171583643.jpg",
+    "dist_m": 20.0,
+    "model": "qwen/qwen3.8-27b",
+    "status": 200,
+    "text": "Dựa vào các hình ảnh được cung cấp, đây là mô tả chi tiết:\n\n**1) Công trình/nhà cửa chính và môi trường xung quanh**\n*   Khu vực giao lộ đường phố rộng, nhiều phương tiện qua lại.\n*   Bên trái: Hàng quán nhỏ, mái che thấp, cây xanh lớn che bóng.\n*   Bên phải: Tòa nhà lớn màu hồng/đỏ, các tòa nhà cao tầng màu trắng phía xa.\n*   Bầu trời quang đãng, nắng chiếu mạnh.\n\n**2) Cổng vào/ra, lối xe ra vào bến (nếu thấy)**\n*   Không thấy cổng vào/ra bến xe hay lối xe chuyên dụng nào trong khung hình.\n\n**3) Biển hiệu/chữ đọc được - trích nguyên văn**\n*   Trên xe tải ba bánh màu xanh (bên phải): **\"VL XD\"** và **\"1253\"**.\n*   Trên biển hiệu tòa nhà màu hồng (bên phải): **\"BẢO HIỂM\"**.\n*   Trên biển hiệu tòa nhà màu trắng (phía xa bên phải): **\"VIETCOMBANK\"**.\n*   Các biển hiệu khác: **không đọc được**.\n\n**4) Xe khách/xe buýt đỗ hoặc chạy, bãi đỗ, hướng đỗ**\n*   Không thấy xe khách hoặc xe buýt trong ảnh.\n*   Có xe tải ba bánh (thùng xanh) đang chạy.\n*   Có xe ô tô con màu bạc đang chạy.\n*   Nhiều xe máy, xe đạp điện đang lưu thông.\n\n**5) Dấu hiệu luồng đón/trả khách, nhà chờ, quầy vé**\n*   Không thấy nhà chờ, quầy vé hay các biển báo chỉ dẫn luồng đón/trả khách.",
+    "error": ""
+  },
+  {
+    "station_id": "nha_trang",
+    "file": "nha_trang_1547190716546553.jpg",
+    "dist_m": 60.3,
+    "model": "qwen/qwen3.8-27b",
+    "status": 200,
+    "text": "Dựa trên các hình ảnh được cung cấp (bao gồm cả ảnh tổng thể và ảnh phóng to chi tiết), dưới là mô tả chi tiết:\n\n**1) Công trình/nhà cửa chính và môi trường xung quanh**\n*   Thời điểm chụp là ban đêm, đường phố có nhiều đèn đường và đèn hiệu.\n*   Nổi bật nhất là một tòa nhà cao tầng màu trắng (nhiều tầng) nằm ở phía trước bên phải.\n*   Bên phải đường là dãy nhà thấp tầng (nhà dân dụng hoặc mặt bằng kinh doanh) với mái hiên che.\n*   Có nhiều cây xanh (cây cọ/cây cảnh) trồng dọc vỉa hè.\n*   Hệ thống dây điện chằng chịt trên không.\n\n**2) Cổng vào/ra, lối xe ra vào bến (nếu thấy)**\n*   Không rõ: Trong khung hình không thấy rõ cổng rào hay lối vào riêng biệt của một bến xe khách.\n\n**3) Biển hiệu/chữ đọc được - trích nguyên văn**\n*   Trên nóc tòa nhà cao tầng: **\"HOTEL 1901\"** (chữ \"HOTEL\" màu vàng, số \"1901\" màu đỏ).\n*   Các biển hiệu khác dọc đường: không đọc được (do mờ và ánh sáng ban đêm).\n\n**4) Xe khách/xe buýt đỗ hoặc chạy, bãi đỗ, hướng đỗ**\n*   Không thấy xe khách hay xe buýt.\n*   Trung tâm ảnh: Một chiếc ô tô con màu trắng (dạng SUV) đang chạy phía trước, đèn hậu đỏ đang bật.\n*   Bên trái: Một chiếc ô tô màu xanh dương (có vẻ là xe bán tải hoặc SUV) đang chạy.\n*   Dọc vỉa hè bên phải: Có một số xe máy đang để/đỗ.\n\n**5) Dấu hiệu luồng đón/trả khách, nhà chờ, quầy vé**\n*   Không rõ: Không thấy nhà chờ, quầy vé hay các vạch kẻ đường dành riêng cho luồng đón/trả khách của bến xe.",
+    "error": ""
+  },
+  {
+    "station_id": "ninh_hoa",
+    "file": "ninh_hoa_1838608413537764.jpg",
+    "dist_m": 9.8,
+    "model": "qwen/qwen3.8-27b",
+    "status": 200,
+    "text": "Dưới đây là mô tả các chi tiết quan sát được từ bộ ảnh:\n\n**1) Công trình/nhà cửa chính và môi trường xung quanh**\n- Ảnh chụp từ trên xe đang di chuyển trên một con đường lớn (có dải phân cách bê tông và lan can sắt ở giữa).\n- Bên phải đường là khu vực tập trung các công trình thương mại, nhà xưởng và trạm xăng.\n- Có hàng rào sắt màu trắng bao quanh các khu đất bên phải.\n- Nhiều dây điện và cột điện chạy dọc theo hai bên đường.\n- Thời tiết trời quang, nhiều mây trắng.\n\n**2) Cổng vào/ra, lối xe ra vào bến (nếu thấy)**\n- Có các lối ra vào từ các khu đất bên phải ra đường chính (khu vực trạm xăng và các nhà hàng).\n- Không quan sát thấy cổng chính của bến xe khách trong các khung hình này.\n\n**3) Biển hiệu/chữ đọc được - trích nguyên văn**\n- Biển báo đường: \"H1\", \"147\".\n- Biển hiệu trạm xăng: \"PETROLIMEX\", \"PETRO\".\n- Biển hiệu nhà hàng: \"KENG\", \"BÚN BÒ HUẾ\", \"BÚN BÒ HUẾ KENG\".\n- Biển hiệu khác: \"ĐÀO TẠO\", \"ĐÀO TẠO LÁI XE\", \"ĐÀO TẠO LÁI XE Ô TÔ\", \"ĐÀO TẠO LÁI XE Ô TÔ HẠNG B\", \"ĐÀO TẠO LÁI XE Ô TÔ HẠNG C\", \"ĐÀO TẠO LÁI XE Ô TÔ HẠNG D\", \"ĐÀO TẠO LÁI XE Ô TÔ HẠNG E\", \"ĐÀO TẠO LÁI XE Ô TÔ HẠNG F\", \"ĐÀO TẠO LÁI XE Ô TÔ HẠNG G\", \"ĐÀO TẠO LÁI XE Ô TÔ HẠNG H\", \"ĐÀO TẠO LÁI XE Ô TÔ HẠNG I\", \"ĐÀO TẠO LÁI XE Ô TÔ HẠNG J\", \"ĐÀO TẠO LÁI XE Ô TÔ HẠNG K\", \"ĐÀO TẠO LÁI XE Ô TÔ HẠNG L\", \"ĐÀO TẠO LÁI XE Ô TÔ HẠNG M\", \"ĐÀO TẠO LÁI XE Ô TÔ HẠNG N\", \"ĐÀO TẠO LÁI XE Ô TÔ HẠNG O\", \"ĐÀO TẠO LÁ",
+    "error": ""
+  },
+  {
+    "station_id": "phan_thiet",
+    "file": "phan_thiet_956713589529739.jpg",
+    "dist_m": 50.5,
+    "model": "qwen/qwen3.8-27b",
+    "status": 200,
+    "text": "Dựa trên các hình ảnh được cung cấp, dưới đây là mô tả chi tiết:\n\n**1) Công trình/nhà cửa chính và môi trường xung quanh**\n*   Bên trái: Tòa nhà lớn màu trắng có mái vòm màu xanh dương đặc trưng (có chữ \"PALACE KHÁCH SẠN THUẬN\" trên nóc).\n*   Bên phải: Nhà điều hành nhỏ màu trắng, mái bằng, có hàng rào sắt và cây xanh bao quanh.\n*   Xa hơn bên phải: Tòa nhà văn phòng màu trắng có logo \"TTO english\".\n*   Môi trường: Đường nhựa rộng, trời nhiều mây, có nhiều cột điện và dây điện chằng chịt.\n\n**2) Cổng vào/ra, lối xe ra vào bến**\n*   Bên phải: Có cổng sắt màu trắng (đang mở) và một thanh chắn cổng tự động (sọc trắng đỏ) đang ở vị trí hạ xuống.\n*   Bên trái: Có một cổng sắt màu trắng khác, phía sau là khu vực trông giữ xe.\n\n**3) Biển hiệu/chữ đọc được**\n*   Biển hiệu lớn màu xanh lá cây bên phải:\n    *   \"CTY TNHH VẬN TẢI HÀNH KHÁCH & HÀNG HÓA\"\n    *   \"TRUNG NGÃ\"\n    *   \"CHẠP TUYẾN: HÀ NỘI - THÁI NGUYÊN - TP HÀ GIANG - HÀ GIANG\"\n    *   \"ĐIỂM ĐÓN KHÁCH: ĐƯỜNG LÊ ĐỨC THỌ - ĐƯỜNG LÊ ĐỨC THỌ - ĐƯỜNG LÊ ĐỨC THỌ\" (chữ nhỏ dưới cùng, có thể là tên các tuyến đường cụ thể nhưng hơi mờ).\n*   Biển chỉ dẫn đường màu xanh dương (bên trái):\n    *   \"QUẢNG NINH\"\n    *   \"HỒ ĐẮC BÌ\"\n    *   \"THANH HÓA\"\n    *   \"TP HÀ NỘI\"\n*   Biển hiệu quán ăn (bên trái): \"TRÁI CÂY BỐN MÙA\", \"BÚN BÒ HUẾ\", \"BÚN BÒ BÀ NÀ\".\n*   Biển hiệu tòa nhà (bên trái): \"PALACE KHÁCH SẠN THUẬN\".\n*   Biển hiệu tòa nhà (xa bên phải): \"TTO english\".\n\n**4) Xe khách/xe buýt đỗ hoặc chạy, bãi đỗ, hướng đỗ**\n*   Bên trái: Một xe tải nhỏ màu xanh dương đang đỗ sát mép đường.\n*   Xa hơn bên trái: Một xe khách (bus) màu trắng/xanh lá đang chạy trên đường.\n*   Xa hơn bên trái: Một vài ô tô con (màu đỏ, màu trắng) đang đỗ hoặc chạy.\n*   Nhiều xe",
+    "error": ""
+  },
+  {
+    "station_id": "thu_duc",
+    "file": "thu_duc_331523763069230.jpg",
+    "dist_m": 24.4,
+    "model": "qwen/qwen3.8-27b",
+    "status": 200,
+    "text": "Dưới đây là mô tả các chi tiết quan sát được từ ảnh:\n\n**1) Công trình/nhà cửa chính và môi trường xung quanh**\n*   Công trình chính là một tòa nhà 2 tầng (có tầng lửng) nằm ở góc đường, mặt tiền rộng.\n*   Bên cạnh là các dãy nhà, cửa hàng kinh doanh dọc theo hai bên đường.\n*   Đường phố rộng, mặt đường nhựa, thời tiết nhiều mây.\n*   Có nhiều xe máy đang di chuyển và dừng chờ trên đường.\n\n**2) Cổng vào/ra, lối xe ra vào bến**\n*   Không thấy cổng rào hay lối xe lớn riêng biệt.\n*   Lối vào công trình chính (tầng trệt) mở rộng ra sát vỉa hè, có thể là lối ra vào của các cửa hàng bên trong.\n\n**3) Biển hiệu/chữ đọc được**\n*   Trên tòa nhà chính: \"KLS\", \"CHUYỂN PHÁT NHANH\", \"LĐT - 0165.635.688\".\n*   Cửa hàng bên cạnh (màu xanh): \"Truemart\".\n*   Dãy nhà bên trái: \"HUNG\", \"SON DÂN XE TAY GA\", \"SON DÂN XE TAY GA - XE ĐẠP\", \"CÀM XE\".\n*   Dãy nhà bên phải: \"CÀM XE\", \"SON DÂN XE TAY GA\".\n*   Biển nhỏ phía dưới tầng trệt tòa nhà chính: \"CÀM XE\".\n\n**4) Xe khách/xe buýt đỗ hoặc chạy, bãi đỗ, hướng đỗ**\n*   Không thấy xe khách hoặc xe buýt trong khung hình.\n*   Có nhiều xe máy (xe tay ga) đang đỗ thành hàng ngay trước mặt tiền các cửa hàng (đặc biệt là trước cửa hàng KLS và dãy nhà bên trái).\n*   Một số xe máy đang chạy trên đường.\n\n**5) Dấu hiệu luồng đón/trả khách, nhà chờ, quầy vé**\n*   Không thấy nhà chờ, quầy vé hay các biển báo chỉ dẫn luồng đón/trả khách của bến xe.\n*   Tầng trệt của các tòa nhà có vẻ là các cửa hàng dịch vụ (chuyển phát nhanh, cầm đồ, xe máy) hơn là khu vực bán vé.",
+    "error": ""
+  }
+]

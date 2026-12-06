@@ -1,0 +1,4666 @@
+{
+ "nam_tuy_hoa": {
+  "ok": true,
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "elements": [
+   {
+    "type": "way",
+    "id": 693435313,
+    "center": {
+     "lat": 13.0480581,
+     "lon": 109.3058676
+    },
+    "tags": {
+     "landuse": "residential"
+    }
+   },
+   {
+    "type": "way",
+    "id": 955563325,
+    "center": {
+     "lat": 13.0403675,
+     "lon": 109.31129
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1243220870,
+    "center": {
+     "lat": 13.0409373,
+     "lon": 109.3116773
+    },
+    "tags": {
+     "highway": "service",
+     "service": "drive-through"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1472940794,
+    "center": {
+     "lat": 13.0411323,
+     "lon": 109.3118952
+    },
+    "tags": {
+     "amenity": "bus_station",
+     "name": "Phu Yen bus station",
+     "name:vi": "Bến Xe Liên Tỉnh Phú Yên"
+    }
+   }
+  ],
+  "query_point": [
+   13.041118,
+   109.311939
+  ]
+ },
+ "nha_trang": {
+  "ok": true,
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "elements": [
+   {
+    "type": "way",
+    "id": 126760251,
+    "center": {
+     "lat": 12.2900546,
+     "lon": 109.1892895
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 162811418,
+    "center": {
+     "lat": 12.2887127,
+     "lon": 109.1904757
+    },
+    "tags": {
+     "amenity": "bus_station",
+     "name": "Bến Xe Bắc Nha Trang",
+     "name:en": "Futa Buses to Cam Ranh and Phan Rang (start/final)"
+    }
+   },
+   {
+    "type": "way",
+    "id": 772385725,
+    "center": {
+     "lat": 12.2903334,
+     "lon": 109.1891012
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 777256493,
+    "center": {
+     "lat": 12.2888781,
+     "lon": 109.1882082
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 777259295,
+    "center": {
+     "lat": 12.2904545,
+     "lon": 109.1906034
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 777259305,
+    "center": {
+     "lat": 12.2885761,
+     "lon": 109.1903123
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 955646123,
+    "center": {
+     "lat": 12.2896006,
+     "lon": 109.1914733
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1233245570,
+    "center": {
+     "lat": 12.2875725,
+     "lon": 109.192325
+    },
+    "tags": {
+     "highway": "service",
+     "motorcar": "destination",
+     "service": "alley",
+     "surface": "unpaved"
+    }
+   }
+  ],
+  "query_point": [
+   12.288685,
+   109.190585
+  ]
+ },
+ "phan_rang": {
+  "ok": true,
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "elements": [
+   {
+    "type": "node",
+    "id": 6678202185,
+    "lat": 11.5860355,
+    "lon": 108.9864476,
+    "tags": {
+     "addr:city": "Phan Rang-Tháp Chàm",
+     "addr:housenumber": "52",
+     "addr:province": "Ninh Thuận",
+     "addr:street": "Quốc lộ 1A",
+     "addr:subdistrict": "Đài Sơn",
+     "amenity": "bus_station",
+     "bus": "yes",
+     "name": "Bến xe khách Ninh Thuận",
+     "name:en": "Ninh Thuan bus station",
+     "name:fr": "Gare routière de Ninh Thuan",
+     "name:vi": "Bến xe khách Ninh Thuận",
+     "public_transport": "station"
+    }
+   },
+   {
+    "type": "node",
+    "id": 14427743882,
+    "lat": 11.5842063,
+    "lon": 108.985051,
+    "tags": {
+     "amenity": "bus_station",
+     "bus": "yes",
+     "name": "Hien An",
+     "network": "Hien An",
+     "operator": "Hien An",
+     "public_transport": "station"
+    }
+   },
+   {
+    "type": "way",
+    "id": 632135928,
+    "center": {
+     "lat": 11.5767257,
+     "lon": 108.9837394
+    },
+    "tags": {
+     "landuse": "residential"
+    }
+   }
+  ],
+  "query_point": [
+   11.586036,
+   108.986448
+  ]
+ },
+ "phan_thiet": {
+  "ok": true,
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "elements": [
+   {
+    "type": "node",
+    "id": 1612954366,
+    "lat": 10.9405359,
+    "lon": 108.1032726,
+    "tags": {
+     "building": "hotel",
+     "name": "Khách sạn TTC Palace",
+     "tourism": "hotel"
+    }
+   },
+   {
+    "type": "way",
+    "id": 261183242,
+    "center": {
+     "lat": 10.9395628,
+     "lon": 108.1027989
+    },
+    "tags": {
+     "amenity": "bus_station",
+     "bus": "yes",
+     "public_transport": "station"
+    }
+   },
+   {
+    "type": "way",
+    "id": 292822248,
+    "center": {
+     "lat": 10.9399535,
+     "lon": 108.1028793
+    },
+    "tags": {
+     "highway": "service",
+     "service": "parking_aisle"
+    }
+   },
+   {
+    "type": "way",
+    "id": 292822252,
+    "center": {
+     "lat": 10.9396473,
+     "lon": 108.102936
+    },
+    "tags": {
+     "highway": "service",
+     "service": "parking_aisle"
+    }
+   },
+   {
+    "type": "way",
+    "id": 671959430,
+    "center": {
+     "lat": 10.9397692,
+     "lon": 108.1028671
+    },
+    "tags": {
+     "highway": "service",
+     "name": "Trung tâm mua vé của bến xe",
+     "service": "driveway"
+    }
+   },
+   {
+    "type": "way",
+    "id": 671959431,
+    "center": {
+     "lat": 10.9396351,
+     "lon": 108.1029065
+    },
+    "tags": {
+     "amenity": "bus_station",
+     "building": "yes",
+     "bus": "yes",
+     "name": "Bến Xe Khách Bình Thuận, Phan Thiết",
+     "name:en": "Phan Thiết Bus Station",
+     "public_transport": "station",
+     "transport": "yes"
+    }
+   },
+   {
+    "type": "way",
+    "id": 828017079,
+    "center": {
+     "lat": 10.9403924,
+     "lon": 108.1022998
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 828056957,
+    "center": {
+     "lat": 10.9384352,
+     "lon": 108.1011961
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 828058427,
+    "center": {
+     "lat": 10.9399471,
+     "lon": 108.1021723
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 954226190,
+    "center": {
+     "lat": 10.9398747,
+     "lon": 108.1029678
+    },
+    "tags": {
+     "highway": "service",
+     "service": "parking_aisle"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1279305111,
+    "center": {
+     "lat": 10.9373304,
+     "lon": 108.1022553
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1465004322,
+    "center": {
+     "lat": 10.938194,
+     "lon": 108.1032486
+    },
+    "tags": {
+     "highway": "service",
+     "motorcar": "destination",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1465004323,
+    "center": {
+     "lat": 10.937519,
+     "lon": 108.1022988
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1465004324,
+    "center": {
+     "lat": 10.937424,
+     "lon": 108.1023014
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1509392651,
+    "center": {
+     "lat": 10.9387919,
+     "lon": 108.1033138
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1509672500,
+    "center": {
+     "lat": 10.9403224,
+     "lon": 108.1006484
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1509672502,
+    "center": {
+     "lat": 10.9400086,
+     "lon": 108.1009188
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1552476309,
+    "center": {
+     "lat": 10.9384406,
+     "lon": 108.1029331
+    },
+    "tags": {
+     "highway": "service",
+     "motorcar": "destination",
+     "service": "alley"
+    }
+   }
+  ],
+  "query_point": [
+   10.939661,
+   108.102923
+  ]
+ },
+ "mien_dong_moi": {
+  "ok": true,
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "elements": [
+   {
+    "type": "node",
+    "id": 11586280307,
+    "lat": 10.8795447,
+    "lon": 106.8140929,
+    "tags": {
+     "name": "Bến xe Suối Tiên",
+     "name:en": "Suoi Tien Terminal",
+     "name:th": "ขนส่งซ้วยเตียน",
+     "network": "Ho Chi Minh City Metro",
+     "operator": "Ban Quản lý Đường sắt đô thị Thành phố Hồ Chí Minh",
+     "public_transport": "station",
+     "railway": "station",
+     "station": "subway",
+     "subway": "yes",
+     "wikidata": "Q61132106",
+     "wikipedia": "vi:Ga Bến xe Suối Tiên"
+    }
+   },
+   {
+    "type": "node",
+    "id": 11868497849,
+    "lat": 10.8802354,
+    "lon": 106.8154992,
+    "tags": {
+     "amenity": "bus_station",
+     "bus": "yes",
+     "name": "Bến xe Miền Đông mới",
+     "name:th": "สถานีขนส่งซ้วยเตียน",
+     "public_transport": "station"
+    }
+   },
+   {
+    "type": "node",
+    "id": 12942117397,
+    "lat": 10.8797453,
+    "lon": 106.8150387,
+    "tags": {
+     "entrance": "yes"
+    }
+   },
+   {
+    "type": "way",
+    "id": 606904735,
+    "center": {
+     "lat": 10.8805138,
+     "lon": 106.813822
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 606904750,
+    "center": {
+     "lat": 10.8799757,
+     "lon": 106.8132707
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 608246674,
+    "center": {
+     "lat": 10.8770288,
+     "lon": 106.8161239
+    },
+    "tags": {
+     "highway": "service",
+     "surface": "asphalt"
+    }
+   },
+   {
+    "type": "way",
+    "id": 708762167,
+    "center": {
+     "lat": 10.8798615,
+     "lon": 106.8183867
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 708762168,
+    "center": {
+     "lat": 10.8806551,
+     "lon": 106.8184936
+    },
+    "tags": {
+     "highway": "service",
+     "name": "Hẻm 4",
+     "surface": "asphalt"
+    }
+   },
+   {
+    "type": "way",
+    "id": 721973861,
+    "center": {
+     "lat": 10.8785095,
+     "lon": 106.8148598
+    },
+    "tags": {
+     "highway": "service",
+     "oneway": "yes",
+     "surface": "asphalt"
+    }
+   },
+   {
+    "type": "way",
+    "id": 721973862,
+    "center": {
+     "lat": 10.8777276,
+     "lon": 106.815331
+    },
+    "tags": {
+     "highway": "service",
+     "oneway": "yes",
+     "surface": "asphalt"
+    }
+   },
+   {
+    "type": "way",
+    "id": 721973863,
+    "center": {
+     "lat": 10.8776936,
+     "lon": 106.815183
+    },
+    "tags": {
+     "highway": "service",
+     "oneway": "yes",
+     "surface": "asphalt"
+    }
+   },
+   {
+    "type": "way",
+    "id": 721973864,
+    "center": {
+     "lat": 10.878862,
+     "lon": 106.8147322
+    },
+    "tags": {
+     "highway": "service",
+     "oneway": "yes",
+     "surface": "asphalt"
+    }
+   },
+   {
+    "type": "way",
+    "id": 721984812,
+    "center": {
+     "lat": 10.8802356,
+     "lon": 106.8164931
+    },
+    "tags": {
+     "bridge": "yes",
+     "highway": "service",
+     "layer": "1",
+     "oneway": "yes",
+     "surface": "asphalt"
+    }
+   },
+   {
+    "type": "way",
+    "id": 724501248,
+    "center": {
+     "lat": 10.8804498,
+     "lon": 106.8152414
+    },
+    "tags": {
+     "highway": "service",
+     "maxspeed": "20",
+     "oneway": "yes",
+     "surface": "asphalt"
+    }
+   },
+   {
+    "type": "way",
+    "id": 724501249,
+    "center": {
+     "lat": 10.8808491,
+     "lon": 106.8151568
+    },
+    "tags": {
+     "highway": "service",
+     "maxspeed": "20",
+     "oneway": "yes",
+     "surface": "asphalt"
+    }
+   },
+   {
+    "type": "way",
+    "id": 724501250,
+    "center": {
+     "lat": 10.8803945,
+     "lon": 106.8148351
+    },
+    "tags": {
+     "highway": "service",
+     "maxspeed": "20",
+     "oneway": "yes",
+     "surface": "asphalt"
+    }
+   },
+   {
+    "type": "way",
+    "id": 724501251,
+    "center": {
+     "lat": 10.8802952,
+     "lon": 106.8153166
+    },
+    "tags": {
+     "landuse": "meadow"
+    }
+   },
+   {
+    "type": "way",
+    "id": 834614814,
+    "center": {
+     "lat": 10.8801994,
+     "lon": 106.8172912
+    },
+    "tags": {
+     "highway": "service",
+     "oneway": "yes"
+    }
+   },
+   {
+    "type": "way",
+    "id": 834614815,
+    "center": {
+     "lat": 10.8818445,
+     "lon": 106.8173838
+    },
+    "tags": {
+     "highway": "service",
+     "oneway": "yes"
+    }
+   },
+   {
+    "type": "way",
+    "id": 857485098,
+    "center": {
+     "lat": 10.880624,
+     "lon": 106.8145238
+    },
+    "tags": {
+     "highway": "service",
+     "surface": "asphalt"
+    }
+   },
+   {
+    "type": "way",
+    "id": 898358657,
+    "center": {
+     "lat": 10.8801944,
+     "lon": 106.8153635
+    },
+    "tags": {
+     "highway": "service",
+     "maxspeed": "20",
+     "name": "Lối vào nhà chờ",
+     "oneway": "yes",
+     "surface": "asphalt"
+    }
+   },
+   {
+    "type": "way",
+    "id": 898402647,
+    "center": {
+     "lat": 10.8798432,
+     "lon": 106.8166346
+    },
+    "tags": {
+     "highway": "service",
+     "oneway": "yes"
+    }
+   },
+   {
+    "type": "way",
+    "id": 918633492,
+    "center": {
+     "lat": 10.879499,
+     "lon": 106.814585
+    },
+    "tags": {
+     "highway": "service",
+     "surface": "concrete"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1047604524,
+    "center": {
+     "lat": 10.8795317,
+     "lon": 106.8140621
+    },
+    "tags": {
+     "building": "train_station",
+     "layer": "1",
+     "name": "Ga Bến Xe Suối Tiên",
+     "name:en": "Suoi Tien Terminal Station",
+     "name:ja": "スオイティエン終着駅",
+     "name:th": "สถานีขนส่งซ้วยเตียน",
+     "name:vi": "Ga Bến Xe Suối Tiên",
+     "opening_date": "2024-12-22",
+     "public_transport": "station"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1144860479,
+    "center": {
+     "lat": 10.8774382,
+     "lon": 106.8182552
+    },
+    "tags": {
+     "construction": "residential",
+     "landuse": "construction",
+     "name": "The 9 Stellars - Phân khu 1"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1178249798,
+    "center": {
+     "lat": 10.8795527,
+     "lon": 106.8161871
+    },
+    "tags": {
+     "addr:street": "Xa lộ Hà Nội",
+     "amenity": "bus_station",
+     "bus": "yes",
+     "name": "Bến xe Miền Đông Mới",
+     "public_transport": "station"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1197041165,
+    "center": {
+     "lat": 10.8810609,
+     "lon": 106.8148499
+    },
+    "tags": {
+     "highway": "service",
+     "surface": "asphalt"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1197041167,
+    "center": {
+     "lat": 10.8800342,
+     "lon": 106.8150368
+    },
+    "tags": {
+     "highway": "service",
+     "maxspeed": "20",
+     "name": "Lối vào nhà chờ",
+     "oneway": "yes",
+     "surface": "asphalt"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1197041168,
+    "center": {
+     "lat": 10.8786556,
+     "lon": 106.8140421
+    },
+    "tags": {
+     "highway": "service",
+     "surface": "asphalt"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1197041169,
+    "center": {
+     "lat": 10.8780474,
+     "lon": 106.8159021
+    },
+    "tags": {
+     "highway": "service",
+     "surface": "asphalt"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1229085328,
+    "center": {
+     "lat": 10.8799201,
+     "lon": 106.8164082
+    },
+    "tags": {
+     "highway": "service",
+     "oneway": "yes"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1269264080,
+    "center": {
+     "lat": 10.8782243,
+     "lon": 106.8156518
+    },
+    "tags": {
+     "highway": "service",
+     "surface": "asphalt"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1269264081,
+    "center": {
+     "lat": 10.878448,
+     "lon": 106.8153401
+    },
+    "tags": {
+     "highway": "service",
+     "oneway": "yes",
+     "surface": "asphalt"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1270139982,
+    "center": {
+     "lat": 10.8790178,
+     "lon": 106.8143314
+    },
+    "tags": {
+     "highway": "service",
+     "surface": "asphalt"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1270139983,
+    "center": {
+     "lat": 10.8781582,
+     "lon": 106.8155344
+    },
+    "tags": {
+     "highway": "service",
+     "oneway": "yes",
+     "surface": "asphalt"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1301575034,
+    "center": {
+     "lat": 10.8798715,
+     "lon": 106.8171302
+    },
+    "tags": {
+     "highway": "service",
+     "oneway": "yes"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1301575035,
+    "center": {
+     "lat": 10.8797133,
+     "lon": 106.8167169
+    },
+    "tags": {
+     "highway": "service",
+     "oneway": "yes"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1301575066,
+    "center": {
+     "lat": 10.8816381,
+     "lon": 106.8167631
+    },
+    "tags": {
+     "amenity": "parking"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1335920546,
+    "center": {
+     "lat": 10.8803682,
+     "lon": 106.8172624
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1335920547,
+    "center": {
+     "lat": 10.8802972,
+     "lon": 106.8173623
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1436640167,
+    "center": {
+     "lat": 10.8792505,
+     "lon": 106.8180306
+    },
+    "tags": {
+     "landuse": "residential",
+     "residential": "single_family"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1436640168,
+    "center": {
+     "lat": 10.8795547,
+     "lon": 106.8175506
+    },
+    "tags": {
+     "landuse": "commercial"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1436640169,
+    "center": {
+     "lat": 10.8800151,
+     "lon": 106.8184773
+    },
+    "tags": {
+     "landuse": "residential",
+     "residential": "single_family"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1436717969,
+    "center": {
+     "lat": 10.8828826,
+     "lon": 106.8167793
+    },
+    "tags": {
+     "landuse": "commercial"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1436717971,
+    "center": {
+     "lat": 10.8793971,
+     "lon": 106.8127917
+    },
+    "tags": {
+     "landuse": "commercial"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1505241618,
+    "center": {
+     "lat": 10.88061,
+     "lon": 106.8155044
+    },
+    "tags": {
+     "highway": "service",
+     "maxspeed": "20",
+     "name": "Lối vào nhà chờ",
+     "oneway": "yes"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1505241619,
+    "center": {
+     "lat": 10.8801335,
+     "lon": 106.8149446
+    },
+    "tags": {
+     "highway": "service",
+     "maxspeed": "20",
+     "oneway": "yes"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1505241620,
+    "center": {
+     "lat": 10.8803066,
+     "lon": 106.815306
+    },
+    "tags": {
+     "highway": "service",
+     "layer": "-1",
+     "maxspeed": "20",
+     "name": "Lối vào Hầm",
+     "oneway": "yes"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1530490236,
+    "center": {
+     "lat": 10.8801657,
+     "lon": 106.8150288
+    },
+    "tags": {
+     "highway": "service",
+     "oneway": "yes"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1539622494,
+    "center": {
+     "lat": 10.8807234,
+     "lon": 106.8154248
+    },
+    "tags": {
+     "highway": "service",
+     "oneway": "yes"
+    }
+   }
+  ],
+  "query_point": [
+   10.879596,
+   106.815964
+  ]
+ },
+ "mien_tay": {
+  "ok": true,
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "elements": [
+   {
+    "type": "node",
+    "id": 2361894702,
+    "lat": 10.7414567,
+    "lon": 106.6193803,
+    "tags": {
+     "access": "private",
+     "barrier": "gate"
+    }
+   },
+   {
+    "type": "node",
+    "id": 6739621230,
+    "lat": 10.7399758,
+    "lon": 106.6173253,
+    "tags": {
+     "access": "no",
+     "barrier": "gate"
+    }
+   },
+   {
+    "type": "node",
+    "id": 11285620733,
+    "lat": 10.7404722,
+    "lon": 106.618329,
+    "tags": {
+     "access": "private",
+     "barrier": "gate"
+    }
+   },
+   {
+    "type": "way",
+    "id": 227520311,
+    "center": {
+     "lat": 10.7392937,
+     "lon": 106.619418
+    },
+    "tags": {
+     "highway": "service",
+     "service": "parking_aisle"
+    }
+   },
+   {
+    "type": "way",
+    "id": 227520315,
+    "center": {
+     "lat": 10.7403409,
+     "lon": 106.6189741
+    },
+    "tags": {
+     "highway": "service",
+     "service": "parking_aisle"
+    }
+   },
+   {
+    "type": "way",
+    "id": 227520317,
+    "center": {
+     "lat": 10.7411849,
+     "lon": 106.618964
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 227520318,
+    "center": {
+     "lat": 10.740216,
+     "lon": 106.6200451
+    },
+    "tags": {
+     "highway": "service",
+     "service": "parking_aisle"
+    }
+   },
+   {
+    "type": "way",
+    "id": 227520321,
+    "center": {
+     "lat": 10.740234,
+     "lon": 106.6194429
+    },
+    "tags": {
+     "highway": "service",
+     "service": "parking_aisle"
+    }
+   },
+   {
+    "type": "way",
+    "id": 227520322,
+    "center": {
+     "lat": 10.7400828,
+     "lon": 106.6191788
+    },
+    "tags": {
+     "addr:street": "Đường Kinh Dương Vương",
+     "amenity": "bus_station",
+     "bus": "yes",
+     "name": "Bến xe Miền Tây",
+     "name:fr": "Gare Routière de l'Ouest",
+     "public_transport": "station"
+    }
+   },
+   {
+    "type": "way",
+    "id": 227520325,
+    "center": {
+     "lat": 10.7408538,
+     "lon": 106.6195528
+    },
+    "tags": {
+     "highway": "service",
+     "service": "parking_aisle"
+    }
+   },
+   {
+    "type": "way",
+    "id": 227520327,
+    "center": {
+     "lat": 10.7401737,
+     "lon": 106.618594
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 227520329,
+    "center": {
+     "lat": 10.7405289,
+     "lon": 106.6180174
+    },
+    "tags": {
+     "highway": "service",
+     "oneway": "yes",
+     "surface": "asphalt"
+    }
+   },
+   {
+    "type": "way",
+    "id": 227520331,
+    "center": {
+     "lat": 10.7394944,
+     "lon": 106.6195001
+    },
+    "tags": {
+     "highway": "service",
+     "service": "parking_aisle"
+    }
+   },
+   {
+    "type": "way",
+    "id": 327181437,
+    "center": {
+     "lat": 10.7416682,
+     "lon": 106.6192164
+    },
+    "tags": {
+     "highway": "service",
+     "oneway": "yes",
+     "surface": "asphalt"
+    }
+   },
+   {
+    "type": "way",
+    "id": 459133512,
+    "center": {
+     "lat": 10.7394157,
+     "lon": 106.6173083
+    },
+    "tags": {
+     "building": "hospital",
+     "name": "Khu B - Chẩn Đoán"
+    }
+   },
+   {
+    "type": "way",
+    "id": 512254808,
+    "center": {
+     "lat": 10.7391523,
+     "lon": 106.6182642
+    },
+    "tags": {
+     "highway": "service",
+     "name": "Hẻm 38 Nguyễn Hới",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 607526455,
+    "center": {
+     "lat": 10.7385793,
+     "lon": 106.6196091
+    },
+    "tags": {
+     "highway": "service",
+     "name": "Hẻm 78 Đường Số 1",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 607526461,
+    "center": {
+     "lat": 10.7379368,
+     "lon": 106.6173694
+    },
+    "tags": {
+     "highway": "service",
+     "name": "Hẻm 437/29 Kinh Dương Vương"
+    }
+   },
+   {
+    "type": "way",
+    "id": 608560953,
+    "center": {
+     "lat": 10.7392587,
+     "lon": 106.6217597
+    },
+    "tags": {
+     "highway": "service",
+     "motorcar": "no",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 612115848,
+    "center": {
+     "lat": 10.7421506,
+     "lon": 106.6176485
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 612115849,
+    "center": {
+     "lat": 10.7403537,
+     "lon": 106.6201044
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 612115850,
+    "center": {
+     "lat": 10.7396361,
+     "lon": 106.6175111
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 612115853,
+    "center": {
+     "lat": 10.7422348,
+     "lon": 106.620064
+    },
+    "tags": {
+     "highway": "service",
+     "surface": "asphalt"
+    }
+   },
+   {
+    "type": "way",
+    "id": 612115854,
+    "center": {
+     "lat": 10.7420975,
+     "lon": 106.6179827
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 612115857,
+    "center": {
+     "lat": 10.7425112,
+     "lon": 106.6195149
+    },
+    "tags": {
+     "highway": "service",
+     "surface": "asphalt"
+    }
+   },
+   {
+    "type": "way",
+    "id": 612115860,
+    "center": {
+     "lat": 10.7391564,
+     "lon": 106.6177217
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 612115862,
+    "center": {
+     "lat": 10.7415672,
+     "lon": 106.6180396
+    },
+    "tags": {
+     "bicycle": "yes",
+     "highway": "service",
+     "lanes": "1",
+     "moped": "yes",
+     "motorcar": "destination",
+     "service": "alley",
+     "surface": "asphalt"
+    }
+   },
+   {
+    "type": "way",
+    "id": 612115865,
+    "center": {
+     "lat": 10.7403093,
+     "lon": 106.6170715
+    },
+    "tags": {
+     "highway": "service",
+     "surface": "concrete"
+    }
+   },
+   {
+    "type": "way",
+    "id": 612115866,
+    "center": {
+     "lat": 10.7402061,
+     "lon": 106.6167716
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 612115867,
+    "center": {
+     "lat": 10.7401396,
+     "lon": 106.6180688
+    },
+    "tags": {
+     "highway": "service",
+     "surface": "asphalt"
+    }
+   },
+   {
+    "type": "way",
+    "id": 612115868,
+    "center": {
+     "lat": 10.7393751,
+     "lon": 106.6180818
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 612115875,
+    "center": {
+     "lat": 10.7415697,
+     "lon": 106.6197291
+    },
+    "tags": {
+     "highway": "service",
+     "surface": "asphalt"
+    }
+   },
+   {
+    "type": "way",
+    "id": 715838875,
+    "center": {
+     "lat": 10.7403695,
+     "lon": 106.6170081
+    },
+    "tags": {
+     "addr:street": "Đường Kinh Dương Vương",
+     "amenity": "fuel",
+     "building": "roof",
+     "name": "Comeco",
+     "operator": "Saigon Petro"
+    }
+   },
+   {
+    "type": "way",
+    "id": 717665136,
+    "center": {
+     "lat": 10.7400165,
+     "lon": 106.6172945
+    },
+    "tags": {
+     "highway": "service",
+     "surface": "concrete"
+    }
+   },
+   {
+    "type": "way",
+    "id": 717666825,
+    "center": {
+     "lat": 10.7413667,
+     "lon": 106.6196831
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 899759188,
+    "center": {
+     "lat": 10.7401599,
+     "lon": 106.6206893
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 901027742,
+    "center": {
+     "lat": 10.738785,
+     "lon": 106.6174602
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 901027743,
+    "center": {
+     "lat": 10.7395201,
+     "lon": 106.6174408
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 975924623,
+    "center": {
+     "lat": 10.7406083,
+     "lon": 106.6179488
+    },
+    "tags": {
+     "highway": "service",
+     "oneway": "yes",
+     "surface": "asphalt"
+    }
+   },
+   {
+    "type": "way",
+    "id": 975991761,
+    "center": {
+     "lat": 10.741583,
+     "lon": 106.6192822
+    },
+    "tags": {
+     "highway": "service",
+     "oneway": "yes",
+     "surface": "asphalt"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1150873966,
+    "center": {
+     "lat": 10.7389334,
+     "lon": 106.6186216
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1155700671,
+    "center": {
+     "lat": 10.7422847,
+     "lon": 106.6205336
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1165323831,
+    "center": {
+     "lat": 10.7392969,
+     "lon": 106.6188519
+    },
+    "tags": {
+     "highway": "service",
+     "name": "Hẻm 29 Đường Nguyễn Hới",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1165323832,
+    "center": {
+     "lat": 10.7393755,
+     "lon": 106.6189686
+    },
+    "tags": {
+     "highway": "service",
+     "name": "Hẻm 29 Đường Nguyễn Hới",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1228630331,
+    "center": {
+     "lat": 10.7414121,
+     "lon": 106.6200387
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1265700921,
+    "center": {
+     "lat": 10.7405092,
+     "lon": 106.6181629
+    },
+    "tags": {
+     "highway": "service",
+     "oneway": "yes"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1282709956,
+    "center": {
+     "lat": 10.7421183,
+     "lon": 106.6211951
+    },
+    "tags": {
+     "highway": "service",
+     "motorcar": "destination",
+     "name": "Hẻm 21/2 Lê Công Phép",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1285833338,
+    "center": {
+     "lat": 10.7406488,
+     "lon": 106.619416
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1289103405,
+    "center": {
+     "lat": 10.7396026,
+     "lon": 106.6180997
+    },
+    "tags": {
+     "highway": "service",
+     "motorcar": "destination",
+     "motorcycle": "yes",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1300134805,
+    "center": {
+     "lat": 10.7416762,
+     "lon": 106.6208955
+    },
+    "tags": {
+     "highway": "service",
+     "motorcar": "no",
+     "name": "Hẻm 69 Lê Công Phép",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1453116786,
+    "center": {
+     "lat": 10.7409282,
+     "lon": 106.6173826
+    },
+    "tags": {
+     "highway": "service",
+     "name": "Hẻm 2 Nguyễn Trọng Trí",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1485632376,
+    "center": {
+     "lat": 10.7407098,
+     "lon": 106.6184215
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1546250106,
+    "center": {
+     "lat": 10.7407578,
+     "lon": 106.6201054
+    },
+    "tags": {
+     "amenity": "bus_station",
+     "bus": "yes",
+     "name": "Nhà chờ Phương Trang",
+     "public_transport": "station"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1546456896,
+    "center": {
+     "lat": 10.7390732,
+     "lon": 106.6169039
+    },
+    "tags": {
+     "building": "hospital",
+     "name": "Khu A - Cấp Cứu"
+    }
+   }
+  ],
+  "query_point": [
+   10.740127,
+   106.619401
+  ]
+ },
+ "can_tho": {
+  "ok": true,
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "elements": [
+   {
+    "type": "node",
+    "id": 4220621789,
+    "lat": 10.005344,
+    "lon": 105.7713117,
+    "tags": {
+     "addr:street": "Quốc Lộ 1A",
+     "amenity": "bus_station",
+     "name": "Bến xe Trung tâm tp.Cần Thơ",
+     "name:ja": "カントーバス停",
+     "name:vi": "Bến xe Trung tâm tp.Cần Thơ"
+    }
+   },
+   {
+    "type": "way",
+    "id": 543237684,
+    "center": {
+     "lat": 10.006659,
+     "lon": 105.7717781
+    },
+    "tags": {
+     "area": "yes",
+     "name": "Bến xe Trung tâm tp.Cần Thơ",
+     "public_transport": "station"
+    }
+   },
+   {
+    "type": "way",
+    "id": 954589819,
+    "center": {
+     "lat": 10.0059901,
+     "lon": 105.7724832
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 954589820,
+    "center": {
+     "lat": 10.0061142,
+     "lon": 105.772281
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 954589823,
+    "center": {
+     "lat": 10.0059622,
+     "lon": 105.7717239
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 954589825,
+    "center": {
+     "lat": 10.0055842,
+     "lon": 105.7713112
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 954589826,
+    "center": {
+     "lat": 10.0060324,
+     "lon": 105.7727504
+    },
+    "tags": {
+     "covered": "yes",
+     "highway": "service",
+     "oneway": "yes"
+    }
+   },
+   {
+    "type": "way",
+    "id": 954589827,
+    "center": {
+     "lat": 10.0059067,
+     "lon": 105.7728587
+    },
+    "tags": {
+     "highway": "service",
+     "oneway": "yes"
+    }
+   },
+   {
+    "type": "way",
+    "id": 954589828,
+    "center": {
+     "lat": 10.006488,
+     "lon": 105.7719005
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1050165463,
+    "center": {
+     "lat": 10.0074961,
+     "lon": 105.772409
+    },
+    "tags": {
+     "building": "warehouse",
+     "name": "Warehouse_SECWarehouseCanTho Stories 1"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1410037844,
+    "center": {
+     "lat": 10.0035317,
+     "lon": 105.766844
+    },
+    "tags": {
+     "landuse": "residential",
+     "name": "Khu dân cư Hồng Loan 5C",
+     "residential": "single_family"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1410822459,
+    "center": {
+     "lat": 10.0072892,
+     "lon": 105.7715352
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1433203136,
+    "center": {
+     "lat": 9.9988569,
+     "lon": 105.7722928
+    },
+    "tags": {
+     "alt_name": "Khu dân cư Hồng Loan 6A",
+     "alt_name:vi": "Khu đô thị Hồng Loan 6A",
+     "landuse": "residential",
+     "name": "Khu dân cư Hồng Loan 6"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1443933535,
+    "center": {
+     "lat": 10.0060646,
+     "lon": 105.7696327
+    },
+    "tags": {
+     "landuse": "grass"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1443933536,
+    "center": {
+     "lat": 10.0062661,
+     "lon": 105.769829
+    },
+    "tags": {
+     "landuse": "grass"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1443952814,
+    "center": {
+     "lat": 10.0073014,
+     "lon": 105.7722629
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1443952815,
+    "center": {
+     "lat": 10.0068847,
+     "lon": 105.7715273
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1446750834,
+    "center": {
+     "lat": 10.0069315,
+     "lon": 105.7699118
+    },
+    "tags": {
+     "landuse": "grass"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1460962471,
+    "center": {
+     "lat": 10.0042934,
+     "lon": 105.7713996
+    },
+    "tags": {
+     "landuse": "grass"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1464992312,
+    "center": {
+     "lat": 10.0052251,
+     "lon": 105.7691418
+    },
+    "tags": {
+     "addr:housenumber": "220",
+     "addr:street": "Đường số 12",
+     "building": "yes",
+     "name": "Abahoa Tattoo Cần Thơ",
+     "shop": "tattoo"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1464992313,
+    "center": {
+     "lat": 10.0052003,
+     "lon": 105.7691118
+    },
+    "tags": {
+     "addr:housenumber": "218",
+     "addr:street": "Đường số 12",
+     "building": "yes",
+     "name": "Biwoco",
+     "office": "yes"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1464992910,
+    "center": {
+     "lat": 10.0060606,
+     "lon": 105.7684635
+    },
+    "tags": {
+     "landuse": "grass"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1467607466,
+    "center": {
+     "lat": 10.005227,
+     "lon": 105.7723017
+    },
+    "tags": {
+     "landuse": "grass"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1467607467,
+    "center": {
+     "lat": 10.0062204,
+     "lon": 105.7735524
+    },
+    "tags": {
+     "landuse": "grass"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1467607468,
+    "center": {
+     "lat": 10.0030505,
+     "lon": 105.772042
+    },
+    "tags": {
+     "brand": "WinMart",
+     "brand:wikidata": "Q60245505",
+     "building": "yes",
+     "name": "WinMart",
+     "shop": "supermarket"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1469350823,
+    "center": {
+     "lat": 10.0033223,
+     "lon": 105.7732398
+    },
+    "tags": {
+     "landuse": "farmland"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1481437550,
+    "center": {
+     "lat": 10.0057759,
+     "lon": 105.7729997
+    },
+    "tags": {
+     "highway": "service",
+     "oneway": "yes"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1499792109,
+    "center": {
+     "lat": 10.0065578,
+     "lon": 105.7700364
+    },
+    "tags": {
+     "highway": "service",
+     "oneway": "yes"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1499792110,
+    "center": {
+     "lat": 10.007274,
+     "lon": 105.7711021
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1499792111,
+    "center": {
+     "lat": 10.0065209,
+     "lon": 105.770068
+    },
+    "tags": {
+     "highway": "service",
+     "oneway": "yes"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1499792112,
+    "center": {
+     "lat": 10.0061019,
+     "lon": 105.7710207
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1499792113,
+    "center": {
+     "lat": 10.0053873,
+     "lon": 105.7719928
+    },
+    "tags": {
+     "covered": "yes",
+     "highway": "service",
+     "oneway": "-1"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1552749462,
+    "center": {
+     "lat": 10.0027969,
+     "lon": 105.7708312
+    },
+    "tags": {
+     "highway": "service"
+    }
+   }
+  ],
+  "query_point": [
+   10.005344,
+   105.771312
+  ]
+ },
+ "song_cau": {
+  "ok": true,
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "elements": [
+   {
+    "type": "node",
+    "id": 12128947645,
+    "lat": 13.4607445,
+    "lon": 109.2078942,
+    "tags": {
+     "barrier": "gate"
+    }
+   },
+   {
+    "type": "node",
+    "id": 12128947646,
+    "lat": 13.4604484,
+    "lon": 109.2091962,
+    "tags": {
+     "barrier": "gate",
+     "locked": "no"
+    }
+   },
+   {
+    "type": "way",
+    "id": 567025805,
+    "center": {
+     "lat": 13.4574574,
+     "lon": 109.216634
+    },
+    "tags": {
+     "landuse": "residential"
+    }
+   },
+   {
+    "type": "way",
+    "id": 802868783,
+    "center": {
+     "lat": 13.4585704,
+     "lon": 109.2088251
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1309995036,
+    "center": {
+     "lat": 13.4601594,
+     "lon": 109.2085031
+    },
+    "tags": {
+     "amenity": "bus_station",
+     "bus": "yes",
+     "name": "Bến xe Thị xã Sông Cầu",
+     "public_transport": "station"
+    }
+   }
+  ],
+  "query_point": [
+   13.46011,
+   109.208427
+  ]
+ },
+ "dong_hoa": {
+  "ok": true,
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "elements": [
+   {
+    "type": "node",
+    "id": 4556582878,
+    "lat": 12.9996785,
+    "lon": 109.362157,
+    "tags": {
+     "amenity": "bus_station",
+     "bus": "yes",
+     "public_transport": "station"
+    }
+   },
+   {
+    "type": "node",
+    "id": 6514295662,
+    "lat": 12.9997155,
+    "lon": 109.362038,
+    "tags": {
+     "name": "Phú Hiệp",
+     "network": "VN:railway",
+     "operator": "Tổng công ty Đường sắt Việt Nam",
+     "public_transport": "station",
+     "railway": "station",
+     "train": "yes",
+     "wikidata": "Q60367245",
+     "wikipedia": "vi:Ga Phú Hiệp"
+    }
+   },
+   {
+    "type": "way",
+    "id": 693771471,
+    "center": {
+     "lat": 12.9880868,
+     "lon": 109.3744631
+    },
+    "tags": {
+     "landuse": "residential"
+    }
+   }
+  ],
+  "query_point": [
+   12.999679,
+   109.362157
+  ]
+ },
+ "ninh_hoa": {
+  "ok": true,
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "elements": [
+   {
+    "type": "way",
+    "id": 540753135,
+    "center": {
+     "lat": 12.4774772,
+     "lon": 109.1287056
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 662208647,
+    "center": {
+     "lat": 12.4886925,
+     "lon": 109.1393064
+    },
+    "tags": {
+     "landuse": "residential"
+    }
+   },
+   {
+    "type": "way",
+    "id": 782576679,
+    "center": {
+     "lat": 12.4757395,
+     "lon": 109.1296754
+    },
+    "tags": {
+     "highway": "service",
+     "source": "digitalglobe"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1271877463,
+    "center": {
+     "lat": 12.4768124,
+     "lon": 109.1339156
+    },
+    "tags": {
+     "landuse": "quarry"
+    }
+   }
+  ],
+  "query_point": [
+   12.476838,
+   109.129042
+  ]
+ },
+ "cam_ranh": {
+  "ok": true,
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "elements": [
+   {
+    "type": "node",
+    "id": 4874565621,
+    "lat": 11.9165024,
+    "lon": 109.1450202,
+    "tags": {
+     "amenity": "bus_station",
+     "name": "Trạm xe Phương Trang đi Nha Trang",
+     "name:en": "Bus to Center Nha Trang"
+    }
+   },
+   {
+    "type": "way",
+    "id": 324504911,
+    "center": {
+     "lat": 11.9179484,
+     "lon": 109.1454047
+    },
+    "tags": {
+     "building": "yes",
+     "name": "Co.op Mart Cam Ranh",
+     "shop": "supermarket"
+    }
+   },
+   {
+    "type": "way",
+    "id": 406696096,
+    "center": {
+     "lat": 11.9155264,
+     "lon": 109.145029
+    },
+    "tags": {
+     "highway": "service",
+     "source": "Bing"
+    }
+   },
+   {
+    "type": "way",
+    "id": 406696105,
+    "center": {
+     "lat": 11.9182048,
+     "lon": 109.1482569
+    },
+    "tags": {
+     "amenity": "fuel",
+     "building": "yes",
+     "name": "Petrolimex",
+     "source": "GPS"
+    }
+   },
+   {
+    "type": "way",
+    "id": 773028006,
+    "center": {
+     "lat": 11.9155364,
+     "lon": 109.1454082
+    },
+    "tags": {
+     "highway": "service",
+     "source": "Bing"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1408821725,
+    "center": {
+     "lat": 11.9183294,
+     "lon": 109.146669
+    },
+    "tags": {
+     "addr:city": "Cam Ranh",
+     "addr:housenumber": "1",
+     "addr:province": "Khánh Hòa",
+     "addr:street": "Lê Duẩn",
+     "addr:subdistrict": "Cam Lộc",
+     "amenity": "bus_station",
+     "bus": "yes",
+     "name": "Bến xe Cam Ranh",
+     "public_transport": "station"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1415074743,
+    "center": {
+     "lat": 11.917328,
+     "lon": 109.1479443
+    },
+    "tags": {
+     "highway": "service"
+    }
+   }
+  ],
+  "query_point": [
+   11.918344,
+   109.146673
+  ]
+ },
+ "vinh_hao": {
+  "ok": true,
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "elements": [
+   {
+    "type": "node",
+    "id": 11197199499,
+    "lat": 11.3092921,
+    "lon": 108.7420254,
+    "tags": {
+     "name": "Vĩnh Hảo",
+     "public_transport": "station",
+     "railway": "station",
+     "train": "yes"
+    }
+   }
+  ],
+  "query_point": [
+   11.309292,
+   108.742025
+  ]
+ },
+ "phan_ri": {
+  "ok": true,
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "elements": [
+   {
+    "type": "node",
+    "id": 1613898132,
+    "lat": 11.1736079,
+    "lon": 108.5680489,
+    "tags": {
+     "amenity": "bus_station",
+     "name": "Bến Xe Khách Phan Rí Cửa"
+    }
+   },
+   {
+    "type": "way",
+    "id": 323745760,
+    "center": {
+     "lat": 11.1731504,
+     "lon": 108.5707324
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 323745763,
+    "center": {
+     "lat": 11.1754584,
+     "lon": 108.5653813
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 323745768,
+    "center": {
+     "lat": 11.171563,
+     "lon": 108.5679866
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 323745774,
+    "center": {
+     "lat": 11.1708183,
+     "lon": 108.5686063
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 323745778,
+    "center": {
+     "lat": 11.1717795,
+     "lon": 108.5690606
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 323745782,
+    "center": {
+     "lat": 11.1725974,
+     "lon": 108.569799
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 323745787,
+    "center": {
+     "lat": 11.173082,
+     "lon": 108.5662191
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 323745795,
+    "center": {
+     "lat": 11.1739954,
+     "lon": 108.5686419
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 323745811,
+    "center": {
+     "lat": 11.1722214,
+     "lon": 108.5697312
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 323745828,
+    "center": {
+     "lat": 11.1758024,
+     "lon": 108.5693377
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 323745838,
+    "center": {
+     "lat": 11.1737631,
+     "lon": 108.5653881
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 323745844,
+    "center": {
+     "lat": 11.1720301,
+     "lon": 108.5702258
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 323745851,
+    "center": {
+     "lat": 11.1722102,
+     "lon": 108.5659491
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 323745862,
+    "center": {
+     "lat": 11.1719733,
+     "lon": 108.5699274
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 323745870,
+    "center": {
+     "lat": 11.1711295,
+     "lon": 108.5687548
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 323745883,
+    "center": {
+     "lat": 11.1717133,
+     "lon": 108.5679741
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 323745898,
+    "center": {
+     "lat": 11.1721876,
+     "lon": 108.568984
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 827279858,
+    "center": {
+     "lat": 11.1744588,
+     "lon": 108.5681827
+    },
+    "tags": {
+     "highway": "service"
+    }
+   }
+  ],
+  "query_point": [
+   11.173608,
+   108.568049
+  ]
+ },
+ "ham_thuan": {
+  "ok": true,
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "elements": [
+   {
+    "type": "node",
+    "id": 11878252553,
+    "lat": 10.9152584,
+    "lon": 107.3990049,
+    "tags": {
+     "amenity": "bus_station",
+     "bus": "yes",
+     "name": "Bến xe khách Xuân Lộc",
+     "public_transport": "station"
+    }
+   },
+   {
+    "type": "way",
+    "id": 777659236,
+    "center": {
+     "lat": 10.9133453,
+     "lon": 107.4001712
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 852325821,
+    "center": {
+     "lat": 10.9169387,
+     "lon": 107.3966518
+    },
+    "tags": {
+     "highway": "service",
+     "service": "driveway"
+    }
+   },
+   {
+    "type": "way",
+    "id": 852325822,
+    "center": {
+     "lat": 10.9169867,
+     "lon": 107.3965542
+    },
+    "tags": {
+     "highway": "service",
+     "service": "driveway"
+    }
+   },
+   {
+    "type": "way",
+    "id": 972748183,
+    "center": {
+     "lat": 10.9153772,
+     "lon": 107.3984701
+    },
+    "tags": {
+     "amenity": "bus_station",
+     "bus": "yes",
+     "name": "Bến xe Xuân Lộc",
+     "public_transport": "station"
+    }
+   },
+   {
+    "type": "way",
+    "id": 972748184,
+    "center": {
+     "lat": 10.9152046,
+     "lon": 107.3991299
+    },
+    "tags": {
+     "highway": "service"
+    }
+   }
+  ],
+  "query_point": [
+   10.915376,
+   107.39847
+  ]
+ },
+ "dau_giay": {
+  "ok": true,
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "elements": [
+   {
+    "type": "node",
+    "id": 9719529892,
+    "lat": 10.9428811,
+    "lon": 107.1538313,
+    "tags": {
+     "barrier": "gate"
+    }
+   },
+   {
+    "type": "node",
+    "id": 9719529893,
+    "lat": 10.9428846,
+    "lon": 107.1535559,
+    "tags": {
+     "barrier": "gate"
+    }
+   },
+   {
+    "type": "node",
+    "id": 11878284535,
+    "lat": 10.9426142,
+    "lon": 107.153726,
+    "tags": {
+     "amenity": "bus_station",
+     "bus": "yes",
+     "name": "Bến xe Dầu Giây",
+     "public_transport": "station"
+    }
+   },
+   {
+    "type": "way",
+    "id": 973228296,
+    "center": {
+     "lat": 10.9432597,
+     "lon": 107.1537862
+    },
+    "tags": {
+     "amenity": "bus_station",
+     "bus": "yes",
+     "name": "Bến xe Dầu Giây",
+     "public_transport": "station"
+    }
+   },
+   {
+    "type": "way",
+    "id": 973228297,
+    "center": {
+     "lat": 10.9424655,
+     "lon": 107.1537478
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1509687146,
+    "center": {
+     "lat": 10.942933,
+     "lon": 107.1579575
+    },
+    "tags": {
+     "landuse": "residential"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1509687148,
+    "center": {
+     "lat": 10.9448522,
+     "lon": 107.1420647
+    },
+    "tags": {
+     "landuse": "residential"
+    }
+   }
+  ],
+  "query_point": [
+   10.943607,
+   107.153792
+  ]
+ },
+ "long_thanh": {
+  "ok": true,
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "elements": [
+   {
+    "type": "way",
+    "id": 529194489,
+    "center": {
+     "lat": 10.7787771,
+     "lon": 106.9513502
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 529194490,
+    "center": {
+     "lat": 10.7789486,
+     "lon": 106.951674
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 835928665,
+    "center": {
+     "lat": 10.7816396,
+     "lon": 106.9516919
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 835928666,
+    "center": {
+     "lat": 10.7812314,
+     "lon": 106.9514498
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1528108126,
+    "center": {
+     "lat": 10.7788871,
+     "lon": 106.9530553
+    },
+    "tags": {
+     "highway": "service"
+    }
+   }
+  ],
+  "query_point": [
+   10.780518,
+   106.952321
+  ]
+ },
+ "bien_hoa": {
+  "ok": true,
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "elements": [
+   {
+    "type": "node",
+    "id": 9731894480,
+    "lat": 10.9547018,
+    "lon": 106.808452,
+    "tags": {
+     "barrier": "gate"
+    }
+   },
+   {
+    "type": "node",
+    "id": 11329154142,
+    "lat": 10.9522797,
+    "lon": 106.8102799,
+    "tags": {
+     "entrance": "shop"
+    }
+   },
+   {
+    "type": "node",
+    "id": 11329154143,
+    "lat": 10.9522873,
+    "lon": 106.8102414,
+    "tags": {
+     "entrance": "shop"
+    }
+   },
+   {
+    "type": "way",
+    "id": 294496269,
+    "center": {
+     "lat": 10.954336,
+     "lon": 106.807679
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 294496280,
+    "center": {
+     "lat": 10.953628,
+     "lon": 106.8124394
+    },
+    "tags": {
+     "highway": "service",
+     "motorcar": "destination",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 294557095,
+    "center": {
+     "lat": 10.9548943,
+     "lon": 106.808278
+    },
+    "tags": {
+     "landuse": "commercial",
+     "name": "Viện Kiểm sát Nhân dân Thành phố Đồng Nai",
+     "office": "government",
+     "opening_hours": "24/7",
+     "phone": "+84 251 381 9703",
+     "website": "https://vksdongnai.gov.vn/"
+    }
+   },
+   {
+    "type": "way",
+    "id": 294557123,
+    "center": {
+     "lat": 10.9542755,
+     "lon": 106.8091645
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 294557125,
+    "center": {
+     "lat": 10.9545033,
+     "lon": 106.8093052
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 294557134,
+    "center": {
+     "lat": 10.9543771,
+     "lon": 106.8056092
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 294557143,
+    "center": {
+     "lat": 10.9540287,
+     "lon": 106.8090686
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 970251629,
+    "center": {
+     "lat": 10.9542189,
+     "lon": 106.8090877
+    },
+    "tags": {
+     "addr:city": "Thành phố Biên Hòa",
+     "addr:housenumber": "4",
+     "addr:province": "Tỉnh Đồng Nai",
+     "addr:street": "Đường Nguyễn Ái Quốc",
+     "addr:subdistrict": "Phường Quang Vinh",
+     "amenity": "bus_station",
+     "bus": "yes",
+     "internet_access": "yes",
+     "name": "Bến xe Biên Hòa",
+     "phone": "02513843397;19006597;19006786",
+     "public_transport": "station"
+    }
+   },
+   {
+    "type": "way",
+    "id": 970251630,
+    "center": {
+     "lat": 10.9546995,
+     "lon": 106.8091204
+    },
+    "tags": {
+     "highway": "service",
+     "oneway": "yes"
+    }
+   },
+   {
+    "type": "way",
+    "id": 970262434,
+    "center": {
+     "lat": 10.9543014,
+     "lon": 106.8086868
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 972604574,
+    "center": {
+     "lat": 10.9554444,
+     "lon": 106.8115801
+    },
+    "tags": {
+     "addr:housenumber": "28",
+     "addr:street": "Đường Nguyễn Ái Quốc",
+     "landuse": "commercial",
+     "name": "Đội Quản lý điện Trấn Biên",
+     "office": "energy_supplier",
+     "old_name": "Điện lực Biên Hòa",
+     "opening_hours": "07:00-20:30",
+     "phone": "+84 1900 1006"
+    }
+   },
+   {
+    "type": "way",
+    "id": 981552132,
+    "center": {
+     "lat": 10.9549248,
+     "lon": 106.8119417
+    },
+    "tags": {
+     "landuse": "commercial",
+     "name": "Thanh Tra Sở giao thông Vận tải Thành phố Đồng Nai",
+     "office": "government"
+    }
+   },
+   {
+    "type": "way",
+    "id": 984178022,
+    "center": {
+     "lat": 10.9527214,
+     "lon": 106.8076568
+    },
+    "tags": {
+     "barrier": "retaining_wall",
+     "landuse": "grass"
+    }
+   },
+   {
+    "type": "way",
+    "id": 984178024,
+    "center": {
+     "lat": 10.9526662,
+     "lon": 106.8079398
+    },
+    "tags": {
+     "barrier": "retaining_wall",
+     "landuse": "grass"
+    }
+   },
+   {
+    "type": "way",
+    "id": 984818434,
+    "center": {
+     "lat": 10.9527484,
+     "lon": 106.8073676
+    },
+    "tags": {
+     "barrier": "retaining_wall",
+     "landuse": "grass"
+    }
+   },
+   {
+    "type": "way",
+    "id": 991022028,
+    "center": {
+     "lat": 10.9566606,
+     "lon": 106.8090889
+    },
+    "tags": {
+     "landuse": "commercial"
+    }
+   },
+   {
+    "type": "way",
+    "id": 991022029,
+    "center": {
+     "lat": 10.9567272,
+     "lon": 106.8090919
+    },
+    "tags": {
+     "building": "yes",
+     "name": "Phòng Thi hành án dân sự khu vực 1 - Đồng Nai",
+     "office": "government"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1001445084,
+    "center": {
+     "lat": 10.9558937,
+     "lon": 106.812725
+    },
+    "tags": {
+     "barrier": "retaining_wall",
+     "landuse": "grass"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1001445085,
+    "center": {
+     "lat": 10.9560007,
+     "lon": 106.8126871
+    },
+    "tags": {
+     "barrier": "retaining_wall",
+     "landuse": "grass"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1001445086,
+    "center": {
+     "lat": 10.9552508,
+     "lon": 106.8092952
+    },
+    "tags": {
+     "barrier": "retaining_wall",
+     "landuse": "grass"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1001445087,
+    "center": {
+     "lat": 10.9551543,
+     "lon": 106.8093626
+    },
+    "tags": {
+     "barrier": "retaining_wall",
+     "landuse": "grass"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1001445088,
+    "center": {
+     "lat": 10.9550549,
+     "lon": 106.8094402
+    },
+    "tags": {
+     "barrier": "retaining_wall",
+     "landuse": "grass"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1001445089,
+    "center": {
+     "lat": 10.9546717,
+     "lon": 106.8086003
+    },
+    "tags": {
+     "barrier": "retaining_wall",
+     "landuse": "grass"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1001445090,
+    "center": {
+     "lat": 10.9538153,
+     "lon": 106.8080571
+    },
+    "tags": {
+     "barrier": "retaining_wall",
+     "landuse": "grass"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1001445091,
+    "center": {
+     "lat": 10.9536929,
+     "lon": 106.808283
+    },
+    "tags": {
+     "barrier": "retaining_wall",
+     "landuse": "grass"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1001445092,
+    "center": {
+     "lat": 10.953689,
+     "lon": 106.8081287
+    },
+    "tags": {
+     "barrier": "retaining_wall",
+     "landuse": "grass"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1010217893,
+    "center": {
+     "lat": 10.9563031,
+     "lon": 106.8104575
+    },
+    "tags": {
+     "construction": "yes",
+     "landuse": "construction",
+     "name": "Nhà xã hội A67"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1021575859,
+    "center": {
+     "lat": 10.9544133,
+     "lon": 106.8118529
+    },
+    "tags": {
+     "landuse": "grass"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1034404648,
+    "center": {
+     "lat": 10.9526963,
+     "lon": 106.8085052
+    },
+    "tags": {
+     "building": "yes",
+     "name": "FPT Shop",
+     "shop": "computer"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1041414658,
+    "center": {
+     "lat": 10.9527499,
+     "lon": 106.8081758
+    },
+    "tags": {
+     "building": "yes",
+     "name": "Thế giới Di động",
+     "shop": "mobile_phone"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1041585897,
+    "center": {
+     "lat": 10.9550626,
+     "lon": 106.8098758
+    },
+    "tags": {
+     "amenity": "cafe",
+     "brand": "Highlands Coffee",
+     "brand:wikidata": "Q5759361",
+     "brand:wikipedia": "vi:Highlands Coffee",
+     "building": "yes",
+     "cuisine": "coffee_shop;vietnamese",
+     "name": "Highlands Coffee",
+     "name:en": "Highlands Coffee",
+     "takeaway": "yes"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1044630998,
+    "center": {
+     "lat": 10.9540388,
+     "lon": 106.8106648
+    },
+    "tags": {
+     "brand": "VinMart",
+     "brand:wikidata": "Q60245505",
+     "brand:wikipedia": "vi:WinMart",
+     "landuse": "retail",
+     "name": "VinMart+",
+     "shop": "convenience"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1044631001,
+    "center": {
+     "lat": 10.9532232,
+     "lon": 106.8110878
+    },
+    "tags": {
+     "landuse": "retail",
+     "name": "Bách hóa Xanh",
+     "shop": "convenience"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1166152011,
+    "center": {
+     "lat": 10.9531919,
+     "lon": 106.807387
+    },
+    "tags": {
+     "addr:city": "Thành phố Biên Hòa",
+     "addr:housenumber": "26/6",
+     "addr:province": "Tỉnh Đồng Nai",
+     "addr:street": "Đường Nguyễn Ái Quốc",
+     "addr:subdistrict": "Phường Bửu Long",
+     "brand": "Hyundai",
+     "building": "garage",
+     "name": "Hyundai",
+     "opening_hours": "08:00-17:00",
+     "shop": "car"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1222906683,
+    "center": {
+     "lat": 10.955783,
+     "lon": 106.8116273
+    },
+    "tags": {
+     "barrier": "retaining_wall",
+     "landuse": "grass"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1230240090,
+    "center": {
+     "lat": 10.9557041,
+     "lon": 106.8096331
+    },
+    "tags": {
+     "addr:city": "Thành phố Biên Hòa",
+     "addr:housenumber": "1902",
+     "addr:province": "Tỉnh Đồng Nai",
+     "addr:street": "Đường Nguyễn Ái Quốc",
+     "addr:subdistrict": "Phường Bửu Long",
+     "building": "yes",
+     "building:levels": "1",
+     "name": "Mắt kính BV Điện Biên Phủ",
+     "opening_hours": "07:00-21:00",
+     "phone": "+84 98 955 82 34",
+     "shop": "optician"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1265405859,
+    "center": {
+     "lat": 10.9542636,
+     "lon": 106.8087791
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1270566010,
+    "center": {
+     "lat": 10.95391,
+     "lon": 106.809462
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1279030528,
+    "center": {
+     "lat": 10.9540953,
+     "lon": 106.8094005
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1565362520,
+    "center": {
+     "lat": 10.9546907,
+     "lon": 106.8076216
+    },
+    "tags": {
+     "highway": "service"
+    }
+   }
+  ],
+  "query_point": [
+   10.954215,
+   106.809114
+  ]
+ },
+ "ho_nai": {
+  "ok": true,
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "elements": [
+   {
+    "type": "node",
+    "id": 11874238080,
+    "lat": 10.9669328,
+    "lon": 106.8865886,
+    "tags": {
+     "amenity": "bus_station",
+     "bus": "yes",
+     "name": "Bến xe Hố Nai",
+     "public_transport": "station"
+    }
+   },
+   {
+    "type": "way",
+    "id": 580855550,
+    "center": {
+     "lat": 10.9682176,
+     "lon": 106.8871501
+    },
+    "tags": {
+     "denomination": "roman_catholic",
+     "landuse": "cemetery",
+     "name": "Nghĩa trang Giáo xứ Kẻ Sặt",
+     "religion": "christian"
+    }
+   },
+   {
+    "type": "way",
+    "id": 610349141,
+    "center": {
+     "lat": 10.9679583,
+     "lon": 106.8870747
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 610349143,
+    "center": {
+     "lat": 10.9681846,
+     "lon": 106.8866749
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 610349144,
+    "center": {
+     "lat": 10.9686153,
+     "lon": 106.8874541
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 610349145,
+    "center": {
+     "lat": 10.9682507,
+     "lon": 106.8875541
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 610349146,
+    "center": {
+     "lat": 10.9683525,
+     "lon": 106.8874488
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 610349147,
+    "center": {
+     "lat": 10.9679608,
+     "lon": 106.886792
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 610354624,
+    "center": {
+     "lat": 10.966439,
+     "lon": 106.8887493
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 610354626,
+    "center": {
+     "lat": 10.9673606,
+     "lon": 106.888459
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 610354631,
+    "center": {
+     "lat": 10.965841,
+     "lon": 106.8870022
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 610354633,
+    "center": {
+     "lat": 10.9670416,
+     "lon": 106.889495
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 610354635,
+    "center": {
+     "lat": 10.9672191,
+     "lon": 106.8888154
+    },
+    "tags": {
+     "highway": "service",
+     "oneway": "yes"
+    }
+   },
+   {
+    "type": "way",
+    "id": 610354637,
+    "center": {
+     "lat": 10.9672119,
+     "lon": 106.8887503
+    },
+    "tags": {
+     "highway": "service",
+     "oneway": "yes"
+    }
+   },
+   {
+    "type": "way",
+    "id": 610354639,
+    "center": {
+     "lat": 10.9661568,
+     "lon": 106.8876995
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 650778408,
+    "center": {
+     "lat": 10.9679136,
+     "lon": 106.886438
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 835627218,
+    "center": {
+     "lat": 10.9687074,
+     "lon": 106.8869787
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 835627219,
+    "center": {
+     "lat": 10.9679493,
+     "lon": 106.8862776
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 835631299,
+    "center": {
+     "lat": 10.96563,
+     "lon": 106.884382
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 835631300,
+    "center": {
+     "lat": 10.9656806,
+     "lon": 106.8850231
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 835631301,
+    "center": {
+     "lat": 10.9662469,
+     "lon": 106.8858999
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 835632758,
+    "center": {
+     "lat": 10.9644798,
+     "lon": 106.8863195
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 835635372,
+    "center": {
+     "lat": 10.9682708,
+     "lon": 106.8862055
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 835637660,
+    "center": {
+     "lat": 10.966792,
+     "lon": 106.8847633
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 900612289,
+    "center": {
+     "lat": 10.9664157,
+     "lon": 106.888962
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 900612541,
+    "center": {
+     "lat": 10.9669812,
+     "lon": 106.8885073
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 970341389,
+    "center": {
+     "lat": 10.9668461,
+     "lon": 106.8866732
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 970341390,
+    "center": {
+     "lat": 10.9670494,
+     "lon": 106.8865069
+    },
+    "tags": {
+     "amenity": "bus_station",
+     "bus": "yes",
+     "layer": "2",
+     "name": "Bến xe Hố Nai",
+     "public_transport": "station"
+    }
+   },
+   {
+    "type": "way",
+    "id": 970341391,
+    "center": {
+     "lat": 10.9666758,
+     "lon": 106.8866264
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 997718587,
+    "center": {
+     "lat": 10.9670951,
+     "lon": 106.8895189
+    },
+    "tags": {
+     "amenity": "marketplace",
+     "landuse": "retail",
+     "name": "Chợ Tân Biên"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1036804295,
+    "center": {
+     "lat": 10.9661383,
+     "lon": 106.8857767
+    },
+    "tags": {
+     "amenity": "bank",
+     "brand": "Sacombank",
+     "brand:wikidata": "Q6123772",
+     "brand:wikipedia": "vi:Ngân hàng thương mại cổ phần Sài Gòn Thương Tín",
+     "landuse": "commercial",
+     "name": "Sacombank"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1036804297,
+    "center": {
+     "lat": 10.9660379,
+     "lon": 106.8855526
+    },
+    "tags": {
+     "amenity": "bank",
+     "brand": "BIDV",
+     "brand:wikidata": "Q1003180",
+     "brand:wikipedia": "vi:Ngân hàng Thương mại cổ phần Đầu tư và Phát triển Việt Nam",
+     "landuse": "commercial",
+     "name": "BIDV",
+     "official_name": "Ngân hàng Đầu tư và Phát triển Việt Nam",
+     "official_name:en": "Bank for Investment and Development of Vietnam",
+     "official_name:vi": "Ngân hàng Đầu tư và Phát triển Việt Nam"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1040100972,
+    "center": {
+     "lat": 10.9658003,
+     "lon": 106.8874622
+    },
+    "tags": {
+     "landuse": "construction"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1040100980,
+    "center": {
+     "lat": 10.96698,
+     "lon": 106.8878926
+    },
+    "tags": {
+     "landuse": "commercial",
+     "name": "Công ty TNHH MTV Điện lực Biên Hòa 2",
+     "office": "energy_supplier"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1040499155,
+    "center": {
+     "lat": 10.9674166,
+     "lon": 106.8873878
+    },
+    "tags": {
+     "amenity": "bank",
+     "brand": "Vietcombank",
+     "brand:wikidata": "Q6122995",
+     "brand:wikipedia": "en:Vietcombank",
+     "landuse": "commercial",
+     "name": "Vietcombank"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1040499157,
+    "center": {
+     "lat": 10.966146,
+     "lon": 106.8865687
+    },
+    "tags": {
+     "amenity": "bank",
+     "landuse": "commercial",
+     "name": "CB"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1040499162,
+    "center": {
+     "lat": 10.9680469,
+     "lon": 106.8888956
+    },
+    "tags": {
+     "amenity": "bank",
+     "landuse": "commercial",
+     "name": "GPBank"
+    }
+   }
+  ],
+  "query_point": [
+   10.96704,
+   106.886525
+  ]
+ },
+ "thu_duc": {
+  "ok": true,
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "elements": [
+   {
+    "type": "node",
+    "id": 13206334319,
+    "lat": 10.8505521,
+    "lon": 106.7524162,
+    "tags": {
+     "barrier": "gate"
+    }
+   },
+   {
+    "type": "node",
+    "id": 13887556963,
+    "lat": 10.8470935,
+    "lon": 106.7517499,
+    "tags": {
+     "access": "permissive",
+     "barrier": "gate"
+    }
+   },
+   {
+    "type": "node",
+    "id": 13887556966,
+    "lat": 10.8471733,
+    "lon": 106.7516112,
+    "tags": {
+     "access": "permissive",
+     "barrier": "gate"
+    }
+   },
+   {
+    "type": "way",
+    "id": 306012552,
+    "center": {
+     "lat": 10.8475925,
+     "lon": 106.754136
+    },
+    "tags": {
+     "highway": "service",
+     "name": "Hẻm 94 Hồ Văn Tư",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 306551286,
+    "center": {
+     "lat": 10.8484944,
+     "lon": 106.7538332
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 306551288,
+    "center": {
+     "lat": 10.8486491,
+     "lon": 106.754352
+    },
+    "tags": {
+     "highway": "service",
+     "name": "Hẻm 942 Kha Vạn Cân",
+     "service": "alley",
+     "surface": "asphalt"
+    }
+   },
+   {
+    "type": "way",
+    "id": 336067388,
+    "center": {
+     "lat": 10.8493127,
+     "lon": 106.7537918
+    },
+    "tags": {
+     "highway": "service",
+     "motor_vehicle": "no",
+     "motorcar": "no",
+     "motorcycle": "yes",
+     "name": "Hẻm 942 Kha Vạn Cân",
+     "service": "alley",
+     "surface": "concrete"
+    }
+   },
+   {
+    "type": "way",
+    "id": 499426667,
+    "center": {
+     "lat": 10.8502385,
+     "lon": 106.7541973
+    },
+    "tags": {
+     "amenity": "marketplace",
+     "building": "yes",
+     "name": "Chợ Thủ Đức",
+     "name:en": "Thu Duc Market",
+     "name:zh": "守德市长"
+    }
+   },
+   {
+    "type": "way",
+    "id": 607615092,
+    "center": {
+     "lat": 10.8473067,
+     "lon": 106.7548882
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 607615094,
+    "center": {
+     "lat": 10.8498671,
+     "lon": 106.7517683
+    },
+    "tags": {
+     "highway": "service",
+     "motorcar": "destination",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 607632903,
+    "center": {
+     "lat": 10.8492561,
+     "lon": 106.7549432
+    },
+    "tags": {
+     "highway": "service",
+     "name": "Hẻm 32 Hồ Văn Tư",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 607632914,
+    "center": {
+     "lat": 10.8472407,
+     "lon": 106.7515569
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 607632915,
+    "center": {
+     "lat": 10.8500722,
+     "lon": 106.7515136
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 607632919,
+    "center": {
+     "lat": 10.8508075,
+     "lon": 106.7515535
+    },
+    "tags": {
+     "highway": "service",
+     "name": "Hẻm 57 Dương Văn Cam",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 607632921,
+    "center": {
+     "lat": 10.8469641,
+     "lon": 106.7518512
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 607632922,
+    "center": {
+     "lat": 10.8507269,
+     "lon": 106.7529584
+    },
+    "tags": {
+     "highway": "service",
+     "name": "Hẻm 15 Dương Đặng Thị Rành",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 607632924,
+    "center": {
+     "lat": 10.848272,
+     "lon": 106.7556011
+    },
+    "tags": {
+     "highway": "service",
+     "name": "Hẻm 51 Hồ Văn Tư",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 608259281,
+    "center": {
+     "lat": 10.8511896,
+     "lon": 106.753241
+    },
+    "tags": {
+     "highway": "service",
+     "name": "Hẻm 35 Dương Đặng Thị Rành",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 693087072,
+    "center": {
+     "lat": 10.8498563,
+     "lon": 106.7522204
+    },
+    "tags": {
+     "highway": "service",
+     "motorcar": "destination"
+    }
+   },
+   {
+    "type": "way",
+    "id": 750620498,
+    "center": {
+     "lat": 10.8469964,
+     "lon": 106.7543578
+    },
+    "tags": {
+     "addr:city": "Ho Chi Minh",
+     "addr:district": "Thu Duc",
+     "addr:housenumber": "104",
+     "addr:street": "Hồ Văn Tư",
+     "addr:subdistrict": "Khu phố 2",
+     "building": "apartments",
+     "building:levels": "19",
+     "name": "Lan Phuong MHBR Tower"
+    }
+   },
+   {
+    "type": "way",
+    "id": 833635146,
+    "center": {
+     "lat": 10.8493299,
+     "lon": 106.7510479
+    },
+    "tags": {
+     "highway": "service",
+     "motorcar": "destination",
+     "service": "alley",
+     "source": "digitalglobe"
+    }
+   },
+   {
+    "type": "way",
+    "id": 833635147,
+    "center": {
+     "lat": 10.8498213,
+     "lon": 106.7502433
+    },
+    "tags": {
+     "highway": "service",
+     "motorcar": "destination",
+     "motorcycle": "yes",
+     "service": "alley",
+     "source": "digitalglobe"
+    }
+   },
+   {
+    "type": "way",
+    "id": 833644482,
+    "center": {
+     "lat": 10.8481486,
+     "lon": 106.7553329
+    },
+    "tags": {
+     "highway": "service",
+     "motorcar": "destination",
+     "service": "alley",
+     "source": "digitalglobe"
+    }
+   },
+   {
+    "type": "way",
+    "id": 897993941,
+    "center": {
+     "lat": 10.8484452,
+     "lon": 106.7518334
+    },
+    "tags": {
+     "highway": "service",
+     "name": "Hẻm 43/1 Đường Số 40"
+    }
+   },
+   {
+    "type": "way",
+    "id": 898255588,
+    "center": {
+     "lat": 10.8500782,
+     "lon": 106.7512123
+    },
+    "tags": {
+     "highway": "service",
+     "motorcar": "no",
+     "name": "Hẻm 57 Dương Văn Cam",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 898255589,
+    "center": {
+     "lat": 10.8506761,
+     "lon": 106.7510882
+    },
+    "tags": {
+     "highway": "service",
+     "name": "Hẻm 57 Dương Văn Cam",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 899107381,
+    "center": {
+     "lat": 10.8475504,
+     "lon": 106.7547912
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 899148031,
+    "center": {
+     "lat": 10.8469543,
+     "lon": 106.7523791
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 899154740,
+    "center": {
+     "lat": 10.8472361,
+     "lon": 106.75239
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 899368353,
+    "center": {
+     "lat": 10.8510926,
+     "lon": 106.7526615
+    },
+    "tags": {
+     "highway": "service",
+     "name": "Hẻm 15 Dương Đặng Thị Rành",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 899369135,
+    "center": {
+     "lat": 10.8487272,
+     "lon": 106.7515806
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 899371601,
+    "center": {
+     "lat": 10.8497337,
+     "lon": 106.7543768
+    },
+    "tags": {
+     "highway": "service",
+     "motorcar": "destination",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 972599709,
+    "center": {
+     "lat": 10.848878,
+     "lon": 106.7505472
+    },
+    "tags": {
+     "highway": "service",
+     "motorcar": "no",
+     "name": "Hẻm 41 Đường Số 41",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1021660950,
+    "center": {
+     "lat": 10.8481733,
+     "lon": 106.7524025
+    },
+    "tags": {
+     "highway": "service",
+     "name": "Hẻm 617 Kha Vạn Cân",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1093068708,
+    "center": {
+     "lat": 10.851174,
+     "lon": 106.7540535
+    },
+    "tags": {
+     "addr:city": "Hồ Chí Minh",
+     "addr:district": "TP.Thủ Đức",
+     "addr:housenumber": "23",
+     "addr:postcode": "740000",
+     "addr:province": "Thành phố Hồ Chí Minh",
+     "addr:street": "Tô Ngọc Vân",
+     "addr:subdistrict": "Phường Trường Thọ",
+     "building": "house",
+     "description": "Hi88 | Link Truy Cập Hi88 Không Bị Chặn Chính Thức Mới Nhất - Trang cá cược hàng đầu tại châu Á. Cá độ bóng đá, Chơi bài, Casino Trực Tuyến, Đá Gà Trực Tuyến, Bắn Cá Đổi Thưởng... Với nhu cầu giải trí cao như hiện nay tại Việt Nam, vì thế nên các nhà cái",
+     "image": "https://hi88play.com/wp-content/uploads/2022/09/logo-hi88play-1024x352.png",
+     "name": "Hi88 | Link Truy Cập Hi88 Không Bị Chặn Chính Thức Mới Nhất",
+     "office": "company",
+     "opening_hours": "24/7",
+     "operator": "Hi88 | Link Truy Cập Hi88 Không Bị Chặn Chính Thức Mới Nhất",
+     "phone": "+84947701614",
+     "source": "https://goo.gl/maps/nfppcFwq8uWqqByJ9",
+     "website": "https://hi88play.com/"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1096176176,
+    "center": {
+     "lat": 10.8513927,
+     "lon": 106.7519961
+    },
+    "tags": {
+     "highway": "service",
+     "name": "Hẻm 76 Dương Văn Cam",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1097868431,
+    "center": {
+     "lat": 10.8496447,
+     "lon": 106.7556388
+    },
+    "tags": {
+     "highway": "service",
+     "name": "Hẻm 35 Đường Hồ Văn Tư",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1190753708,
+    "center": {
+     "lat": 10.848917,
+     "lon": 106.7528581
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1229661864,
+    "center": {
+     "lat": 10.8501394,
+     "lon": 106.7518999
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1229664166,
+    "center": {
+     "lat": 10.8506359,
+     "lon": 106.7536917
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1229664304,
+    "center": {
+     "lat": 10.8491399,
+     "lon": 106.7520567
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1229664791,
+    "center": {
+     "lat": 10.8498103,
+     "lon": 106.7521206
+    },
+    "tags": {
+     "highway": "service",
+     "motorcar": "destination"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1229666755,
+    "center": {
+     "lat": 10.8496624,
+     "lon": 106.7514547
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1231060308,
+    "center": {
+     "lat": 10.8485225,
+     "lon": 106.7523662
+    },
+    "tags": {
+     "bridge": "yes",
+     "highway": "service",
+     "layer": "1",
+     "motorcar": "destination",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1231060309,
+    "center": {
+     "lat": 10.8483706,
+     "lon": 106.7525374
+    },
+    "tags": {
+     "highway": "service",
+     "motorcar": "destination",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1285483190,
+    "center": {
+     "lat": 10.8482285,
+     "lon": 106.7514516
+    },
+    "tags": {
+     "highway": "service"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1303656173,
+    "center": {
+     "lat": 10.85063,
+     "lon": 106.7524902
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1345394960,
+    "center": {
+     "lat": 10.8494121,
+     "lon": 106.7554076
+    },
+    "tags": {
+     "highway": "service",
+     "name": "Hẻm 56 Hồ Văn Tư",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1361345017,
+    "center": {
+     "lat": 10.8487808,
+     "lon": 106.7517579
+    },
+    "tags": {
+     "highway": "service",
+     "name": "Hẻm 43/5 Đường Số 40",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1361345293,
+    "center": {
+     "lat": 10.851601,
+     "lon": 106.7530107
+    },
+    "tags": {
+     "highway": "service",
+     "name": "Hẻm 45 Tô Ngọc Vân",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1443655823,
+    "center": {
+     "lat": 10.8510023,
+     "lon": 106.7530419
+    },
+    "tags": {
+     "highway": "service",
+     "motorcar": "destination",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1535827897,
+    "center": {
+     "lat": 10.8487392,
+     "lon": 106.7527965
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1570302961,
+    "center": {
+     "lat": 10.8484592,
+     "lon": 106.7530402
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1570331662,
+    "center": {
+     "lat": 10.8502617,
+     "lon": 106.751115
+    },
+    "tags": {
+     "highway": "service",
+     "service": "alley"
+    }
+   },
+   {
+    "type": "way",
+    "id": 1576160898,
+    "center": {
+     "lat": 10.8501179,
+     "lon": 106.7549969
+    },
+    "tags": {
+     "addr:housenumber": "9",
+     "addr:street": "Hồ Văn Tư",
+     "amenity": "place_of_worship",
+     "building": "yes",
+     "name": "Đền thờ ông Tạ Dương Minh",
+     "religion": "vietnamese_folk"
+    }
+   }
+  ],
+  "query_point": [
+   10.849,
+   106.753
+  ]
+ }
+}

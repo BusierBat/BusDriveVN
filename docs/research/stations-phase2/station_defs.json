@@ -1,0 +1,192 @@
+[
+  {
+    "id": "nam_tuy_hoa",
+    "name": "Bến xe Nam Tuy Hòa",
+    "lat": 13.041118,
+    "lon": 109.311939,
+    "poi_type": "BUS_STATION",
+    "bays": 15.0,
+    "w": 190.0,
+    "d": 140.0
+  },
+  {
+    "id": "nha_trang",
+    "name": "Bến xe Nha Trang",
+    "lat": 12.288685,
+    "lon": 109.190585,
+    "poi_type": "MAJOR_BUS_TERMINAL",
+    "bays": 24.0,
+    "w": 240.0,
+    "d": 170.0
+  },
+  {
+    "id": "phan_rang",
+    "name": "Bến xe Phan Rang",
+    "lat": 11.586036,
+    "lon": 108.986448,
+    "poi_type": "BUS_STATION",
+    "bays": 20.0,
+    "w": 220.0,
+    "d": 150.0
+  },
+  {
+    "id": "phan_thiet",
+    "name": "Bến xe Phan Thiết",
+    "lat": 10.939661,
+    "lon": 108.102923,
+    "poi_type": "BUS_STATION",
+    "bays": 20.0,
+    "w": 220.0,
+    "d": 150.0
+  },
+  {
+    "id": "mien_dong_moi",
+    "name": "Bến xe Miền Đông Mới",
+    "lat": 10.879596,
+    "lon": 106.815964,
+    "poi_type": "MAJOR_BUS_TERMINAL",
+    "bays": 50.0,
+    "w": 340.0,
+    "d": 200.0
+  },
+  {
+    "id": "mien_tay",
+    "name": "Bến xe Miền Tây",
+    "lat": 10.740127,
+    "lon": 106.619401,
+    "poi_type": "MAJOR_BUS_TERMINAL",
+    "bays": 50.0,
+    "w": 340.0,
+    "d": 200.0
+  },
+  {
+    "id": "can_tho",
+    "name": "Bến xe Trung tâm Cần Thơ",
+    "lat": 10.005344,
+    "lon": 105.771312,
+    "poi_type": "MAJOR_BUS_TERMINAL",
+    "bays": 24.0,
+    "w": 240.0,
+    "d": 170.0
+  },
+  {
+    "id": "song_cau",
+    "name": "Bến xe Sông Cầu",
+    "lat": 13.46011,
+    "lon": 109.208427,
+    "poi_type": "BUS_STATION",
+    "bays": 10.0,
+    "w": 140.0,
+    "d": 100.0
+  },
+  {
+    "id": "dong_hoa",
+    "name": "Bến xe Đông Hòa",
+    "lat": 12.999679,
+    "lon": 109.362157,
+    "poi_type": "BUS_STATION",
+    "bays": 12.0,
+    "w": 160.0,
+    "d": 120.0
+  },
+  {
+    "id": "ninh_hoa",
+    "name": "Bến xe Ninh Hòa",
+    "lat": 12.476838,
+    "lon": 109.129042,
+    "poi_type": "BUS_STATION",
+    "bays": 14.0,
+    "w": 180.0,
+    "d": 130.0
+  },
+  {
+    "id": "cam_ranh",
+    "name": "Bến xe Cam Ranh",
+    "lat": 11.918344,
+    "lon": 109.146673,
+    "poi_type": "BUS_STATION",
+    "bays": 18.0,
+    "w": 200.0,
+    "d": 140.0
+  },
+  {
+    "id": "vinh_hao",
+    "name": "Bến xe Vĩnh Hảo",
+    "lat": 11.309292,
+    "lon": 108.742025,
+    "poi_type": "BUS_STATION",
+    "bays": 14.0,
+    "w": 170.0,
+    "d": 120.0
+  },
+  {
+    "id": "phan_ri",
+    "name": "Bến xe Phan Rí",
+    "lat": 11.173608,
+    "lon": 108.568049,
+    "poi_type": "BUS_STATION",
+    "bays": 10.0,
+    "w": 140.0,
+    "d": 100.0
+  },
+  {
+    "id": "ham_thuan",
+    "name": "Bến xe khách Xuân Lộc",
+    "lat": 10.915376,
+    "lon": 107.39847,
+    "poi_type": "BUS_STATION",
+    "bays": 12.0,
+    "w": 150.0,
+    "d": 110.0
+  },
+  {
+    "id": "dau_giay",
+    "name": "Bến xe Dầu Giây",
+    "lat": 10.943607,
+    "lon": 107.153792,
+    "poi_type": "BUS_STATION",
+    "bays": 16.0,
+    "w": 180.0,
+    "d": 130.0
+  },
+  {
+    "id": "long_thanh",
+    "name": "Bến xe Long Thành",
+    "lat": 10.780518,
+    "lon": 106.952321,
+    "poi_type": "BUS_STATION",
+    "bays": 14.0,
+    "w": 160.0,
+    "d": 120.0
+  },
+  {
+    "id": "bien_hoa",
+    "name": "Bến xe Biên Hòa",
+    "lat": 10.954215,
+    "lon": 106.809114,
+    "poi_type": "MAJOR_BUS_TERMINAL",
+    "bays": 22.0,
+    "w": 220.0,
+    "d": 160.0
+  },
+  {
+    "id": "ho_nai",
+    "name": "Bến xe Hố Nai",
+    "lat": 10.96704,
+    "lon": 106.886525,
+    "poi_type": "BUS_STATION",
+    "bays": 12.0,
+    "w": 150.0,
+    "d": 120.0
+  },
+  {
+    "id": "thu_duc",
+    "name": "Bến xe Thủ Đức",
+    "lat": 10.849,
+    "lon": 106.753,
+    "poi_type": "BUS_STATION",
+    "bays": 15.0,
+    "w": 180.0,
+    "d": 130.0
+  }
+]
