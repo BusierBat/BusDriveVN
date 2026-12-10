@@ -224,8 +224,8 @@ try {
     cb.hasLight && cb.hasBulb && cb.visible && cb.color === "e8c9a0", JSON.stringify(cb));
   check("P5 L+5 đổi LED cabin, giữ nguyên master",
     ca.level !== cb.level && ca.master === cb.master &&
-    Math.abs(ca.intensity - ca.level * 3.4) < 0.01 &&
-    Math.abs(ca.emissive - ca.level * 2.8) < 0.01,
+    Math.abs(ca.intensity - ca.level * 5.0) < 0.01 &&
+    Math.abs(ca.emissive - ca.level * 4.0) < 0.01,
     JSON.stringify({ before: cb, after: ca }));
 
   let seated = 0, steps = 0;
@@ -285,7 +285,7 @@ try {
   check("P5 đổi 20↔34 giữ LED cabin",
     cr.level === R.cabinLedRebuildBefore.level && cr.master === R.cabinLedRebuildBefore.master &&
     cr.hasLight && cr.hasBulb && cr.color === "e8c9a0" &&
-    Math.abs(cr.intensity - cr.level * 3.4) < 0.01,
+    Math.abs(cr.intensity - cr.level * 5.0) < 0.01,
     JSON.stringify({ config: R.cabinConfigSwitch, before: R.cabinLedRebuildBefore, after: cr }));
   await evalJs(`(()=>{ const s=document.getElementById('setting-interior');
     if(s) s.value=${JSON.stringify(R.cabinConfigSwitch.old)};

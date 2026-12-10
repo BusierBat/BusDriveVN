@@ -5,11 +5,11 @@
 - Project size: 220.0 x 150.0m, bays=20 (ratio 1.467)
 - OSM measured bbox: (chưa đo được polygon trong pass này)
 - Web area claims: [620]
-- Official/name candidates: Bến xe Phan Rang, Bến xe khách Ninh Thuận
-- Address evidence: Nominatim/OSM: 52 Lê Duẩn, Phường Bảo An, Phan Rang – Tháp Chàm, Khánh Hòa(NT admin label in OSM) . | VinWonders: 52 Lê Duẩn, TX Phan Rang-Tháp Chàm. | vexe24h: 23 đường Thống Nhất, TP Phan Rang (conflict).
-- Size/ratio note: OSM node 6678202185 khớp coords; không có way polygon => không đo bbox/area từ OSM. Web claim 620m2 (VinWonders, secondary) có vẻ nhỏ bất thường so với bến tỉnh - cần xác minh.
-- Layout evidence: osm_station_feature
-- Layout đủ 90%? **no**
+- Official/name candidates: Bến xe Phan Rang cũ (closed 2013), Bến xe khách Ninh Thuận mới (opened 2013)
+- Address evidence: RESOLVED — OSM node 6678202185 at "52 Lê Duẩn, P. Đài Sơn" = NEW station (opened 2013, 20,900m², standard type 1). Old station at "23 Thống Nhất, P. Đài Sơn" (620m², closed 2013). Web 620m² claim was for OLD station.
+- Size/ratio note: NEW station = 20,900m² (official). OSM has no polygon. Project 220×150m = 33,000m² — oversize but within reasonable range for type-1 station.
+- Layout evidence: osm_station_feature (no polygon)
+- Layout đủ 90%? **no** — no OSM polygon, no satellite trace yet
 
 ## OSM layout features (within 280 m)
 - Reference point: nearest bus_station feature — N6678202185 Bến xe khách Ninh Thuận (cách anchor 0.1 m)
@@ -49,3 +49,39 @@
 
 ## Phase 4 proposal
 - Use OSM point as anchor; obtain aerial/satellite for boundary and bay layout before geometry rebuild.
+
+## Mapillary mo rong + vision (2026-12-06)
+
+- Quet bbox ~500m quanh anchor: tim thay 100 anh; tai 6 anh gan nhat, mo ta vision 1 anh (file JPG da xoa theo yeu cau chu dat; giu image_id trong `sources/mapillary/expand_manifest.json`).
+### expand/phan_rang_1246342699808641.jpg (~227.0 m)
+
+Dưới đây là mô tả các chi tiết quan sát được từ ảnh:
+
+*   **Công trình chính và môi trường:** Ảnh chụp từ đường công cộng, không phải bên trong bến xe. Xung quanh là đường nhựa, vỉa hè đất, cây xanh và các công trình phụ trợ (nhà kho, trạm xăng) nằm cách xa khu vực chính.
+*   **Cổng vào/ra:** Không thấy cổng chính hay lối xe ra vào của bến xe trong khung hình.
+*   **Biển hiệu/chữ đọc được:** Biển hiệu lớn màu đỏ ghi "5G CUỘC SỐNG MỚI XĂNG DẦU QUỐC TẾ" (trạm xăng). Biển nhỏ hơn ghi "XE TẢI TRỌNG TẢI". Biển hiệu của bến xe không rõ.
+*   **Xe khách đỗ/chạy:** Có một xe khách màu trắng (loại 16-29 chỗ) đang chạy trên đường. Có một xe tải lớn màu xanh dương (thương hiệu FAW) đang chạy. Không thấy bãi đỗ xe khách.
+*   **Dấu hiệu đón/trả khách:** Không thấy nhà chờ, quầy vé hay khu vực đón/trả khách của bến xe.
+### expand/phan_rang_1077955857630061.jpg (~226.9 m)
+
+Dựa trên các hình ảnh được cung cấp, đây là mô tả chi tiết:
+
+*   **Môi trường xung quanh:** Ảnh chụp từ một con đường nhựa hai chiều, hai bên là các nhà xưởng, bãi đất trống và cây xanh. Bầu trời nhiều mây.
+*   **Cổng vào/ra bến xe:** Không nhìn thấy cổng chính hay lối xe chuyên dụng của bến xe trong khung hình.
+*   **Biển hiệu/chữ đọc được:**
+    *   Biển lớn màu xanh: "VẬN TẢI MINH TÚ", "XUẤT VẬN CHUYỂN HÀNG ĐỎ", "KÝ GỬI HÀNG HÓA 24/7 TỈNH - XÃ", "ĐIỂM TRUNG CHUYỂN HÀNG ĐỎ", "THUÊ XE TẢI - PHÍ NHỎ VÀ CÁC TỈNH LÂN CẬN", "ĐỊA CHỈ: ĐƯỜNG PHAN RANG - THÁP CHÀM".
+    *   Biển đỏ: "5G", "ĐỨC MINH", "XĂNG DẦU XE GẮT".
+    *   Biển vàng: "CH RANG".
+    *   Biển báo giao thông: "19:00 - 05:00" (kèm biểu tượng cấm dừng đỗ).
+*   **Phương tiện:** Có xe tải lớn màu xanh, xe tải nhỏ, xe khách trắng và xe máy đang lưu thông trên đường.
+*   **Dấu hiệu bến xe:** Không thấy nhà chờ, quầy vé hay khu vực đón/trả khách đặc thù. **Kết luận:** Đây là con đường (có thể là đường Phan Rang - Tháp Chàm) chạy ngang qua hoặc gần khu vực bến xe, không phải bên trong bến.
+### expand/phan_rang_1005943988081071.jpg (~227.3 m)
+
+Dựa trên các hình ảnh được cung cấp, đây là mô tả chi tiết:
+
+*   **Công trình chính và môi trường:** Ảnh chụp từ đường công cộng, phía bên phải là một khu đất trống rộng, nền đất cát có vũng nước đọng và cây xanh. Phía sau khu đất là một công trình lớn có mái tôn và khung thép (có thể là nhà ga hoặc kho bãi).
+*   **Cổng vào/ra:** Có thể thấy một hàng rào cổng sắt màu trắng chạy dọc theo ranh giới khu đất bên phải, nhưng không rõ lối xe ra vào chính của bến.
+*   **Biển hiệu/chữ đọc được:** Biển quảng cáo lớn màu đỏ ghi "VIETTEL 5G", "CHUỘC SÓNG MỚI", "XĂNG DẦU QUỐC TẾ". Biển màu xanh lá cây ghi "XĂNG DẦU QUỐC TẾ". Biển màu đen ghi "XE VAN CARGO".
+*   **Xe khách và xe tải:** Một xe tải thùng màu xanh dương (mác Hino) đang chạy trên đường. Phía sau xe tải là một xe khách màu trắng - xanh lá cây. Các xe đang di chuyển trên đường nhựa, không thấy bãi đỗ xe riêng biệt.
+*   **Dấu hiệu bến xe:** Không thấy nhà chờ, quầy vé hay khu vực đón/trả khách rõ ràng. **Kết luận:** Đây là con đường chạy ngang qua khu vực bến xe (hoặc khu đất liền kề), không phải bên trong bến xe.
+

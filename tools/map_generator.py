@@ -969,18 +969,22 @@ IC_MAX_LINK_M = 4500.0     # quá xa => không tạo ramp "bay" hàng chục km
 #   Nha Trang = Bến xe phía Bắc (2 Tháng 4), Phan Rang = Ninh Thuan bus
 #   station (52 Lê Duẩn), Phan Thiết = Phan Thiet Bus Station (OSM amenity).
 STATION_DEFS = [
+    # Phase 2 (2026-12-06): w/d theo OSM polygon do duoc o docs/research/stations-phase2
+    # (nam_tuy_hoa/nha_trang/phan_thiet/cam_ranh/ham_thuan/dau_giay/bien_hoa/ho_nai: w=nhip doc,
+    # d=nhip ngang; mien_tay doi chieu duong Kinh Duong Vuong huong bac-nam nen w=356/d=282).
+    # song_cau/mien_dong_moi/can_tho CHUA ap: polygon chua chac la dat ben (xem PHASE2_SUMMARY.md).
     dict(id="nam_tuy_hoa",   name="Bến xe Nam Tuy Hòa",     lat=13.041118, lon=109.311939,
          poi_type="BUS_STATION",          bays=15, spawn=True,  side="west", offset=45.0,
-         w=190.0, d=140.0),
+         w=125.0, d=119.0),
     dict(id="nha_trang",     name="Bến xe Nha Trang",       lat=12.288685, lon=109.190585,
          poi_type="MAJOR_BUS_TERMINAL",   bays=24, spawn=False, side="west", offset=45.0,
-         w=240.0, d=170.0),
+         w=128.0, d=94.0),
     dict(id="phan_rang",     name="Bến xe Phan Rang",       lat=11.586036, lon=108.986448,
          poi_type="BUS_STATION",          bays=20, spawn=False, side="west", offset=45.0,
          w=220.0, d=150.0),
     dict(id="phan_thiet",    name="Bến xe Phan Thiết",      lat=10.939661, lon=108.102923,
          poi_type="BUS_STATION",          bays=20, spawn=False, side="west", offset=45.0,
-         w=220.0, d=150.0),
+         w=122.0, d=151.0),
     dict(id="mien_dong_moi", name="Bến xe Miền Đông Mới",   lat=10.879596, lon=106.815964,
          poi_type="MAJOR_BUS_TERMINAL",   bays=50, spawn=False, side="west", offset=55.0,
          w=340.0, d=200.0),
@@ -988,7 +992,7 @@ STATION_DEFS = [
     # (Wikipedia VI + OSM way/227520322: 10.7401271, 106.6194006).
     dict(id="mien_tay",      name="Bến xe Miền Tây",        lat=10.740127, lon=106.619401,
          poi_type="MAJOR_BUS_TERMINAL",   bays=50, spawn=False, side="west", offset=55.0,
-         w=340.0, d=200.0),
+         w=356.0, d=282.0),
     # OSM node/4220621789: Bến xe Trung tâm tp.Cần Thơ, Trần Hoàng Na,
     # phường Cái Răng, TP.Cần Thơ (10.005344, 105.771312).
     dict(id="can_tho",       name="Bến xe Trung tâm Cần Thơ", lat=10.005344, lon=105.771312,
@@ -1013,7 +1017,7 @@ STATION_DEFS = [
          w=180.0, d=130.0),
     dict(id="cam_ranh",      name="Bến xe Cam Ranh",        lat=11.918344, lon=109.146673,
          poi_type="BUS_STATION",          bays=18, spawn=False, side="west", offset=40.0,
-         w=200.0, d=140.0),
+         w=105.0, d=100.0),
     # OSM node11197199499 public_transport=station tren QL1, Xa Vinh Hao.
     # Khong co ben xe nao o Vinh Hao (4/4 query = 0); toa do cu (11.305535,
     # 108.721349) la INTERCHANGES["IC_Vinh_Hao"] -> ben dung dung len cao toc.
@@ -1045,10 +1049,10 @@ STATION_DEFS = [
     # nao o vi tri cu (10.898, 107.980 = lang Phu Sung, Xa Ham Kiem).
     dict(id="ham_thuan",     name="Bến xe khách Xuân Lộc",  lat=10.915376, lon=107.398470,
          poi_type="BUS_STATION",          bays=12, spawn=False, side="west", offset=35.0,
-         w=150.0, d=110.0),
+         w=152.0, d=73.0),
     dict(id="dau_giay",      name="Bến xe Dầu Giây",        lat=10.943607, lon=107.153792,
          poi_type="BUS_STATION",          bays=16, spawn=False, side="west", offset=40.0,
-         w=180.0, d=130.0),
+         w=91.0, d=173.0),
     # OSM "Long Thanh" type=town (toa do cu copy ANCHORS, trung point
     # type=historic o Xa Phoc Thai, lech 7.76km khoi thi tran)
     dict(id="long_thanh",    name="Bến xe Long Thành",      lat=10.780518, lon=106.952321,
@@ -1056,10 +1060,10 @@ STATION_DEFS = [
          w=160.0, d=120.0),
     dict(id="bien_hoa",      name="Bến xe Biên Hòa",        lat=10.954215, lon=106.809114,
          poi_type="MAJOR_BUS_TERMINAL",   bays=22, spawn=False, side="west", offset=45.0,
-         w=220.0, d=160.0),
+         w=131.0, d=157.0),
     dict(id="ho_nai",        name="Bến xe Hố Nai",          lat=10.967040, lon=106.886525,
          poi_type="BUS_STATION",          bays=12, spawn=False, side="west", offset=40.0,
-         w=150.0, d=120.0),
+         w=89.0, d=106.0),
     dict(id="thu_duc",       name="Bến xe Thủ Đức",         lat=10.849000, lon=106.753000,
          poi_type="BUS_STATION",          bays=15, spawn=False, side="west", offset=40.0,
          w=180.0, d=130.0),
@@ -12002,9 +12006,13 @@ class MapGenerator:
             # hoan vi 90 do de tim duoc vi tri sach. Zone (station_zones) lay bo
             # do, nen nha ga/san/phai lay CUNG bo — khong thi vung cam duong va
             # san ben ve se khong khop nhau (mot lan nua la "duong xuyen san").
-            sd = sd0
+            # _station_plan tinh vi tri bai theo sd["x"/"z"]: ban patch
+            # (--apply-station-visuals) doc tu stations.json co san x/z, con
+            # ban full-gen chi co STATION_DEFS (khong x/z) -> phai tiem tam
+            # da dat ben (pl["x"/"z"]) vao sd, khong thi KeyError ngay o bai dau.
+            sd = dict(sd0, x=pl["x"], z=pl["z"])
             if (pl.get("w"), pl.get("d")) != (sd0["w"], sd0["d"]):
-                sd = dict(sd0, w=pl["w"], d=pl["d"])
+                sd.update(w=pl["w"], d=pl["d"])
             self._res_own_flag = True
             try:
                 self._station_complex(sd, pl["ql"], pl["x"], pl["z"],

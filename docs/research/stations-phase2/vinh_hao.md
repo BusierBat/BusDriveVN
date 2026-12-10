@@ -41,3 +41,38 @@
 
 ## Phase 4 proposal
 - Verify node tags and physical layout from imagery.
+
+## Mapillary mo rong + vision (2026-12-06)
+
+- Quet bbox ~500m quanh anchor: tim thay 100 anh; tai 6 anh gan nhat, mo ta vision 1 anh (file JPG da xoa theo yeu cau chu dat; giu image_id trong `sources/mapillary/expand_manifest.json`).
+### expand/vinh_hao_479891816548312.jpg (~21.7 m)
+
+Dựa trên các hình ảnh được cung cấp, đây là mô tả chi tiết:
+
+*   **Công trình chính và môi trường:** Ảnh chụp một tuyến đường sắt đơn ray chạy thẳng tắp xuyên qua vùng đồng bằng, hai bên là cây cối rậm rạp và xa xa là dãy núi.
+*   **Cổng vào/ra bến xe:** Không thấy cổng vào, ra hay lối xe của bến xe trong khung hình.
+*   **Biển hiệu/chữ:** Không có biển hiệu hay chữ nào xuất hiện trong ảnh.
+*   **Xe khách/Bãi đỗ:** Không có xe khách, bãi đỗ xe hay các phương tiện giao thông đường bộ nào được nhìn thấy.
+*   **Dấu hiệu bến xe:** Không có nhà chờ, quầy vé hay bất kỳ dấu hiệu nào của hoạt động đón/trả khách.
+*   **Nhận định:** Đây **không phải** là hình ảnh của bến xe Vĩnh Hảo, mà là cảnh quan đường sắt (có thể là tuyến đường sắt Bắc - Nam) đi qua khu vực lân cận.
+### expand/vinh_hao_738512793491666.jpg (~22.3 m)
+
+Dựa trên các hình ảnh được cung cấp, đây là mô tả chi tiết:
+
+*   **Công trình chính và môi trường:** Ảnh chụp một tuyến đường sắt đơn chạy thẳng tắp xuyên qua vùng đồng bằng, hai bên là cây cối rậm rạp và xa xa là dãy núi.
+*   **Cổng vào/ra bến xe:** Không xuất hiện cổng, tường rào hay lối xe nào của bến xe trong khung hình.
+*   **Biển hiệu/chữ:** Không có biển hiệu hay chữ nào được nhìn thấy trong ảnh.
+*   **Xe khách và bãi đỗ:** Không có xe khách, xe tải hay bất kỳ phương tiện giao thông đường bộ nào xuất hiện.
+*   **Dấu hiệu bến xe:** Không có nhà chờ, quầy vé hay khu vực đón trả khách.
+*   **Nhận định:** Đây **không phải** là hình ảnh của bến xe Vĩnh Hảo, mà chỉ là cảnh quan đường sắt đi qua khu vực lân cận (có thể là đoạn đường sắt Bắc Nam chạy qua địa bàn).
+### expand/vinh_hao_507205797130026.jpg (~21.4 m)
+
+Dựa trên các hình ảnh được cung cấp, đây là mô tả chi tiết:
+
+*   **Công trình chính và môi trường:** Ảnh chụp một tuyến đường sắt đơn ray chạy thẳng tắp xuyên qua vùng đồng bằng, hai bên là cây cối rậm rạp và xa xa là dãy núi.
+*   **Cổng vào/ra bến xe:** Không thấy cổng, tường rào hay lối xe nào của bến xe trong khung hình.
+*   **Biển hiệu/chữ:** Không có bất kỳ biển hiệu hay chữ nào xuất hiện trong ảnh.
+*   **Xe khách/Bãi đỗ:** Không có xe khách, xe tải hay bất kỳ phương tiện giao thông nào đang đỗ hoặc chạy.
+*   **Dấu hiệu bến xe:** Không thấy nhà chờ, quầy vé hay khu vực đón/trả khách.
+*   **Nhận định:** Đây **không phải** là khu vực bên trong bến xe Vĩnh Hảo, mà là cảnh quan đường sắt chạy qua vùng nông thôn gần khu vực đó.
+

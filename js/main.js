@@ -138,6 +138,8 @@ let gameSettings = {
 // GIÁ TRỊ MẶC ĐỊNH (nút "Đặt lại") — 1 nguồn duy nhất để không lệch nhau.
 let currentDirection = "north"; // north = xuất bến Phú Yên, south = xuất bến đích
 let currentRouteId = "main_route"; // routes[0]: Phú Yên ↔ BX Miền Đông Mới
+// Save phiên cũ dùng để "Tiếp tục phiên cũ" trên màn hình chọn tuyến.
+let resumeSavedTrip = null;      // { routeId, direction, x, y, z, ... } hoặc null
 const DEFAULT_SETTINGS = { ...gameSettings };
 
 /** localStorage là dữ liệu do người dùng / bản cũ ghi ra — KHÔNG tin kiểu dáng.
@@ -2206,9 +2208,45 @@ function captureTripSave() {
     });
 }
 
+/** Lưu toàn bộ phiên chơi hiện tại rồi về Menu chính. Trả về true nếu lưu
+ *  thành công (dù một thành phần phụ lỗi thì vẫn coi lưu được trip cốt lõi).
+ *  KHÔNG tự xóa save cũ; nếu localStorage đầy/bị chặn -> báo lỗi và KHÔNG rời
+ *  gameplay, người chơi vẫn có thể chọn Về Menu chính (không lưu) như thường.
+ */
+function doSaveAndExit() {
+    if (gameState !== 'playing') return false;
+    let ok = true;
+    try {
+        flushFuel();                                     // xăngRAM -> localStorage
+        ok = captureTripSave() && ok;                   // vị trí + giờ + tuyến
+        if (passengerSystem?.savePassengers) {          // trạng thái hành khách
+            ok = passengerSystem.savePassengers() && ok;
+        }
+        // getMoney()/setFuel() đã flush ngay khi thay đổi (economy.js), không
+        // cần gọi lại ở đây; số dư hiện tại đã nằm trong localStorage.
+    } catch (e) {
+        ok = false;
+        console.warn('doSaveAndExit lỗi:', e);
+    }
+    if (!ok) {
+        ui?.toast?.('[icon:x] Lưu phiên thất bại (localStorage đầy/không khả dụng). Xe vẫn đang ở phiên hiện tại.', true);
+        return false;
+    }
+    ui?.toast?.('[icon:check] Đã lưu phiên — về Menu chính');
+    closeAllPanels();
+    togglePauseMenu(false);
+    teardownGame();
+    gameState = 'menu';
+    paused = false;
+    resetMenuToHome();
+    document.getElementById('hud').style.display = 'none';
+    ui.showMainMenu();
+    return true;
+}
+
 // Flush lần cuối khi reload/đóng tab — flush định kỳ 5s có thể mất tới 5s
 // quãng đường xe vừa chạy (đo: reload ngay sau khi dừng → mất xăng đã đốt).
-const flushSession = () => { flushFuel(); captureTripSave(); };
+const flushSession = () => { flushFuel(); captureTripSave(); passengerSystem?.savePassengers?.(); };
 window.addEventListener('beforeunload', flushSession);
 window.addEventListener('pagehide', flushSession);
 
@@ -2346,6 +2384,20 @@ function openRoutePicker() {
         setAnimatedVisibility(picker, true);
         picker.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
+    // Nút "Tiếp tục phiên cũ": chỉ bật khi có save hợp lệ cùng tuyến/chiều
+    // đang chọn (hoặc có save bất kỳ nếu chưa chọn tuyến nào).
+    const btnContinue = document.getElementById('btn-continue-saved');
+    const saved = getTripSave();
+    const hasValidSave = saved && saved.routeId && saved.direction;
+    if (btnContinue) {
+        resumeSavedTrip = hasValidSave ? saved : null;
+        btnContinue.dataset.disabled = hasValidSave ? 'false' : 'true';
+        btnContinue.style.opacity = hasValidSave ? '1' : '0.5';
+        btnContinue.style.pointerEvents = hasValidSave ? 'auto' : 'none';
+        btnContinue.title = hasValidSave
+            ? 'Tiếp tục phiên đã lưu'
+            : 'Chưa có phiên lưu hợp lệ';
+    }
     highlightDirectionButton(currentRouteId);
     updatePrimaryMenuButton();
 }
@@ -2363,6 +2415,16 @@ function setupMenuEvents() {
     document.getElementById("btn-new-game")?.addEventListener("click", onPrimaryMenuButton);
     document.getElementById("btn-play-now")?.addEventListener("click", () => {
         if (routePickerOpen) startGameFromMenu();
+    });
+    // Tiếp tục phiên cũ: đưa currentRouteId/currentDirection về save rồi bắt đầu.
+    document.getElementById("btn-continue-saved")?.addEventListener("click", () => {
+        if (!resumeSavedTrip || routePickerOpen === false) return;
+        currentRouteId = resumeSavedTrip.routeId;
+        currentDirection = resumeSavedTrip.direction;
+        setTravelRoute(currentRouteId);
+        setTravelDirection(currentDirection);
+        highlightDirectionButton(currentRouteId);
+        startGameFromMenu();
     });
     document.getElementById("btn-close-route-picker")?.addEventListener("click", resetMenuToHome);
     document.getElementById("btn-back-to-menu")?.addEventListener("click", resetMenuToHome);
@@ -2563,6 +2625,7 @@ function setupMenuEvents() {
 
     // ===== MENU TẠM DỪNG (ESC) — 4 NÚT BẮT BUỘC =====
     const btnPauseResume = document.getElementById('btn-pause-resume');
+    const btnPauseSaveExit = document.getElementById('btn-pause-save-exit');
     const btnPauseUvSkin = document.getElementById('btn-pause-uvskin');
     const btnPauseSettings = document.getElementById('btn-pause-settings');
     const btnPauseMenu = document.getElementById('btn-pause-menu');
@@ -2573,6 +2636,12 @@ function setupMenuEvents() {
         togglePauseMenu(false);
         canvas?.focus?.();
         ui?.toast("[icon:play] Tiếp tục lái xe");
+    });
+
+    // Lưu & Thoát: lưu toàn bộ phiên (vị trí, giờ, tuyến, xăng, tiền, khách)
+    // rồi về Menu chính. Không lưu => không rời gameplay, thông báo lỗi.
+    btnPauseSaveExit?.addEventListener('click', () => {
+        doSaveAndExit();
     });
 
     // Chọn UV Skin: mở popup (KHÔNG tạo bản sao popup) — giữ nguyên pause
@@ -3047,6 +3116,8 @@ async function startGameFromMenu() {
             ui?.toast?.('[icon:warn] Snapshot chuyến đi không hợp lệ — bắt đầu chuyến mới.');
         }
         lighting.setTravelClock(travelClock);
+        // Cập nhật đèn nhà ngay lần đầu để đúng giờ hiện tại (kể cả resume).
+        if (map?.updateBuildingLights) map.updateBuildingLights(lighting.getGameTime());
         npc = createNPC({
             scene, map, seed: 2027, playerBus: bus, direction: currentDirection,
             routeId: currentRouteId,
@@ -3706,6 +3777,8 @@ function loop() {
         if (lighting && pendingLightingDelta > 0) {
             const t0 = performance.now();
             lighting.update(pendingLightingDelta, bus?.group || null);
+            // Đèn cửa sổ nhà: emissive theo lịch nhóm + giờ game (không PointLight mỗi cửa).
+            if (map?.updateBuildingLights) map.updateBuildingLights(lighting.getGameTime());
             perfSection.lighting += performance.now() - t0;
             pendingLightingDelta = 0;
         }

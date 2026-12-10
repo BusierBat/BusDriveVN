@@ -51,3 +51,44 @@
 
 ## Phase 4 proposal
 - Need OSM + aerial imagery.
+
+## Mapillary mo rong + vision (2026-12-06)
+
+- Quet bbox ~500m quanh anchor: tim thay 100 anh; tai 6 anh gan nhat, mo ta vision 0 anh (file JPG da xoa theo yeu cau chu dat; giu image_id trong `sources/mapillary/expand_manifest.json`).
+- Khong co anh nao trong bbox 500m (coverage Mapillary trong khu vuc nay).
+### expand/dau_giay_1241927814141876.jpg (~132.9 m)
+
+Dựa trên các hình ảnh được cung cấp, đây là mô tả chi tiết:
+
+*   **Công trình chính và môi trường:** Ảnh chụp từ mặt đường công cộng (đường cao tốc hoặc quốc lộ) với dải phân cách bê tông. Bên kia đường là các công trình dân dụng, nhà hàng (có chữ "Cơm Nii Bana") và cây cối. **Không thấy rõ công trình chính của bến xe** trong khung hình.
+*   **Cổng vào/ra hoặc lối xe:** Không thấy cổng vào/ra hay lối xe riêng của bến xe trong ảnh.
+*   **Biển hiệu/chữ đọc được:**
+    *   Trên xe khách: "NHÀ XE HẢI CƯỜNG", "HẢI CƯỜNG - TRUNG ĐỨC", "15E-006.32".
+    *   Trên tòa nhà bên đường: "Cơm Nii Bana".
+*   **Xe khách đỗ/chạy:** Có một xe khách lớn màu đỏ (nhà xe Hải Cường) đang chạy trên làn đường bên phải. Phía xa có xe tải và xe con. Không thấy bãi đỗ xe nào.
+*   **Dấu hiệu đón/trả khách:** Không thấy nhà chờ, quầy vé hay khu vực đón/trả khách nào.
+
+**Kết luận:** Đây **không phải** ảnh chụp bên trong bến xe, mà là ảnh chụp từ **đường công cộng gần bến xe** (có thể là đường dẫn vào hoặc đường song song với bến).
+### expand/dau_giay_1295206672178096.jpg (~132.2 m)
+
+Dựa trên các hình ảnh được cung cấp, đây là mô tả chi tiết:
+
+*   **Công trình chính và môi trường:** Ảnh chụp từ mặt đường (street-level) tại một nút giao lộ rộng với vạch kẻ đường zebra. Xung quanh là cây xanh, cột điện và một tòa nhà dân dụng màu trắng ở phía xa bên trái.
+*   **Cổng vào/ra bến xe:** Không thấy cổng chính hay lối xe chuyên dụng của bến xe trong khung hình.
+*   **Biển hiệu/chữ đọc được:** Biển báo giao thông gồm biển cấm đi ngược chiều (nền đỏ) và biển chỉ dẫn đi bên phải (nền xanh). Các dòng chữ quảng cáo trên thân xe khách màu đỏ (phải) và xe tải (trái) **không đọc được** do độ phân giải và khoảng cách.
+*   **Xe khách và bãi đỗ:** Có một xe khách màu đỏ đang chạy trên làn đường bên phải và một xe tải lớn màu trắng đang chạy trên làn đường bên trái. Phía bên phải là một bãi đất trống rộng, không có xe nào đang đỗ.
+*   **Dấu hiệu đón/trả khách:** Không thấy nhà chờ, quầy vé hay các biển hiệu đặc trưng của bến xe.
+*   **Nhận định:** Đây là **đường giao thông công cộng đi ngang qua hoặc gần bến xe**, không phải cảnh bên trong khu vực bến xe.
+
+### expand/dau_giay_1682111739160066.jpg (~133.7 m)
+
+Dựa trên các hình ảnh được cung cấp, đây là mô tả chi tiết:
+
+*   **Công trình chính và môi trường:** Ảnh chụp từ góc nhìn đường công cộng (đường lớn nhiều làn xe), xung quanh là cây xanh, cột điện và một tòa nhà thấp tầng ở phía xa bên phải. Không thấy rõ mặt tiền chính của bến xe.
+*   **Cổng vào/ra hoặc lối xe:** Không thấy rõ cổng chính hay lối xe chuyên dụng của bến xe trong khung hình.
+*   **Biển hiệu/chữ đọc được:** Biển hiệu trên xe tải (bên trái) ghi "60C-145.33" và logo "HOPE". Các biển hiệu khác (nếu có) đều **không đọc được** do khoảng cách xa.
+*   **Xe khách đỗ/chạy:** Có một xe khách màu đỏ đen đang chạy trên đường (phía bên phải). Bên trái là xe tải lớn. Không thấy bãi đỗ xe khách riêng biệt.
+*   **Dấu hiệu đón/trả khách:** Không thấy nhà chờ, quầy vé hay khu vực đón trả khách rõ ràng. Có một người đang đẩy xe máy ở lề đường phía xa bên phải.
+
+**Kết luận:** Đây là **đường/phố gần bến xe**, không phải cảnh quay trực tiếp bên trong bến xe.
+

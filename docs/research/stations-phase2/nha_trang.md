@@ -4,7 +4,7 @@
 - Project coords: 12.288685, 109.190585
 - Project size: 240.0 x 170.0m, bays=24 (ratio 1.412)
 - OSM measured bbox: 128.0 x 92.88 m (ratio 1.378), area ~8467.1 m2 [equirectangular approx, not survey-grade]
-- Web area claims: [12000]
+- Web area claims: 8467 (Bắc station OSM bbox area; previous 12,000 claim was for Nam station)
 - OSM polygons đo được (equirectangular, không phải survey-grade):
   - W162811418 (Bến Xe Bắc Nha Trang): 128.0 x 92.88 m, ~8467.1 m2
   - So với claim web 12000 m2: tỉ lệ polygon/claim = 0.71

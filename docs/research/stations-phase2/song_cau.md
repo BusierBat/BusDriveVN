@@ -56,3 +56,37 @@
 
 ## Phase 4 proposal
 - Needs map imagery and local confirmation.
+
+## Mapillary mo rong + vision (2026-12-06)
+
+- Quet bbox ~500m quanh anchor: tim thay 93 anh; tai 6 anh gan nhat, mo ta vision 0 anh (file JPG da xoa theo yeu cau chu dat; giu image_id trong `sources/mapillary/expand_manifest.json`).
+- Khong co anh nao trong bbox 500m (coverage Mapillary trong khu vuc nay).
+### expand/song_cau_938342585517849.jpg (~193.9 m)
+
+Dưới đây là mô tả dựa trên các hình ảnh được cung cấp:
+
+*   **Công trình chính và môi trường:** Ảnh chụp từ trong xe đang di chuyển trên một con đường nhựa ướt (sau mưa), hai bên là cây xanh rậm rạp và một vài công trình nhà dân thấp tầng; không thấy rõ công trình chính của bến xe trong khung hình.
+*   **Cổng vào/ra hoặc lối xe:** Không thấy cổng vào/ra hay lối xe riêng của bến xe trong các góc chụp này.
+*   **Biển hiệu/chữ đọc được:** Có một biển hiệu màu vàng phía bên phải đường ghi chữ "SAU SŨ" (phần chữ nhỏ bên dưới không rõ); biển hiệu khác bên trái đường không đọc được.
+*   **Xe khách đỗ/chạy:** Không thấy xe khách nào; chỉ thấy một xe tải nhỏ (màu xanh dương, phủ bạt đen, biển số 77H-02.53) đang chạy phía trước cùng chiều.
+*   **Dấu hiệu đón/trả khách:** Không thấy nhà chờ, quầy vé hay khu vực đón/trả khách nào; đây chỉ là đường công cộng đi ngang qua khu vực gần bến.
+
+### expand/song_cau_1320271396802574.jpg (~194.2 m)
+
+Dưới đây là mô tả các chi tiết quan sát được từ ảnh:
+
+*   **Công trình chính và môi trường:** Ảnh chụp từ trong xe đang di chuyển trên một con đường nhựa ướt sau cơn mưa, hai bên đường là cây cối rậm rạp, nhà dân và các công trình phụ nhỏ.
+*   **Cổng vào/ra bến xe:** Không thấy cổng chính hay lối xe chuyên dụng của bến xe trong khung hình.
+*   **Biển hiệu/chữ đọc được:** Biển hiệu màu vàng bên phải đường ghi "SÀI GÒN"; biển số xe tải phía trước ghi "72H-008.59".
+*   **Xe khách và bãi đỗ:** Có một xe tải thùng màu xanh dương đang chạy phía trước và một xe đầu kéo rơ-moóc màu xám đang đỗ bên phải đường.
+*   **Dấu hiệu đón/trả khách:** Không thấy nhà chờ, quầy vé hay khu vực đón trả khách; đây chỉ là đoạn đường công cộng gần bến xe.
+
+### expand/song_cau_1445706383557134.jpg (~193.9 m)
+
+Dưới đây là mô tả các chi tiết quan sát được trong ảnh:
+
+*   **Công trình chính và môi trường:** Ảnh chụp từ trong xe nhìn ra đường nhựa ướt sau cơn mưa, trời nhiều mây. Hai bên đường là cây xanh rậm rạp và các công trình nhà dân thấp tầng.
+*   **Cổng vào/ra bến:** Không thấy rõ cổng chính hay lối xe chuyên dụng của bến xe trong khung hình.
+*   **Biển hiệu/chữ đọc được:** Biển hiệu màu vàng bên phải đường có dòng chữ lớn "SÂU S..." (phần còn lại bị khuất); biển hiệu trắng bên trái đường "không đọc được".
+*   **Xe khách và bãi đỗ:** Có một xe tải thùng màu xanh dương (biển số 78H-008.59) đang chạy phía trước. Không thấy xe khách lớn nào đang đỗ.
+*   **Dấu hiệu đón/trả khách:** Không thấy nhà chờ, quầy vé hay khu vực đón/trả khách rõ ràng.

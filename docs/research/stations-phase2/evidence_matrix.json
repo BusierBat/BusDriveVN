@@ -118,6 +118,71 @@
         "dist_from_project_m": 5.0
       },
       "gates_inside_polygon": []
+    },
+    "mapillary_expand": {
+      "searched_bbox_half_m": 500,
+      "found_total_in_bbox": 100,
+      "downloaded": 6,
+      "vision_described": 3,
+      "images": [
+        {
+          "file": "expand/nam_tuy_hoa_970008445062279.jpg",
+          "image_id": "970008445062279",
+          "dist_m": 286.9,
+          "captured_at": 1749009591196
+        },
+        {
+          "file": "expand/nam_tuy_hoa_1429256735172618.jpg",
+          "image_id": "1429256735172618",
+          "dist_m": 287.0,
+          "captured_at": 1749009592196
+        },
+        {
+          "file": "expand/nam_tuy_hoa_1357529988856834.jpg",
+          "image_id": "1357529988856834",
+          "dist_m": 288.0,
+          "captured_at": 1749009593195
+        },
+        {
+          "file": "expand/nam_tuy_hoa_1857145535079651.jpg",
+          "image_id": "1857145535079651",
+          "dist_m": 288.1,
+          "captured_at": 1749009590197
+        },
+        {
+          "file": "expand/nam_tuy_hoa_3628515234118360.jpg",
+          "image_id": "3628515234118360",
+          "dist_m": 290.3,
+          "captured_at": 1749009594197
+        },
+        {
+          "file": "expand/nam_tuy_hoa_714550000962818.jpg",
+          "image_id": "714550000962818",
+          "dist_m": 290.6,
+          "captured_at": 1749009589196
+        }
+      ],
+      "vision": [
+        {
+          "file": "expand/nam_tuy_hoa_970008445062279.jpg",
+          "image_id": "970008445062279",
+          "dist_m": 286.9,
+          "text": "Dựa trên các hình ảnh được cung cấp, đây là mô tả chi tiết:\n\n1) **Công trình chính và môi trường:** Ảnh chụp một con đường nhựa trải dài, hai bên là cánh đồng trống (có vẻ đã thu hoạch) và dãy núi xa. Không thấy công trình chính của bến xe nào trong khung hình.\n2) **Cổng vào/ra hoặc lối xe:** Không thấy cổng vào, ra hay lối xe riêng của bến xe.\n3) **Biển hiệu/chữ đọc được:** Có một vài tấm biển quảng cáo lớn ở xa nhưng chữ **không đọc được** do khoảng cách xa.\n4) **Xe khách đỗ/chạy:** Có một chiếc xe khách màu trắng đang chạy trên đường (thấy rõ ở ảnh 4), không thấy bãi đỗ xe nào.\n5) **Dấu hiệu đón/trả khách:** Không thấy nhà chờ, quầy vé hay khu vực đón/trả khách.\n\n**Kết luận:** Đây **không phải** chính bến xe, mà chỉ là **đường/phố gần bến** (đường công cộng chạy qua khu vực nông thôn/núi non gần đó)."
+        },
+        {
+          "file": "expand/nam_tuy_hoa_1429256735172618.jpg",
+          "image_id": "1429256735172618",
+          "dist_m": 287.0,
+          "text": "Dựa trên các hình ảnh được cung cấp, đây là mô tả chi tiết:\n\n*   **Công trình chính và môi trường:** Ảnh chụp từ trên xe đang di chuyển trên một con đường nhựa trải dài, hai bên là đất trống và ruộng đồng, phía xa là dãy núi.\n*   **Cổng vào/ra bến xe:** Không thấy cổng vào, ra hay lối xe của bến xe trong khung hình.\n*   **Biển hiệu/chữ:** Có các tấm biển quảng cáo lớn ở xa nhưng chữ **không đọc được**.\n*   **Xe khách/Bãi đỗ:** Không thấy xe khách hay bãi đỗ xe; chỉ có một chiếc xe tải nhỏ đang chạy ở phía xa.\n*   **Dấu hiệu bến xe:** Không có nhà chờ, quầy vé hay biển hiệu nào cho thấy đây là bến xe.\n*   **Kết luận:** Đây là **đường/phố gần bến**, không phải khu vực bên trong bến xe Nam Tuy Hòa."
+        },
+        {
+          "file": "expand/nam_tuy_hoa_1357529988856834.jpg",
+          "image_id": "1357529988856834",
+          "dist_m": 288.0,
+          "text": "Dựa trên các hình ảnh được cung cấp, đây là mô tả chi tiết:\n\n*   **Công trình chính và môi trường:** Ảnh chụp từ trên xe đang di chuyển trên một con đường nhựa trải dài, hai bên là cánh đồng trống và xa xa là dãy núi. Không thấy công trình bến xe nào nổi bật trong khung hình.\n*   **Cổng vào/ra hoặc lối xe:** Không thấy cổng bến xe hay lối ra vào đặc thù nào trong ảnh.\n*   **Biển hiệu/chữ:** Có một vài tấm biển quảng cáo lớn ở phía xa bên trái, tuy nhiên do khoảng cách xa nên **không đọc được** nội dung.\n*   **Xe khách và bãi đỗ:** Chỉ thấy một chiếc xe khách màu trắng đang chạy trên đường (hình 1 và 4), không có bãi đỗ xe hay xe khách nào đang dừng đỗ.\n*   **Dấu hiệu đón/trả khách:** Không thấy nhà chờ, quầy vé hay bất kỳ dấu hiệu nào của hoạt động đón trả khách.\n\n**Kết luận:** Đây **không phải** cảnh quay bên trong bến xe, mà là cảnh quay từ một con đường lớn (có thể là quốc lộ) đi ngang qua khu vực gần bến xe Nam Tuy Hòa."
+        }
+      ],
+      "note": "Expanded-radius Mapillary sweep 2026-12-06 (first sweep grid at anchor found 0). JPGs deleted after vision per owner request; re-fetch by image_id via manifest."
     }
   },
   "nha_trang": {
@@ -401,7 +466,72 @@
       },
       "gates_inside_polygon": []
     },
-    "layout_evidence": "osm_station_feature"
+    "layout_evidence": "osm_station_feature",
+    "mapillary_expand": {
+      "searched_bbox_half_m": 500,
+      "found_total_in_bbox": 100,
+      "downloaded": 6,
+      "vision_described": 3,
+      "images": [
+        {
+          "file": "expand/phan_rang_1077955857630061.jpg",
+          "image_id": "1077955857630061",
+          "dist_m": 226.9,
+          "captured_at": 1752033911042
+        },
+        {
+          "file": "expand/phan_rang_1246342699808641.jpg",
+          "image_id": "1246342699808641",
+          "dist_m": 227.0,
+          "captured_at": 1752033912044
+        },
+        {
+          "file": "expand/phan_rang_1005943988081071.jpg",
+          "image_id": "1005943988081071",
+          "dist_m": 227.3,
+          "captured_at": 1752033913043
+        },
+        {
+          "file": "expand/phan_rang_721869453782605.jpg",
+          "image_id": "721869453782605",
+          "dist_m": 227.4,
+          "captured_at": 1752033910043
+        },
+        {
+          "file": "expand/phan_rang_1298212641876597.jpg",
+          "image_id": "1298212641876597",
+          "dist_m": 227.7,
+          "captured_at": 1752033914036
+        },
+        {
+          "file": "expand/phan_rang_1190445606175195.jpg",
+          "image_id": "1190445606175195",
+          "dist_m": 228.6,
+          "captured_at": 1752033915044
+        }
+      ],
+      "vision": [
+        {
+          "file": "expand/phan_rang_1246342699808641.jpg",
+          "image_id": "1246342699808641",
+          "dist_m": 227.0,
+          "text": "Dưới đây là mô tả các chi tiết quan sát được từ ảnh:\n\n*   **Công trình chính và môi trường:** Ảnh chụp từ đường công cộng, không phải bên trong bến xe. Xung quanh là đường nhựa, vỉa hè đất, cây xanh và các công trình phụ trợ (nhà kho, trạm xăng) nằm cách xa khu vực chính.\n*   **Cổng vào/ra:** Không thấy cổng chính hay lối xe ra vào của bến xe trong khung hình.\n*   **Biển hiệu/chữ đọc được:** Biển hiệu lớn màu đỏ ghi \"5G CUỘC SỐNG MỚI XĂNG DẦU QUỐC TẾ\" (trạm xăng). Biển nhỏ hơn ghi \"XE TẢI TRỌNG TẢI\". Biển hiệu của bến xe không rõ.\n*   **Xe khách đỗ/chạy:** Có một xe khách màu trắng (loại 16-29 chỗ) đang chạy trên đường. Có một xe tải lớn màu xanh dương (thương hiệu FAW) đang chạy. Không thấy bãi đỗ xe khách.\n*   **Dấu hiệu đón/trả khách:** Không thấy nhà chờ, quầy vé hay khu vực đón/trả khách của bến xe."
+        },
+        {
+          "file": "expand/phan_rang_1077955857630061.jpg",
+          "image_id": "1077955857630061",
+          "dist_m": 226.9,
+          "text": "Dựa trên các hình ảnh được cung cấp, đây là mô tả chi tiết:\n\n*   **Môi trường xung quanh:** Ảnh chụp từ một con đường nhựa hai chiều, hai bên là các nhà xưởng, bãi đất trống và cây xanh. Bầu trời nhiều mây.\n*   **Cổng vào/ra bến xe:** Không nhìn thấy cổng chính hay lối xe chuyên dụng của bến xe trong khung hình.\n*   **Biển hiệu/chữ đọc được:**\n    *   Biển lớn màu xanh: \"VẬN TẢI MINH TÚ\", \"XUẤT VẬN CHUYỂN HÀNG ĐỎ\", \"KÝ GỬI HÀNG HÓA 24/7 TỈNH - XÃ\", \"ĐIỂM TRUNG CHUYỂN HÀNG ĐỎ\", \"THUÊ XE TẢI - PHÍ NHỎ VÀ CÁC TỈNH LÂN CẬN\", \"ĐỊA CHỈ: ĐƯỜNG PHAN RANG - THÁP CHÀM\".\n    *   Biển đỏ: \"5G\", \"ĐỨC MINH\", \"XĂNG DẦU XE GẮT\".\n    *   Biển vàng: \"CH RANG\".\n    *   Biển báo giao thông: \"19:00 - 05:00\" (kèm biểu tượng cấm dừng đỗ).\n*   **Phương tiện:** Có xe tải lớn màu xanh, xe tải nhỏ, xe khách trắng và xe máy đang lưu thông trên đường.\n*   **Dấu hiệu bến xe:** Không thấy nhà chờ, quầy vé hay khu vực đón/trả khách đặc thù. **Kết luận:** Đây là con đường (có thể là đường Phan Rang - Tháp Chàm) chạy ngang qua hoặc gần khu vực bến xe, không phải bên trong bến."
+        },
+        {
+          "file": "expand/phan_rang_1005943988081071.jpg",
+          "image_id": "1005943988081071",
+          "dist_m": 227.3,
+          "text": "Dựa trên các hình ảnh được cung cấp, đây là mô tả chi tiết:\n\n*   **Công trình chính và môi trường:** Ảnh chụp từ đường công cộng, phía bên phải là một khu đất trống rộng, nền đất cát có vũng nước đọng và cây xanh. Phía sau khu đất là một công trình lớn có mái tôn và khung thép (có thể là nhà ga hoặc kho bãi).\n*   **Cổng vào/ra:** Có thể thấy một hàng rào cổng sắt màu trắng chạy dọc theo ranh giới khu đất bên phải, nhưng không rõ lối xe ra vào chính của bến.\n*   **Biển hiệu/chữ đọc được:** Biển quảng cáo lớn màu đỏ ghi \"VIETTEL 5G\", \"CHUỘC SÓNG MỚI\", \"XĂNG DẦU QUỐC TẾ\". Biển màu xanh lá cây ghi \"XĂNG DẦU QUỐC TẾ\". Biển màu đen ghi \"XE VAN CARGO\".\n*   **Xe khách và xe tải:** Một xe tải thùng màu xanh dương (mác Hino) đang chạy trên đường. Phía sau xe tải là một xe khách màu trắng - xanh lá cây. Các xe đang di chuyển trên đường nhựa, không thấy bãi đỗ xe riêng biệt.\n*   **Dấu hiệu bến xe:** Không thấy nhà chờ, quầy vé hay khu vực đón/trả khách rõ ràng. **Kết luận:** Đây là con đường chạy ngang qua khu vực bến xe (hoặc khu đất liền kề), không phải bên trong bến xe."
+        }
+      ],
+      "note": "Expanded-radius Mapillary sweep 2026-12-06 (first sweep grid at anchor found 0). JPGs deleted after vision per owner request; re-fetch by image_id via manifest."
+    }
   },
   "phan_thiet": {
     "class": "C",
@@ -1019,7 +1149,7 @@
       "caveat": "Tiny local model (moondream 1.8B) via MCP vision -> Ollama. Generic street-level description; counts/details may be hallucinated - not layout proof. Ollama paused at user request 2026-12-05."
     },
     "vision_cloud_groq_round2": {
-      "count": 4,
+      "count": 5,
       "records": [
         {
           "file": "mien_tay_1697761550801674.jpg",
@@ -1035,6 +1165,11 @@
           "file": "mien_tay_1276065810359057.jpg",
           "dist_m": 107.3,
           "text": "Dưới đây là mô tả các chi tiết quan sát được trong ảnh:\n\n*   **Công trình và môi trường:** Khu vực đường phố có mái che cổng lớn, phía sau là các dãy nhà dân thấp tầng và cây xanh.\n*   **Cổng vào/ra:** Có một cổng vòm lớn với mái che màu trắng, xe cộ đang lưu thông qua lại.\n*   **Biển hiệu:**\n    *   Trên cổng: \"THƯƠNG LỘ BÌNH AN\" và \"HAVE A GOOD TRIP\".\n    *   Trên xe tải: \"XE CHUYỂN ĐẢO\", \"51D-478.80\".\n    *   Trên xe khách: \"FUTA Bus Lines\", \"SHB\", \"VIETNAM TOP 10 BANKING REPUTATION AWARD 2024\", \"NGÂN HÀ...\", \"THƯƠNG MẠI CÔ...\", \"UY TÍ...\".\n*   **Xe cộ:** Một xe tải thùng màu đỏ đang chạy ra phía trước, một xe khách màu vàng-đỏ đang chạy song song bên phải.\n*   **Dấu hiệu đón/trả khách:** Không rõ (không thấy nhà chờ hay quầy vé riêng biệt trong khung hình)."
+        },
+        {
+          "file": "mien_tay_576091245342433.jpg",
+          "dist_m": 110.3,
+          "text": "Dưới đây là mô tả các chi tiết quan sát được trong ảnh:\n\n*   **Công trình chính và môi trường:** Khu vực có mái che lớn với biển hiệu trắng nổi bật, bên cạnh là dãy nhà cấp 4 có mặt tiền ốp gạch đỏ và mái ngói, phía sau là hàng rào tôn và cây xanh.\n*   **Cổng vào/ra:** Lối đi chính nằm dưới mái che lớn, có xe tải màu đỏ đang di chuyển qua, bên phải có biển báo cấm rẽ trái.\n*   **Biển hiệu/chữ đọc được:**\n    *   Biển lớn: \"TƯỜNG LỘ BÌNH AN - HAVE A GOOD TRIP\".\n    *   Biển đèn LED: \"CƠM - PHỞ / HỦ TIẾU / BÁNH MÌ / BÁNH BAO\".\n    *   Biển thực đơn: \"COM TAM, BANH UỐN, BUN HIT, COM, PHỞ, HỦ TIẾU, BÁNH MÌ, NUI - MI GÒ, MI XÀO, COM CHIÊN BÒ - HẢI SẢN, BÁNH BAO\".\n    *   Biển cửa hàng: \"PHƯỚC L... / CÀ PHÊ - CƠM PHỞ - HỦ TIẾU\".\n*   **Xe khách/bãi đỗ:** Không thấy xe khách lớn, chỉ có một xe tải thùng màu đỏ đang chạy và một số xe máy đang dừng/đi.\n*   **Dấu hiệu đón/trả khách:** Có người đi bộ và người ngồi xe máy gần khu vực mái che, nhưng không thấy rõ nhà chờ hay quầy vé chuyên dụng."
         },
         {
           "file": "mien_tay_929398252740674.jpg",
@@ -1189,6 +1324,15 @@
         "dist_from_project_m": 0.0
       },
       "gates_inside_polygon": []
+    },
+    "mapillary_expand": {
+      "searched_bbox_half_m": 500,
+      "found_total_in_bbox": 0,
+      "downloaded": 0,
+      "vision_described": 0,
+      "images": [],
+      "vision": [],
+      "note": "Expanded-radius Mapillary sweep 2026-12-06 (first sweep grid at anchor found 0). JPGs deleted after vision per owner request; re-fetch by image_id via manifest."
     }
   },
   "song_cau": {
@@ -1323,7 +1467,72 @@
       },
       "gates_inside_polygon": []
     },
-    "layout_evidence": "osm_gates+osm_service_roads+osm_station_feature+osm_polygon_measured"
+    "layout_evidence": "osm_gates+osm_service_roads+osm_station_feature+osm_polygon_measured",
+    "mapillary_expand": {
+      "searched_bbox_half_m": 500,
+      "found_total_in_bbox": 93,
+      "downloaded": 6,
+      "vision_described": 3,
+      "images": [
+        {
+          "file": "expand/song_cau_1445706383557134.jpg",
+          "image_id": "1445706383557134",
+          "dist_m": 193.9,
+          "captured_at": 1770009911059
+        },
+        {
+          "file": "expand/song_cau_938342585517849.jpg",
+          "image_id": "938342585517849",
+          "dist_m": 193.9,
+          "captured_at": 1770009910055
+        },
+        {
+          "file": "expand/song_cau_1320271396802574.jpg",
+          "image_id": "1320271396802574",
+          "dist_m": 194.2,
+          "captured_at": 1770009909031
+        },
+        {
+          "file": "expand/song_cau_1336852091818901.jpg",
+          "image_id": "1336852091818901",
+          "dist_m": 194.5,
+          "captured_at": 1770009912010
+        },
+        {
+          "file": "expand/song_cau_1467460658231140.jpg",
+          "image_id": "1467460658231140",
+          "dist_m": 194.8,
+          "captured_at": 1770009908006
+        },
+        {
+          "file": "expand/song_cau_1969283147267596.jpg",
+          "image_id": "1969283147267596",
+          "dist_m": 195.3,
+          "captured_at": 1770009913045
+        }
+      ],
+      "vision": [
+        {
+          "file": "expand/song_cau_938342585517849.jpg",
+          "image_id": "938342585517849",
+          "dist_m": 193.9,
+          "text": "Dưới đây là mô tả dựa trên các hình ảnh được cung cấp:\n\n*   **Công trình chính và môi trường:** Ảnh chụp từ trong xe đang di chuyển trên một con đường nhựa ướt (sau mưa), hai bên là cây xanh rậm rạp và một vài công trình nhà dân thấp tầng; không thấy rõ công trình chính của bến xe trong khung hình.\n*   **Cổng vào/ra hoặc lối xe:** Không thấy cổng vào/ra hay lối xe riêng của bến xe trong các góc chụp này.\n*   **Biển hiệu/chữ đọc được:** Có một biển hiệu màu vàng phía bên phải đường ghi chữ \"SAU SŨ\" (phần chữ nhỏ bên dưới không rõ); biển hiệu khác bên trái đường không đọc được.\n*   **Xe khách đỗ/chạy:** Không thấy xe khách nào; chỉ thấy một xe tải nhỏ (màu xanh dương, phủ bạt đen, biển số 77H-02.53) đang chạy phía trước cùng chiều.\n*   **Dấu hiệu đón/trả khách:** Không thấy nhà chờ, quầy vé hay khu vực đón/trả khách nào; đây chỉ là đường công cộng đi ngang qua khu vực gần bến."
+        },
+        {
+          "file": "expand/song_cau_1320271396802574.jpg",
+          "image_id": "1320271396802574",
+          "dist_m": 194.2,
+          "text": "Dưới đây là mô tả các chi tiết quan sát được từ ảnh:\n\n*   **Công trình chính và môi trường:** Ảnh chụp từ trong xe đang di chuyển trên một con đường nhựa ướt sau cơn mưa, hai bên đường là cây cối rậm rạp, nhà dân và các công trình phụ nhỏ.\n*   **Cổng vào/ra bến xe:** Không thấy cổng chính hay lối xe chuyên dụng của bến xe trong khung hình.\n*   **Biển hiệu/chữ đọc được:** Biển hiệu màu vàng bên phải đường ghi \"SÀI GÒN\"; biển số xe tải phía trước ghi \"72H-008.59\".\n*   **Xe khách và bãi đỗ:** Có một xe tải thùng màu xanh dương đang chạy phía trước và một xe đầu kéo rơ-moóc màu xám đang đỗ bên phải đường.\n*   **Dấu hiệu đón/trả khách:** Không thấy nhà chờ, quầy vé hay khu vực đón trả khách; đây chỉ là đoạn đường công cộng gần bến xe."
+        },
+        {
+          "file": "expand/song_cau_1445706383557134.jpg",
+          "image_id": "1445706383557134",
+          "dist_m": 193.9,
+          "text": "Dưới đây là mô tả các chi tiết quan sát được trong ảnh:\n\n*   **Công trình chính và môi trường:** Ảnh chụp từ trong xe nhìn ra đường nhựa ướt sau cơn mưa, trời nhiều mây. Hai bên đường là cây xanh rậm rạp và các công trình nhà dân thấp tầng.\n*   **Cổng vào/ra bến:** Không thấy rõ cổng chính hay lối xe chuyên dụng của bến xe trong khung hình.\n*   **Biển hiệu/chữ đọc được:** Biển hiệu màu vàng bên phải đường có dòng chữ lớn \"SÂU S...\" (phần còn lại bị khuất); biển hiệu trắng bên trái đường \"không đọc được\".\n*   **Xe khách và bãi đỗ:** Có một xe tải thùng màu xanh dương (biển số 78H-008.59) đang chạy phía trước. Không thấy xe khách lớn nào đang đỗ.\n*   **Dấu hiệu đón/trả khách:** Không thấy nhà chờ, quầy vé hay khu vực đón/trả khách rõ ràng."
+        }
+      ],
+      "note": "Expanded-radius Mapillary sweep 2026-12-06 (first sweep grid at anchor found 0). JPGs deleted after vision per owner request; re-fetch by image_id via manifest."
+    }
   },
   "dong_hoa": {
     "class": "C",
@@ -1557,12 +1766,22 @@
       "caveat": "Groq cloud qwen3.8-27b vision via API. Street-level Mapillary photo; sign transcription may contain model errors - cross-check OCR/OSM. Not layout proof."
     },
     "vision_cloud_groq_round2": {
-      "count": 1,
+      "count": 3,
       "records": [
         {
           "file": "ninh_hoa_1215997669975192.jpg",
           "dist_m": 92.5,
           "text": "Dưới đây là mô tả các chi tiết trong ảnh:\n\n*   **Công trình chính và môi trường:** Một con đường nhựa trải dài, bên trái là dải phân cách bê tông có lưới chắn, bên phải là dãy nhà mặt tiền và cây xanh.\n*   **Cổng vào/ra hoặc lối xe:** Không thấy rõ cổng vào/ra bến xe; chỉ thấy lối đi bộ và vỉa hè trước các nhà mặt tiền.\n*   **Biển hiệu/chữ đọc được:** Biển hiệu màu xanh lớn ghi \"QUÝ TRANG\", \"ĐIỂM BÁN VÉ\", \"THUÊ XE\", \"LỐP NHƯ AC\".\n*   **Xe khách đỗ/chạy:** Không thấy xe khách trong khung hình; chỉ thấy một chiếc xe ô tô nhỏ màu đỏ đang chạy ở phía xa.\n*   **Dấu hiệu đón/trả khách:** Có một mái che nhỏ trước cửa nhà (có thể là quầy bán vé hoặc khu vực chờ), nhưng không thấy rõ nhà chờ lớn hay khu vực đón trả khách tập trung."
+        },
+        {
+          "file": "ninh_hoa_1435629534548479.jpg",
+          "dist_m": 92.8,
+          "text": "Dưới đây là mô tả các chi tiết quan sát được từ ảnh:\n\n*   **Công trình chính và môi trường:** Ảnh chụp góc nhìn từ trên xe di chuyển trên đường nhựa trải dài, hai bên có hàng rào, cây xanh và các công trình nhà dân, nhà xưởng thấp tầng.\n*   **Cổng vào/ra hoặc lối xe:** Không thấy rõ cổng chính hay lối xe riêng biệt của bến xe, chỉ thấy các lối vào nhỏ của các nhà dân và cơ sở kinh doanh dọc đường.\n*   **Biển hiệu/chữ đọc được:** Biển hiệu nổi bật nhất ghi \"GARAGE - Ô TÔ KHÍEM\"; các biển hiệu khác (như biển xanh phía xa) không đọc được.\n*   **Xe khách đỗ/chạy:** Không thấy xe khách nào đang đỗ hay chạy trong khung hình, chỉ có một chiếc xe con màu đỏ đang di chuyển ở phía xa.\n*   **Dấu hiệu đón/trả khách:** Không thấy nhà chờ, quầy vé hay các khu vực được quy hoạch rõ ràng để đón/trả khách."
+        },
+        {
+          "file": "ninh_hoa_1236231378000057.jpg",
+          "dist_m": 106.2,
+          "text": "Dưới đây là mô tả dựa trên các chi tiết quan sát được trong ảnh:\n\n*   **Công trình chính và môi trường:** Ảnh chụp từ góc nhìn đường bộ, phía bên phải là dãy nhà thấp tầng (nhà dân dụng và một số công trình thương mại), phía bên trái là hàng rào bảo vệ cầu với dải sơn vàng - đen.\n*   **Cổng vào/ra hoặc lối xe:** Không thấy rõ cổng chính của bến xe; chỉ thấy lối vào của một garage nhỏ nằm sát mép đường.\n*   **Biển hiệu/chữ đọc được:**\n    *   Biển lớn màu xanh bên phải: \"TÔN N...\", \"QUÝ\".\n    *   Biển trắng nhỏ bên phải: \"GARAGE - Ô TÔ\", \"KHIEU\".\n    *   Biển đỏ phía xa: \"TÔN PHAN BẢO\".\n*   **Xe khách đỗ/chạy:** Không thấy xe khách lớn; chỉ có một chiếc xe ô tô con màu trắng đang di chuyển trên làn đường đối diện (bên trái).\n*   **Dấu hiệu đón/trả khách:** Không thấy nhà chờ, quầy vé hay khu vực đón trả khách đặc trưng của bến xe trong khung hình."
         }
       ],
       "caveat": "Groq cloud qwen3.8-27b, street-level photos. Sign transcription may contain model errors. Cross-check OCR/OSM; not layout proof."
@@ -1698,7 +1917,7 @@
       "caveat": "Tiny local model (moondream 1.8B) via MCP vision -> Ollama. Generic street-level description; counts/details may be hallucinated - not layout proof. Ollama paused at user request 2026-12-05."
     },
     "vision_cloud_groq_round2": {
-      "count": 4,
+      "count": 5,
       "records": [
         {
           "file": "cam_ranh_1183676149525446.jpg",
@@ -1719,6 +1938,11 @@
           "file": "cam_ranh_473465245594957.jpg",
           "dist_m": 87.1,
           "text": "Dựa trên các hình ảnh được cung cấp, đây là mô tả chi tiết:\n\n*   **Công trình chính và môi trường:** Ảnh chụp từ trong xe nhìn ra một ngã tư đường phố rộng, có dải phân cách trồng cây xanh. Bên phải là một tòa nhà thương mại hiện đại với mặt tiền màu đen và đỏ, phía sau có các công trình thấp tầng và cây xanh.\n*   **Cổng vào/ra hoặc lối xe:** Không thấy cổng vào/ra của bến xe; chỉ thấy mặt đường giao thông và các lối rẽ tại ngã tư.\n*   **Biển hiệu/chữ đọc được:**\n    *   \"F.Studio by FPT\" (trên mặt tiền màu đen).\n    *   \"ELIP SPORT\" (trên mặt tiền màu đỏ).\n    *   \"QUỐC THẮNG\" (trên mái hiên công trình thấp tầng bên cạnh).\n    *   \"16 NAM\" (trên biển quảng cáo lớn màu đỏ).\n*   **Xe khách đỗ/chạy:** Không thấy xe khách lớn; chỉ thấy một vài xe máy và ô tô con nhỏ đang di chuyển hoặc dừng chờ đèn đỏ ở phía xa.\n*   **Dấu hiệu đón/trả khách:** Không thấy nhà chờ, quầy vé hay các biển báo đặc thù của bến xe; khu vực vỉa hè bên phải chủ yếu là lối đi bộ trước các cửa hàng."
+        },
+        {
+          "file": "cam_ranh_1553135222220519.jpg",
+          "dist_m": 94.2,
+          "text": "Dựa trên các hình ảnh được cung cấp, đây là mô tả chi tiết:\n\n*   **Công trình chính và môi trường:** Trung tâm là tòa nhà màu xám có mái vòm và tòa nhà màu đỏ cạnh bên, nằm cạnh một ngã tư rộng rãi có đảo giao thông trồng cây xanh.\n*   **Cổng vào/ra hoặc lối xe:** Không thấy rõ cổng ra vào của bến xe; chỉ thấy các lối đi bộ và vỉa hè thông ra mặt đường chính.\n*   **Biển hiệu/chữ đọc được:** \"E.Studio\", \"Elip SPORT\", \"quốc thiên\", \"BAILÃO HOTEL\", \"PHƯƠNG SÂM\".\n*   **Xe khách đỗ/chạy:** Không thấy xe khách lớn; chỉ có một vài xe máy và ô tô nhỏ đang di chuyển hoặc dừng ở lề đường.\n*   **Dấu hiệu đón/trả khách:** Không thấy nhà chờ, quầy vé hay khu vực đón trả khách đặc trưng của bến xe."
         }
       ],
       "caveat": "Groq cloud qwen3.8-27b, street-level photos. Sign transcription may contain model errors. Cross-check OCR/OSM; not layout proof."
@@ -1796,7 +2020,72 @@
       },
       "gates_inside_polygon": []
     },
-    "layout_evidence": "none"
+    "layout_evidence": "none",
+    "mapillary_expand": {
+      "searched_bbox_half_m": 500,
+      "found_total_in_bbox": 100,
+      "downloaded": 6,
+      "vision_described": 3,
+      "images": [
+        {
+          "file": "expand/vinh_hao_507205797130026.jpg",
+          "image_id": "507205797130026",
+          "dist_m": 21.4,
+          "captured_at": 1483292440807
+        },
+        {
+          "file": "expand/vinh_hao_479891816548312.jpg",
+          "image_id": "479891816548312",
+          "dist_m": 21.7,
+          "captured_at": 1483292440570
+        },
+        {
+          "file": "expand/vinh_hao_738512793491666.jpg",
+          "image_id": "738512793491666",
+          "dist_m": 22.3,
+          "captured_at": 1483292441044
+        },
+        {
+          "file": "expand/vinh_hao_463305558094649.jpg",
+          "image_id": "463305558094649",
+          "dist_m": 23.1,
+          "captured_at": 1483292440333
+        },
+        {
+          "file": "expand/vinh_hao_4185774331445112.jpg",
+          "image_id": "4185774331445112",
+          "dist_m": 24.2,
+          "captured_at": 1483292441281
+        },
+        {
+          "file": "expand/vinh_hao_451789259383768.jpg",
+          "image_id": "451789259383768",
+          "dist_m": 25.4,
+          "captured_at": 1483292440096
+        }
+      ],
+      "vision": [
+        {
+          "file": "expand/vinh_hao_479891816548312.jpg",
+          "image_id": "479891816548312",
+          "dist_m": 21.7,
+          "text": "Dựa trên các hình ảnh được cung cấp, đây là mô tả chi tiết:\n\n*   **Công trình chính và môi trường:** Ảnh chụp một tuyến đường sắt đơn ray chạy thẳng tắp xuyên qua vùng đồng bằng, hai bên là cây cối rậm rạp và xa xa là dãy núi.\n*   **Cổng vào/ra bến xe:** Không thấy cổng vào, ra hay lối xe của bến xe trong khung hình.\n*   **Biển hiệu/chữ:** Không có biển hiệu hay chữ nào xuất hiện trong ảnh.\n*   **Xe khách/Bãi đỗ:** Không có xe khách, bãi đỗ xe hay các phương tiện giao thông đường bộ nào được nhìn thấy.\n*   **Dấu hiệu bến xe:** Không có nhà chờ, quầy vé hay bất kỳ dấu hiệu nào của hoạt động đón/trả khách.\n*   **Nhận định:** Đây **không phải** là hình ảnh của bến xe Vĩnh Hảo, mà là cảnh quan đường sắt (có thể là tuyến đường sắt Bắc - Nam) đi qua khu vực lân cận."
+        },
+        {
+          "file": "expand/vinh_hao_738512793491666.jpg",
+          "image_id": "738512793491666",
+          "dist_m": 22.3,
+          "text": "Dựa trên các hình ảnh được cung cấp, đây là mô tả chi tiết:\n\n*   **Công trình chính và môi trường:** Ảnh chụp một tuyến đường sắt đơn chạy thẳng tắp xuyên qua vùng đồng bằng, hai bên là cây cối rậm rạp và xa xa là dãy núi.\n*   **Cổng vào/ra bến xe:** Không xuất hiện cổng, tường rào hay lối xe nào của bến xe trong khung hình.\n*   **Biển hiệu/chữ:** Không có biển hiệu hay chữ nào được nhìn thấy trong ảnh.\n*   **Xe khách và bãi đỗ:** Không có xe khách, xe tải hay bất kỳ phương tiện giao thông đường bộ nào xuất hiện.\n*   **Dấu hiệu bến xe:** Không có nhà chờ, quầy vé hay khu vực đón trả khách.\n*   **Nhận định:** Đây **không phải** là hình ảnh của bến xe Vĩnh Hảo, mà chỉ là cảnh quan đường sắt đi qua khu vực lân cận (có thể là đoạn đường sắt Bắc Nam chạy qua địa bàn)."
+        },
+        {
+          "file": "expand/vinh_hao_507205797130026.jpg",
+          "image_id": "507205797130026",
+          "dist_m": 21.4,
+          "text": "Dựa trên các hình ảnh được cung cấp, đây là mô tả chi tiết:\n\n*   **Công trình chính và môi trường:** Ảnh chụp một tuyến đường sắt đơn ray chạy thẳng tắp xuyên qua vùng đồng bằng, hai bên là cây cối rậm rạp và xa xa là dãy núi.\n*   **Cổng vào/ra bến xe:** Không thấy cổng, tường rào hay lối xe nào của bến xe trong khung hình.\n*   **Biển hiệu/chữ:** Không có bất kỳ biển hiệu hay chữ nào xuất hiện trong ảnh.\n*   **Xe khách/Bãi đỗ:** Không có xe khách, xe tải hay bất kỳ phương tiện giao thông nào đang đỗ hoặc chạy.\n*   **Dấu hiệu bến xe:** Không thấy nhà chờ, quầy vé hay khu vực đón/trả khách.\n*   **Nhận định:** Đây **không phải** là khu vực bên trong bến xe Vĩnh Hảo, mà là cảnh quan đường sắt chạy qua vùng nông thôn gần khu vực đó."
+        }
+      ],
+      "note": "Expanded-radius Mapillary sweep 2026-12-06 (first sweep grid at anchor found 0). JPGs deleted after vision per owner request; re-fetch by image_id via manifest."
+    }
   },
   "phan_ri": {
     "class": "C",
@@ -1884,7 +2173,16 @@
       },
       "gates_inside_polygon": []
     },
-    "layout_evidence": "osm_service_roads+osm_station_feature"
+    "layout_evidence": "osm_service_roads+osm_station_feature",
+    "mapillary_expand": {
+      "searched_bbox_half_m": 500,
+      "found_total_in_bbox": 0,
+      "downloaded": 0,
+      "vision_described": 0,
+      "images": [],
+      "vision": [],
+      "note": "Expanded-radius Mapillary sweep 2026-12-06 (first sweep grid at anchor found 0). JPGs deleted after vision per owner request; re-fetch by image_id via manifest."
+    }
   },
   "ham_thuan": {
     "class": "C",
@@ -2191,7 +2489,72 @@
         }
       ]
     },
-    "layout_evidence": "osm_gates+osm_service_roads+osm_station_feature+osm_gates_inside_polygon+osm_polygon_measured"
+    "layout_evidence": "osm_gates+osm_service_roads+osm_station_feature+osm_gates_inside_polygon+osm_polygon_measured",
+    "mapillary_expand": {
+      "searched_bbox_half_m": 500,
+      "found_total_in_bbox": 100,
+      "downloaded": 6,
+      "vision_described": 3,
+      "images": [
+        {
+          "file": "expand/dau_giay_1295206672178096.jpg",
+          "image_id": "1295206672178096",
+          "dist_m": 132.2,
+          "captured_at": 1753085139122
+        },
+        {
+          "file": "expand/dau_giay_1241927814141876.jpg",
+          "image_id": "1241927814141876",
+          "dist_m": 132.9,
+          "captured_at": 1753085140123
+        },
+        {
+          "file": "expand/dau_giay_1682111739160066.jpg",
+          "image_id": "1682111739160066",
+          "dist_m": 133.7,
+          "captured_at": 1753085138119
+        },
+        {
+          "file": "expand/dau_giay_919654650349847.jpg",
+          "image_id": "919654650349847",
+          "dist_m": 135.7,
+          "captured_at": 1753085141119
+        },
+        {
+          "file": "expand/dau_giay_727348723417346.jpg",
+          "image_id": "727348723417346",
+          "dist_m": 136.2,
+          "captured_at": 1753494755053
+        },
+        {
+          "file": "expand/dau_giay_1238712458001149.jpg",
+          "image_id": "1238712458001149",
+          "dist_m": 137.3,
+          "captured_at": 1753085137118
+        }
+      ],
+      "vision": [
+        {
+          "file": "expand/dau_giay_1241927814141876.jpg",
+          "image_id": "1241927814141876",
+          "dist_m": 132.9,
+          "text": "Dựa trên các hình ảnh được cung cấp, đây là mô tả chi tiết:\n\n*   **Công trình chính và môi trường:** Ảnh chụp từ mặt đường công cộng (đường cao tốc hoặc quốc lộ) với dải phân cách bê tông. Bên kia đường là các công trình dân dụng, nhà hàng (có chữ \"Cơm Nii Bana\") và cây cối. **Không thấy rõ công trình chính của bến xe** trong khung hình.\n*   **Cổng vào/ra hoặc lối xe:** Không thấy cổng vào/ra hay lối xe riêng của bến xe trong ảnh.\n*   **Biển hiệu/chữ đọc được:**\n    *   Trên xe khách: \"NHÀ XE HẢI CƯỜNG\", \"HẢI CƯỜNG - TRUNG ĐỨC\", \"15E-006.32\".\n    *   Trên tòa nhà bên đường: \"Cơm Nii Bana\".\n*   **Xe khách đỗ/chạy:** Có một xe khách lớn màu đỏ (nhà xe Hải Cường) đang chạy trên làn đường bên phải. Phía xa có xe tải và xe con. Không thấy bãi đỗ xe nào.\n*   **Dấu hiệu đón/trả khách:** Không thấy nhà chờ, quầy vé hay khu vực đón/trả khách nào.\n\n**Kết luận:** Đây **không phải** ảnh chụp bên trong bến xe, mà là ảnh chụp từ **đường công cộng gần bến xe** (có thể là đường dẫn vào hoặc đường song song với bến)."
+        },
+        {
+          "file": "expand/dau_giay_1295206672178096.jpg",
+          "image_id": "1295206672178096",
+          "dist_m": 132.2,
+          "text": "Dựa trên các hình ảnh được cung cấp, đây là mô tả chi tiết:\n\n*   **Công trình chính và môi trường:** Ảnh chụp từ mặt đường (street-level) tại một nút giao lộ rộng với vạch kẻ đường zebra. Xung quanh là cây xanh, cột điện và một tòa nhà dân dụng màu trắng ở phía xa bên trái.\n*   **Cổng vào/ra bến xe:** Không thấy cổng chính hay lối xe chuyên dụng của bến xe trong khung hình.\n*   **Biển hiệu/chữ đọc được:** Biển báo giao thông gồm biển cấm đi ngược chiều (nền đỏ) và biển chỉ dẫn đi bên phải (nền xanh). Các dòng chữ quảng cáo trên thân xe khách màu đỏ (phải) và xe tải (trái) **không đọc được** do độ phân giải và khoảng cách.\n*   **Xe khách và bãi đỗ:** Có một xe khách màu đỏ đang chạy trên làn đường bên phải và một xe tải lớn màu trắng đang chạy trên làn đường bên trái. Phía bên phải là một bãi đất trống rộng, không có xe nào đang đỗ.\n*   **Dấu hiệu đón/trả khách:** Không thấy nhà chờ, quầy vé hay các biển hiệu đặc trưng của bến xe.\n*   **Nhận định:** Đây là **đường giao thông công cộng đi ngang qua hoặc gần bến xe**, không phải cảnh bên trong khu vực bến xe."
+        },
+        {
+          "file": "expand/dau_giay_1682111739160066.jpg",
+          "image_id": "1682111739160066",
+          "dist_m": 133.7,
+          "text": "Dựa trên các hình ảnh được cung cấp, đây là mô tả chi tiết:\n\n*   **Công trình chính và môi trường:** Ảnh chụp từ góc nhìn đường công cộng (đường lớn nhiều làn xe), xung quanh là cây xanh, cột điện và một tòa nhà thấp tầng ở phía xa bên phải. Không thấy rõ mặt tiền chính của bến xe.\n*   **Cổng vào/ra hoặc lối xe:** Không thấy rõ cổng chính hay lối xe chuyên dụng của bến xe trong khung hình.\n*   **Biển hiệu/chữ đọc được:** Biển hiệu trên xe tải (bên trái) ghi \"60C-145.33\" và logo \"HOPE\". Các biển hiệu khác (nếu có) đều **không đọc được** do khoảng cách xa.\n*   **Xe khách đỗ/chạy:** Có một xe khách màu đỏ đen đang chạy trên đường (phía bên phải). Bên trái là xe tải lớn. Không thấy bãi đỗ xe khách riêng biệt.\n*   **Dấu hiệu đón/trả khách:** Không thấy nhà chờ, quầy vé hay khu vực đón trả khách rõ ràng. Có một người đang đẩy xe máy ở lề đường phía xa bên phải.\n\n**Kết luận:** Đây là **đường/phố gần bến xe**, không phải cảnh quay trực tiếp bên trong bến xe."
+        }
+      ],
+      "note": "Expanded-radius Mapillary sweep 2026-12-06 (first sweep grid at anchor found 0). JPGs deleted after vision per owner request; re-fetch by image_id via manifest."
+    }
   },
   "long_thanh": {
     "class": "C",
@@ -2281,7 +2644,7 @@
       "caveat": "Groq cloud qwen3.8-27b vision via API. Street-level Mapillary photo; sign transcription may contain model errors - cross-check OCR/OSM. Not layout proof."
     },
     "vision_cloud_groq_round2": {
-      "count": 4,
+      "count": 5,
       "records": [
         {
           "file": "long_thanh_8901758743238375.jpg",
@@ -2302,6 +2665,11 @@
           "file": "long_thanh_491121877311549.jpg",
           "dist_m": 92.5,
           "text": "Dưới đây là mô tả các chi tiết quan sát được trong ảnh:\n\n1) **Công trình chính và môi trường:** Ảnh chụp góc rộng (360 độ) tại một ngã tư đường phố, xung quanh là các dãy nhà mặt tiền 2-3 tầng, cây xanh và cột điện.\n2) **Cổng vào/ra hoặc lối xe:** Không thấy rõ cổng vào/ra của bến xe; chỉ thấy các lối giao thông mở ra đường chính.\n3) **Biển hiệu/chữ đọc được:** Biển hiệu lớn màu vàng ghi \"BẾN XE LONG THÀNH\"; biển hiệu khác ghi \"CHỢ LONG THÀNH\"; biển hiệu màu hồng ghi \"Bánh tráng nướng\".\n4) **Xe khách đỗ/chạy:** Không thấy xe khách trong khung hình; chỉ có xe ô tô (SUV màu trắng, bán tải màu xám) và xe máy đang lưu thông.\n5) **Dấu hiệu đón/trả khách:** Không thấy rõ nhà chờ, quầy vé hay khu vực đón/trả khách riêng biệt trong tầm nhìn."
+        },
+        {
+          "file": "long_thanh_1265746664765812.jpg",
+          "dist_m": 94.2,
+          "text": "Dựa trên các hình ảnh được cung cấp, đây là mô tả chi tiết:\n\n*   **Công trình chính và môi trường:** Khu vực giao lộ đường phố với các tòa nhà văn phòng và cửa hàng mặt tiền (như tòa nhà có chữ \"MỸ NGỌC\"). Xung quanh có cây xanh, vỉa hè lát gạch và đường nhựa trải rộng.\n*   **Cổng vào/ra hoặc lối xe:** Không thấy cổng rào hay lối xe riêng biệt của bến xe; khu vực này là giao lộ mở ra đường chính.\n*   **Biển hiệu/chữ đọc được:** \"MỸ NGỌC\", \"NHA KỲ\", \"CHERRY\", \"CHÁNH QUANG\", \"CỬA HÀNG BÁN THỜI TRANG MỸ PHẨM\".\n*   **Xe khách đỗ/chạy:** Không thấy xe khách lớn. Trên đường có xe ô tô con màu bạc đang di chuyển và nhiều xe máy đang lưu thông.\n*   **Dấu hiệu đón/trả khách:** Không thấy nhà chờ, quầy vé hay khu vực đón trả khách đặc thù của bến xe; chỉ có các phương tiện cá nhân dừng chờ đèn đỏ hoặc di chuyển."
         }
       ],
       "caveat": "Groq cloud qwen3.8-27b, street-level photos. Sign transcription may contain model errors. Cross-check OCR/OSM; not layout proof."

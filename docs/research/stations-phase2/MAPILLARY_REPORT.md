@@ -62,3 +62,13 @@ Các bến còn lại: 0 gate node trong 280 m (OSM thiếu, KHÔNG suy ra bến
 - Không có model vision trong môi trường chạy → 70 ảnh chỉ được xử lý bằng OCR (Windows OCR en-US) và Mapillary detection classes; **không có diễn giải thị giác đầy đủ**.
 - Vì vậy không thể chốt chính xác số làn, hướng đỗ, luồng đón/trả chỉ từ ảnh. Các kết luận cổng/bãi dựa trên OSM + sơ đồ chính thức (nếu có).
 
+## Cập nhật vision 2026-12-06 (sau báo cáo gốc)
+
+Đã cài MCP vision + dùng Groq cloud (`qwen/qwen3.8-27b`) đọc toàn bộ 70 ảnh đã tải (5 ảnh đầu bằng moondream local trước khi Ollama bị tắt theo yêu cầu chủ máy):
+
+- **70/70 ảnh** đều có mô tả trong `sources/mapillary/vision_*.json` và từng dossier. JPG đã xoá theo yêu cầu chủ máy (ổ đĩa ít) — tải lại theo `mapillary_manifest.json` (image_id).
+- Bằng chứng cổng từ ảnh: `phan_thiet` thấy cổng sắt trắng đang mở + thanh chắn tự động sọc đỏ trắng; `bien_hoa` 2 ảnh thấy cổng sắt trắng + biển "BẾN XE BIÊN HÒA" (kèm biển "Đường nội bộ"/"ĐIỂM DỪNG XE KHÁCH"); `mien_tay` thấy biển "CỔNG SỐ 2 - GATE 2" và cổng vòm "THƯƠNG LỘ BÌNH AN - HAVE A GOOD TRIP"; `mien_dong_moi` thấy mặt tiền nhà ga kính/mái che cong + sân nhựa rộng (không thấy barrier trong khung).
+- Nhiều biển đọc được khớp chéo với OCR cũ (vd Thủ Đức "SƠN DẶM XE TAY GA", Ninh Hòa "GARAGE Ô TÔ KHIÊM", Long Thành "BẾN XE LONG THÀNH" 2 ảnh độc lập). Vẫn có lỗi đọc dấu của model (vd "TƯỜNG LỘ" thay vì "THƯƠNG LỘ") nên mọi trích dẫn đều phải đối chiếu.
+- Quét mở rộng bbox ~500m cho 7 bến lần đầu trống: tìm thấy ảnh ở `nam_tuy_hoa` (~287m), `phan_rang` (~227m), `song_cau` (~194m), `vinh_hao` (~21m — xác nhận anchor nằm sát đường sắt/QL1), `dau_giay` (~132m); `can_tho` và `phan_ri` vẫn 0 ảnh trong bbox. Wikimedia Commons không có ảnh bến cho cả 7 bến này.
+- Giới hạn còn nguyên: ảnh street-level là đường dẫn tới bến, không phải bản vẽ đo đạc — `layout_90pct` vẫn `no` cho cả 19 bến.
+

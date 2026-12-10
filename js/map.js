@@ -3243,14 +3243,47 @@ export class MapLoader {
         }
 
         this._addShopFronts(list, parent);
-        this._addHouseDetails(list, parent, far);
+        const windowOut = [];
+        this._addHouseDetails(list, parent, far, windowOut);
+        this._addWindowLights(windowOut, parent);
+    }
+
+    // ===== BUILDING LIGHTING HELPERS =====
+    _buildingHash(x, z) {
+        return ((Math.round(x * 100) * 73856093) ^ (Math.round(z * 100) * 19349663)) | 0;
+    }
+    _buildingLightGroup(x, z) {
+        return (Math.abs(this._buildingHash(x, z)) % 6) + 1; // 1..6
+    }
+    _buildingLightSpill(x, z) {
+        return (Math.abs(this._buildingHash(x + 17, z - 31)) % 4) === 0;
+    }
+    // Chọn màu đèn theo "loại" suy luận từ hash/flags: ấm cho nhà dân, trắng cho
+    // thương mại, RGB cho một số công trình đặc biệt. Kết quả ổn định theo tọa độ.
+    _buildingLightColor(b) {
+        const h = Math.abs(this._buildingHash(b.x, b.z));
+        const roll = h % 100;
+        const fl = b.fl | 0;
+        const commercial = (fl & (H_ROLLER | H_SLIDING | H_AWNING | H_PORCH)) !== 0 || (b.w > 10 && (b.nf || 1) <= 2);
+        if (commercial) {
+            // Cửa hàng: chủ yếu trắng/vàng ấm, đôi chút màu LED bảng hiệu
+            if (roll < 70) return 0xfff2d8; // trắng ấm
+            if (roll < 85) return 0xe8c9a0; // vàng ấm
+            const rgb = [0xff4d6d, 0x4dff88, 0x4da6ff, 0xb84dff, 0xff66cc, 0xffd24d];
+            return rgb[h % rgb.length];
+        }
+        // Nhà dân: đa số vàng ấm
+        if (roll < 82) return 0xe8c9a0; // vàng ấm
+        if (roll < 92) return 0xfff2d8; // trắng ấm
+        const rgb = [0xff4d6d, 0x4dff88, 0x4da6ff, 0xb84dff, 0xff66cc, 0xffd24d];
+        return rgb[h % rgb.length];
     }
 
     // CHI TIẾT NHÀ — GỘP HẾT VÀO 1 InstancedMesh (bldTrim), màu phân biệt bằng
     // instanceColor. Mỗi mẫu chỉ vẽ khi template có bit tương ứng, nên nhà ống
     // không mọc ban công còn nhà gỗ trại câu thì có hiên + nhà sàn.
     // `far` (chunk > 900m): bỏ chi tiết nhỏ, fog đã che — N5000 không gánh.
-    _addHouseDetails(buildings, parent, far = false) {
+    _addHouseDetails(buildings, parent, far = false, windowOut = null) {
         const trim = [];
         const C_GLASS = 0x2b3a4a, C_ROLLER = 0x8a8a80, C_GATE = 0xbfb9ab,
             C_BALC = 0xd8d2c4, C_PORCH = 0x7a5a38, C_SHED = 0x9aa0a6,
@@ -3272,8 +3305,18 @@ export class MapLoader {
                     const y = lift + f * H_FLOOR_H + (f === 0 ? 1.75 : 1.45);
                     const sw = w * (0.86 - 0.05 * f);
                     const sh = f === 0 ? 1.5 : 1.15;
-                    trim.push([b.x + sy * front, b.y + y, b.z + cy * front,
-                        th, sw, sh, C_GLASS, cy, sy]);
+                    const win = [b.x + sy * front, b.y + y, b.z + cy * front,
+                        th, sw, sh, C_GLASS, cy, sy];
+                    // Đăng ký vào windowOut để tạo đèn sáng (emissive) theo nhóm lịch.
+                    // Khi có windowOut thì không đẩy vào trim để tránh z-fight/nhân đôi.
+                    if (windowOut) {
+                        const group = this._buildingLightGroup(b.x, b.z);
+                        const spill = this._buildingLightSpill(b.x, b.z);
+                        const colorHex = this._buildingLightColor(b);
+                        windowOut.push({win, group, spill, colorHex, bx: b.x, bz: b.z, by: b.y + y});
+                    } else {
+                        trim.push(win);
+                    }
                 }
             }
             // cửa cuốn: ô tô ra/thay kính ở tầng trệt, rộng gần hết mặt tiền
@@ -3378,6 +3421,134 @@ export class MapLoader {
         mesh.computeBoundingSphere();
         mesh.name = "house_trim";
         parent.add(mesh);
+    }
+
+    // TẠO ĐÈN CỬA SỔ (emissive InstancedMesh) cho các cửa sổ đã đăng ký trong windowOut.
+    // Gom theo (màu, nhóm lịch) để mỗi InstancedMesh dùng 1 material emissive riêng;
+    // updateBuildingLights() sẽ đổi emissiveIntensity của material theo nhóm lịch + thời gian.
+    _addWindowLights(windowOut, parent) {
+        if (!windowOut || windowOut.length === 0) return;
+        if (!this._windowLightEntries) this._windowLightEntries = [];
+
+        // Nhóm cửa sổ theo (colorHex, group) -> InstancedMesh riêng.
+        const groups = new Map();
+        for (const entry of windowOut) {
+            const {win, group, colorHex} = entry;
+            const [x, y, z, th, sw, sh] = win;
+            const key = ((colorHex >>> 0).toString(16)) + '|' + group;
+            let g = groups.get(key);
+            if (!g) { g = {colorHex, group, instances: []}; groups.set(key, g); }
+            g.instances.push({x, y, z, th, sw, sh});
+        }
+
+        const m4 = new THREE.Matrix4();
+        const q = new THREE.Quaternion();
+        const e = new THREE.Euler();
+        const v3 = new THREE.Vector3();
+        const s3 = new THREE.Vector3();
+        const col = new THREE.Color();
+
+        if (!this._windowLightMats) this._windowLightMats = new Map();
+        for (const g of groups.values()) {
+            const matKey = ((g.colorHex >>> 0).toString(16)) + '|' + g.group;
+            let mat = this._windowLightMats.get(matKey);
+            if (!mat) {
+                // Lambert + emissive: đủ cho "đèn cửa sổ" nhưng nhẹ hơn Standard.
+                mat = new THREE.MeshLambertMaterial({
+                    color: 0x1a1a2a,
+                    emissive: new THREE.Color(g.colorHex),
+                    emissiveIntensity: 0,
+                    transparent: true,
+                    opacity: 0.92
+                });
+                // Tránh bị night-floor patch làm sáng giả ban ngày; ta tự điều khiển emissive.
+                mat.userData = mat.userData || {};
+                mat.userData.nightFloorPatched = true;
+                mat.userData.windowLightGroup = g.group;
+                this._windowLightMats.set(matKey, mat);
+                if (this._sharedMats) this._sharedMats.add(mat);
+            }
+            const mesh = new THREE.InstancedMesh(this._geos.unitBox, mat, g.instances.length);
+            let idx = 0;
+            for (const inst of g.instances) {
+                e.set(0, inst.th, 0); q.setFromEuler(e);
+                // Đẩy cửa sổ sáng ra ngoài nhẹ để tránh z-fight với trim.
+                v3.set(inst.x, inst.y, inst.z);
+                s3.set(inst.sw, inst.sh, 0.14);
+                m4.compose(v3, q, s3);
+                mesh.setMatrixAt(idx, m4);
+                col.setHex(0x1a1a2a);
+                mesh.setColorAt(idx, col);
+                idx++;
+            }
+            mesh.instanceMatrix.needsUpdate = true;
+            mesh.instanceColor.needsUpdate = true;
+            mesh.computeBoundingSphere();
+            mesh.name = "windowLights";
+            mesh.userData = {colorHex: g.colorHex, group: g.group};
+            parent.add(mesh);
+            this._windowLightEntries.push({mesh, material: mat, colorHex: g.colorHex, group: g.group});
+        }
+    }
+
+    // Cập nhật độ sáng cửa sổ theo giờ game (phút tuyệt đối trong ngày 0-1440).
+    // Lịch nhóm: nhà dân bật tối dần 17:00-22:00, tắt dần 5:00-7:00; cửa hàng/sắc màu
+    // có thể bật muộn hơn. Dùng nhóm 1..6 để phân bố tự nhiên.
+    updateBuildingLights(timeMinutes) {
+        if (!this._windowLightEntries || this._windowLightEntries.length === 0) return;
+        const t = ((timeMinutes % 1440) + 1440) % 1440;
+        // Hệ số đêm chung: 0 ban ngày, 1 ban đêm (fade mượt).
+        const smooth = (a, b, x) => {
+            const k = Math.max(0, Math.min(1, (x - a) / Math.max(0.0001, b - a)));
+            return k * k * (3 - 2 * k);
+        };
+        // nightFactor: sáng lên buổi tối, tắt buổi sáng.
+        let night = 0;
+        if (t >= 17 * 60 && t < 19 * 60) night = smooth(17 * 60, 19 * 60, t);
+        else if (t >= 19 * 60 || t < 4 * 60 + 30) night = 1;
+        else if (t >= 4 * 60 + 30 && t < 6 * 60 + 30) night = 1 - smooth(4 * 60 + 30, 6 * 60 + 30, t);
+        else night = 0;
+
+        // Lịch riêng theo group (1..6): lệch pha bật/tắt để không đồng loạt.
+        const groupOn = (g) => {
+            // giờ bật/tắt (phút) cho từng nhóm
+            const table = {
+                1: [17 * 60 + 10, 5 * 60 + 40], // nhà dân ngủ sớm
+                2: [17 * 60 + 30, 6 * 60 + 0],
+                3: [18 * 60 + 0,  6 * 60 + 20],
+                4: [18 * 60 + 20, 23 * 60 + 30], // thương mại đóng muộn vừa
+                5: [18 * 60 + 40, 1 * 60 + 0],   // quán/đèn màu mở muộn
+                6: [19 * 60 + 0,  2 * 60 + 0],   // một số nơi sáng khuya
+            };
+            const [on, off] = table[g] || [18 * 60, 6 * 60];
+            // khoảng hoạt động có thể qua nửa đêm
+            const active = on <= off ? (t >= on && t < off) : (t >= on || t < off);
+            if (!active) return 0;
+            // fade ở biên bật/tắt
+            let fade = 1;
+            const fadeDur = 35; // phút
+            if (on <= off) {
+                if (t < on + fadeDur) fade = Math.min(fade, smooth(on, on + fadeDur, t));
+                if (t > off - fadeDur) fade = Math.min(fade, 1 - smooth(off - fadeDur, off, t));
+            } else {
+                // qua nửa đêm
+                if (t >= on && t < on + fadeDur) fade = Math.min(fade, smooth(on, on + fadeDur, t));
+                if (t < off && t > off - fadeDur) fade = Math.min(fade, 1 - smooth(off - fadeDur, off, t));
+            }
+            return fade;
+        };
+
+        for (const entry of this._windowLightEntries) {
+            const gFade = groupOn(entry.group);
+            const intensity = night * gFade * 1.8;
+            // Chỉ set khi thay đổi đáng kể để tránh churn nhỏ.
+            if (Math.abs((entry.material.emissiveIntensity || 0) - intensity) > 0.01) {
+                entry.material.emissiveIntensity = intensity;
+                // Khi tắt hẳn, giảm opacity để kính tối tự nhiên hơn.
+                entry.material.opacity = intensity > 0.05 ? 0.95 : 0.75;
+                entry.material.needsUpdate = false; // intensity/opacity không cần recompile
+            }
+        }
     }
 
     // BANG HIEU + MAI HIEN: mat tien cua nha pho la mat +Z (generator quay
@@ -5343,6 +5514,14 @@ export class MapLoader {
             }
             chunk._colIds = null;
         }
+        // Dọn entry đèn cửa sổ thuộc chunk này để tránh rác tích lũy.
+        if (this._windowLightEntries && this._windowLightEntries.length && chunk.group) {
+            const dead = new Set();
+            chunk.group.traverse(o => { if (o && o.name === 'windowLights') dead.add(o); });
+            if (dead.size) {
+                this._windowLightEntries = this._windowLightEntries.filter(e => !dead.has(e.mesh));
+            }
+        }
         if (chunk.group) {
             this.chunkRoot.remove(chunk.group);
             const releaseGpu = () => {
@@ -6261,6 +6440,8 @@ export class MapLoader {
 
         for (const m of this._sharedMats) disposeMat(m);
         for (const g of this._sharedGeos) disposeGeo(g);
+        if (this._windowLightMats) this._windowLightMats.clear();
+        if (this._windowLightEntries) this._windowLightEntries.length = 0;
         // texture biển tên bến (rule 29: không rò rỉ GPU memory khi restart)
         if (this._signMats) {
             for (const m of this._signMats) { disposeTex(m.map); disposeMat(m); }
@@ -6330,6 +6511,7 @@ export function createMap(options) {
         getStationsData: () => loader.stationsData,
         getCSGTCheckpoints: () => loader.csgtCheckpoints || [],
         updateChunks: (x, z, dt, camDir, camera) => loader.updateChunks(x, z, dt, camDir, camera),
+        updateBuildingLights: (timeMinutes) => loader.updateBuildingLights(timeMinutes),
         dispose: () => loader.dispose()
     };
     return api;

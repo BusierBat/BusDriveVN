@@ -58,3 +58,42 @@
 
 ## Phase 4 proposal
 - Keep current footprint only as placeholder; must confirm gate/yard geometry via satellite/street imagery before rebuild.
+
+## Mapillary mo rong + vision (2026-12-06)
+
+- Quet bbox ~500m quanh anchor: tim thay 100 anh; tai 6 anh gan nhat, mo ta vision 3 anh (file JPG da xoa theo yeu cau chu dat; giu image_id trong `sources/mapillary/expand_manifest.json`).
+### expand/nam_tuy_hoa_970008445062279.jpg (~286.9 m)
+
+Dựa trên các hình ảnh được cung cấp, đây là mô tả chi tiết:
+
+1) **Công trình chính và môi trường:** Ảnh chụp một con đường nhựa trải dài, hai bên là cánh đồng trống (có vẻ đã thu hoạch) và dãy núi xa. Không thấy công trình chính của bến xe nào trong khung hình.
+2) **Cổng vào/ra hoặc lối xe:** Không thấy cổng vào, ra hay lối xe riêng của bến xe.
+3) **Biển hiệu/chữ đọc được:** Có một vài tấm biển quảng cáo lớn ở xa nhưng chữ **không đọc được** do khoảng cách xa.
+4) **Xe khách đỗ/chạy:** Có một chiếc xe khách màu trắng đang chạy trên đường (thấy rõ ở ảnh 4), không thấy bãi đỗ xe nào.
+5) **Dấu hiệu đón/trả khách:** Không thấy nhà chờ, quầy vé hay khu vực đón/trả khách.
+
+**Kết luận:** Đây **không phải** chính bến xe, mà chỉ là **đường/phố gần bến** (đường công cộng chạy qua khu vực nông thôn/núi non gần đó).
+
+### expand/nam_tuy_hoa_1429256735172618.jpg (~287.0 m)
+
+Dựa trên các hình ảnh được cung cấp, đây là mô tả chi tiết:
+
+*   **Công trình chính và môi trường:** Ảnh chụp từ trên xe đang di chuyển trên một con đường nhựa trải dài, hai bên là đất trống và ruộng đồng, phía xa là dãy núi.
+*   **Cổng vào/ra bến xe:** Không thấy cổng vào, ra hay lối xe của bến xe trong khung hình.
+*   **Biển hiệu/chữ:** Có các tấm biển quảng cáo lớn ở xa nhưng chữ **không đọc được**.
+*   **Xe khách/Bãi đỗ:** Không thấy xe khách hay bãi đỗ xe; chỉ có một chiếc xe tải nhỏ đang chạy ở phía xa.
+*   **Dấu hiệu bến xe:** Không có nhà chờ, quầy vé hay biển hiệu nào cho thấy đây là bến xe.
+*   **Kết luận:** Đây là **đường/phố gần bến**, không phải khu vực bên trong bến xe Nam Tuy Hòa.
+
+### expand/nam_tuy_hoa_1357529988856834.jpg (~288.0 m)
+
+Dựa trên các hình ảnh được cung cấp, đây là mô tả chi tiết:
+
+*   **Công trình chính và môi trường:** Ảnh chụp từ trên xe đang di chuyển trên một con đường nhựa trải dài, hai bên là cánh đồng trống và xa xa là dãy núi. Không thấy công trình bến xe nào nổi bật trong khung hình.
+*   **Cổng vào/ra hoặc lối xe:** Không thấy cổng bến xe hay lối ra vào đặc thù nào trong ảnh.
+*   **Biển hiệu/chữ:** Có một vài tấm biển quảng cáo lớn ở phía xa bên trái, tuy nhiên do khoảng cách xa nên **không đọc được** nội dung.
+*   **Xe khách và bãi đỗ:** Chỉ thấy một chiếc xe khách màu trắng đang chạy trên đường (hình 1 và 4), không có bãi đỗ xe hay xe khách nào đang dừng đỗ.
+*   **Dấu hiệu đón/trả khách:** Không thấy nhà chờ, quầy vé hay bất kỳ dấu hiệu nào của hoạt động đón trả khách.
+
+**Kết luận:** Đây **không phải** cảnh quay bên trong bến xe, mà là cảnh quay từ một con đường lớn (có thể là quốc lộ) đi ngang qua khu vực gần bến xe Nam Tuy Hòa.
+

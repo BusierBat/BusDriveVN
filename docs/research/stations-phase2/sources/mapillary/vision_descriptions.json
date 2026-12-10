@@ -3,7 +3,7 @@
   "model_size": "1.8B / 1.7GB, local Ollama",
   "access_path": "MCP vision (mcp-vision-server@0.2.0) -> Ollama OpenAI-compatible http://127.0.0.1:11434/v1/chat/completions",
   "captured": "2026-12-05 (GMT+7)",
-  "status": "vision viewed 65/70 downloaded photos (round1 12: 5 local moondream + 7 Groq; round2 Groq: 53). Groq daily token quota (TPD 200k) still exhausted for remaining files in 'pending' as of 2026-12-06; retry next session after quota reset. JPGs deleted per owner disk request; re-fetch via manifest. Ollama remains OFF.",
+  "status": "vision viewed 70/70 downloaded photos (round1 12: 5 local moondream + 7 Groq; round2 Groq: 58). JPGs deleted per owner disk request; re-fetch via manifest. Ollama remains OFF.",
   "prompt": "Describe this photo in detail: the main building, any gate or entrance, any signs with readable text (quote them), and any parked buses. Be specific. If unsure, say unknown.",
   "max_tokens": 512,
   "caveats": [
@@ -45,33 +45,7 @@
       "text": "The image shows a street scene with a car and a motorcycle driving down the road. The car is positioned on the left side of the street, while the motorcycle is on the right side. The street appears to be empty, with no other vehicles or pedestrians visible in the scene. The perspective of the image is taken from inside a car, giving a unique view of the street and its surroundings."
     }
   ],
-  "pending": [
-    {
-      "station_id": "mien_tay",
-      "file": "mien_tay_576091245342433.jpg",
-      "dist_m": 110.3
-    },
-    {
-      "station_id": "ninh_hoa",
-      "file": "ninh_hoa_1435629534548479.jpg",
-      "dist_m": 92.8
-    },
-    {
-      "station_id": "ninh_hoa",
-      "file": "ninh_hoa_1236231378000057.jpg",
-      "dist_m": 106.2
-    },
-    {
-      "station_id": "cam_ranh",
-      "file": "cam_ranh_1553135222220519.jpg",
-      "dist_m": 94.2
-    },
-    {
-      "station_id": "long_thanh",
-      "file": "long_thanh_1265746664765812.jpg",
-      "dist_m": 94.2
-    }
-  ],
+  "pending": [],
   "cloud_completed": {
     "provider": "Groq",
     "model": "qwen/qwen3.8-27b",
@@ -89,27 +63,27 @@
   "round2": {
     "provider": "Groq",
     "model": "qwen/qwen3.8-27b",
-    "records": 53,
+    "records": 58,
     "stations": {
       "bien_hoa": 5,
-      "cam_ranh": 4,
+      "cam_ranh": 5,
       "dong_hoa": 5,
       "ham_thuan": 5,
       "ho_nai": 5,
-      "long_thanh": 4,
+      "long_thanh": 5,
       "mien_dong_moi": 5,
-      "mien_tay": 4,
+      "mien_tay": 5,
       "nha_trang": 5,
-      "ninh_hoa": 1,
+      "ninh_hoa": 3,
       "phan_thiet": 5,
       "thu_duc": 5
     }
   },
   "images_deleted": {
-    "date": "2026-12-06",
-    "count": 76,
-    "bytes": 16119082,
+    "date": "2026-12-07",
+    "count": 104,
+    "bytes": 21815965,
     "reason": "Owner disk cleanup request; vision transcriptions preserved in json/md. Re-fetch via mapillary_manifest.json (image_id + url).",
-    "note": "6 pending files were re-downloaded for a quota retry and deleted again after processing."
+    "note": "Last expand file (song_cau) re-downloaded after DNS failure and deleted again after vision."
   }
 }

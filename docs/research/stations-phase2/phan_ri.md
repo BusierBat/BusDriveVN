@@ -43,3 +43,8 @@
 
 ## Phase 4 proposal
 - Resolve identity and anchor with OSM/imagery.
+
+## Mapillary mo rong + vision (2026-12-06)
+
+- Quet bbox ~500m quanh anchor: tim thay 0 anh; tai 0 anh gan nhat, mo ta vision 0 anh (file JPG da xoa theo yeu cau chu dat; giu image_id trong `sources/mapillary/expand_manifest.json`).
+- Khong co anh nao trong bbox 500m (coverage Mapillary trong khu vuc nay).

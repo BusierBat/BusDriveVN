@@ -763,26 +763,26 @@ export function createDriverCabin(groups) {
     const DASH_RECESS_Z = DASH_FACE_Z + 0.105;   // 6.005: đáy lõm, sau mặt thiết bị
     const DASH_PAD_Z = DASH_FACE_Z - 0.025;      // 5.875: mặt pad trước tài xế
     const DASH_SHELL_Z = DASH_RECESS_Z + 0.018;  // 6.023: vỏ cứng phía sau
-    const DASH_RADIUS = 2.90;                    // bo rõ hơn bản 3.6m cũ
-    const DASH_TILT = 0.09;                      // mặt điều khiển nghiêng ~5°
-    const DASH_FACE_Y_TOP = 2.45;
-    const DASH_FACE_Y_BOT = 1.72;
+    const DASH_RADIUS = 3.05;                    // bo rõ hơn, xoáy ôm ghế lái THACO Mobihome 120
+    const DASH_TILT = 0.08;                      // mặt điều khiển nhẹ nghiêng ~4.6° (tính rad)
+    const DASH_FACE_Y_TOP = 2.50;
+    const DASH_FACE_Y_BOT = 1.68;
     // Một vùng lõm duy nhất trùm toàn bộ thiết bị (đồng hồ + TV + nút). Đáy lõm
     // phẳng ở z=6.005 song song mặt thiết bị, nên không cái nào bị pad che; pad
-    // chỉ còn viền trên/dưới và hai đầu bo cong -> đúng kiểu ốp táp-lô.
+    // chỉ còn viền trên/dưới và hai đầu bo cong -> đúng kiểu ốp táp-lô THACO.
     const DASH_RECESSES = [
-        { x0: -0.24, x1: 1.10, fx: 0.05, y0: 1.96, y1: 2.40, fy: 0.03, z: DASH_RECESS_Z }
+        { x0: -0.20, x1: 1.15, fx: 0.04, y0: 1.98, y1: 2.38, fy: 0.03, z: DASH_RECESS_Z }
     ];
-    // KHÔNG xoay cả dải pad quanh trục cylinder (z≈8.8): chỉ 5° cũng đẩy mặt pad
-    // lên ~25cm, làm lệch hốc lõm và che đồng hồ. Độ nghiêng do mặt thiết bị,
-    // ốp trên và cụm nút đảm nhiệm.
-    curvedBand(DashboardUpper, M.softTop, DASH_RADIUS, 0.58,
-        DASH_PAD_Z, 2.15, "cabinDashTopPad", DASH_RECESSES);
-    curvedBand(DashboardLower, M.piano, DASH_RADIUS, 0.22,
-        DASH_PAD_Z - 0.033, 1.80, "cabinDashLowerPad");
-    // 2.1) Vỏ cứng bo cong phía sau pad: tạo chiều sâu thật cho cockpit, nằm
-    //      trong khoang táp-lô (z ~6.02–6.25) — không ôm nhầm khoang hành khách.
-    const dashShell = curvedBand(DashboardUpper, M.carbon, DASH_RADIUS + 0.06,
+    // Độ nghiêng do mặt thiết bị, ốp trên và cụm nút đảm nhiệm.
+    // curvedBand radius increased for better wraparound; recesses tighter to pad edge.
+    curvedBand(DashboardUpper, M.softTop, DASH_RADIUS, 0.62,
+        DASH_PAD_Z, 2.18, "cabinDashTopPad", DASH_RECESSES);
+    curvedBand(DashboardLower, M.piano, DASH_RADIUS, 0.25,
+        DASH_PAD_Z - 0.030, 1.82, "cabinDashLowerPad");
+    // 2.1) Vỏ cứng bo cong phía sau pad: tạo chiều sâu thực cho cockpit, nằm
+    //      trong khoang táp-lô (z ~6.03–6.28) — không ôm nhóm khoang hành khách.
+    //        Shell spanning from y=1.68 to y=2.50, z=6.023 top edge
+    const dashShell = curvedBand(DashboardUpper, M.carbon, DASH_RADIUS + 0.07,
         DASH_FACE_Y_TOP - DASH_FACE_Y_BOT, DASH_SHELL_Z,
         (DASH_FACE_Y_TOP + DASH_FACE_Y_BOT) / 2, "cabinDashWrapShell");
 
