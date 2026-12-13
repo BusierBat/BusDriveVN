@@ -190,7 +190,9 @@ try {
   snap();
 
   // =================== PHASE 5 — lên xe + save/restore ===================
-  await evalJs(`(()=>{ const B=window.__busvn; B.bus.group.position.set(110.72,2.55,2053.57);
+  // Teleport bus đến khu bãi đỗ ngay cạnh WAITING_HALL (Nam Tuy Hòa): bay slot ~(66, 2052),
+  // cách lẻ khách đợi <25m = PICKUP_RANGE, tránh pickUpPassengers lọc hết do quá xa.
+  await evalJs(`(()=>{ const B=window.__busvn; B.bus.group.position.set(66.0,2.55,2052.0);
     B.bus.group.rotation.y=-0.4506; B.bus.group.updateMatrixWorld(true); B.manualStep(10); return 'tp'; })()`);
   // Phím điều khiển bị handler bỏ qua nếu focus còn nằm trong input/select của
   // panel settings (isEditableTarget). applySettings() đã focus lại canvas, nhưng

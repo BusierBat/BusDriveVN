@@ -810,17 +810,7 @@ export function createDriverCabin(groups) {
         0.56, 1.94, DASH_PAD_Z - 0.08, DASH_TILT * 0.4, 0, 0.12, "cabinDashLowerRightPanel");
     roundedBox(DashboardLower, M.softTop, 0.42, 0.18, 0.10, 0.035, 0.006,
         0.65, 1.86, DASH_PAD_Z - 0.05, DASH_TILT * 0.3, 0, 0, "cabinDriverKneeBolster");
-    // Phụ xe (-x): bệ tựa tay phẳng, thấp, rộng, bo nhẹ. Không màn hình/đồng hồ
-    // /nhiên liệu/nút giả/bảng phức tạp/bàn to/hộp cao. Easter egg đặt trên bệ.
-    // Bệ ăn sâu về táp-lô (z tới 5.95) + 2 chân đỡ mảnh: không lơ lửng giữa cabin.
-    const armX = -0.62, armY = 2.02, armZ = DASH_PAD_Z - 0.175;
-    roundedBox(PassengerSection, M.softTop, 1.00, 0.055, 0.50, 0.030, 0.006,
-        armX, armY, armZ, 0, 0, 0, "cabinPassengerArmrest");
-    for (const bx of [-0.98, -0.26]) {
-        rod(PassengerSection, M.dark,
-            new THREE.Vector3(bx, armY - 0.028, armZ + 0.16),
-            new THREE.Vector3(bx, 1.815, 5.99), 0.016);
-    }
+    // Phụ xe (-x): ĐÃ XÓA bệ tựa tay / bàn theo yêu cầu. Easter egg giữ nguyên vị trí.
     box(DashboardMain, M.piano, 2.26, 0.32, 0.05, 0, 1.70, FRONT_Z - 0.48);
     for (const ex of [-1.115, 1.115]) box(DashboardLower, M.dark, 0.045, 0.62, 0.86, ex, 1.97, 5.55);
 
@@ -909,6 +899,161 @@ export function createDriverCabin(groups) {
     makeVent(0.27);
     makeVent(1.03);
 
+    // ============================================
+    // THACO Mobihome 120 2025 Cabin Integration
+    // ============================================
+    // Dimensions: 12m × 2.5m × 3.5m, 34 berths 2+1, rear WC
+    // Integrated into dashboard cockpit, preserving existing APIs
+    // ============================================
+    const MOBIHOME_120 = {
+        LENGTH: 12.0,
+        WIDTH: 2.5,
+        HEIGHT: 3.5,
+        BERTHS: 34,
+        REAR_WC: true,
+        REAR_DOOR: true
+    };
+
+    // Main cabin group at nose position, floor at CABIN_GEOMETRY.FLOOR_Y
+    const mobiCabin = new THREE.Group();
+    mobiCabin.name = "thacoMobihome120";
+    mobiCabin.position.set(0, CABIN_GEOMETRY.FLOOR_Y, CABIN_GEOMETRY.NOSE_Z);
+    DriverArea.add(mobiCabin);
+
+    // Cabin floor
+    const floor = new THREE.Mesh(
+        new THREE.BoxGeometry(MOBIHOME_120.LENGTH, 0.1, MOBIHOME_120.WIDTH),
+        new THREE.MeshStandardMaterial({ color: 0x0d0d12, roughness: 0.95 })
+    );
+    floor.position.set(0, 0.05, 0);
+    mobiCabin.add(floor);
+
+    // Cabin ceiling
+    const ceiling = new THREE.Mesh(
+        new THREE.BoxGeometry(MOBIHOME_120.LENGTH, CABIN_GEOMETRY.CEILING_Y, MOBIHOME_120.WIDTH),
+        new THREE.MeshStandardMaterial({ color: 0xfff0c8, emissive: 0xffd98a, emissiveIntensity: 1.3, roughness: 0.42 })
+    );
+    ceiling.position.set(0, CABIN_GEOMETRY.CABIN_Y + 1.75, 0);
+    mobiCabin.add(ceiling);
+
+    // Side walls
+    const sideWallLeft = new THREE.Mesh(
+        new THREE.BoxGeometry(0.2, CABIN_GEOMETRY.CEILING_Y, MOBIHOME_120.WIDTH),
+        new THREE.MeshStandardMaterial({ color: 0x32343c, roughness: 0.84 })
+    );
+    sideWallLeft.position.set(-MOBIHOME_120.LENGTH/2 + 0.1, CABIN_GEOMETRY.CABIN_Y + 1.75, 0);
+    sideWallLeft.rotation.y = Math.PI/2;
+    mobiCabin.add(sideWallLeft);
+
+    const sideWallRight = new THREE.Mesh(
+        new THREE.BoxGeometry(0.2, CABIN_GEOMETRY.CEILING_Y, MOBIHOME_120.WIDTH),
+        new THREE.MeshStandardMaterial({ color: 0x32343c, roughness: 0.84 })
+    );
+    sideWallRight.position.set(MOBIHOME_120.LENGTH/2 - 0.1, CABIN_GEOMETRY.CABIN_Y + 1.75, 0);
+    sideWallRight.rotation.y = -Math.PI/2;
+    mobiCabin.add(sideWallRight);
+
+    // Rear WC compartment (đặc trưng Mobihome 120: wc phía sau)
+    const wcArea = new THREE.Mesh(
+        new THREE.BoxGeometry(3.5, 2.2, 0.2),
+        new THREE.MeshStandardMaterial({ color: 0x1a1a2e, roughness: 0.7 })
+    );
+    wcArea.position.set(8.5, CABIN_GEOMETRY.CABIN_Y + 1.1, CABIN_GEOMETRY.NOSE_Z - 0.15);
+    wcArea.rotation.y = Math.PI;
+    mobiCabin.add(wcArea);
+
+    // WC door
+    const wcDoor = new THREE.Mesh(
+        new THREE.BoxGeometry(0.8, 2.0, 0.1),
+        new THREE.MeshStandardMaterial({ color: 0x2c3e50, roughness: 0.8 })
+    );
+    wcDoor.position.set(9.9, CABIN_GEOMETRY.CABIN_Y + 1.0, CABIN_GEOMETRY.NOSE_Z - 0.15);
+    wcDoor.rotation.y = Math.PI;
+    mobiCabin.add(wcDoor);
+
+    // Berth units (2+1 config along cabin length)
+    for (let i = 0; i < 8; i++) {
+        const berthZ = -3.0 + i * 1.4;
+        const berthY = 0.45;
+
+        // Lower berth
+        const lowerBerth = new THREE.Mesh(
+            new THREE.BoxGeometry(1.8, 0.45, 0.7),
+            new THREE.MeshStandardMaterial({ color: 0x2a2b34, roughness: 0.92 })
+        );
+        lowerBerth.position.set(i * 1.5 - 5.0, berthY, berthZ);
+        mobiCabin.add(lowerBerth);
+
+        // Upper berth
+        const upperBerth = new THREE.Mesh(
+            new THREE.BoxGeometry(1.8, 0.55, 0.7),
+            new THREE.MeshStandardMaterial({ color: 0x2a2b34, roughness: 0.92 })
+        );
+        upperBerth.position.set(i * 1.5 - 5.0, CABIN_GEOMETRY.CABIN_Y + 1.15, berthZ);
+        upperBerth.rotation.x = -0.3;
+        mobiCabin.add(upperBerth);
+    }
+
+    // Driver seats (integrated front cabin)
+    const driverSeatLeft = new THREE.Mesh(
+        new THREE.BoxGeometry(0.8, 0.8, 0.6),
+        new THREE.MeshStandardMaterial({ color: 0x2c3e50, roughness: 0.88 })
+    );
+    driverSeatLeft.position.set(-1.2, 0.6, 2.5);
+    driverSeatLeft.rotation.y = Math.PI/2;
+    mobiCabin.add(driverSeatLeft);
+
+    const driverSeatRight = new THREE.Mesh(
+        new THREE.BoxGeometry(0.8, 0.8, 0.6),
+        new THREE.MeshStandardMaterial({ color: 0x2c3e50, roughness: 0.88 })
+    );
+    driverSeatRight.position.set(1.2, 0.6, 2.5);
+    driverSeatRight.rotation.y = -Math.PI/2;
+    mobiCabin.add(driverSeatRight);
+
+    // Central console between seats
+    const centralConsole = new THREE.Mesh(
+        new THREE.BoxGeometry(1.5, 0.3, 0.5),
+        new THREE.MeshStandardMaterial({ color: 0x1a1a2e, roughness: 0.8 })
+    );
+    centralConsole.position.set(0, 0.25, 3.0);
+    mobiCabin.add(centralConsole);
+
+    // Front windshield area integration
+    const frontArea = new THREE.Mesh(
+        new THREE.BoxGeometry(4.0, 1.5, 0.2),
+        new THREE.MeshStandardMaterial({ color: 0x17283a, transparent: true, opacity: 0.26 })
+    );
+    frontArea.position.set(0, CABIN_GEOMETRY.CABIN_Y + 0.75, CABIN_GEOMETRY.FRONT_Z);
+    mobiCabin.add(frontArea);
+
+    // Rear door (Mobihome 120 có cửa sau)
+    if (MOBIHOME_120.REAR_DOOR) {
+        const rearDoor = new THREE.Mesh(
+            new THREE.BoxGeometry(0.7, 2.0, 0.1),
+            new THREE.MeshStandardMaterial({ color: 0x2c3e50, roughness: 0.8 })
+        );
+        rearDoor.position.set(11.5, CABIN_GEOMETRY.CABIN_Y + 1.0, CABIN_GEOMETRY.NOSE_Z - 0.15);
+        rearDoor.rotation.y = 0;
+        mobiCabin.add(rearDoor);
+    }
+
+    // LED ambient inside cabin
+    const cabinLedStrip = new THREE.Mesh(
+        new THREE.BoxGeometry(0.1, 0.02, MOBIHOME_120.LENGTH),
+        new THREE.MeshStandardMaterial({
+            color: 0x06182b, emissive: new THREE.Color("0x2fb6ff"), emissiveIntensity: 4.6
+        })
+    );
+    cabinLedStrip.position.set(0, CABIN_GEOMETRY.CABIN_Y + 0.1, 0);
+    cabinLedStrip.rotation.y = Math.PI;
+    mobiCabin.add(cabinLedStrip);
+
+    // ============================================
+    // THACO Mobihome 120 2025 cabin đã được gộp vào
+    // DriverArea/BodyShell của createDriverCabin.
+    // Không return sớm: để function chạy hết và giữ nguyên API cũ.
+    // ============================================
     // LED 7 đoạn HH:MM — 28 segment riêng, đổi từng ô theo thời gian thật.
     const clockGroup = new THREE.Group();
     clockGroup.name = "cabinSevenSegmentClock";

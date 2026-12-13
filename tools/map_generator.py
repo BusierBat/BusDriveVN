@@ -3906,6 +3906,174 @@ class MapGenerator:
             prev = nid
         return ids
 
+    def _verify_and_fix_ql1_connectivity(self):
+        """Kiem tra va chinh bao lien QL1 thanh mot duong lien tiep don gian.
+        
+        Vấn đề: _add_chain_with_ids có thể tạo ra cac doan doc lap (fragmented)
+        neu corridor polyline co issue. Chuan bai fix: them canh lien toc cac 
+        phan duong da duoc tao de bao day het QL1 thanh 1 chieu dai tiep.
+        """
+        # Chỉ thực hiện fix nếu có QL1 node IDs
+        if not self._ql_node_ids or len(self._ql_node_ids) < 3:
+            return
+        
+        # Build adjacency map từ các segment vừa tạo
+        adj = {}
+        for sg_id, sg in self.segments.items():
+            if sg.get("name", "").startswith("QL1"):
+                from_node = sg.get("from")
+                to_node = sg.get("to")
+                if from_node and to_node:
+                    adj.setdefault(from_node, []).append(to_node)
+                    adj.setdefault(to_node, []).append(from_node)
+        
+        # Tìm các thành phần liên thông (connected components)
+        visited = set()
+        components = []
+        
+        for node_id in self._ql_node_ids:
+            if node_id in visited:
+                continue
+            component = set()
+            queue = [node_id]
+            visited.add(node_id)
+            while queue:
+                current = queue.pop(0)
+                component.add(current)
+                for neighbor in adj.get(current, []):
+                    if neighbor not in visited:
+                        visited.add(neighbor)
+                        queue.append(neighbor)
+            components.append(component)
+        
+        console_msg = (f"QL1: {len(self._ql_node_ids)} nodes, {len(components)} components - ")
+        
+        # Nếu chỉ có 1 component => QL1 đang liền mạch, không cần fix
+        if len(components) <= 1:
+            console_msg += "OK - single continuous path"
+            # Still print for debugging
+            import sys
+            print(console_msg, file=sys.stderr)
+            return
+        
+        console_msg += f"FOUND {len(components)} components, fixing..."
+        print(console_msg, file=sys.stderr)
+        
+        # Sắp xếp components theo vị trí x (theo chiều nam - nam)
+        # Sử dụng node đầu tiên làm proxy cho vị trí
+        comp_starts = []
+        for i, comp in enumerate(components):
+            # Tìm node có x nhỏ nhất (bắt đầu của con đường)
+            min_x_node = min(comp, key=lambda n: self.nodes.get(n, {}).get("x", 0))
+            comp_starts.append((i, min_x_node))
+        
+        comp_starts.sort(key=lambda x: self.nodes.get(x[1], {}).get("x", 0))
+        
+        # Thêm các connection segment giữa các component liền nhau
+        new_segments_added = 0
+        
+        for i in range(len(comp_starts) - 1):
+            comp_idx_a = comp_starts[i][0]
+            comp_idx_b = comp_starts[i + 1][0]
+            comp_a = components[comp_idx_a]
+            comp_b = components[comp_idx_b]
+            
+            # Tìm các node bậc 1 (endpoints) trong mỗi component
+            deg_a = {}
+            for n in comp_a:
+                deg = len([x for x in adj.get(n, []) if x in comp_a])
+                deg_a[n] = deg
+            end_a = [n for n, d in deg_a.items() if d <= 1]
+            
+            deg_b = {}
+            for n in comp_b:
+                deg = len([x for x in adj.get(n, []) if x in comp_b])
+                deg_b[n] = deg
+            end_b = [n for n, d in deg_b.items() if d <= 1]
+            
+            if not end_a or not end_b:
+                continue
+            
+            # Chọn endpoint gần nhất theo vị trí x
+            node_a = end_a[0]
+            node_b = end_b[0]
+            
+            na = self.nodes.get(node_a)
+            nb = self.nodes.get(node_b)
+            
+            if not na or not nb:
+                continue
+            
+            dx = na["x"] - nb["x"]
+            dz = na["z"] - nb["z"]
+            dist = math.hypot(dx, dz)
+            
+            # Chỉ thêm connection nếu khoảng cách lý nhất
+            if dist > 500 and dist < 20000:
+                # Tạo segment mới để nối 2 component
+                new_seg_id = f"s_ql1_connect_{i}_{i+1}"
+                
+                # Kiểm tra segment đã tồn tại chưa
+                exists = any(
+                    (s.get("from") == node_a and s.get("to") == node_b) or
+                    (s.get("from") == node_b and s.get("to") == node_a)
+                    for s in self.segments.values()
+                )
+                
+                if not exists:
+                    self.add_segment(
+                        node_a, node_b, "NATIONAL",
+                        name="QL1", section="connect",
+                        width=15.2, lanes=4, twoWay=True,
+                        hierarchy=2, speed=70,
+                        bridge=True, structure="bien"
+                    )
+                    new_segments_added += 1
+                    print(f"  Added QL1 connection: {node_a} -> {node_b} ({dist:.0f}m)", file=sys.stderr)
+        
+        # Sau khi thêm connections, rebuild adjacency và kiểm tra lại
+        if new_segments_added > 0:
+            # Rebuild adjacency
+            adj2 = {}
+            for sg_id, sg in self.segments.items():
+                if sg.get("name", "").startswith("QL1"):
+                    from_node = sg.get("from")
+                    to_node = sg.get("to")
+                    if from_node and to_node:
+                        adj2.setdefault(from_node, []).append(to_node)
+                        adj2.setdefault(to_node, []).append(from_node)
+            
+            # Re-count components
+            visited2 = set()
+            components2 = []
+            
+            for node_id in self._ql_node_ids:
+                if node_id in visited2:
+                    continue
+                component2 = set()
+                queue2 = [node_id]
+                visited2.add(node_id)
+                while queue2:
+                    current = queue2.pop(0)
+                    component2.add(current)
+                    for neighbor in adj2.get(current, []):
+                        if neighbor not in visited2:
+                            visited2.add(neighbor)
+                            queue2.append(neighbor)
+                components2.append(component2)
+            
+            console_msg2 = (f"QL1 fix: {len(self._ql_node_ids)} nodes, "
+                          f"{len(components2)} components after {new_segments_added} connections - ")
+            
+            if len(components2) <= 1:
+                console_msg2 += "SUCCESS - single continuous path"
+            else:
+                console_msg2 += f"STILL {len(components2)} components"
+            
+            print(console_msg2, file=sys.stderr)
+        else:
+            print(f"QL1 fix: No connections added, still {len(components)} components", file=sys.stderr)
+
     def _corridor_subpath(self, s0, s1):
         """Lấy đoạn polyline theo chainage [s0, s1] + nội suy 2 đầu."""
         out = []
@@ -4997,6 +5165,8 @@ class MapGenerator:
             pts, "NATIONAL", name="QL1",
             region_fn=lambda x, z: self.determine_region(z, x))
         self.ql_nodes = self._ql_node_ids
+        # Verify and fix QL1 connectivity - ensure single continuous path
+        self._verify_and_fix_ql1_connectivity()
         # route chính cho minimap + NPC passenger: bắt đầu tại Nam Tuy Hòa
         self.route_node_ids = self._ql_node_ids
         self._trim_routes_to_service_spans()
@@ -12499,9 +12669,23 @@ class MapGenerator:
         # quanh một lưng thắng như bản cũ. Số hàng thực tế phụ thuộc bề rộng.
         tb_near_ox = tb_ox + tb_w * 0.5
         row_start = max(tb_near_ox + 12.0, -hw + 20.0)
-        row_end = max(row_start + 16.0, min(hw - 30.0, hw * 0.62))
-        n_rows = min(int(layout.get("rows", 2)),
-                     max(2, int((row_end - row_start) // 12.0)))
+        row_end = min(hw - 16.0, max(row_start + 30.0, hw * 0.88))
+        # Khoảng dàn hàng tối thiểu: bến >= 20 bãi cần >= 30m (ít nhất 3 hàng
+        # cách nhau ~15m), bến nhỏ cần >= 16m (2 hàng). Sân hẹp thì dịch
+        # hàng đầu lại gần nhà ga hơn (vẫn chừa >= 6m sau lưng nhà ga).
+        min_span = 30.0 if bay_count >= 20 else 16.0
+        if bay_count >= 2 and row_end - row_start < min_span:
+            row_start = max(-hw + 20.0, tb_near_ox + 6.0, row_end - min_span)
+        avail = row_end - row_start
+        # Hàng đầu + hàng cuối cách nhau `avail`; mỗi khoảng giữa hai hàng
+        # cần >= 10m làn xe. Số hàng tối đa theo chiều sâu sân.
+        max_rows_by_width = max(1, int(avail // 10.0) + 1)
+        want_rows = int(layout.get("rows", 2))
+        if bay_count >= 20:
+            want_rows = max(want_rows, 3)
+        n_rows = max(1, min(want_rows, max_rows_by_width))
+        if bay_count >= 2 and avail >= 8.0:
+            n_rows = max(n_rows, 2)
         spine_ox = (row_start + row_end) * 0.5
         oz_lo, oz_hi = -hd + 26.0, hd - 26.0
         if oz_hi <= oz_lo:
@@ -12509,7 +12693,12 @@ class MapGenerator:
         per_row = max(1, int(math.ceil(bay_count / float(n_rows))))
         rows = []
         for r in range(n_rows):
-            ox_nose = lerp(row_start, row_end, (r + 0.5) / n_rows)
+            # Hàng dàn TRẢI HẾT khoảng row_start..row_end (bản cũ dùng
+            # (r+0.5)/n -> span thực tế chỉ bằng (n-1)/n của khoảng, cộng
+            # với row_end bị kẹp hw*0.62 nên bến 20+ bãi chỉ có 2 hàng
+            # cách nhau ~9m).
+            frac = 0.5 if n_rows == 1 else r / float(n_rows - 1)
+            ox_nose = lerp(row_start, row_end, frac)
             sgn = 1.0 if ox_nose >= spine_ox else -1.0
             rows.append((round(ox_nose, 3), sgn))
 
