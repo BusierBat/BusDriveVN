@@ -763,7 +763,11 @@ export function createNPC({ scene, map, seed = 2027, playerBus = null, playerSpa
         const sz = pz + Math.cos(angle) * dist;
         if (ctx.id === "BUS_STATION" &&
             (!map.isInsideStation || !map.isInsideStation(sx, sz))) return false;
-        // Trùng vị trí với ped đang active → bỏ qua
+        // Spawn NẾU (và chỉ nếu) điểm rơi ngoài mặt đường: điểm spawn ngẫu nhiên trên
+    // mặt đường sẽ bị check sau trả false → lãng phí 1 lượt spawn và NPC đi bộ
+    // giữa lòng đường QL1 (bug 2026-12: NPC đứng giữa QL1 tại (-4683,-4613)).
+    // _nearestRoad trả null khi điểm NGOÀI corridor (nửa bề mặt đường + 2m).
+    if (map._nearestRoad && map._nearestRoad(sx, sz)) return false;
         for (const p of activePeds) {
             if (hypot2(p.group.position.x - sx, p.group.position.z - sz) < 6) return false;
         }
