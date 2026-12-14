@@ -9,22 +9,22 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { FUEL_CAPACITY } from "../economy.js";
 
 export const CABIN_GEOMETRY = Object.freeze({
-    NOSE_Z: 6.4024,
-    FRONT_Z: 6.3704,
-    CABIN_Y: 1.20,
-    FLOOR_Y: 1.64,
-    CEILING_Y: 3.60,
-    WALL_X: 1.15,
-    CABIN_END_Z: 4.8,
-    WIN_LO_BOT: 1.92,
-    WIN_HI_TOP: 3.405,
-    DASH_FACE_Z: 5.900
+    NOSE_Z: 6.5500,
+    FRONT_Z: 6.4500,
+    CABIN_Y: 1.30,
+    FLOOR_Y: 1.70,
+    CEILING_Y: 3.70,
+    WALL_X: 1.20,
+    CABIN_END_Z: 5.0,
+    WIN_LO_BOT: 1.95,
+    WIN_HI_TOP: 3.500,
+    DASH_FACE_Z: 6.000
 });
 
 const NEON_DEFAULT = "#2fb6ff";
 const CLOCK_DEFAULT = "#5cffd6";
 // Bóng cabin riêng: màu da/kem ấm, KHÔNG đi theo neon hay đồng hồ LED.
-const CABIN_LED_COLOR = "#e8c9a0";
+const CABIN_LED_COLOR = "#a8e6cf";   // Màu xanh mát Thaco 2025
 // gfedcba: 0,1,2,3,4,5,6,7,8,9
 const SEG_MASK = [63, 6, 91, 79, 102, 109, 125, 7, 127, 111];
 
@@ -760,17 +760,17 @@ export function createDriverCabin(groups) {
     // Dùng curvedBand có sẵn: dải táp-lô là mặt cong thật quanh trục y, hai đầu
     // lùi về phía kính. Vỏ cứng, pad mềm và dải trim cùng bo; thiết bị nằm trong
     // hốc lõm tạo trực tiếp trên pad — không dựng hộp rời rồi gọi là tích hợp.
-    const DASH_RECESS_Z = DASH_FACE_Z + 0.105;   // 6.005: đáy lõm, sau mặt thiết bị
+const DASH_RECESS_Z = DASH_FACE_Z + 0.105;   // 6.005: đáy lõm, sau mặt thiết bị
     const DASH_PAD_Z = DASH_FACE_Z - 0.025;      // 5.875: mặt pad trước tài xế
     const DASH_SHELL_Z = DASH_RECESS_Z + 0.018;  // 6.023: vỏ cứng phía sau
-    const DASH_RADIUS = 3.05;                    // bo rõ hơn, xoáy ôm ghế lái THACO Mobihome 120
-    const DASH_TILT = 0.08;                      // mặt điều khiển nhẹ nghiêng ~4.6° (tính rad)
+    const DASH_RADIUS = 3.25;                    // bo rõ hơn, xoáy ôm ghế lái THACO Mobihome 120
+    const DASH_TILT = 0.10;                      // mặt điều khiển nhẹ nghiêng ~5.7° (tính rad)
     const DASH_FACE_Y_TOP = 2.50;
     const DASH_FACE_Y_BOT = 1.68;
     // Một vùng lõm duy nhất trùm toàn bộ thiết bị (đồng hồ + TV + nút). Đáy lõm
     // phẳng ở z=6.005 song song mặt thiết bị, nên không cái nào bị pad che; pad
     // chỉ còn viền trên/dưới và hai đầu bo cong -> đúng kiểu ốp táp-lô THACO.
-    const DASH_RECESSES = [
+const DASH_RECESSES = [
         { x0: -0.20, x1: 1.15, fx: 0.04, y0: 1.98, y1: 2.38, fy: 0.03, z: DASH_RECESS_Z }
     ];
     // Độ nghiêng do mặt thiết bị, ốp trên và cụm nút đảm nhiệm.
