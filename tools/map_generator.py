@@ -12687,32 +12687,52 @@ class MapGenerator:
         if bay_count >= 2 and avail >= 8.0:
             n_rows = max(n_rows, 2)
         spine_ox = (row_start + row_end) * 0.5
+        # Lateral bays: keep spreading across the yard width (26m inset so as not to hit the yard boundary/structures)
         oz_lo, oz_hi = -hd + 26.0, hd - 26.0
         if oz_hi <= oz_lo:
             oz_lo, oz_hi = -hd * 0.5, hd * 0.5
         per_row = max(1, int(math.ceil(bay_count / float(n_rows))))
+
+        # Sideways orientation of each row: alternating front/back + a small
+        # deterministic angle offset per row (stable_rng -> doesn't change per run).
+        # If all rows face the same direction, it looks like a military formation — a real bus
+        # yard has rows facing each other toward the central lane, with each row slightly
+        # angled.
+        sid = str(sd.get("id") or "station")
         rows = []
         for r in range(n_rows):
-            # Hàng dàn TRẢI HẾT khoảng row_start..row_end (bản cũ dùng
-            # (r+0.5)/n -> span thực tế chỉ bằng (n-1)/n của khoảng, cộng
-            # với row_end bị kẹp hw*0.62 nên bến 20+ bãi chỉ có 2 hàng
-            # cách nhau ~9m).
+            # Rows spread across the TRAY TRUNG row_start..row_end (the old version used
+            # (r+0.5)/n -> actual span only (n-1)/n of the interval, plus row_end was clamped
+            # to hw*0.62, so a 20+ bay station only had 2 rows ~9m apart).
             frac = 0.5 if n_rows == 1 else r / float(n_rows - 1)
             ox_nose = lerp(row_start, row_end, frac)
             sgn = 1.0 if ox_nose >= spine_ox else -1.0
-            rows.append((round(ox_nose, 3), sgn))
+            row_rng = stable_rng("bay_rows", sid, r)
+            # Alternating orientation + variation: even rows -> -sgn, odd rows -> +sgn
+            alt_sgn = -sgn if (r % 2 == 0) else sgn
+            # ±~5 degrees deterministic angle offset per row
+            row_wobble = row_rng.uniform(-0.09, 0.09)
+            rows.append((round(ox_nose, 3), alt_sgn, round(row_wobble, 4)))
 
         bays = []
-        for ox_nose, sgn in rows:
+        for ri, (ox_nose, sgn, row_wobble) in enumerate(rows):
             for j in range(per_row):
                 if len(bays) >= bay_count:
                     break
                 oz = lerp(oz_lo, oz_hi, (j + 0.5) / per_row)
                 sx, sz = sd["x"] + ox_nose * math.sin(rot) + oz * math.cos(rot), \
                          sd["z"] + ox_nose * math.cos(rot) - oz * math.sin(rot)
+                # Base heading of the row (rot ± PI/2 = nose-in/nose-out of the central lane),
+                # + per-row offset + a small per-slot jitter (deterministic ±~3 degrees)
+                # to make parked buses not line up perfectly parallel.
+                base_heading = rot + sgn * (math.pi / 2.0)
+                slot_rng = stable_rng("bay_slot", sid, ri, j)
+                slot_jitter = slot_rng.uniform(-0.05, 0.05)
+                heading = round(base_heading + row_wobble + slot_jitter, 3)
+
                 bays.append({
                     "x": round(sx, 2), "z": round(sz, 2),
-                    "heading": round(rot + sgn * (math.pi / 2.0), 3)
+                    "heading": heading
                 })
 
         return {

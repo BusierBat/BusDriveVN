@@ -821,8 +821,17 @@ const DASH_RECESSES = [
 
     // Màn digital lớn sau vô láng (theo Mobihome 2025): 1 mặt duy nhất hiển thị
     // tốc độ, số vòng, xăng, số ghế, đèn báo. Không có kim đồng hồ tròn.
-    const screenW = 0.30, screenH = 0.20;
-    box(DriverSection, M.clusterGlow, screenW + 0.02, screenH + 0.02, 0.008, 0.66, clusterY, faceZ + 0.022);
+    // Màn to hơn bản cũ (0.30x0.20) — cùng canvas 384x225 nên tỉ lệ 1.71 vẫn
+    // khớp, chữ/số đọc rõ hơn khi ngồi cách ~1.6m.
+    const screenW = 0.33, screenH = 0.193;
+    // Hốc đồng hồ bo tròn: màn nằm trong bệ tối bo góc ăn vào đáy lõm pad,
+    // ngoài bệ là vành sáng bo tròn (M.clusterGlow — vẫn đổi màu/độ sáng theo
+    // master LED như cũ). Thay cho khối box vuông cứng từng gây cảm giác blocky
+    // và che mép hốc.
+    roundedBox(DriverSection, M.dark, screenW + 0.062, screenH + 0.056, 0.024, 0.026, 0.006,
+        0.66, clusterY, faceZ + 0.016, 0, 0, 0, "cabinClusterBay");
+    roundedBox(DriverSection, M.clusterGlow, screenW + 0.070, screenH + 0.064, 0.008, 0.030, 0.004,
+        0.66, clusterY, faceZ + 0.016, 0, 0, 0, "cabinClusterGlowRim");
     // Màn nằm trước mắt tài xế (z nhỏ hơn faceZ) nên phải quay mặt về -Z;
     // để nguyên mặt +Z thì DoubleSide vẫn hiện nhưng UV bị gương chữ.
     plane(DriverSection, screenW, screenH, clusterScreenMat, 0.66, clusterY, faceZ,
@@ -891,13 +900,13 @@ const DASH_RECESSES = [
     const stackX = 0.10, stackY = 2.215;
     const stackFaceZ = faceZ - 0.010;
     // Khung hộp màn hình: dày 0.050 nối từ mép TV tới đáy lõm 6.005 -> TV không
-    // lơ lửng, không thấy khe hở từ ghế phụ.
+    // lơ lửng, không thấy khe hở từ ghế phụ. Bo góc thay cho 4 thanh box vuông.
     for (const sy of [-1, 1]) {
-        box(CenterConsole, M.brushed, 0.42, 0.008, 0.050,
+        roundedBox(CenterConsole, M.brushed, 0.42, 0.008, 0.050, 0.004, 0.002,
             stackX, stackY + sy * 0.123, DASH_RECESS_Z - 0.017);
     }
     for (const sx of [-1, 1]) {
-        box(CenterConsole, M.brushed, 0.008, 0.246, 0.050,
+        roundedBox(CenterConsole, M.brushed, 0.008, 0.246, 0.050, 0.004, 0.002,
             stackX + sx * 0.206, stackY, DASH_RECESS_Z - 0.017);
     }
     // GIỮ NGUYÊN object/texture/callback: chỉ đổi nhóm cha trong cùng Dashboard.
@@ -1241,7 +1250,7 @@ const DASH_RECESSES = [
 
         const ctx = screens.cluster.ctx;
         // Vẽ trong không gian thiết kế 384×225 rồi scale lên canvas 768×450.
-        // Tỉ lệ 384/225 = mặt plane 0.30/0.20 -> chữ lớn hơn cho màn digital.
+        // Tỉ lệ 384/225 ≈ 1.71 khớp đúng tỉ lệ mặt plane 0.33/0.193 -> không kéo co chữ.
         const W = 384, H = 225;
         ctx.save();
         ctx.scale(screens.cluster.canvas.width / W, screens.cluster.canvas.height / H);

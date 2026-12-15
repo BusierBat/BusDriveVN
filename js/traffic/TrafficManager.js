@@ -477,8 +477,14 @@ export class TrafficManager {
         if (!stationNode || !stationNode.busBays || stationNode.busBays.length === 0) return;
         const center = stationNode.position || null;
         const bays = stationNode.busBays;
-        for (const bay of bays) {
-            this.stationSpawnQueue.push({ transform: bay, center, bays });
+        // Bến thường (không phải bến lớn): chỉ đưa ~75% số bãi vào queue
+        // spawn — sân đỗ thật không bao giờ lấp 100% chỗ, khoảng trống
+        // xen kẽ (i%4) tránh cảnh "xếp hàng quân đội" chật ních. Quyết định
+        // theo index nên DETERMINISTIC — vào bến nào cũng thấy bố cục giống nhau.
+        const isMajor = stationNode.id === "mien_dong_moi";
+        for (let i = 0; i < bays.length; i++) {
+            if (!isMajor && i % 4 === 3) continue;
+            this.stationSpawnQueue.push({ transform: bays[i], center, bays });
         }
     }
 
