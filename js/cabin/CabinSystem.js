@@ -833,15 +833,15 @@ const DASH_RECESSES = [
     // master LED như cũ). Thay cho khối box vuông cứng từng gây cảm giác blocky
     // và che mép hốc.
     roundedBox(DriverSection, M.dark, screenW + 0.062, screenH + 0.056, 0.024, 0.026, 0.006,
-        0.66, clusterY, faceZ + 0.016, 0, 0, 0, "cabinClusterBay");
+        0.66, clusterY, faceZ + 0.016, CLUSTER_TILT, 0, 0, "cabinClusterBay");
     roundedBox(DriverSection, M.clusterGlow, screenW + 0.070, screenH + 0.064, 0.008, 0.030, 0.004,
-        0.66, clusterY, faceZ + 0.016, 0, 0, 0, "cabinClusterGlowRim");
+        0.66, clusterY, faceZ + 0.016, CLUSTER_TILT, 0, 0, "cabinClusterGlowRim");
     // Màn nằm trước mắt tài xế (z nhỏ hơn faceZ) nên phải quay mặt về -Z;
     // để nguyên mặt +Z thì DoubleSide vẫn hiện nhưng UV bị gương chữ.
     plane(DriverSection, screenW, screenH, clusterScreenMat, 0.66, clusterY, faceZ,
         "cabinClusterScreen", CLUSTER_TILT, Math.PI);
     const clusterGlass = plane(DriverSection, screenW + 0.008, screenH + 0.008, M.screenGlass,
-        0.66, clusterY, faceZ - 0.002, "cabinClusterGlass");
+        0.66, clusterY, faceZ - 0.002, "cabinClusterGlass", CLUSTER_TILT, Math.PI);
     clusterGlass.raycast = () => {};
 
     // Cửa gió tròn 2 bên cụm đồng hồ.
