@@ -816,8 +816,12 @@ const DASH_RECESSES = [
 
     // Mặt thiết bị nằm trong hốc lõm của pad nghiêng (trước đáy lõm ~2.5cm).
     const faceZ = DASH_RECESS_Z - 0.025;   // 5.980
-    // Camera ghế lái ở y≈2.56: 2.17 giữ số đọc được mà vẫn sát vô lăng.
-    const clusterY = 2.17;
+    // Camera ghế lái ở y≈2.56: vành trên vô lăng (y≈2.21, z≈5.67) che ~80%
+    // màn phẳng đặt ở 2.17 -> đồng hồ "không thấy trong hốc". Nâng cluster lên
+    // 2.20 và nghiêng mặt màn về phía tài xế 0.12 rad (cùng chiều tilt táp-lô):
+    // toàn bộ màn nằm TRÊN tầm che của vô lăng, số đọc rõ từ ghế.
+    const clusterY = 2.20;
+    const CLUSTER_TILT = 0.12;
 
     // Màn digital lớn sau vô láng (theo Mobihome 2025): 1 mặt duy nhất hiển thị
     // tốc độ, số vòng, xăng, số ghế, đèn báo. Không có kim đồng hồ tròn.
@@ -835,7 +839,7 @@ const DASH_RECESSES = [
     // Màn nằm trước mắt tài xế (z nhỏ hơn faceZ) nên phải quay mặt về -Z;
     // để nguyên mặt +Z thì DoubleSide vẫn hiện nhưng UV bị gương chữ.
     plane(DriverSection, screenW, screenH, clusterScreenMat, 0.66, clusterY, faceZ,
-        "cabinClusterScreen", 0, Math.PI);
+        "cabinClusterScreen", CLUSTER_TILT, Math.PI);
     const clusterGlass = plane(DriverSection, screenW + 0.008, screenH + 0.008, M.screenGlass,
         0.66, clusterY, faceZ - 0.002, "cabinClusterGlass");
     clusterGlass.raycast = () => {};

@@ -12728,7 +12728,7 @@ class MapGenerator:
                 base_heading = rot + sgn * (math.pi / 2.0)
                 slot_rng = stable_rng("bay_slot", sid, ri, j)
                 slot_jitter = slot_rng.uniform(-0.05, 0.05)
-                heading = round(base_heading + row_wobble + slot_jitter, 3)
+                heading = round(base_heading + row_wobble * 1.5 + slot_jitter, 3)
 
                 bays.append({
                     "x": round(sx, 2), "z": round(sz, 2),
