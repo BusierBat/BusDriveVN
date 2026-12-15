@@ -12681,8 +12681,8 @@ class MapGenerator:
         # cần >= 10m làn xe. Số hàng tối đa theo chiều sâu sân.
         max_rows_by_width = max(1, int(avail // 10.0) + 1)
         want_rows = int(layout.get("rows", 2))
-        if bay_count >= 20:
-            want_rows = max(want_rows, 3)
+        if bay_count >= 15:
+            want_rows = max(want_rows, 4)  # >= 4 rows để có đủ 4 hướng
         n_rows = max(1, min(want_rows, max_rows_by_width))
         if bay_count >= 2 and avail >= 8.0:
             n_rows = max(n_rows, 2)
@@ -12701,23 +12701,29 @@ class MapGenerator:
         # angled.
         sid = str(sd.get("id") or "station")
         rows = []
+        # Luôn 4 hướng: mỗi khu vực trong sân quay hướng khác nhau
+        # (0°, 90°, 180°, 270° so với trục chính) để bến trông tự nhiên.
+        # Chia rows đều vào 4 hướng (rows ít vẫn dùng đủ 4 hướng).
         for r in range(n_rows):
             frac = 0.5 if n_rows == 1 else r / float(n_rows - 1)
             ox_nose = lerp(row_start, row_end, frac)
             sgn = 1.0 if ox_nose >= spine_ox else -1.0
             row_rng = stable_rng("bay_rows", sid, r)
-            # Alternating orientation + variation: even rows -> -sgn, odd rows -> +sgn
-            alt_sgn = -sgn if (r % 2 == 0) else sgn
+            # Mỗi row nhận 1 trong 4 hướng (0/90/180/270°), chia đều
+            direction_idx = (r * 4) // max(1, n_rows)  # 0..3
+            direction_idx = min(direction_idx, 3)
+            quadrant_offset = direction_idx * (math.pi / 2.0)
             # ±~5 degrees deterministic angle offset per row
             row_wobble = row_rng.uniform(-0.09, 0.09)
-            rows.append((round(ox_nose, 3), alt_sgn, round(row_wobble, 4)))
+            rows.append((round(ox_nose, 3), sgn, round(row_wobble, 4),
+                         quadrant_offset))
 
         bays = []
         # 2 dải đỗ: dải A sát mép oz_lo, dải B sát mép oz_hi. Trong dải xe
         # cách nhau ~3.4m (rộng xe 2.6m + khe), dải không vượt 40% bề rộng sân
         # -> giữa sân trống to làm làn ra-vào.
         slot_spacing = 3.4
-        for ri, (ox_nose, sgn, row_wobble) in enumerate(rows):
+        for ri, (ox_nose, sgn, row_wobble, quadrant_offset) in enumerate(rows):
             n_slots = min(per_row, bay_count - len(bays))
             if n_slots <= 0:
                 break
@@ -12726,7 +12732,8 @@ class MapGenerator:
             span40 = (oz_hi - oz_lo) * 0.40
             band_a = min(span40, n_a * slot_spacing + slot_spacing * 0.5)
             band_b = min(span40, n_b * slot_spacing + slot_spacing * 0.5)
-            base_heading = rot + sgn * (math.pi / 2.0)
+            # 4 hướng: mỗi khu quadrant quay hướng khác nhau (0/90/180/270°)
+            base_heading = rot + quadrant_offset
 
             def add_slot(k, n, band, near_lo, ox_nose=ox_nose, sgn=sgn,
                           row_wobble=row_wobble, base_heading=base_heading):
