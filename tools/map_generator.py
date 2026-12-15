@@ -12687,8 +12687,9 @@ class MapGenerator:
         if bay_count >= 2 and avail >= 8.0:
             n_rows = max(n_rows, 2)
         spine_ox = (row_start + row_end) * 0.5
-        # Lateral bays: keep spreading across the yard width (26m inset so as not to hit the yard boundary/structures)
-        oz_lo, oz_hi = -hd + 26.0, hd - 26.0
+        # Lateral bays: xe dồn sát 2 mép sân (phía hàng rào / nhà chính), giữ
+        # giữa sân trống làm lối ra-vào — bến xe thật không đỗ kín giữa sân.
+        oz_lo, oz_hi = -hd + 15.0, hd - 15.0
         if oz_hi <= oz_lo:
             oz_lo, oz_hi = -hd * 0.5, hd * 0.5
         per_row = max(1, int(math.ceil(bay_count / float(n_rows))))
@@ -12701,9 +12702,6 @@ class MapGenerator:
         sid = str(sd.get("id") or "station")
         rows = []
         for r in range(n_rows):
-            # Rows spread across the TRAY TRUNG row_start..row_end (the old version used
-            # (r+0.5)/n -> actual span only (n-1)/n of the interval, plus row_end was clamped
-            # to hw*0.62, so a 20+ bay station only had 2 rows ~9m apart).
             frac = 0.5 if n_rows == 1 else r / float(n_rows - 1)
             ox_nose = lerp(row_start, row_end, frac)
             sgn = 1.0 if ox_nose >= spine_ox else -1.0
@@ -12715,25 +12713,41 @@ class MapGenerator:
             rows.append((round(ox_nose, 3), alt_sgn, round(row_wobble, 4)))
 
         bays = []
+        # 2 dải đỗ: dải A sát mép oz_lo, dải B sát mép oz_hi. Trong dải xe
+        # cách nhau ~3.4m (rộng xe 2.6m + khe), dải không vượt 40% bề rộng sân
+        # -> giữa sân trống to làm làn ra-vào.
+        slot_spacing = 3.4
         for ri, (ox_nose, sgn, row_wobble) in enumerate(rows):
-            for j in range(per_row):
-                if len(bays) >= bay_count:
-                    break
-                oz = lerp(oz_lo, oz_hi, (j + 0.5) / per_row)
+            n_slots = min(per_row, bay_count - len(bays))
+            if n_slots <= 0:
+                break
+            n_a = (n_slots + 1) // 2
+            n_b = n_slots - n_a
+            span40 = (oz_hi - oz_lo) * 0.40
+            band_a = min(span40, n_a * slot_spacing + slot_spacing * 0.5)
+            band_b = min(span40, n_b * slot_spacing + slot_spacing * 0.5)
+            base_heading = rot + sgn * (math.pi / 2.0)
+
+            def add_slot(k, n, band, near_lo, ox_nose=ox_nose, sgn=sgn,
+                          row_wobble=row_wobble, base_heading=base_heading):
+                # Đặt đều trong dải; k=0 sát mép sân nhất.
+                oz = oz_lo + band * (k + 0.5) / n if near_lo \
+                    else oz_hi - band * (k + 0.5) / n
                 sx, sz = sd["x"] + ox_nose * math.sin(rot) + oz * math.cos(rot), \
                          sd["z"] + ox_nose * math.cos(rot) - oz * math.sin(rot)
-                # Base heading of the row (rot ± PI/2 = nose-in/nose-out of the central lane),
-                # + per-row offset + a small per-slot jitter (deterministic ±~3 degrees)
-                # to make parked buses not line up perfectly parallel.
-                base_heading = rot + sgn * (math.pi / 2.0)
-                slot_rng = stable_rng("bay_slot", sid, ri, j)
+                tag = "a" if near_lo else "b"
+                slot_rng = stable_rng("bay_slot", sid, ri, tag + str(k))
                 slot_jitter = slot_rng.uniform(-0.05, 0.05)
                 heading = round(base_heading + row_wobble * 1.5 + slot_jitter, 3)
-
                 bays.append({
                     "x": round(sx, 2), "z": round(sz, 2),
                     "heading": heading
                 })
+
+            for k in range(n_a):
+                add_slot(k, n_a, band_a, True)
+            for k in range(n_b):
+                add_slot(k, n_b, band_b, False)
 
         return {
             "layout": layout,
