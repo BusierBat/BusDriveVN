@@ -1,6 +1,6 @@
 # CABIN REBUILD FINAL REPORT
 
-## Date: 2026-12-16
+## Date: 2026-12-16 (updated 2026-12-17 — rounding passes + full re-test)
 ## Scope: Front Driver Cabin Visual Rebuild (THACO Mobihome 120 2025)
 
 ---
@@ -75,20 +75,59 @@ All 14 phases completed with evidence:
 - No duplicate textures
 - No per-frame allocations
 
+### 2.7 Organic Rounding Pass (post-rebuild, 2026-12-17)
+
+Re-audit against master prompt ("ultra-organic rounded design, no raw box slabs"):
+swept remaining sharp `box()` usages in **visible** driver-cabin hardware and
+converted to `roundedBox` (clamped by `roundedBoxGeometry` r/bevel safety rules):
+
+**Pass 1 — TV / buttons / cluster:**
+- TV frame `cabinTvFrame`: `roundedBox 0.44×0.27×0.050, r=0.028, bevel=0.008`
+- TV bezel `cabinTvBezel`: `roundedBox 0.404×0.239×0.008, r=0.018, bevel=0.005`
+- Button panel `cabinButtonPanel`: `0.36×0.14×0.052, r=0.032, bevel=0.008`
+- 5 small buttons: `0.030×0.028×0.014, r=0.010, bevel=0.005`
+- Cluster bay: r 0.026→0.036, bevel 0.006→0.008
+- Cluster glow rim: r 0.030→0.040, bevel 0.004→0.006
+
+**Pass 2 — footwell:**
+- Floor slab `cabinDriverFloor`: `roundedBox r=0.018, bevel=0.002`
+- 5 floor strips `cabinDriverFloorStrip`: `r=0.010, bevel=0.001`
+- 3 chrome strips `cabinChromeStrip`: `r=0.018, bevel=0.003`
+- 9 dark strips `cabinDarkStrip`: `r=0.006, bevel=0.001`
+- Rubber pad `cabinRubberPad`: `r=0.012, bevel=0.003`
+
+**Pass 3 — sunvisor / mirror / LED / shelf (2026-12-17):**
+- 2 sun visors `cabinSunVisor`: `roundedBox 0.70×0.09×0.030, r=0.020, bevel=0.005`
+- Mirror housing `cabinMirrorHousing`: `roundedBox 0.25×0.065×0.030, r=0.015, bevel=0.004`
+- LED housing `cabinLedHousing`: `roundedBox 0.18×0.035×0.16, r=0.012, bevel=0.003`
+- Copilot shelf `cassistantShelf`: `roundedBox 0.34×0.014×0.36, r=0.008, bevel=0.002`
+- Wiper lines stay as thin `box()` (0.010 thick — effectively 1D detail, rounding invisible)
+
+Deliberately left as primitives per spec ("primitive phù hợp chi tiết nhỏ"):
+seat internals, clock 7-segment boxes, pedals, cup holders, document holder,
+body shell structural trim.
+
+TV canvas content (`drawTv`/`tvMode`, 4 modes incl. THACO BUS/Android home,
+"trust me bro", BSOD TRUST_ME_BRO, VSCode, Windows Update) verified UNCHANGED
+vs baseline commit `ea0d2f8b` (git diff: zero content-code lines touched).
+
 ---
 
 ## 3. TEST RESULTS
 
 | Test Suite | Checks | Status |
 |------------|--------|--------|
-| `test_map_phases.mjs` | 40 | PASS |
-| `test_physics_phases.mjs` | 52 | PASS |
-| `test_economy_save.mjs` | 13 | PASS |
-| `test_travel_clock.mjs` | 39 | PASS |
-| `test_runtime_phases.mjs` | 24 | PASS |
+| `test_map_phases.mjs` | 40 | PASS (re-run 2026-12-17) |
+| `test_physics_phases.mjs` | 52 | PASS (re-run 2026-12-17) |
+| `test_economy_save.mjs` | 13 | PASS (re-run 2026-12-17) |
+| `test_travel_clock.mjs` | 39 | PASS (re-run 2026-12-17) |
+| `test_runtime_phases.mjs` | 24 | PASS (re-run 2026-12-17) |
 | **Total** | **168** | **ALL PASS** |
 
-No console errors or exceptions detected.
+No console errors or exceptions detected. `node --check js/cabin/CabinSystem.js` OK
+after each rounding pass. Known pre-existing out-of-scope failure:
+`test_phase9_integration.mjs` 1/16 "hành khách lên xe" (teleport x=110.72 >
+PICKUP_RANGE 25 at `js/passenger.js:309`) — predates cabin work, untouched.
 
 ---
 
@@ -154,6 +193,9 @@ Object names preserved:
 - `cabinTvFrame`, `cabinTvBezel` (new)
 - `cabinButtonLedL/R` (new)
 - `cabinDocHolder`, `cabinCopilotArmrest` (new)
+- `cabinSunVisor`, `cabinMirrorHousing`, `cabinLedHousing`, `cassistantShelf`
+- `cabinDriverFloor`, `cabinDriverFloorStrip`, `cabinChromeStrip`,
+  `cabinDarkStrip`, `cabinRubberPad`
 
 No breaking changes to `bus.js`, `main.js`, `interior.js`, `camera.js`.
 
@@ -180,10 +222,17 @@ No breaking changes to `bus.js`, `main.js`, `interior.js`, `camera.js`.
 
 ## 8. REMAINING UNCERTAINTY
 
-- Visual fidelity "88–92%" is estimated based on code inspection, not in-browser rendering.
+- Visual fidelity "88–92%" is an **estimate from code inspection only**.
+  Per spec §11 it **cannot be claimed as verified** without a side-by-side
+  comparison of rendered cabin views (driver/camera positions) against real
+  THACO Mobihome 120 reference photos.
 - In-game verification requires manual playtest on N5000 hardware.
 - FPS on target hardware not yet measured (requires running game in browser).
-- Some new object names (e.g., `cabinTvFrame`, `cabinClusterLedL/R`) may need to be added to test assertions if referenced.
+- A Playwright screenshot script (driver-cam + copilot-cam + front cam,
+  side-by-side vs reference images) is the suggested path to close Phase 11
+  — pending user go-ahead to create it.
+- Some new object names (e.g., `cabinTvFrame`, `cabinClusterLedL/R`) may need
+  to be added to test assertions if referenced.
 
 ---
 

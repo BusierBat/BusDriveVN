@@ -1075,9 +1075,11 @@ const DASH_RECESSES = [
     box(SeatBase, M.belt, 0.28, 0.012, 0.026, 0.68, 1.62, 5.16);
     box(SeatBase, M.brushed, 0.032, 0.030, 0.020, 0.85, 1.62, 5.16);
 
-    // Tấm che nắng/gương/wiper — giữ nguyên đồ vật cabin thực tế.
-    for (const vx of [-0.52, 0.52]) box(DriverArea, M.seatDark, 0.70, 0.09, 0.030, vx, 3.05, FRONT_Z - 0.05, 0.28);
-    box(DriverArea, M.dark, 0.25, 0.065, 0.030, 0, 3.08, FRONT_Z - 0.04);
+    // Tấm che nắng/gương/wiper — bo tròn góc, bo mềm cho cabin hiện đại.
+    for (const vx of [-0.52, 0.52]) roundedBox(DriverArea, M.seatDark, 0.70, 0.09, 0.030, 0.020, 0.005,
+        vx, 3.05, FRONT_Z - 0.05, 0.28, 0, 0, "cabinSunVisor");
+    roundedBox(DriverArea, M.dark, 0.25, 0.065, 0.030, 0.015, 0.004,
+        0, 3.08, FRONT_Z - 0.04, 0, 0, 0, "cabinMirrorHousing");
     for (const wx of [-0.48, 0.48]) box(DriverArea, M.dark, 0.80, 0.010, 0.010, wx, 2.70, FRONT_Z - 0.010, 0, 0, wx < 0 ? 0.16 : -0.16);
     box(BodyShell, M.carbon, 0.46, 0.055, 0.30, 0, 3.51, 5.34);
     for (const lx of [-0.12, 0.12]) {
@@ -1088,7 +1090,8 @@ const DASH_RECESSES = [
     // LED cabin riêng (L+5): 1 bóng màu da trên góc nóc phía tài xế. Giữ
     // PointLight visible=true và đổi intensity — tránh đổi số light trong shader.
     const CABIN_LED_POS = { x: 0.92, y: CEILING_Y - 0.11, z: 5.30 };
-    box(BodyShell, M.dark, 0.18, 0.035, 0.16, CABIN_LED_POS.x, CABIN_LED_POS.y + 0.018, CABIN_LED_POS.z);
+    roundedBox(BodyShell, M.dark, 0.18, 0.035, 0.16, 0.012, 0.003,
+        CABIN_LED_POS.x, CABIN_LED_POS.y + 0.018, CABIN_LED_POS.z, 0, 0, 0, "cabinLedHousing");
     const cabinLedBulb = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 8), M.cabinLed);
     cabinLedBulb.name = "cabinWarmLedBulb";
     cabinLedBulb.position.set(CABIN_LED_POS.x, CABIN_LED_POS.y, CABIN_LED_POS.z);
@@ -1104,7 +1107,8 @@ const DASH_RECESSES = [
 
     // Khay nhỏ trên táp-lô PHÍA TÀI XẾ (+x) — hạ xuống để không cắt cụm đồng hồ.
     // Phụ xe vẫn chỉ có hốc đựng đồ nông.
-    box(PassengerSection, M.piano, 0.34, 0.014, 0.36, 0.95, 2.060, 5.55, 0, -0.04);
+    roundedBox(PassengerSection, M.piano, 0.34, 0.014, 0.36, 0.008, 0.002,
+        0.95, 2.060, 5.55, 0, -0.04, 0, "cassistantShelf");
     
     // Assistant area (phía phụ xe - copilot dashboard side):
     // 2 cup holder + document holder + armrest nhỏ. Tạo cảm giác "thế giới thật",

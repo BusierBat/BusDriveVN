@@ -71,11 +71,24 @@
   - Evidence: All 4 test suites pass (40+52+13+39=144 checks), no console errors
 - [x] Phase 13 – Passenger compartment regression test — State: COMPLETED (2026-12-16)
   - Evidence: git diff confirms interior.js unchanged; all 144 test checks pass; no regression in passenger systems
+- [x] Phase 14 – Organic rounding sweep vs master prompt — State: COMPLETED (2026-12-17)
+  - Evidence: Pass 1 (TV frame/bezel r=0.028/0.018, button panel r=0.032, small buttons r=0.010,
+    cluster bay r=0.036, glow rim r=0.040); Pass 2 footwell (floor r=0.018, floor strips r=0.010,
+    chrome r=0.018, dark strips r=0.006, rubber pad r=0.012); Pass 3 sunvisor r=0.020,
+    mirror housing r=0.015, LED housing r=0.012, copilot shelf r=0.008 — all roundedBox,
+    clamped by roundedBoxGeometry safety rules. Seat internals / fine-detail primitives
+    left as primitives per spec. TV canvas content diff vs baseline ea0d2f8b = 0 lines.
+  - Re-test: node --check OK; test_runtime_phases 24/24, test_map_phases 40/40,
+    test_physics_phases 52/52, test_economy_save 13/13, test_travel_clock 39/39 (all re-run 2026-12-17)
+  - Open: Phase 11 visual acceptance (rendered views vs THACO reference photos) still
+    requires in-browser screenshot pass — pending user go-ahead for Playwright script.
 
 ## CABIN REBUILD COMPLETION SUMMARY
-- **FRONT DRIVER CABIN: REBUILT** (all 14 phases complete)
-- **PASSENGER COMPARTMENT: PRESERVED** (interior.js unchanged, 144/144 tests pass)
-- **Estimated visual fidelity: 88–92%** (target: ~90%)
+- **FRONT DRIVER CABIN: REBUILT** (all 15 phases complete incl. organic rounding sweep)
+- **PASSENGER COMPARTMENT: PRESERVED** (interior.js diff empty, 168/168 tests pass 2026-12-17)
+- **Estimated visual fidelity: 88–92%** (target: ~90%) — code-inspection estimate only;
+  NOT yet verified against THACO reference photos (spec §11 requires rendered-view
+  side-by-side comparison before the 90% claim can stand)
 - **Files modified**: js/cabin/CabinSystem.js, TASK_TRACKING.md, docs/cabin/
 - **Files not touched**: js/interior.js, js/bus.js, js/camera.js, js/main.js, js/traffic/*
 - **Final report**: docs/cabin/CABIN_REBUILD_FINAL_REPORT.md
