@@ -668,8 +668,7 @@ ANCHORS = [
 # =============================================================================
 # 1b. ĐƠN VỊ HÀNH CHÍNH SAU SÁP NHẬP (hiệu lực 12/6/2025 — NQ 202/2025/QH15)
 # =============================================================================
-# NGUỒN: docs/research/tuyen-phu-yen-sai-gon-2025-sap-xa-hanh-chinh.md
-#   §A (NQ 202/2025/QH15, hiệu lực 12/6/2025; huyện tier bỏ từ 1/7/2025)
+# NGUỒN: NQ 202/2025/QH15 (hiệu lực 12/6/2025; huyện tier bỏ từ 1/7/2025)
 #   §B1 Đắk Lắk 102 đv = 14 phường + 88 xã   (sau gộp Phú Yên)
 #   §B2 Khánh Hòa 65 đv = 16 phường + 48 xã + 1 đặc khu
 #   §B3 Lâm Đồng 124 đv = 20 phường + 103 xã + 1 đặc khu (gộp Bình Thuận)
@@ -972,7 +971,7 @@ STATION_DEFS = [
     # Phase 2 (2026-12-06): w/d theo OSM polygon do duoc o docs/research/stations-phase2
     # (nam_tuy_hoa/nha_trang/phan_thiet/cam_ranh/ham_thuan/dau_giay/bien_hoa/ho_nai: w=nhip doc,
     # d=nhip ngang; mien_tay doi chieu duong Kinh Duong Vuong huong bac-nam nen w=356/d=282).
-    # song_cau/mien_dong_moi/can_tho CHUA ap: polygon chua chac la dat ben (xem PHASE2_SUMMARY.md).
+    # song_cau/mien_dong_moi/can_tho CHUA ap: polygon chua chac la dat ben.
     dict(id="nam_tuy_hoa",   name="Bến xe Nam Tuy Hòa",     lat=13.041118, lon=109.311939,
          poi_type="BUS_STATION",          bays=15, spawn=True,  side="west", offset=45.0,
          w=125.0, d=119.0),
