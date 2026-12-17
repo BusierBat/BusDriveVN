@@ -384,7 +384,7 @@ export function createDriverCabin(groups) {
     // Đây là phần khiến cockpit nhìn "ôm người" thay vì một tấm phẳng đứng.
     function makeDashTopPad() {
         const width = 2.24, zFront = 5.74, zBack = 6.06;
-        const yFront = 2.40, yBack = 2.50, thickness = 0.045;
+        const yFront = 2.26, yBack = 2.36, thickness = 0.045;
         const segX = 28, segZ = 8;
         const positions = [], uvs = [], indices = [];
         const layerSize = (segX + 1) * (segZ + 1);
@@ -501,13 +501,13 @@ export function createDriverCabin(groups) {
 
     // Metallic/ambient sweep nằm TRƯỚC mặt táp-lô, đi cong theo dải (không bị chìm vào trong).
     const brushedSweep = new THREE.Mesh(
-        makeCurvedDashBand(2.04, 0.012, 5.735, 2.412, { thickness: 0.006, radiusX: 4.50, bend: 0.95, corner: 0.002, segments: 28 }),
+        makeCurvedDashBand(2.04, 0.012, 5.735, 2.27, { thickness: 0.006, radiusX: 4.50, bend: 0.95, corner: 0.002, segments: 28 }),
         M.brushed
     );
     brushedSweep.name = "cabinDashBrushedSweep"; brushedSweep.updateMatrix(); brushedSweep.matrixAutoUpdate = false;
     DashboardUpper.add(brushedSweep);
     const accentSweep = new THREE.Mesh(
-        makeCurvedDashBand(2.00, 0.007, 5.730, 2.396, { thickness: 0.005, radiusX: 4.50, bend: 0.95, corner: 0.002, segments: 28 }),
+        makeCurvedDashBand(2.00, 0.007, 5.730, 2.25, { thickness: 0.005, radiusX: 4.50, bend: 0.95, corner: 0.002, segments: 28 }),
         M.accent
     );
     accentSweep.name = "cabinDashAccentLine"; accentSweep.updateMatrix(); accentSweep.matrixAutoUpdate = false;
@@ -526,10 +526,10 @@ export function createDriverCabin(groups) {
     // -----------------------------------------------------------------
     // 3) CLUSTER SCREEN (digital) — behind wheel, in hood
     // -----------------------------------------------------------------
-    const clusterY = 2.21;
-    const clusterZ = 5.85;
+    const clusterY = 2.30;
+    const clusterZ = 5.70;
     const CLUSTER_TILT = -0.08;
-    rounded(DriverSection, M.piano, 0.36, 0.19, 0.035, 0.045, 0.008, 0.66, clusterY, clusterZ + 0.010, CLUSTER_TILT, 0, 0, "cabinClusterFrame");
+    rounded(DriverSection, M.piano, 0.36, 0.19, 0.035, 0.045, 0.008, 0.66, clusterY, clusterZ, CLUSTER_TILT, 0, 0, "cabinClusterFrame");
     plane(DriverSection, 0.32, 0.155, clusterScreenMat, 0.66, clusterY, clusterZ - 0.016, "cabinClusterScreen", CLUSTER_TILT, Math.PI, 0);
     plane(DriverSection, 0.325, 0.160, M.screenGlass, 0.66, clusterY, clusterZ - 0.020, "cabinClusterGlass", CLUSTER_TILT, Math.PI, 0);
     glowStrip(DriverSection, 0.34, 0.004, 0.006, 0.66, clusterY + 0.088, clusterZ - 0.022, "cabinClusterAccent", CLUSTER_TILT, 0, 0);
@@ -566,7 +566,7 @@ export function createDriverCabin(groups) {
     // 5) STEERING (rebuild) — rounded hub/spokes/rim
     // -----------------------------------------------------------------
     const WHEEL_X = 0.65;
-    const WHEEL_Y = 2.06;
+    const WHEEL_Y = 1.95;
     const WHEEL_Z = 5.58;
     const WHEEL_TILT = 0.42; // nghiêng về phía tài xế, khớp tầm mắt camera
 
@@ -581,15 +581,15 @@ export function createDriverCabin(groups) {
     DriverSection.userData.steeringWheel = wheel;
 
     // rim (torus) + soft grip thickness
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.235, 0.032, 18, 40), M.soft);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.035, 32, 64), M.soft);
     rim.name = "steeringRim"; wheel.add(rim);
-    const rimInner = new THREE.Mesh(new THREE.TorusGeometry(0.235, 0.018, 12, 32), M.dark);
+    const rimInner = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.022, 32, 64), M.dark);
     rimInner.position.z = -0.01; wheel.add(rimInner);
 
     // hub
-    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.085,0.095,0.05,20), M.piano);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.04, 32), M.piano);
     hub.rotation.x = Math.PI/2; hub.name="steeringHub"; wheel.add(hub);
-    const hubFace = new THREE.Mesh(new THREE.CylinderGeometry(0.062,0.062,0.01,20), M.softTop);
+    const hubFace = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.012, 32), M.softTop);
     hubFace.rotation.x = Math.PI/2; hubFace.position.z = 0.025; wheel.add(hubFace);
 
     // spokes — bo góc thật, không phải thanh hộp vuông
