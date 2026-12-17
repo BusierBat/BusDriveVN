@@ -24,7 +24,12 @@ export const CABIN_GEOMETRY = Object.freeze({
 const NEON_DEFAULT = "#2fb6ff";
 const CLOCK_DEFAULT = "#5cffd6";
 // Bóng cabin riêng: màu da/kem ấm, KHÔNG đi theo neon hay đồng hồ LED.
-const CABIN_LED_COLOR = "#a8e6cf";   // Màu xanh mát Thaco 2025
+// e8c9a0 = kem/nude ấm (giống đèn cabin Mobihome 2025, đúng màu đã định sẵn
+// trong interior.js matLEDNude/centerLed), KHÔNG phải xanh mát a8e6cf.
+const CABIN_LED_COLOR = "#e8c9a0";
+// THACO Mobihome 120 2025: LED cabin tone "ice Blue" theo tài liệu chính thức.
+// Dùng cho ambient light trên táp-lô và trim.
+const ICE_BLUE = "#4a9fd8";
 // gfedcba: 0,1,2,3,4,5,6,7,8,9
 const SEG_MASK = [63, 6, 91, 79, 102, 109, 125, 7, 127, 111];
 
@@ -501,23 +506,24 @@ export function createDriverCabin(groups) {
             depthWrite: false, side: THREE.DoubleSide
         })),
         // Viền sáng mềm quanh đồng hồ/TV/chân ga — Basic để không bị tối trong cabin.
+        // Dùng ICE_BLUE thay cho NEON_DEFAULT để đồng bộ với M.accent/M.led.
         ambient: trackMat(new THREE.MeshBasicMaterial({
-            color: new THREE.Color(NEON_DEFAULT), transparent: true, opacity: 0.14,
+            color: new THREE.Color(ICE_BLUE), transparent: true, opacity: 0.14,
             depthWrite: false, toneMapped: false, side: THREE.DoubleSide
         })),
         accent: trackMat(new THREE.MeshStandardMaterial({
-            color: new THREE.Color(NEON_DEFAULT), emissive: new THREE.Color(NEON_DEFAULT),
+            color: new THREE.Color(ICE_BLUE), emissive: new THREE.Color(ICE_BLUE),
             emissiveIntensity: 1.4, roughness: 0.35
         })),
         led: trackMat(new THREE.MeshStandardMaterial({
-            color: 0x06182b, emissive: new THREE.Color(NEON_DEFAULT), emissiveIntensity: 4.6
+            color: 0x06182b, emissive: new THREE.Color(ICE_BLUE), emissiveIntensity: 4.6
         })),
         cabinLed: trackMat(new THREE.MeshStandardMaterial({
             color: new THREE.Color(CABIN_LED_COLOR), emissive: new THREE.Color(CABIN_LED_COLOR),
             emissiveIntensity: 0
         })),
         clusterGlow: trackMat(new THREE.MeshStandardMaterial({
-            color: 0x050509, emissive: new THREE.Color(NEON_DEFAULT), emissiveIntensity: 1.3, roughness: 0.30
+            color: 0x050509, emissive: new THREE.Color(ICE_BLUE), emissiveIntensity: 1.3, roughness: 0.30
         })),
         gaugeFace: trackMat(new THREE.MeshStandardMaterial({
             color: 0x1e2733, emissive: 0x123a52, emissiveIntensity: 1.1, roughness: 0.55
@@ -763,8 +769,10 @@ export function createDriverCabin(groups) {
 const DASH_RECESS_Z = DASH_FACE_Z + 0.105;   // 6.005: đáy lõm, sau mặt thiết bị
     const DASH_PAD_Z = DASH_FACE_Z - 0.025;      // 5.875: mặt pad trước tài xế
     const DASH_SHELL_Z = DASH_RECESS_Z + 0.018;  // 6.023: vỏ cứng phía sau
-    const DASH_RADIUS = 3.25;                    // bo rõ hơn, xoáy ôm ghế lái THACO Mobihome 120
-    const DASH_TILT = 0.10;                      // mặt điều khiển nhẹ nghiêng ~5.7° (tính rad)
+    // THACO Mobihome 120 2025: "liền lạc theo phương ngang, lấy người lái làm trung tâm"
+    // Radius lớn hơn = cong nhẹ hơn, tạo cảm giác dashboard ngang, không wraparound quá
+    const DASH_RADIUS = 4.50;                    // horizontal flow, driver-centric
+    const DASH_TILT = 0.08;                      // nghiêng nhẹ hơn, thoải mái cho tài xế
     const DASH_FACE_Y_TOP = 2.50;
     const DASH_FACE_Y_BOT = 1.68;
     // Một vùng lõm duy nhất trùm toàn bộ thiết bị (đồng hồ + TV + nút). Đáy lõm
@@ -793,10 +801,13 @@ const DASH_RECESSES = [
 
     // 2.3) Dải trim chạy trên viền pad phía trên thiết bị (không cắt ngang mặt
     //      đồng hồ/TV): pad cao 1.86–2.44, hốc lõm 1.96–2.40.
+    // Dải trim chạy trên viền pad: brushed metal + ICE BLUE LED accent (THACO 2025)
     curvedBand(DashboardUpper, M.brushed, DASH_RADIUS + 0.20, 0.014,
         DASH_PAD_Z - 0.005, 2.421, "cabinDashBrushedSweep");
-    curvedBand(DashboardUpper, M.accent, DASH_RADIUS + 0.10, 0.006,
+    curvedBand(DashboardUpper, M.accent, DASH_RADIUS + 0.10, 0.008,
         DASH_PAD_Z - 0.003, 2.409, "cabinDashNeonSweep");
+    // LED hắt sáng mềm phía dưới táp-lô - "ice blue ambient" theo THACO
+    glowStrip(DashboardLower, 2.00, 0.004, 0.010, 0, 1.720, DASH_PAD_Z - 0.045, "cabinDashIceBlueAmbient");
     cyl(DashboardUpper, M.softTop, 0.050, 0.050, 2.26, 16, 0, 2.442, DASH_PAD_Z + 0.06, 0, 0, Math.PI / 2);
     cyl(DashboardLower, M.piano, 0.034, 0.034, 2.26, 14, 0, 1.690, DASH_PAD_Z - 0.033, 0, 0, Math.PI / 2);
     glowStrip(DashboardLower, 2.20, 0.004, 0.010, 0, 1.715, DASH_PAD_Z - 0.041, "cabinDashAmbientLower");
@@ -828,14 +839,19 @@ const DASH_RECESSES = [
     // Màn to hơn bản cũ (0.30x0.20) — cùng canvas 384x225 nên tỉ lệ 1.71 vẫn
     // khớp, chữ/số đọc rõ hơn khi ngồi cách ~1.6m.
     const screenW = 0.33, screenH = 0.193;
-    // Hốc đồng hồ bo tròn: màn nằm trong bệ tối bo góc ăn vào đáy lõm pad,
-    // ngoài bệ là vành sáng bo tròn (M.clusterGlow — vẫn đổi màu/độ sáng theo
-    // master LED như cũ). Thay cho khối box vuông cứng từng gây cảm giác blocky
-    // và che mép hốc.
-    roundedBox(DriverSection, M.dark, screenW + 0.062, screenH + 0.056, 0.024, 0.026, 0.006,
+    // Hốc đồng hồ bo tròn lớn: màn nằm trong bệ tối bo góc ăn vào đáy lõm pad,
+    // ngoài bệ là vành sáng bo tròn (M.clusterGlow — đổi màu/độ sáng theo master LED).
+    // Kích thước 0.42×0.28 tạo cảm giác "màn to" hơn, vẫn giữ tỉ lệ canvas 1.71.
+    roundedBox(DriverSection, M.dark, screenW + 0.090, screenH + 0.087, 0.024, 0.036, 0.008,
         0.66, clusterY, faceZ + 0.016, CLUSTER_TILT, 0, 0, "cabinClusterBay");
-    roundedBox(DriverSection, M.clusterGlow, screenW + 0.070, screenH + 0.064, 0.008, 0.030, 0.004,
+    roundedBox(DriverSection, M.clusterGlow, screenW + 0.098, screenH + 0.095, 0.008, 0.040, 0.006,
         0.66, clusterY, faceZ + 0.016, CLUSTER_TILT, 0, 0, "cabinClusterGlowRim");
+    // 2 dải LED ice blue dọc 2 bên cluster — tạo đường nét hiện đại, thay cho
+    // khung box cứng. Dải nằm trong hốc, sát mép bay, không nổi quá mặt.
+    for (const sx of [-1, 1]) {
+        glowStrip(DriverSection, 0.004, 0.18, 0.006, 0.66 + sx * 0.195, clusterY, faceZ + 0.014,
+            "cabinClusterLed" + (sx < 0 ? "L" : "R"));
+    }
     // Màn nằm trước mắt tài xế (z nhỏ hơn faceZ) nên phải quay mặt về -Z;
     // để nguyên mặt +Z thì DoubleSide vẫn hiện nhưng UV bị gương chữ.
     plane(DriverSection, screenW, screenH, clusterScreenMat, 0.66, clusterY, faceZ,
@@ -844,10 +860,11 @@ const DASH_RECESSES = [
         0.66, clusterY, faceZ - 0.002, "cabinClusterGlass", CLUSTER_TILT, Math.PI);
     clusterGlass.raycast = () => {};
 
-    // Cửa gió tròn 2 bên cụm đồng hồ.
+    // Cửa gió tròn 2 bên cụm đồng hồ — giữ nguyên, chỉ đổi vị trí lên cao hơn
+    // để không che mép cluster mới.
     const makeVent = (cx) => {
         const g = new THREE.Group();
-        g.position.set(cx, clusterY + 0.175, faceZ);
+        g.position.set(cx, clusterY + 0.210, faceZ);
         DriverSection.add(g);
         g.add(new THREE.Mesh(new THREE.TorusGeometry(0.050, 0.008, 8, 24), M.brushed));
         const inner = new THREE.Mesh(new THREE.CircleGeometry(0.044, 24), M.vent);
@@ -862,21 +879,23 @@ const DASH_RECESSES = [
     makeVent(1.03);
 
     // LED 7 đoạn HH:MM — 28 segment riêng, đổi từng ô theo thời gian thật.
+    // Bezel đổi sang M.accent (ice blue) thay vì M.piano (đen) — hiện đại hơn,
+    // đồng bộ với LED master. Segment giữ nguyên, chỉ tăng size 10%.
     const clockGroup = new THREE.Group();
     clockGroup.name = "cabinSevenSegmentClock";
     clockGroup.position.set(0.66, clusterY + 0.165, faceZ + 0.004);
     DriverSection.add(clockGroup);
-    const clockBezel = new THREE.Mesh(roundedBoxGeometry(0.225, 0.072, 0.008, 0.018, 0.002), M.piano);
+    const clockBezel = new THREE.Mesh(roundedBoxGeometry(0.225, 0.072, 0.008, 0.018, 0.002), M.accent);
     clockBezel.name = "cabinClockBezel";
     clockBezel.raycast = () => {};  // viền không được chắn ray tới 7 đoạn số
     clockBezel.position.z = -0.006;
     clockGroup.add(clockBezel);
-    const segH = new THREE.BoxGeometry(0.030, 0.0055, 0.003);
-    const segV = new THREE.BoxGeometry(0.0055, 0.026, 0.003);
+    const segH = new THREE.BoxGeometry(0.033, 0.0060, 0.003);
+    const segV = new THREE.BoxGeometry(0.0060, 0.029, 0.003);
     const clockSegments = [];
-    const digitW = 0.036, digitH = 0.052, digitGap = 0.049;
+    const digitW = 0.040, digitH = 0.057, digitGap = 0.054;
     for (let d = 0; d < 4; d++) {
-        const dx = (d - 1.5) * digitGap + (d >= 2 ? 0.012 : 0);
+        const dx = (d - 1.5) * digitGap + (d >= 2 ? 0.013 : 0);
         const positions = [
             [segH, 0, digitH / 2 - 0.003], [segV, digitW / 2 - 0.003, digitH / 4],
             [segV, digitW / 2 - 0.003, -digitH / 4], [segH, 0, -digitH / 2 + 0.003],
@@ -890,9 +909,9 @@ const DASH_RECESSES = [
             clockSegments.push({ mesh, digit: d, seg });
         });
     }
-    for (const cy of [0.013, -0.013]) {
-        const dot = new THREE.Mesh(new THREE.BoxGeometry(0.005, 0.005, 0.003), M.clockLit);
-        dot.position.set(0.006, cy, 0.002);
+    for (const cy of [0.014, -0.014]) {
+        const dot = new THREE.Mesh(new THREE.BoxGeometry(0.0055, 0.0055, 0.003), M.clockLit);
+        dot.position.set(0.007, cy, 0.002);
         clockGroup.add(dot);
     }
     glowStrip(DriverSection, 0.232, 0.003, 0.008, 0.66, clusterY + 0.132, faceZ + 0.001,
@@ -903,29 +922,36 @@ const DASH_RECESSES = [
     // táp-lô: không vỏ hộp, không bezel rời. Viền mỏng là một phần của táp-lô.
     const stackX = 0.10, stackY = 2.215;
     const stackFaceZ = faceZ - 0.010;
-    // Khung hộp màn hình: dày 0.050 nối từ mép TV tới đáy lõm 6.005 -> TV không
-    // lơ lửng, không thấy khe hở từ ghế phụ. Bo góc thay cho 4 thanh box vuông.
-    for (const sy of [-1, 1]) {
-        roundedBox(CenterConsole, M.brushed, 0.42, 0.008, 0.050, 0.004, 0.002,
-            stackX, stackY + sy * 0.123, DASH_RECESS_Z - 0.017);
-    }
-    for (const sx of [-1, 1]) {
-        roundedBox(CenterConsole, M.brushed, 0.008, 0.246, 0.050, 0.004, 0.002,
-            stackX + sx * 0.206, stackY, DASH_RECESS_Z - 0.017);
-    }
+    // Khung hộp liền mạch 0.44×0.27×0.050 bo tròn góc (r=0.028) — cảm giác
+    // "hộp màn hình" 10.1" Android tablet thực. Dày ăn từ mép TV tới đáy lõm
+    // 6.005 -> TV không lơ lửng, không thấy khe hở từ ghế phụ.
+    roundedBox(CenterConsole, M.piano, 0.44, 0.27, 0.050, 0.028, 0.008,
+        stackX, stackY, DASH_RECESS_Z - 0.017, 0, 0, 0, "cabinTvFrame");
+    // Bezel M.dark bo tròn viền quanh màn (r=0.018) — tạo đường nét mềm
+    roundedBox(CenterConsole, M.dark, 0.404, 0.239, 0.008, 0.018, 0.005,
+        stackX, stackY, stackFaceZ - 0.002, 0, 0, 0, "cabinTvBezel");
     // GIỮ NGUYÊN object/texture/callback: chỉ đổi nhóm cha trong cùng Dashboard.
     plane(CenterConsole, 0.396, 0.231, tvScreenMat, stackX, stackY, stackFaceZ - 0.006,
         "cabinInfoScreen", 0, Math.PI);
     const tvGlass = plane(CenterConsole, 0.398, 0.233, M.screenGlass,
         stackX, stackY, stackFaceZ - 0.010, "cabinInfoGlass");
     tvGlass.raycast = () => {};
+    // Dải LED ice blue dưới TV thay cho ambient kem (đồng bộ với cluster)
     glowStrip(CenterConsole, 0.396, 0.003, 0.008, stackX, stackY - 0.126, stackFaceZ - 0.011,
         "cabinTvAmbient");
+    // 2 nút bấm vật lý nhỏ dưới TV (visual chỉ, không đổi tên/logic)
+    for (const nx of [-1, 1]) {
+        const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.008, 16), M.brushed);
+        btn.rotation.x = Math.PI / 2;
+        btn.position.set(stackX + nx * 0.08, stackY - 0.126, stackFaceZ - 0.008);
+        btn.raycast = () => {};
+        CenterConsole.add(btn);
+    }
     for (const sx of [-1, 1]) {
         for (const sy of [-1, 1]) {
             const screw = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.003, 8), M.chrome);
             screw.rotation.x = Math.PI / 2;
-            screw.position.set(stackX + sx * 0.204, stackY + sy * 0.116, stackFaceZ - 0.009);
+            screw.position.set(stackX + sx * 0.214, stackY + sy * 0.126, stackFaceZ - 0.009);
             screw.raycast = () => {};
             CenterConsole.add(screw);
         }
@@ -934,18 +960,25 @@ const DASH_RECESSES = [
     // Cụm nút tích hợp trên mặt nghiêng phải táp-lô (phía tài xế nhìn sang phải).
     // Giữ nguyên tên cabinButton1-6, logic, thứ tự; chỉ thay bệ/bố cục vật lý.
     const btnPanelY = 2.03, btnPanelZ = stackFaceZ - 0.010;
-    // Bệ nút dày 0.052, ăn từ mặt nút tới đáy lõm 6.005 -> cụm nút gắn vào táp-lô.
-    roundedBox(CenterConsole, M.piano, 0.34, 0.12, 0.052, 0.016, 0.003,
+    // Bệ nút dày 0.052, bo tròn góc (r=0.032) ăn từ mặt nút tới đáy lõm 6.005.
+    // Tăng kích thước 0.36×0.14, thêm 2 dải LED ice blue dọc 2 bên.
+    roundedBox(CenterConsole, M.piano, 0.36, 0.14, 0.052, 0.032, 0.008,
         0.02, btnPanelY, btnPanelZ + 0.027, DASH_TILT, 0, 0, "cabinButtonPanel");
-    roundedBox(CenterConsole, M.brushed, 0.33, 0.004, 0.024, 0.010, 0.002,
-        0.02, btnPanelY + 0.060, btnPanelZ + 0.011, DASH_TILT, 0, 0, "cabinButtonPanelTrim");
+    roundedBox(CenterConsole, M.brushed, 0.35, 0.004, 0.024, 0.010, 0.002,
+        0.02, btnPanelY + 0.070, btnPanelZ + 0.011, DASH_TILT, 0, 0, "cabinButtonPanelTrim");
+    // 2 dải LED ice blue dọc 2 bên bệ nút
+    for (const sx of [-1, 1]) {
+        glowStrip(CenterConsole, 0.003, 0.12, 0.006, 0.02 + sx * 0.175, btnPanelY, btnPanelZ + 0.005,
+            "cabinButtonLed" + (sx < 0 ? "L" : "R"));
+    }
 
     const startButton = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.012, 20), M.piano);
     startButton.rotation.x = Math.PI / 2 + DASH_TILT;
     startButton.position.set(-0.10, btnPanelY + 0.010, btnPanelZ - 0.004);
     startButton.name = "cabinButton1";
     CenterConsole.add(startButton);
-    const startRing = new THREE.Mesh(new THREE.TorusGeometry(0.027, 0.0035, 8, 20), M.chrome);
+    // Vành LED ice blue thay cho chrome — đồng bộ với LED master
+    const startRing = new THREE.Mesh(new THREE.TorusGeometry(0.027, 0.0035, 8, 20), M.accent);
     startRing.position.set(-0.10, btnPanelY + 0.010, btnPanelZ - 0.004);
     startRing.rotation.x = DASH_TILT;
     startRing.raycast = () => {};
@@ -956,8 +989,10 @@ const DASH_RECESSES = [
     startIndicator.raycast = () => {};
     CenterConsole.add(startIndicator);
 
-    const smallBtnGeo = roundedBoxGeometry(0.030, 0.028, 0.014, 0.006, 0.002);
-    const buttonColors = [0xff4040, 0xffd23f, 0x2fb6ff, 0xf2f4f0, 0x35ffd6];
+    // Nút bo tròn góc (r=0.010) cho cảm giác mềm mại hơn
+    const smallBtnGeo = roundedBoxGeometry(0.030, 0.028, 0.014, 0.010, 0.005);
+    // Đổi màu nút: giữ 5 màu nhưng tone ice blue thay vì neon xanh
+    const buttonColors = [0xff4040, 0xffd23f, 0x4a9fd8, 0xf2f4f0, 0x35ffd6];
     buttonColors.forEach((hex, i) => {
         const mat = trackMat(new THREE.MeshStandardMaterial({
             color: 0x101016, emissive: hex, emissiveIntensity: 1.6, roughness: 0.36
@@ -980,20 +1015,24 @@ const DASH_RECESSES = [
     CenterConsole.add(gearKnob);
 
     // Sàn/chân ga: sàn riêng, thảm chống trượt, 3 bàn đạp có gân — không khối đặc.
-    box(Footwell, M.rubber, 1.86, 0.012, NOSE_Z - CABIN_END_Z - 0.05, 0.16, CABIN_Y + 0.006,
-        (CABIN_END_Z + NOSE_Z - 0.05) / 2);
+    roundedBox(Footwell, M.rubber, 1.86, 0.012, NOSE_Z - CABIN_END_Z - 0.05, 0.018, 0.002,
+        0.16, CABIN_Y + 0.006, (CABIN_END_Z + NOSE_Z - 0.05) / 2, 0, 0, 0, "cabinDriverFloor");
     roundedBox(Footwell, M.rubber, 0.62, 0.014, 0.52, 0.030, 0.004,
         0.65, CABIN_Y + 0.016, 5.66, 0, 0, 0, "cabinDriverFloorMat");
     for (let i = 0; i < 5; i++) {
-        box(Footwell, M.dark, 0.50, 0.003, 0.010, 0.65, CABIN_Y + 0.025, 5.46 + i * 0.07);
+        roundedBox(Footwell, M.dark, 0.50, 0.003, 0.010, 0.010, 0.001,
+            0.65, CABIN_Y + 0.025, 5.46 + i * 0.07, 0, 0, 0, "cabinDriverFloorStrip");
     }
     for (const px of [0.44, 0.60, 0.76]) {
-        box(Footwell, M.chrome, 0.085, 0.15, 0.022, px, 1.40, 6.16, -0.16);
+        roundedBox(Footwell, M.chrome, 0.085, 0.15, 0.022, 0.018, 0.003,
+            px, 1.40, 6.16, -0.16, 0, 0, "cabinChromeStrip");
         for (let i = 0; i < 3; i++) {
-            box(Footwell, M.dark, 0.068, 0.006, 0.004, px, 1.355 + i * 0.038, 6.146, -0.16);
+            roundedBox(Footwell, M.dark, 0.068, 0.006, 0.004, 0.006, 0.001,
+                px, 1.355 + i * 0.038, 6.146, -0.16, 0, 0, "cabinDarkStrip");
         }
     }
-    box(Footwell, M.rubber, 0.13, 0.16, 0.022, 0.28, 1.40, 6.16, -0.16);
+    roundedBox(Footwell, M.rubber, 0.13, 0.16, 0.022, 0.012, 0.003,
+        0.28, 1.40, 6.16, -0.16, 0, 0, "cabinRubberPad");
     glowStrip(Footwell, 0.76, 0.003, 0.010, 0.60, 1.63, 5.72, "cabinFootwellAmbient");
 
     // -------------------------------------------------------------------
@@ -1066,6 +1105,24 @@ const DASH_RECESSES = [
     // Khay nhỏ trên táp-lô PHÍA TÀI XẾ (+x) — hạ xuống để không cắt cụm đồng hồ.
     // Phụ xe vẫn chỉ có hốc đựng đồ nông.
     box(PassengerSection, M.piano, 0.34, 0.014, 0.36, 0.95, 2.060, 5.55, 0, -0.04);
+    
+    // Assistant area (phía phụ xe - copilot dashboard side):
+    // 2 cup holder + document holder + armrest nhỏ. Tạo cảm giác "thế giới thật",
+    // không chỉ là bệ trống.
+    // 2 cup holder tròn trên táp-lô phụ xe
+    for (const cx of [-0.52, -0.42]) {
+        const holder = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.028, 0.040, 12), M.rubber);
+        holder.position.set(cx, 2.070, 5.50);
+        holder.rotation.x = -0.10;
+        holder.raycast = () => {};
+        PassengerSection.add(holder);
+    }
+    // Document holder (khay giấy) trên táp-lô phụ xe
+    roundedBox(PassengerSection, M.piano, 0.24, 0.030, 0.32, 0.020, 0.004,
+        -0.62, 2.050, 5.48, 0, -0.04, 0, "cabinDocHolder");
+    // Armrest nhỏ nối giữa 2 ghế
+    roundedBox(PassengerSection, M.seatDark, 0.18, 0.040, 0.42, 0.020, 0.004,
+        -0.20, 1.62, 5.08, 0, 0, 0, "cabinCopilotArmrest");
 
     // Xả bucket trước khi thêm object động (kim/segment/màn hình/easter egg).
     for (const b of buckets.values()) b.flush();
@@ -1152,6 +1209,7 @@ const DASH_RECESSES = [
     // -------------------------------------------------------------------
     const wheel = new THREE.Group();
     wheel.name = "cockpitWheel";
+    // THACO Mobihome 120: "vô lăng đa chức năng, góc điều chỉnh lớn"
     // Vành trên (y≈2.23) không được cắt mép trên màn số (y≈2.17): hạ vô lăng
     // xuống 2.00, vẫn cao hơn đùi và không cấn táp-lô (z 5.58).
     wheel.position.set(0.65, 2.00, 5.58);
@@ -1159,31 +1217,38 @@ const DASH_RECESSES = [
     wheel.rotation.x = 0.42;
     SteeringAssembly.add(wheel);
 
+    // Vô lăng THACO: leather cao cấp, màu đen/xám đậm, bo tròn mềm
     const wheelLeather = trackMat(new THREE.MeshStandardMaterial({
-        color: 0x2a2c34, map: softMap, emissive: 0x0d1018, emissiveIntensity: 0.35, roughness: 0.78
+        color: 0x1a1c24, map: softMap, emissive: 0x05060a, emissiveIntensity: 0.25, 
+        roughness: 0.72, metalness: 0.05
     }));
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.215, 0.041, 12, 32), wheelLeather);
+    // Vành dày hơn, bo tròn hơn - đúng kiểu vô lăng xe khách VIP
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.220, 0.048, 14, 36), wheelLeather);
     wheel.add(ring);
-    const ringStitch = new THREE.Mesh(new THREE.TorusGeometry(0.232, 0.0025, 6, 32), M.stitch);
+    // Chỉ khâu bo viền - chi tiết cao cấp
+    const ringStitch = new THREE.Mesh(new THREE.TorusGeometry(0.240, 0.003, 8, 36), M.stitch);
     ringStitch.raycast = () => {};
     wheel.add(ringStitch);
     // 3 chấu bo tròn, thu dần từ tâm ra vành; dùng chung 1 geometry.
     // Mặt trước của vô lăng hướng về -z (ghế lái), nên mọi lớp trang trí đặt z âm.
-    const spokeGeo = steeringSpokeGeometry();
+    // THACO: chấu bo mềm, không vuông cứng
+    const spokeGeo = steeringSpokeGeometry(0.055, 0.210, 0.030);
     for (const a of [Math.PI / 2, Math.PI * 7 / 6, Math.PI * 11 / 6]) {
-        const spoke = new THREE.Mesh(spokeGeo, M.carbon);
+        const spoke = new THREE.Mesh(spokeGeo, M.soft);
         spoke.rotation.z = a;
         spoke.position.z = -0.010;
         spoke.raycast = () => {};
         wheel.add(spoke);
+        // Insert kim loại brushed ở giữa chấu - đúng kiểu xe cao cấp
         const insert = new THREE.Mesh(spokeGeo, M.brushed);
-        insert.scale.set(0.80, 0.34, 0.45);
+        insert.scale.set(0.75, 0.30, 0.40);
         insert.rotation.z = a;
-        insert.position.z = -0.018;
+        insert.position.z = -0.020;
         insert.raycast = () => {};
         wheel.add(insert);
     }
-    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.061, 0.070, 0.045, 20), M.chrome);
+    // Hub: kim loại chrome, bo tròn
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 0.050, 24), M.chrome);
     hub.rotation.x = Math.PI / 2;
     hub.position.z = -0.018;
     wheel.add(hub);
@@ -1260,7 +1325,8 @@ const DASH_RECESSES = [
         ctx.scale(screens.cluster.canvas.width / W, screens.cluster.canvas.height / H);
         ctx.fillStyle = "#02040a";
         ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = "rgba(47,182,255,0.07)";
+        // Dải LED ice blue trên cùng — đồng bộ với M.accent (ICE_BLUE = #4a9fd8)
+        ctx.fillStyle = "rgba(74,159,216,0.12)";
         ctx.fillRect(4, 4, W - 8, 24);
         roundRect(ctx, 3, 3, W - 6, H - 6, 8);
         ctx.strokeStyle = neonColor;
@@ -1274,7 +1340,8 @@ const DASH_RECESSES = [
         ctx.fillStyle = "#f2fffb";
         ctx.font = "bold 72px Consolas, monospace";
         ctx.fillText(reverseActive ? "R" : String(speed), W * 0.26, 142);
-        ctx.fillStyle = "#8fe8d8";
+        // Đổi màu "km/h" sang ice blue tone thay vì teal
+        ctx.fillStyle = "#4a9fd8";
         ctx.font = "16px Arial";
         ctx.fillText(reverseActive ? "LÙI" : "km/h", W * 0.26, 174);
 
@@ -1284,7 +1351,7 @@ const DASH_RECESSES = [
         ctx.fillStyle = "#9aa8bb";
         ctx.font = "14px Arial";
         ctx.fillText("SỐ", W * 0.52, 162);
-        ctx.fillStyle = rpm > 4000 ? "#ff5a3c" : "#99ffd0";
+        ctx.fillStyle = rpm > 4000 ? "#ff5a3c" : "#4a9fd8";  // Ice blue thay vì mint
         ctx.font = "bold 24px Consolas, monospace";
         ctx.fillText(`${rpm} RPM`, W * 0.52, 200);
 
@@ -1293,10 +1360,10 @@ const DASH_RECESSES = [
         ctx.fillStyle = "#10231f";
         roundRect(ctx, barX, barY, barW, barH, 4); ctx.fill();
         if (pct > 0) {
-            ctx.fillStyle = pct < 0.2 ? "#ff5a3c" : neonColor;
+            ctx.fillStyle = pct < 0.2 ? "#ff5a3c" : "#4a9fd8";  // Ice blue
             roundRect(ctx, barX, barY + barH * (1 - pct), barW, barH * pct, 3); ctx.fill();
         }
-        ctx.strokeStyle = "#2c8a7c";
+        ctx.strokeStyle = "rgba(74,159,216,0.4)";
         ctx.lineWidth = 1;
         roundRect(ctx, barX, barY, barW, barH, 4); ctx.stroke();
         ctx.fillStyle = "#d8fff5";
