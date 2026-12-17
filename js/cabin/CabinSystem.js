@@ -490,7 +490,8 @@ export function createDriverCabin(groups) {
     DashboardUpper.add(topPad);
 
     // Cụm đồng hồ nằm TRƯỚC dải táp-lô cong (z nhỏ hơn) để không bị chính táp-lô che.
-    rounded(DashboardUpper, M.softTop, 0.48, 0.23, 0.12, 0.08, 0.015, 0.66, 2.21, 6.00, -0.08, 0, 0, "cabinClusterHood");
+    // Hood (nắp che trên đồng hồ) phải CAO hơn mắt tài xế (y≈2.59) để không chắn kính gió.
+    rounded(DashboardUpper, M.softTop, 0.48, 0.23, 0.12, 0.08, 0.015, 0.66, 2.55, 6.25, -0.08, 0, 0, "cabinClusterHood");
 
     // Màn trung tâm 10.1" VERIFIED: ~0.225×0.135m, đặt lõm trong viền mềm.
     rounded(DashboardUpper, M.piano, 0.29, 0.185, 0.055, 0.035, 0.008, -0.02, 2.19, 5.89, -0.08, 0, 0, "cabinCenterDisplayHousing");
