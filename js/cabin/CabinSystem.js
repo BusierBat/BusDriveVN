@@ -773,7 +773,7 @@ const DASH_RECESS_Z = DASH_FACE_Z + 0.105;   // 6.005: đáy lõm, sau mặt thi
     // Radius lớn hơn = cong nhẹ hơn, tạo cảm giác dashboard ngang, không wraparound quá
     const DASH_RADIUS = 4.50;                    // horizontal flow, driver-centric
     const DASH_TILT = 0.08;                      // nghiêng nhẹ hơn, thoải mái cho tài xế
-    const DASH_FACE_Y_TOP = 2.50;
+    const DASH_FACE_Y_TOP = 2.46;
     const DASH_FACE_Y_BOT = 1.68;
     // Một vùng lõm duy nhất trùm toàn bộ thiết bị (đồng hồ + TV + nút). Đáy lõm
     // phẳng ở z=6.005 song song mặt thiết bị, nên không cái nào bị pad che; pad
@@ -812,8 +812,8 @@ const DASH_RECESSES = [
     cyl(DashboardLower, M.piano, 0.034, 0.034, 2.26, 14, 0, 1.690, DASH_PAD_Z - 0.033, 0, 0, Math.PI / 2);
     glowStrip(DashboardLower, 2.20, 0.004, 0.010, 0, 1.715, DASH_PAD_Z - 0.041, "cabinDashAmbientLower");
     // Mặt trên bo mềm, nằm trên mép pad, lùi sau để không cắn màn hình.
-    roundedBox(DashboardUpper, M.softTop, 2.18, 0.048, 0.08, 0.020, 0.005,
-        0, 2.462, DASH_PAD_Z + 0.02, 0, 0, 0, "cabinDashUpperCap");
+    roundedBox(DashboardUpper, M.softTop, 2.18, 0.032, 0.06, 0.014, 0.003,
+        0, 2.448, DASH_PAD_Z + 0.02, 0, 0, 0, "cabinDashUpperCap");
     // Mặt trước tách 2 vùng nghiêng + bệ gối dưới vô lăng; chân ga vẫn hở.
     roundedBox(DashboardLower, M.soft, 0.66, 0.20, 0.06, 0.035, 0.006,
         -0.56, 1.94, DASH_PAD_Z - 0.08, DASH_TILT * 0.4, 0, -0.12, "cabinDashLowerLeftPanel");
@@ -864,15 +864,15 @@ const DASH_RECESSES = [
     // để không che mép cluster mới.
     const makeVent = (cx) => {
         const g = new THREE.Group();
-        g.position.set(cx, clusterY + 0.210, faceZ);
+        g.position.set(cx, clusterY + 0.180, faceZ);
         DriverSection.add(g);
-        g.add(new THREE.Mesh(new THREE.TorusGeometry(0.050, 0.008, 8, 24), M.brushed));
-        const inner = new THREE.Mesh(new THREE.CircleGeometry(0.044, 24), M.vent);
+        g.add(new THREE.Mesh(new THREE.TorusGeometry(0.038, 0.005, 8, 24), M.brushed));
+        const inner = new THREE.Mesh(new THREE.CircleGeometry(0.032, 24), M.vent);
         inner.position.z = -0.002;
         inner.rotation.y = Math.PI;  // ruột cửa gió hướng về cabin
         g.add(inner);
         const blades = new CabinBucket(g);
-        for (let i = -2; i <= 2; i++) blades.box(M.tick, 0.062, 0.004, 0.004, 0, i * 0.014, 0.004, 0, 0, 0.18);
+        for (let i = -2; i <= 2; i++) blades.box(M.tick, 0.048, 0.003, 0.003, 0, i * 0.010, 0.003, 0, 0, 0.18);
         blades.flush();
     };
     makeVent(0.27);
