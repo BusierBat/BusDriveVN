@@ -117,7 +117,7 @@ export const AI_STATE = {
 };
 
 export class TrafficAI {
-    constructor({ vehicle, roadGraph, personality = 'NORMAL', seed = null, isStatic = false, isParked = false, parkTimer = 0 }) {
+    constructor({ vehicle, roadGraph, personality = 'NORMAL', seed = null, isStatic = false, isParked = false, parkTimer = 0, trafficManager = null }) {
         this.vehicle = vehicle;
         // KICH THUOC XE THEO LOAI (bus / o to con / van / tai / dau keo container).
         // bus.js xuat BUS_DIMENSIONS; npc_vehicles.js xuat dimensions rieng.
@@ -128,6 +128,7 @@ export class TrafficAI {
         this.vehHalfLen = this.vehLen * 0.5;
         this.vehHalfWid = this.vehWid * 0.5;
         this.roadGraph = roadGraph;
+        this._trafficManager = trafficManager; // tham chiếu TrafficManager (cho bay check/reserve)
         this.seed = seed || Math.random() * 999999;
         this.random = createSeededRandom(this.seed);
 
@@ -217,10 +218,19 @@ export class TrafficAI {
         this._emergencyTimer = 0;
         // --- FSM tấp lề (PULL_OVER/PARKED/MERGE_CHECK/MERGE_IN) ---
         this.stop = { phase: 'IDLE', timer: 0, hold: 0, offset: 0, station: null };
-        // Quyết định tấp lề 67% được bốc MỘT LẦN cho mỗi lần tiếp cận bến —
+        // Quyết định tấp lề được bốc MỘT LẦN cho mỗi lần tiếp cận bến —
         // không phải tung đồng xu mỗi frame (100% sẽ dừng, 0% sẽ sót bến).
         this._busStopNodeId = null;
         this._busStopGo = false;
+        // --- FSM vào bến đỗ xe (APPROACHING→ENTERING→SEARCHING→PARKING→PARKED→DEPARTING→EXITING→MERGING) ---
+        this.station = {
+            phase: 'IDLE',           // IDLE, ROUTING_TO_BAY, PARKING, PARKED, ROUTING_OUT, MERGING
+            targetStationId: null,   // POI id của bến mục tiêu
+            targetBay: null,         // {x,z,y,heading,node} bay đã chọn
+            dwellTimer: 0,          // giây còn lại trước khi rời bến
+            exitGoalNodeId: null,   // node đường chính để route ra
+            reserved: false,        // đã markBayBusy chưa (release khi dispose/exit)
+        };
         // --- Hành vi VN theo xác suất (traffic memory: cooldown thật) ---
         this.vn = { tailgateTimer: 0, boostTimer: 0 };
         // --- NPC "học sinh cá biệt GDCD" (spawn hiếm, xem GDCD_SKIPPER) ---
@@ -391,6 +401,8 @@ export class TrafficAI {
         this.lc.phase = 'IDLE'; this.lc.kind = null; this.lc.cooldown = 0;
         this.stop.phase = 'IDLE'; this.stop.hold = 0; this.stop.station = null;
         this._busStopNodeId = null; this._busStopGo = false;
+        // Clear station parking state (pool reuse: xe cũ có thể đang PARKED/ROUTING).
+        this._clearStationState();
         // Reset state "học sinh cá biệt" khi xe tái thu hồi từ pool: fleeing
         // sót lại sẽ khiến xe mới spawn bị despawn ngay frame kế (pop ảo).
         this.fleeing = false; this.fleeT = 0; this._gdcdT = 0;
@@ -577,8 +589,11 @@ export class TrafficAI {
         // 1) nguyện vọng tốc độ (đường + tính cách + góc cua)
         this._updateDesiredSpeed();
 
-        // 2) FSM tấp lề / FSM đổi làn
-        if (this.stop.phase !== 'IDLE') {
+        // 2) FSM tấp lề / FSM đổi làn / FSM station parking
+        if (this.station.phase !== 'IDLE') {
+            // Station parking FSM ưu tiên (xe đang vào/đỗ/rời bến).
+            this._stationFSM(dt);
+        } else if (this.stop.phase !== 'IDLE') {
             this._stopFSM(dt);
         } else {
             if (this.lc.phase !== 'IDLE') this._laneChangeFSM(dt);
@@ -996,9 +1011,20 @@ export class TrafficAI {
                 stationRef = station.ref;
                 if (this._busStopNodeId !== station.id) {
                     this._busStopNodeId = station.id;
-                    this._busStopGo = this.random() < 0.67;
+                    // Xe khách: busStopProbability (0.3) quyết định vào bến hay đi thẳng.
+                    // Bến có bays → ưu tiên vào bến (parking FSM). Bến không có bays
+                    // → rơi về roadside stop (FSM tấp lề cũ, probability thấp hơn).
+                    const hasBays = stationRef.busBays && stationRef.busBays.length > 0;
+                    const prob = hasBays ? (this.profile.busStopProbability || 0.3) : 0.15;
+                    this._busStopGo = this.random() < prob;
                 }
                 if (!this._busStopGo) return;
+                // Nếu bến có bays trống → kích hoạt station parking FSM thay vì roadside stop.
+                if (stationRef.busBays && stationRef.busBays.length > 0) {
+                    const entered = this._maybeEnterStation(stationRef);
+                    if (!entered) this._busStopGo = false; // bến đầy -> bỏ vào bến này, đi thẳng
+                    return;
+                }
             }
         }
         const chance = nearStation ? 1 : this.profile.roadsideStopChance * dt;
@@ -1030,12 +1056,17 @@ export class TrafficAI {
             const p = pois[i];
             const type = p && p.type;
             if (type !== 'BUS_STATION' && type !== 'MAJOR_BUS_TERMINAL' && type !== 'BUS_STOP') continue;
-            const pos = p.position;
+            // Stations có bays (parking FSM) project theo accessPos (điểm NỐI
+            // bến với đường, nằm trên đường) — KHÔNG dùng POI center (lệch 60-170m).
+            // Các điểm dừng bên đường (không bays) vẫn dùng position + lateral 35m.
+            const hasBays = p.busBays && p.busBays.length > 0;
+            const pos = (hasBays && p.accessPos) ? p.accessPos : p.position;
             if (!pos) continue;
+            const latMax = hasBays ? 45 : 35;
             const dx = pos.x - this.collider.x, dz = pos.z - this.collider.z;
             const ahead = dx * f.ux + dz * f.uz;
             if (ahead < -8 || ahead > remain + 80) continue;
-            if (Math.abs(dx * f.rx + dz * f.rz) > 35) continue;
+            if (Math.abs(dx * f.rx + dz * f.rz) > latMax) continue;
             if (!best || ahead < best.ahead) {
                 best = { id: p.id || `${pos.x.toFixed(1)},${pos.z.toFixed(1)}`, ref: p, ahead };
             }
@@ -1137,6 +1168,135 @@ export class TrafficAI {
                 this.state = AI_STATE.DRIVING;
             }
         }
+    }
+
+    // ---------------------------------------------------------- STATION PARKING FSM
+    // Xe khách vào bến: ROUTING_TO_BAY → PARKING → PARKED → ROUTING_OUT → IDLE.
+    // Dùng A* để route vào/ra bến (station internal roads nằm trong graph).
+    // Bay position = bay node position (khớp stations.json baySlots).
+
+    // Kích hoạt station parking khi xe quyết định vào bến.
+    _maybeEnterStation(stationPoi) {
+        const st = this.station;
+        if (st.phase !== 'IDLE') return;
+        const tm = this._trafficManager;
+        if (!tm) return;
+        const bays = stationPoi.busBays;
+        if (!bays || !bays.length) return;
+        // Ưu tiên bay xa center (rìa sân), giữ giữa sân trống.
+        const stationCenter = { x: stationPoi.position.x, z: stationPoi.position.z };
+        let bestBay = null;
+        let bestDist = -1;
+        for (const b of bays) {
+            if (!b || !Number.isFinite(b.x) || !Number.isFinite(b.z)) continue;
+            if (!tm.isBayFree(b.x, b.z)) continue;
+            const d = hypot2(b.x - stationCenter.x, b.z - stationCenter.z);
+            if (d > bestDist) { bestDist = d; bestBay = b; }
+        }
+        if (!bestBay) return false; // bến đầy → tiếp tục hành trình
+        st.phase = 'ROUTING_TO_BAY';
+        st.targetStationId = stationPoi.id || null;
+        st.targetBay = bestBay;
+        st.dwellTimer = 0;
+        st.exitGoalNodeId = null;
+        st.reserved = false;
+        this.stop.phase = 'IDLE';
+        this.setGoal(bestBay.node);
+        this.state = AI_STATE.ACCELERATING;
+        return true;
+    }
+
+    // AI tới đúng bay node trong phase ROUTING_TO_BAY → đỗ xe.
+    _enterStationParking() {
+        const st = this.station;
+        if (st.phase !== 'ROUTING_TO_BAY') return;
+        const bay = st.targetBay;
+        if (!bay) { st.phase = 'IDLE'; return; }
+        if (this._trafficManager) {
+            this._trafficManager.markBayBusy(bay.x, bay.z);
+            st.reserved = true;
+        }
+        st.phase = 'PARKING';
+        this.speed = 0;
+        this.accel = 0;
+        this.targetSpeed = 0;
+        this.heading = bay.heading || this.heading;
+        this.targetHeading = this.heading;
+        this.state = AI_STATE.STOPPED;
+        st.dwellTimer = 30 + this.random() * 90;
+    }
+
+    // FSM station parking — gọi mỗi tick từ _decide.
+    _stationFSM(dt) {
+        const st = this.station;
+        if (st.phase === 'IDLE') return;
+        if (st.phase === 'PARKING') {
+            st.phase = 'PARKED';
+            this.state = AI_STATE.STOPPED;
+            this.targetSpeed = 0;
+            return;
+        }
+        if (st.phase === 'PARKED') {
+            st.dwellTimer -= dt;
+            this.parkTimer = st.dwellTimer;
+            this.targetSpeed = 0;
+            if (st.dwellTimer <= 0) this._exitStationParking();
+            return;
+        }
+        if (st.phase === 'ROUTING_OUT') {
+            return; // route ra, khi tới goal sẽ clear state (xử lý trong _handleJunction)
+        }
+    }
+
+    // Route từ bay node ra đường chính.
+    _exitStationParking() {
+        const st = this.station;
+        if (st.phase !== 'PARKED') return;
+        st.phase = 'ROUTING_OUT';
+        const rg = this.roadGraph;
+        const bayNode = st.targetBay ? st.targetBay.node : null;
+        if (!bayNode) { this._clearStationState(); return; }
+        // access_node của station (nối bến với đường chính).
+        const stationPoi = rg.pois ? rg.pois.find(p => p.id === st.targetStationId) : null;
+        const exitNode = stationPoi ? (stationPoi.accessNode || stationPoi.anchorNode) : null;
+        if (exitNode && typeof rg.findPath === 'function') {
+            const path = rg.findPath(bayNode, exitNode);
+            if (path && path.length) {
+                st.exitGoalNodeId = exitNode;
+                this.setGoal(exitNode);
+                this.targetSpeed = 5;
+                this.state = AI_STATE.ACCELERATING;
+                return;
+            }
+        }
+        // Fallback: nearest main-road node.
+        const bn = rg.getNode(bayNode);
+        if (bn && rg.nearestNode) {
+            const nearest = rg.nearestNode(bn.x, bn.z);
+            if (nearest && nearest.id !== bayNode) {
+                st.exitGoalNodeId = nearest.id;
+                this.setGoal(nearest.id);
+                this.targetSpeed = 5;
+                this.state = AI_STATE.ACCELERATING;
+                return;
+            }
+        }
+        this._clearStationState();
+        this.state = AI_STATE.DRIVING;
+    }
+
+    // Release bay + clear station state.
+    _clearStationState() {
+        const st = this.station;
+        if (st.reserved && st.targetBay && this._trafficManager) {
+            this._trafficManager.releaseBay(st.targetBay.x, st.targetBay.z);
+        }
+        st.phase = 'IDLE';
+        st.targetStationId = null;
+        st.targetBay = null;
+        st.dwellTimer = 0;
+        st.exitGoalNodeId = null;
+        st.reserved = false;
     }
 
     // Hành vi VN "không hoàn hảo nhưng tin được" — chỉ theo xác suất,
@@ -1340,7 +1500,19 @@ export class TrafficAI {
         if (!node?.connections?.length) { this._uTurn(); return; }
 
         // Đã tới đích -> chọn đích mới (rule 57: xe PHẢI có đường đi)
-        if (this.goalNodeId && curId === this.goalNodeId) this._retarget();
+        if (this.goalNodeId && curId === this.goalNodeId) {
+            // Station parking: tới bay node → đỗ; tới exit node → clear state.
+            if (this.station.phase === 'ROUTING_TO_BAY') {
+                this._enterStationParking();
+                return; // đỗ ở bay, không tiếp tục qua node tiếp theo
+            } else if (this.station.phase === 'ROUTING_OUT') {
+                this._clearStationState();
+                this._retarget();
+                return;
+            } else {
+                this._retarget();
+            }
+        }
 
         // 1) đi theo path đã lên kế hoạch
         if (this.pathNodes.length > 0 && this.currentPathIndex < this.pathNodes.length - 1) {
@@ -1593,7 +1765,9 @@ export class TrafficAI {
         this.currentSegmentId = nextSeg.id;
         this.progress = 0;
         this._entryWait = 0;
-        // Qua ngã: hủy mọi FSM dở dang (không đổi làn/tấp lề qua giao lộ)
+        // Qua ngã: hủy FSM đổi làn/tấp lề (không đổi làn/tấp lề qua giao lộ).
+        // Station parking FSM (ROUTING_TO_BAY/ROUTING_OUT) KHÔNG reset: xe đang
+        // đi qua station internal roads, path vẫn hợp lệ.
         this.lc.phase = 'IDLE'; this.lc.kind = null;
         this.stop.phase = 'IDLE'; this.stop.hold = 0; this.stop.station = null;
         this._busStopNodeId = null; this._busStopGo = false;
@@ -1835,6 +2009,9 @@ export class TrafficAI {
     }
 
     dispose() {
+        if (this.station.reserved && this.station.targetBay && this._trafficManager) {
+            this._trafficManager.releaseBay(this.station.targetBay.x, this.station.targetBay.z);
+        }
         if (this.vehicle?.group?.parent) this.vehicle.group.parent.remove(this.vehicle.group);
         // createNpcBus() dựng geometry/material riêng cho LED/seat/vô lăng.
         // Chỉ remove group là GPU resource còn dính sau mỗi lần New Game.

@@ -383,7 +383,8 @@ export class TrafficManager {
         const ai = new TrafficAI({
             vehicle, roadGraph: this.roadGraph,
             personality,
-            seed: this.seed + this._nextAiId
+            seed: this.seed + this._nextAiId,
+            trafficManager: this
         });
         ai.id = this._nextAiId++;
         ai.vehicleKind = kind;
@@ -573,7 +574,8 @@ export class TrafficManager {
 
         const ai = new TrafficAI({
             vehicle, roadGraph: this.roadGraph, personality: 'BUS_DRIVER',
-            seed: this.seed + this._nextAiId, isStatic: true
+            seed: this.seed + this._nextAiId, isStatic: true,
+            trafficManager: this
         });
         ai.id = this._nextAiId++;
         ai.vehicleKind = NPC_VEHICLE_KIND.BUS;

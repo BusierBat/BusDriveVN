@@ -117,6 +117,9 @@ export class RuntimeRoadGraph {
                 // đứng ở sân bến xoay 90° vẫn báo là ngoài bến.
                 rotation: s.rot || 0,
                 bays: s.bays || 0,
+                // access_node: node nối bến với đường chính (dùng để route ra bến).
+                accessNode: s.access_node || null,
+                anchorNode: s.anchor_node || null,
                 // stations.json không có trường `buses` (0/78) — `baySlots`
                 // mới là vị trí đỗ thật {x,y,z,heading}. Map bug cũ
                 // (busBays: s.buses) làm queue bến (setupStationTraffic)
@@ -125,6 +128,20 @@ export class RuntimeRoadGraph {
                     ? s.baySlots
                     : (Array.isArray(s.buses) ? s.buses : [])
             }));
+            // accessPos: toạ độ điểm NỐI bến với đường (access_node, type
+            // station_gate) — nằm TRÊN đường, dùng cho decision gate "bến
+            // phía trước". POI position là TRUNG TÂM sân (lệch 60-170m khỏi
+            // đường) nên không dùng được cho projection forward/lateral.
+            for (const p of this.pois) {
+                if (!p.busBays || !p.busBays.length) continue;
+                const an = p.accessNode ? this._nodeMap.get(p.accessNode) : null;
+                const cn = p.anchorNode ? this._nodeMap.get(p.anchorNode) : null;
+                const src = (an && Number.isFinite(an.x)) ? an
+                    : (cn && Number.isFinite(cn.x)) ? cn : null;
+                p.accessPos = src
+                    ? { x: src.x, z: src.z }
+                    : { x: p.position.x, z: p.position.z };
+            }
         }
         this._buildAdjacency();
         this._buildSegGrid();
