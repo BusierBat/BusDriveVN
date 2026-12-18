@@ -168,6 +168,100 @@ function phoneScreenTexture() {
     return texture;
 }
 
+/**
+ * Vẽ mặt đồng hồ analog (tốc độ / nhiên liệu) lên canvas 256×256.
+ * Kim là mesh 3D riêng, xoay theo dữ liệu game — mặt số chỉ là nền tĩnh.
+ *
+ * type: "speed" → 0-120 km/h, sweep -135°..+135°
+ * type: "fuel"  → E..F,         sweep -135°..+135°
+ */
+function makeGaugeFaceTexture(type) {
+    const { ctx, texture } = makeCanvas(256, 256);
+    const cx = 128, cy = 128, r = 118;
+
+    // Nền tối
+    ctx.fillStyle = "#0c0f16"; ctx.fillRect(0, 0, 256, 256);
+
+    // Mặt đồng hồ (gradient radial)
+    const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    grad.addColorStop(0, "#1c2434");
+    grad.addColorStop(0.8, "#0e1320");
+    grad.addColorStop(1, "#070a10");
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+
+    // Viền ngoài
+    ctx.strokeStyle = "#2a3448"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(cx, cy, r - 2, 0, Math.PI * 2); ctx.stroke();
+
+    // Vùng sweep: -135° đến +135° (270°), 0 = hướng 12h
+    const START = -Math.PI * 0.75;
+    const END   =  Math.PI * 0.75;
+    const SWEEP = END - START;
+
+    if (type === "speed") {
+        // Vạch chia: mỗi 10 km/h (vạch nhỏ), mỗi 20 km/h (vạch lớn + số)
+        const MAX_SPEED = 120;
+        for (let i = 0; i <= MAX_SPEED / 10; i++) {
+            const a = START + SWEEP * (i * 10 / MAX_SPEED);
+            const sin = Math.sin(a), cos = Math.cos(a);
+            const isMajor = i % 2 === 0;
+            const rIn  = isMajor ? r - 26 : r - 18;
+            const rOut = r - 10;
+            ctx.strokeStyle = isMajor ? "#b0c4de" : "#4a5a6a";
+            ctx.lineWidth = isMajor ? 2.5 : 1;
+            ctx.beginPath();
+            ctx.moveTo(cx + sin * rIn, cy - cos * rIn);
+            ctx.lineTo(cx + sin * rOut, cy - cos * rOut);
+            ctx.stroke();
+
+            if (isMajor) {
+                const val = i * 10;
+                const rText = rIn - 14;
+                ctx.fillStyle = "#b0c4de";
+                ctx.font = "bold 15px Consolas, monospace";
+                ctx.textAlign = "center"; ctx.textBaseline = "middle";
+                ctx.fillText(String(val), cx + sin * rText, cy - cos * rText);
+            }
+        }
+        ctx.fillStyle = "#5a7a9a"; ctx.font = "11px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("km/h", cx, cy + 42);
+        ctx.fillStyle = "#3a5a7a"; ctx.font = "bold 10px Arial";
+        ctx.fillText("THACO", cx, cy + 56);
+    } else {
+        // Nhiên liệu: E, 1/4, 1/2, 3/4, F
+        const labels = ["E", "1/4", "1/2", "3/4", "F"];
+        for (let i = 0; i <= 4; i++) {
+            const a = START + SWEEP * (i / 4);
+            const sin = Math.sin(a), cos = Math.cos(a);
+            const rIn = r - 26, rOut = r - 10;
+            ctx.strokeStyle = "#b0c4de"; ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(cx + sin * rIn, cy - cos * rIn);
+            ctx.lineTo(cx + sin * rOut, cy - cos * rOut);
+            ctx.stroke();
+
+            const rText = rIn - 14;
+            ctx.fillStyle = (i === 0 || i === 4) ? "#b0c4de" : "#6a8aaa";
+            ctx.font = (i === 0 || i === 4) ? "bold 16px Consolas, monospace" : "12px Consolas, monospace";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText(labels[i], cx + sin * rText, cy - cos * rText);
+        }
+        // Dấu đỏ vùng cạn
+        const aE = START;
+        ctx.strokeStyle = "#cc3333"; ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r - 14, aE, aE + 0.15, false);
+        ctx.stroke();
+
+        ctx.fillStyle = "#5a7a9a"; ctx.font = "11px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("FUEL", cx, cy + 42);
+    }
+
+    texture.anisotropy = 4;
+    return texture;
+}
+
 class CabinBucket {
     constructor(group) { this.group = group; this.byMaterial = new Map(); }
     push(mat, geo, x, y, z, rx, ry, rz) {
@@ -249,18 +343,19 @@ export function createDriverCabin(groups) {
     const { NOSE_Z, FRONT_Z, CABIN_Y, CEILING_Y, WALL_X, CABIN_END_Z, WIN_LO_BOT, WIN_HI_TOP, DASH_FACE_Z } = CABIN_GEOMETRY;
 
     const screens = {
-        cluster: makeCanvas(512, 300, 8),
         tv: makeCanvas(960, 560, 8),
         logbook: { texture: trackTex(logbookTexture()) },
         note: { texture: trackTex(trustNoteTexture()) },
         phone: { texture: trackTex(phoneScreenTexture()) }
     };
-    for (const k of ["cluster","tv"]) trackTex(screens[k].texture);
+    trackTex(screens.tv.texture);
 
     const softMap = trackTex(grainTexture("#171920", "rgba(255,255,255,0.04)", "rgba(0,0,0,0.16)", 3171));
     const carbonMap = trackTex(grainTexture("#0c0d12", "rgba(120,140,170,0.10)", "rgba(0,0,0,0.22)", 9117, 3, 3));
     const seatMap = trackTex(seatFabricTexture());
     const brushMap = trackTex(brushedTexture());
+    const speedGaugeFace = trackTex(makeGaugeFaceTexture("speed"));
+    const fuelGaugeFace  = trackTex(makeGaugeFaceTexture("fuel"));
 
     const M = {
         shell: trackMat(new THREE.MeshStandardMaterial({ color: 0x2f323a, roughness: 0.84 })),
@@ -273,11 +368,17 @@ export function createDriverCabin(groups) {
         brushed: trackMat(new THREE.MeshStandardMaterial({ color: 0xc3cad4, map: brushMap, roughness: 0.30, metalness: 0.76 })),
         chrome: trackMat(new THREE.MeshStandardMaterial({ color: 0xd9dee7, roughness: 0.22, metalness: 0.88 })),
         glass: trackMat(new THREE.MeshBasicMaterial({ color: 0x17283a, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide })),
+        gaugeFace: trackMat(new THREE.MeshStandardMaterial({ color: 0x111820, map: speedGaugeFace, emissive: 0x0a1420, emissiveIntensity: 0.30, roughness: 0.85, metalness: 0.05, side: THREE.FrontSide })),
+        gaugeFuelFace: trackMat(new THREE.MeshStandardMaterial({ color: 0x111820, map: fuelGaugeFace, emissive: 0x0a1420, emissiveIntensity: 0.30, roughness: 0.85, metalness: 0.05, side: THREE.FrontSide })),
+        gaugeBezel: trackMat(new THREE.MeshStandardMaterial({ color: 0x2a3040, roughness: 0.45, metalness: 0.60 })),
+        needleSpeed: trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x4488cc, emissiveIntensity: 0.8, roughness: 0.25, metalness: 0.40 })),
+        needleFuel: trackMat(new THREE.MeshStandardMaterial({ color: 0xffcc44, emissive: 0xcc8800, emissiveIntensity: 0.8, roughness: 0.25, metalness: 0.40 })),
+        gaugeGlass: trackMat(new THREE.MeshBasicMaterial({ color: 0x4488cc, transparent: true, opacity: 0.06, depthWrite: false, side: THREE.DoubleSide })),
         ambient: trackMat(new THREE.MeshBasicMaterial({ color: new THREE.Color(ICE_BLUE), transparent: true, opacity: 0.16, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })),
         accent: trackMat(new THREE.MeshStandardMaterial({ color: new THREE.Color(ICE_BLUE), emissive: new THREE.Color(ICE_BLUE), emissiveIntensity: 1.2, roughness: 0.35 })),
         led: trackMat(new THREE.MeshStandardMaterial({ color: 0x06182b, emissive: new THREE.Color(ICE_BLUE), emissiveIntensity: 3.2 })),
         cabinLed: trackMat(new THREE.MeshStandardMaterial({ color: new THREE.Color(CABIN_LED_COLOR), emissive: new THREE.Color(CABIN_LED_COLOR), emissiveIntensity: 0 })),
-        clusterGlow: trackMat(new THREE.MeshStandardMaterial({ color: 0x050509, emissive: new THREE.Color(ICE_BLUE), emissiveIntensity: 1.2, roughness: 0.30 })),
+
         seat: trackMat(new THREE.MeshStandardMaterial({ color: 0x2a2b34, map: seatMap, emissive: 0x08090e, emissiveIntensity: 0.12, roughness: 0.94 })),
         seatDark: trackMat(new THREE.MeshStandardMaterial({ color: 0x191b22, map: seatMap, emissive: 0x06070b, emissiveIntensity: 0.10, roughness: 0.95 })),
         seatAccent: trackMat(new THREE.MeshStandardMaterial({ color: 0xd35b1a, map: seatMap, emissive: 0x1a0d00, emissiveIntensity: 0.08, roughness: 0.92 })),
@@ -295,7 +396,6 @@ export function createDriverCabin(groups) {
     };
 
     const screenMat = (tex) => trackMat(new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, toneMapped: false }));
-    const clusterScreenMat = screenMat(screens.cluster.texture);
     const tvScreenMat = screenMat(screens.tv.texture);
     const logbookMat = screenMat(screens.logbook.texture);
     const noteMat = screenMat(screens.note.texture);
@@ -489,10 +589,6 @@ export function createDriverCabin(groups) {
     topPad.updateMatrix(); topPad.matrixAutoUpdate = false;
     DashboardUpper.add(topPad);
 
-    // Cụm đồng hồ nằm TRƯỚC dải táp-lô cong (z nhỏ hơn) để không bị chính táp-lô che.
-    // Hood (nắp che trên đồng hồ) phải CAO hơn mắt tài xế (y≈2.59) để không chắn kính gió.
-    rounded(DashboardUpper, M.softTop, 0.48, 0.23, 0.12, 0.08, 0.015, 0.66, 2.55, 6.25, -0.08, 0, 0, "cabinClusterHood");
-
     // Màn trung tâm 10.1" VERIFIED: ~0.225×0.135m, đặt lõm trong viền mềm.
     rounded(DashboardUpper, M.piano, 0.29, 0.185, 0.055, 0.035, 0.008, -0.02, 2.19, 5.89, -0.08, 0, 0, "cabinCenterDisplayHousing");
     rounded(DashboardUpper, M.soft, 0.34, 0.225, 0.075, 0.055, 0.012, -0.02, 2.19, 5.90, -0.08, 0, 0, "cabinCenterDisplaySurround");
@@ -525,15 +621,93 @@ export function createDriverCabin(groups) {
     }
 
     // -----------------------------------------------------------------
-    // 3) CLUSTER SCREEN (digital) — behind wheel, in hood
+    // 3) ANALOG GAUGE CLUSTER — speed (trái) + nhiên liệu (phải)
+    //    Hai đồng hồ kim tròn có kim 3D riêng, xoay theo dữ liệu game.
+    //    Mặt số: CanvasTexture tĩnh; kim: mesh BoxGeometry xoay theo trục z.
+    //    Vị trí: sau vô lăng, trong hốc hood (z≈5.70, y≈2.30).
     // -----------------------------------------------------------------
-    const clusterY = 2.30;
-    const clusterZ = 5.70;
+    const CLUSTER_Y = 2.30;
+    const CLUSTER_Z = 5.70;
     const CLUSTER_TILT = -0.08;
-    rounded(DriverSection, M.piano, 0.36, 0.19, 0.035, 0.045, 0.008, 0.66, clusterY, clusterZ, CLUSTER_TILT, 0, 0, "cabinClusterFrame");
-    plane(DriverSection, 0.32, 0.155, clusterScreenMat, 0.66, clusterY, clusterZ - 0.016, "cabinClusterScreen", CLUSTER_TILT, Math.PI, 0);
-    plane(DriverSection, 0.325, 0.160, M.screenGlass, 0.66, clusterY, clusterZ - 0.020, "cabinClusterGlass", CLUSTER_TILT, Math.PI, 0);
-    glowStrip(DriverSection, 0.34, 0.004, 0.006, 0.66, clusterY + 0.088, clusterZ - 0.022, "cabinClusterAccent", CLUSTER_TILT, 0, 0);
+    const GAUGE_R = 0.065; // bán kính mặt đồng hồ (m)
+    const GAUGE_H = 0.030; // chiều cao vỏ
+    const GAUGE_DEPTH = 0.018; // chiều sâu lắp vào tablo
+    const speedGaugeX = 0.54;
+    const fuelGaugeX  = 0.78;
+
+    // Helper: dựng 1 đồng hồ analog (vỏ + mặt + kim + trục + kính)
+    function buildAnalogGauge(parent, x, y, z, faceMat, needleMat, name, needleStartAngle, needleEndAngle, needlePivotRef) {
+        // Khoang lắp (hốc) — cylinder ngắn chìm vào tablo
+        const housingGeo = new THREE.CylinderGeometry(GAUGE_R + 0.008, GAUGE_R + 0.008, GAUGE_DEPTH, 24);
+        housingGeo.rotateX(Math.PI / 2);
+        const housing = new THREE.Mesh(housingGeo, M.dark);
+        housing.position.set(x, y, z + GAUGE_DEPTH * 0.5);
+        housing.name = name + "Housing";
+        housing.updateMatrix(); housing.matrixAutoUpdate = false;
+        parent.add(housing);
+
+        // Mặt số (cylinder ngắn, texture)
+        const faceGeo = new THREE.CylinderGeometry(GAUGE_R, GAUGE_R, 0.004, 32);
+        faceGeo.rotateX(Math.PI / 2);
+        const face = new THREE.Mesh(faceGeo, faceMat);
+        face.position.set(x, y, z + 0.002);
+        face.name = name + "Face";
+        face.updateMatrix(); face.matrixAutoUpdate = false;
+        parent.add(face);
+
+        // Viền bezel (torus)
+        const bezelGeo = new THREE.TorusGeometry(GAUGE_R + 0.003, 0.004, 8, 32);
+        const bezel = new THREE.Mesh(bezelGeo, M.brushed);
+        bezel.position.set(x, y, z + 0.004);
+        bezel.name = name + "Bezel";
+        bezel.updateMatrix(); bezel.matrixAutoUpdate = false;
+        parent.add(bezel);
+
+        // Kim (needle) — box mỏng, pivot ở trung tâm
+        const needleGeo = new THREE.BoxGeometry(0.006, GAUGE_R * 0.78, 0.004);
+        needleGeo.translate(0, GAUGE_R * 0.39, 0); // dịch để pivot ở đáy
+        const needle = new THREE.Mesh(needleGeo, needleMat);
+        needle.position.set(x, y, z + 0.006);
+        needle.rotation.z = needleStartAngle;
+        needle.name = name + "Needle";
+        // Kim PHẢI có matrixAutoUpdate = true để xoay theo dữ liệu game
+        parent.add(needle);
+
+        // Trục kim (cylinder nhỏ)
+        const capGeo = new THREE.CylinderGeometry(0.008, 0.008, 0.008, 12);
+        capGeo.rotateX(Math.PI / 2);
+        const cap = new THREE.Mesh(capGeo, M.chrome);
+        cap.position.set(x, y, z + 0.006);
+        cap.name = name + "NeedleCap";
+        cap.updateMatrix(); cap.matrixAutoUpdate = false;
+        parent.add(cap);
+
+        // Kính bảo vệ (mặt phẳng trong suốt)
+        const glassGeo = new THREE.CircleGeometry(GAUGE_R, 32);
+        const glass = new THREE.Mesh(glassGeo, M.gaugeGlass);
+        glass.position.set(x, y, z + 0.008);
+        glass.rotation.y = Math.PI; // hướng về phía tài xế
+        glass.name = name + "Glass";
+        glass.updateMatrix(); glass.matrixAutoUpdate = false;
+        parent.add(glass);
+
+        // Lưu reference kim cho update
+        needlePivotRef.needle = needle;
+        needlePivotRef.startAngle = needleStartAngle;
+        needlePivotRef.endAngle = needleEndAngle;
+    }
+
+    // Góc kim: -135° (cạn/trái) → +135° (đầy/phải), tương ứng -π*0.75 → +π*0.75
+    const NEEDLE_START = -Math.PI * 0.75;
+    const NEEDLE_END   =  Math.PI * 0.75;
+
+    const speedNeedle = {};
+    const fuelNeedle  = {};
+    buildAnalogGauge(DriverSection, speedGaugeX, CLUSTER_Y, CLUSTER_Z, M.gaugeFace, M.needleSpeed, "cabinSpeedGauge", NEEDLE_START, NEEDLE_END, speedNeedle);
+    buildAnalogGauge(DriverSection, fuelGaugeX,  CLUSTER_Y, CLUSTER_Z, M.gaugeFuelFace, M.needleFuel, "cabinFuelGauge", NEEDLE_START, NEEDLE_END, fuelNeedle);
+
+    // Hood trên đồng hồ (giữ lại) — che trên cùng, không chắn tầm nhìn đường
+    rounded(DashboardUpper, M.softTop, 0.48, 0.23, 0.12, 0.08, 0.015, 0.66, 2.55, 6.25, -0.08, 0, 0, "cabinClusterHood");
 
     // -----------------------------------------------------------------
     // 4) CENTER 10.1" screen (VERIFIED) — integrated in center housing
@@ -723,50 +897,18 @@ export function createDriverCabin(groups) {
 
     function drawCluster(force = false) {
         const now = performance.now();
-        const speed = Math.round(Math.abs(lastTelemetry.speed));
-        const rpm = Math.round(lastTelemetry.rpm);
-        const gear = Number.isFinite(lastTelemetry.gear) ? lastTelemetry.gear : 1;
-        const fuel = Number.isFinite(lastTelemetry.fuel) ? Math.round(lastTelemetry.fuel) : -1;
-        if (!force && speed === drawnCluster.speed && rpm === drawnCluster.rpm && gear === drawnCluster.gear && fuel === drawnCluster.fuel && reverseActive === drawnCluster.reverse && now - drawnCluster.at < 900) return;
-        drawnCluster = { speed, rpm, gear, fuel, reverse: reverseActive, at: now };
+        const speed = Math.abs(lastTelemetry.speed || 0);
+        const fuel = Number.isFinite(lastTelemetry.fuel) ? lastTelemetry.fuel : -1;
+        if (!force && speed === drawnCluster.speed && fuel === drawnCluster.fuel && now - drawnCluster.at < 900) return;
+        drawnCluster = { speed: Math.round(speed), rpm: Math.round(lastTelemetry.rpm), gear: Number.isFinite(lastTelemetry.gear) ? lastTelemetry.gear : 1, fuel: Math.round(fuel), reverse: reverseActive, at: now };
 
-        const ctx = screens.cluster.ctx;
-        const W = 384, H = 225;
-        ctx.save(); ctx.scale(screens.cluster.canvas.width / W, screens.cluster.canvas.height / H);
-        ctx.fillStyle = "#02050b"; ctx.fillRect(0,0,W,H);
-        // header strip
-        ctx.fillStyle = "rgba(74,159,216,0.14)"; ctx.fillRect(4,4,W-8,24);
-        ctx.strokeStyle = neonColor; ctx.lineWidth = 2; roundRect(ctx,3,3,W-6,H-6,10); ctx.stroke();
-        ctx.fillStyle = "#9fb2c9"; ctx.font = "bold 14px Segoe UI, Arial"; ctx.textAlign = "center";
-        ctx.fillText("THACO MOBIHOME 120", W/2, 22);
+        // Xoay kim đồng hồ — analog, không vẽ canvas
+        const MAX_SPEED = 120;
+        const speedPct = Math.max(0, Math.min(1, speed / MAX_SPEED));
+        speedNeedle.needle.rotation.z = speedNeedle.startAngle + speedPct * (speedNeedle.endAngle - speedNeedle.startAngle);
 
-        // speed
-        ctx.fillStyle = "#f2fffb"; ctx.font = "bold 76px Consolas, monospace"; ctx.textAlign = "center";
-        ctx.fillText(reverseActive ? "R" : String(speed), W*0.28, 138);
-        ctx.fillStyle = ICE_BLUE; ctx.font = "16px Arial"; ctx.fillText(reverseActive ? "LÙI" : "km/h", W*0.28, 170);
-
-        // gear
-        ctx.fillStyle = "#ffcf3f"; ctx.font = "bold 50px Consolas, monospace"; ctx.fillText(gear <= 0 ? "R" : String(gear), W*0.54, 132);
-        ctx.fillStyle = "#9aa8bb"; ctx.font = "14px Arial"; ctx.fillText("SỐ", W*0.54, 160);
-        ctx.fillStyle = rpm > 4000 ? "#ff5a3c" : ICE_BLUE; ctx.font = "bold 24px Consolas, monospace"; ctx.fillText(`${rpm} RPM`, W*0.54, 198);
-
-        // fuel bar
-        const barX = W*0.74, barY = 54, barH = 108, barW = 28;
-        const pct = fuel < 0 ? 0 : Math.max(0, Math.min(1, fuel / FUEL_CAPACITY));
-        ctx.fillStyle = "#10231f"; roundRect(ctx,barX,barY,barW,barH,5); ctx.fill();
-        if (pct > 0) { ctx.fillStyle = pct < 0.2 ? "#ff5a3c" : ICE_BLUE; roundRect(ctx,barX,barY+barH*(1-pct),barW,barH*pct,4); ctx.fill(); }
-        ctx.strokeStyle = "rgba(74,159,216,0.4)"; ctx.lineWidth = 1; roundRect(ctx,barX,barY,barW,barH,5); ctx.stroke();
-        ctx.fillStyle = "#d8fff5"; ctx.font = "bold 12px Arial"; ctx.fillText("NHIÊN LIỆU", barX+barW/2, barY-10);
-        ctx.fillText(fuel < 0 ? "--" : `${fuel}L`, barX+barW/2, barY+barH+20);
-
-        // status icons
-        const icon = (x, label, on, colorOn) => { ctx.fillStyle = on ? colorOn : "rgba(120,140,160,0.25)"; ctx.font="bold 12px Arial"; ctx.fillText(label,x,H-12); };
-        icon(W*0.14, "PHA", !!lights.headlights, "#8fd7ff");
-        icon(W*0.28, "XI NHAN", !!(lights.left||lights.right||lights.hazard), "#ffd35a");
-        icon(W*0.46, "SƯƠNG", !!lights.fog, "#a8ffbf");
-        icon(W*0.62, "CỬA", !!lights.door, "#ffb06b");
-        ctx.restore();
-        screens.cluster.texture.needsUpdate = true;
+        const fuelPct = fuel < 0 ? 0 : Math.max(0, Math.min(1, fuel / FUEL_CAPACITY));
+        fuelNeedle.needle.rotation.z = fuelNeedle.startAngle + fuelPct * (fuelNeedle.endAngle - fuelNeedle.startAngle);
     }
 
     function roundRect(ctx,x,y,w,h,r){ const rr=Math.min(r,w/2,h/2); ctx.beginPath(); ctx.moveTo(x+rr,y); ctx.arcTo(x+w,y,x+w,y+h,rr); ctx.arcTo(x+w,y+h,x,y+h,rr); ctx.arcTo(x,y+h,x,y,rr); ctx.arcTo(x,y,x+w,y,rr); ctx.closePath(); }
@@ -895,7 +1037,6 @@ export function createDriverCabin(groups) {
             neonColor = hex;
             M.accent.color.set(hex); M.accent.emissive.set(hex);
             M.led.color.set(hex); M.led.emissive.set(hex);
-            M.clusterGlow.emissive.set(hex);
             M.ambient.color.set(hex); M.phoneScreen.color.set(hex);
             drawCluster(true); drawTv(performance.now());
             return hex;
@@ -915,7 +1056,6 @@ export function createDriverCabin(groups) {
             M.led.emissiveIntensity = trim * 3.2;
             M.cabinLed.emissiveIntensity = cabin * 3.5;
             cabinWarmLight.intensity = cabin * 4.2;
-            M.clusterGlow.emissiveIntensity = master ? 0.85 : 0.08;
             M.clockLit.emissiveIntensity = master ? 2.2 : 0.35;
             M.dome.emissiveIntensity = master ? 1.1 : 0.18;
             M.ambient.opacity = master ? 0.08 + trim * 0.10 : 0.015;
