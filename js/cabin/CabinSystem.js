@@ -789,20 +789,57 @@ export function createDriverCabin(groups) {
         for (let row = 0; row < 21; row++) for (let col = 0; col < 21; col++) if (pattern[row][col] === "1") ctx.fillRect(x + col * cell, y + row * cell, cell, cell);
     }
     function drawVsCode() {
-        const ctx = screens.tv.ctx; ctx.save(); ctx.scale(screens.tv.canvas.width / 320, screens.tv.canvas.height / 192);
-        ctx.fillStyle = "#1e1e1e"; ctx.fillRect(0,0,320,192);
-        ctx.fillStyle = "#252526"; ctx.fillRect(0,0,320,24); ctx.fillStyle="#333"; ctx.fillRect(0,24,320,20);
-        ctx.fillStyle = "#9cdcfe"; ctx.font="11px Consolas, monospace"; ctx.textAlign="left";
-        const lines=["// BusDriveVN cabin rebuild","const dash='Mobihome 120';","function drive(){","  return 'trust me bro';","}"];
-        let y=62; for(const l of lines){ ctx.fillText(l,18,y); y+=20; }
-        ctx.restore(); screens.tv.texture.needsUpdate = true;
+        const ctx = screens.tv.ctx;
+        const lines = [
+            [["import ", "kw"], ["time", "id"]], [],
+            [["def ", "kw"], ["khach_len_xe", "fn"], ["(so_khach):", "plain"]],
+            [["    ", "plain"], ["do_tre = ", "plain"], ["int", "fn"], ["(so_khach) * 0.5", "num"]],
+            [["    time", "id"], [".", "plain"], ["sleep", "fn"], ["(do_tre)", "plain"]],
+            [["    ", "plain"], ["return ", "kw"], ["\"Đủ chỗ, chạy thôi!\"", "str"]]
+        ];
+        const colors = { kw: "#c586c0", fn: "#dcdcaa", str: "#ce9178", num: "#b5cea8", id: "#9cdcfe", plain: "#d4d4d4" };
+        ctx.fillStyle = "#1e1e1e"; ctx.fillRect(0, 0, 320, 192);
+        ctx.fillStyle = "#323233"; ctx.fillRect(0, 0, 320, 18);
+        ctx.fillStyle = "#007acc"; ctx.fillRect(0, 0, 118, 18);
+        ctx.fillStyle = "#fff"; ctx.font = "11px Consolas, monospace"; ctx.textAlign = "left";
+        ctx.fillText("khach_len_xe.py", 8, 13);
+        ctx.fillStyle = "#333"; ctx.fillRect(0, 18, 30, 174);
+        ctx.fillStyle = "#858585";
+        for (let i = 0; i < 5; i++) ctx.fillRect(11, 32 + i * 20, 8, 8);
+        ctx.fillStyle = "#007acc"; ctx.fillRect(0, 18, 2, 174);
+        ctx.font = "10px Consolas, monospace";
+        for (let i = 0; i < lines.length; i++) {
+            const y = 42 + i * 15;
+            ctx.fillStyle = "#5a5a5a"; ctx.textAlign = "right";
+            ctx.fillText(String(i + 1), 40, y);
+            ctx.textAlign = "left";
+            let x = 52;
+            for (const [text, kind] of lines[i]) {
+                ctx.fillStyle = colors[kind] || colors.plain;
+                ctx.fillText(text, x, y);
+                x += ctx.measureText(text).width;
+            }
+        }
     }
     function drawWindowsUpdate() {
-        const ctx = screens.tv.ctx; ctx.save(); ctx.scale(screens.tv.canvas.width / 320, screens.tv.canvas.height / 192);
-        ctx.fillStyle = "#0a4ea3"; ctx.fillRect(0,0,320,192);
-        ctx.fillStyle="#fff"; ctx.font="bold 24px Segoe UI, Arial"; ctx.textAlign="center"; ctx.fillText("Working on updates",160,86);
-        ctx.font="16px Segoe UI, Arial"; ctx.fillText("10% complete",160,116); ctx.fillText("Don't turn off your bus",160,142);
-        ctx.restore(); screens.tv.texture.needsUpdate = true;
+        const ctx = screens.tv.ctx;
+        ctx.fillStyle = "#0b1f3a"; ctx.fillRect(0, 0, 320, 192);
+        ctx.fillStyle = "#08233f"; ctx.fillRect(0, 0, 320, 32);
+        ctx.fillStyle = neonColor; ctx.fillRect(0, 0, 320, 3);
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#f4f8ff"; ctx.font = "bold 20px Segoe UI, Arial";
+        ctx.fillText("Windows Update", 160, 22);
+        ctx.font = "bold 13px Segoe UI, Arial";
+        ctx.fillText("Working on updates  37%", 160, 70);
+        ctx.fillStyle = "#9db4cf"; ctx.font = "11px Segoe UI, Arial";
+        ctx.fillText("Don't turn off your computer. This will take a while.", 160, 92);
+        ctx.fillStyle = "#1a3557"; ctx.fillRect(46, 108, 228, 14);
+        ctx.fillStyle = neonColor; ctx.fillRect(46, 108, Math.round(228 * 0.37), 14);
+        ctx.strokeStyle = "#6f8fb5"; ctx.lineWidth = 1; ctx.strokeRect(46, 108, 228, 14);
+        ctx.fillStyle = "#c8d8ec"; ctx.font = "10px Consolas, monospace"; ctx.textAlign = "left";
+        ctx.fillText("KB20251128  •  Cumulative Update", 46, 142);
+        ctx.fillText("Restarting automatically in 04:12", 46, 160);
+        ctx.textAlign = "right"; ctx.fillStyle = "#7f9bbd"; ctx.fillText("busdrivevn.local", 274, 180);
     }
     function drawTv(nowMs) {
         const ctx = screens.tv.ctx; const W = screens.tv.canvas.width, H = screens.tv.canvas.height;
@@ -822,8 +859,8 @@ export function createDriverCabin(groups) {
             ctx.fillStyle="#0078d7"; ctx.fillRect(0,0,320,192); ctx.fillStyle="#fff"; ctx.textAlign="left"; ctx.font="bold 42px Arial"; ctx.fillText(":(",26,60);
             ctx.font="14px Arial"; ctx.fillText("Your PC ran into a problem and needs to restart.",26,88); ctx.fillText("We're just collecting some error info, and then",26,106); ctx.fillText("we'll restart for you.",26,124);
             ctx.font="11px Arial"; ctx.fillText("For more information, visit busdrivevn.local/trustmebro",26,150); ctx.font="bold 12px Arial"; ctx.fillText("STOP code: TRUST_ME_BRO",26,168); drawQr(254,114,46);
-        } else if (tvMode===2) { drawVsCode(); ctx.restore(); return; }
-        else { drawWindowsUpdate(); ctx.restore(); return; }
+        } else if (tvMode===2) { drawVsCode(); }
+        else { drawWindowsUpdate(); }
         if (tvMode !== 0 && nowMs > tvUntil) { if (tvMode===1) lastBsodEnd = nowMs; tvMode = 0; tvNextAt = nowMs + 24000; }
         const sheen = ctx.createLinearGradient(0,0,320,192); sheen.addColorStop(0,"rgba(255,255,255,0.10)"); sheen.addColorStop(0.30,"rgba(255,255,255,0)"); sheen.addColorStop(1,"rgba(255,255,255,0.025)");
         ctx.fillStyle=sheen; ctx.fillRect(0,0,320,192); ctx.restore(); screens.tv.texture.needsUpdate = true;
