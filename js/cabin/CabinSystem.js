@@ -571,25 +571,38 @@ export function createDriverCabin(groups) {
     // -----------------------------------------------------------------
     // 2) DASHBOARD (REBUILT) — organic wraparound shell, driver-centric.
     // -----------------------------------------------------------------
-    // Main upper shell (continuous curved surface)
+    // THACO Mobihome 120 (2025): "táp-lô cong wraparound, 2 tầng,
+    // driver-centric, tầm nhìn panoramic" — VERIFIED (THACO official).
+    //
+    // GEOMETRY: swept-solid BufferGeometry (makeCurvedDashBand) — tiết diện
+    // bo tròn khép kín quét dọc đường cong x → có CHIỀU DÀY THẬT (0.05-0.06m),
+    // front face hướng -z (về phía tài xế) nên KHÔNG bị backface-cull.
+    //   + UPPER SHELL: slab chính, cong panoramic (gian giữa tiến ra, hai cánh
+    //     co về sau → ôm người lái, không chắn tầm nhìn).
+    //   + TOP PAD: slab 2 lớp nghiêng có chiều sâu z + vòm nhẹ → bề mặt táp-lô.
+    //   + LOWER KNEE: dải cong bọc khu đầu gối.
+    // Đồng hồ/màn/gear được "lấp" lên mặt shell nên đọc như hốc thật.
+    // PERFORMANCE: 3 mesh swept + bucket merge cho chi tiết nhỏ — draw call thấp.
+    
+    // UPPER SHELL — slab táp-lô chính (swept solid, có chiều dày thật).
     const dashShell = new THREE.Mesh(makeDashShell(), M.softTop);
     dashShell.name = "cabinDashWrapShell";
     dashShell.updateMatrix(); dashShell.matrixAutoUpdate = false;
     DashboardUpper.add(dashShell);
 
-    // Lower knee/wrap panel
-    const lower = new THREE.Mesh(makeLowerDash(), M.soft);
-    lower.name = "cabinDashLowerWrap";
-    lower.updateMatrix(); lower.matrixAutoUpdate = false;
-    DashboardLower.add(lower);
-
-    // Mặt trên nghiêng/cong — thứ tạo chiều sâu thực cho táp-lô.
+    // TOP PAD — mặt trên 2 lớp nghiêng, vòm nhẹ; tạo chiều sâu z cho táp-lô.
     const topPad = new THREE.Mesh(makeDashTopPad(), M.softTop);
     topPad.name = "cabinDashTopPad";
     topPad.updateMatrix(); topPad.matrixAutoUpdate = false;
     DashboardUpper.add(topPad);
 
-    // Màn trung tâm 10.1" VERIFIED: ~0.225×0.135m, đặt lõm trong viền mềm.
+    // LOWER KNEE — dải cong bọc khu đầu gối, thấp hơn shell chính.
+    const lower = new THREE.Mesh(makeLowerDash(), M.soft);
+    lower.name = "cabinDashLowerWrap";
+    lower.updateMatrix(); lower.matrixAutoUpdate = false;
+    DashboardLower.add(lower);
+
+    // Màn trung tâm 10.1" VERIFIED: 0.225×0.126m (16:9), đặt lõm trong viền mềm.
     rounded(DashboardUpper, M.piano, 0.29, 0.185, 0.055, 0.035, 0.008, -0.02, 2.19, 5.89, -0.08, 0, 0, "cabinCenterDisplayHousing");
     rounded(DashboardUpper, M.soft, 0.34, 0.225, 0.075, 0.055, 0.012, -0.02, 2.19, 5.90, -0.08, 0, 0, "cabinCenterDisplaySurround");
 
@@ -714,8 +727,8 @@ export function createDriverCabin(groups) {
     // -----------------------------------------------------------------
     const tvX = -0.02, tvY = 2.19, tvZ = 5.85;
     const TV_TILT = -0.08;
-    plane(CenterConsole, 0.225, 0.135, tvScreenMat, tvX, tvY, tvZ - 0.018, "cabinInfoScreen", TV_TILT, Math.PI, 0);
-    plane(CenterConsole, 0.230, 0.140, M.screenGlass, tvX, tvY, tvZ - 0.022, "cabinInfoScreenGlass", TV_TILT, Math.PI, 0);
+    plane(CenterConsole, 0.225, 0.126, tvScreenMat, tvX, tvY, tvZ - 0.018, "cabinInfoScreen", TV_TILT, Math.PI, 0);
+    plane(CenterConsole, 0.232, 0.133, M.screenGlass, tvX, tvY, tvZ - 0.022, "cabinInfoScreenGlass", TV_TILT, Math.PI, 0);
 
     // Control row under center screen (Start/Stop, hazard, USB markers) — VERIFIED features exist
     rounded(CenterConsole, M.piano, 0.44, 0.09, 0.05, 0.02, 0.005, tvX, 1.98, 5.74, -0.35, 0, 0, "cabinControlBank");
@@ -752,36 +765,36 @@ export function createDriverCabin(groups) {
     const wheel = group(SteeringAssembly, "SteeringWheel");
     wheel.position.set(WHEEL_X, WHEEL_Y, WHEEL_Z);
     wheel.rotation.x = WHEEL_TILT;
-    wheel.scale.setScalar(0.92);
+    wheel.scale.setScalar(0.80);
     DriverSection.userData.steeringWheel = wheel;
 
     // rim (torus) + soft grip thickness
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.035, 32, 64), M.soft);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.20, 0.032, 32, 64), M.soft);
     rim.name = "steeringRim"; wheel.add(rim);
-    const rimInner = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.022, 32, 64), M.dark);
+    const rimInner = new THREE.Mesh(new THREE.TorusGeometry(0.20, 0.020, 32, 64), M.dark);
     rimInner.position.z = -0.01; wheel.add(rimInner);
 
     // hub
-    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.04, 32), M.piano);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.04, 32), M.piano);
     hub.rotation.x = Math.PI/2; hub.name="steeringHub"; wheel.add(hub);
-    const hubFace = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.012, 32), M.softTop);
+    const hubFace = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.012, 32), M.softTop);
     hubFace.rotation.x = Math.PI/2; hubFace.position.z = 0.025; wheel.add(hubFace);
 
     // spokes — bo góc thật, không phải thanh hộp vuông
     for (const a of [ -0.45, 0.45, Math.PI ]) {
         const spoke = new THREE.Mesh(
-            roundedBoxGeometry(a === Math.PI ? 0.11 : 0.17, 0.055, 0.030, 0.024, 0.006),
+            roundedBoxGeometry(a === Math.PI ? 0.09 : 0.14, 0.046, 0.025, 0.020, 0.005),
             M.softTop
         );
-        const r = a === Math.PI ? 0.14 : 0.13;
+        const r = a === Math.PI ? 0.11 : 0.105;
         spoke.position.set(Math.sin(a)*r, Math.cos(a)*r, -0.005);
         spoke.rotation.z = -a;
         wheel.add(spoke);
     }
     // small buttons on spokes
-    for (const sx of [-0.09,0.09]) {
-        const b = new THREE.Mesh(new THREE.CylinderGeometry(0.014,0.014,0.01,12), M.dark);
-        b.rotation.x = Math.PI/2; b.position.set(sx, 0.02, 0.03); wheel.add(b);
+    for (const sx of [-0.076,0.076]) {
+        const b = new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,0.009,12), M.dark);
+        b.rotation.x = Math.PI/2; b.position.set(sx, 0.018, 0.028); wheel.add(b);
     }
     // THACO badge circle
     const badge = new THREE.Mesh(new THREE.CircleGeometry(0.028, 20), M.brushed);
