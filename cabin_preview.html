@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Cabin Preview (THACO check)</title>
+<style>
+  html,body{margin:0;height:100%;background:#0a0c10;overflow:hidden}
+  canvas{display:block}
+  #err{position:fixed;left:8px;bottom:8px;color:#ff6b6b;font:12px monospace;white-space:pre-wrap;max-width:80%;z-index:9;pointer-events:none}
+  #tag{position:fixed;left:8px;top:8px;color:#8fd0ff;font:13px monospace;z-index:9;pointer-events:none}
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="tag"></div>
+<div id="err"></div>
+<script type="module">
+const tag = document.getElementById('tag');
+const err = document.getElementById('err');
+const log = (m) => { err.textContent += m + "\n"; };
+
+const CAM_POS = [0.65, 2.59, 4.98];
+const CAM_LOOK = [0.10, 2.22, 6.8];
+const W = 1280, H = 720;
+
+try {
+    const THREE = await import('three');
+    const mod = await import('./js/cabin/CabinSystem.js');
+    const { createDriverCabin, buildDriverHands } = mod;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x9fbcd8); // trời sáng, đọc được táp-lô tối
+
+    // Ánh sáng (PBR). Trời + mặt đất + nắng qua kính.
+    scene.add(new THREE.HemisphereLight(0xbcd2ec, 0x2a2014, 0.95));
+    const sun = new THREE.DirectionalLight(0xfff1dc, 1.5);
+    sun.position.set(0.4, 3.0, 9.0);
+    scene.add(sun);
+    const fill = new THREE.DirectionalLight(0x88a0c0, 0.35);
+    fill.position.set(-2.0, 1.5, 6.0);
+    scene.add(fill);
+
+    // Các group mà buildCabin truyền vào (createDriverCabin tự lấp mesh vào đây)
+    const G = (n) => { const g = new THREE.Group(); g.name = n; return g; };
+    const groups = {
+        Beds: G('Beds'), Floor: G('Floor'), Ceiling: G('Ceiling'), Curtains: G('Curtains'),
+        Windows: G('Windows'), DriverArea: G('DriverArea'), Dashboard: G('Dashboard'),
+        Lights: G('Lights'), Cabins: G('Cabins'), Aisle: G('Aisle'), Led: G('Led'), BodyShell: G('BodyShell')
+    };
+
+    const api = createDriverCabin(groups);
+    const root = new THREE.Group();
+    for (const k of Object.keys(groups)) root.add(groups[k]);
+    scene.add(root);
+
+    // Tay lái + 2 tay cầm (hands) để thấy vô lăng đúng vị trí
+    const hands = buildDriverHands ? buildDriverHands() : null;
+    if (hands) { hands.position.set(0.65, 1.95, 5.55); root.add(hands); }
+
+    // Bật đèn nội thất + telemetry để gauge/LED "sống"
+    try {
+        api.setLedState({ master: true, trim: 0.75, cabin: 0.95 });
+        api.setNeonColor?.('#39b8ff');
+        api.setTelemetry(96, 1650, 8, 330, 180, 920);
+        api.setSteering(0.12);
+    } catch (e) { log('led/telemetry err: ' + e.message); }
+
+    // Renderer
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(W, H);
+    renderer.setPixelRatio(1);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    document.body.appendChild(renderer.domElement);
+
+    const cam = new THREE.PerspectiveCamera(70, W / H, 0.05, 120);
+    cam.position.set(CAM_POS[0], CAM_POS[1], CAM_POS[2]);
+    cam.lookAt(CAM_LOOK[0], CAM_LOOK[1], CAM_LOOK[2]);
+
+    function render() { cam.updateMatrixWorld(); renderer.render(scene, cam); }
+    render();
+    // vài frame để settle (shader/texture compile)
+    for (let i = 0; i < 4; i++) render();
+
+    window.__render = render;
+    window.__cam = cam;
+    // cho phép CDP đổi góc nhìn
+    window.__setCam = (px,py,pz,lx,ly,lz,f) => {
+        if (px!==undefined){ cam.position.set(px,py,pz); }
+        if (lx!==undefined){ cam.lookAt(lx,ly,lz); }
+        if (f){ cam.fov = f; cam.updateProjectionMatrix(); }
+        render();
+    };
+    window.__previewReady = true;
+    tag.textContent = 'READY  cam=driver  W=' + W + ' H=' + H + '  meshes=' + renderer.info.render.calls;
+    log('draw calls/frame = ' + renderer.info.render.calls);
+} catch (e) {
+    log('FATAL: ' + (e && e.stack || e));
+    window.__previewReady = false;
+}
+</script>
+</body>
+</html>
