@@ -179,84 +179,89 @@ function makeGaugeFaceTexture(type) {
     const { ctx, texture } = makeCanvas(256, 256);
     const cx = 128, cy = 128, r = 118;
 
-    // Nền tối
-    ctx.fillStyle = "#0c0f16"; ctx.fillRect(0, 0, 256, 256);
-
-    // Mặt đồng hồ (gradient radial)
-    const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-    grad.addColorStop(0, "#1c2434");
-    grad.addColorStop(0.8, "#0e1320");
-    grad.addColorStop(1, "#070a10");
+    // Nền mặt đồng hồ — gradient xanh xám, đủ sáng để đọc
+    ctx.fillStyle = "#0e1119"; ctx.fillRect(0, 0, 256, 256);
+    const grad = ctx.createRadialGradient(cx, cy, 8, cx, cy, r);
+    grad.addColorStop(0, "#3a4456");
+    grad.addColorStop(0.7, "#242d3d");
+    grad.addColorStop(1, "#141922");
     ctx.fillStyle = grad;
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
 
-    // Viền ngoài
-    ctx.strokeStyle = "#2a3448"; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(cx, cy, r - 2, 0, Math.PI * 2); ctx.stroke();
+    // Ring ngoài chrome + ring glow xanh (accent THACO)
+    ctx.strokeStyle = "#8294ad"; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(cx, cy, r - 4, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = "rgba(80,160,255,0.40)"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(cx, cy, r - 12, 0, Math.PI * 2); ctx.stroke();
 
-    // Vùng sweep: -135° đến +135° (270°), 0 = hướng 12h
+    // Vùng sweep: -135°..+135° (270°), 0 = hướng 12h
     const START = -Math.PI * 0.75;
     const END   =  Math.PI * 0.75;
     const SWEEP = END - START;
 
     if (type === "speed") {
-        // Vạch chia: mỗi 10 km/h (vạch nhỏ), mỗi 20 km/h (vạch lớn + số)
         const MAX_SPEED = 120;
-        for (let i = 0; i <= MAX_SPEED / 10; i++) {
-            const a = START + SWEEP * (i * 10 / MAX_SPEED);
+        // Vạch: minor (mỗi 10) ngắn & mờ, major (mỗi 20) sáng hơn — chỉ bám rìa, không thành "cánh sao"
+        for (let v = 0; v <= MAX_SPEED; v += 10) {
+            const a = START + SWEEP * (v / MAX_SPEED);
             const sin = Math.sin(a), cos = Math.cos(a);
-            const isMajor = i % 2 === 0;
-            const rIn  = isMajor ? r - 26 : r - 18;
-            const rOut = r - 10;
-            ctx.strokeStyle = isMajor ? "#b0c4de" : "#4a5a6a";
-            ctx.lineWidth = isMajor ? 2.5 : 1;
+            const isMajor = v % 20 === 0;
+            const rIn  = isMajor ? r - 24 : r - 17;
+            const rOut = r - 9;
+            ctx.strokeStyle = isMajor ? "#ffffff" : "rgba(190,215,240,0.85)";
+            ctx.lineWidth = isMajor ? 3 : 1.5;
             ctx.beginPath();
             ctx.moveTo(cx + sin * rIn, cy - cos * rIn);
             ctx.lineTo(cx + sin * rOut, cy - cos * rOut);
             ctx.stroke();
-
-            if (isMajor) {
-                const val = i * 10;
-                const rText = rIn - 14;
-                ctx.fillStyle = "#b0c4de";
-                ctx.font = "bold 15px Consolas, monospace";
-                ctx.textAlign = "center"; ctx.textBaseline = "middle";
-                ctx.fillText(String(val), cx + sin * rText, cy - cos * rText);
-            }
         }
-        ctx.fillStyle = "#5a7a9a"; ctx.font = "11px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText("km/h", cx, cy + 42);
-        ctx.fillStyle = "#3a5a7a"; ctx.font = "bold 10px Arial";
-        ctx.fillText("THACO", cx, cy + 56);
+        // Số to, sáng — đọc rõ từ xa
+        for (let v = 0; v <= MAX_SPEED; v += 20) {
+            const a = START + SWEEP * (v / MAX_SPEED);
+            const sin = Math.sin(a), cos = Math.cos(a);
+            const rText = r - 44;
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 20px Consolas, monospace";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText(String(v), cx + sin * rText, cy - cos * rText);
+        }
+        ctx.fillStyle = "#7a97b8"; ctx.font = "bold 13px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("km/h", cx, cy + 36);
+        ctx.fillStyle = "#4a6890"; ctx.font = "bold 10px Arial";
+        ctx.fillText("THACO", cx, cy + 52);
     } else {
-        // Nhiên liệu: E, 1/4, 1/2, 3/4, F
+        // Nhiên liệu: E..F, 5 mốc
         const labels = ["E", "1/4", "1/2", "3/4", "F"];
         for (let i = 0; i <= 4; i++) {
             const a = START + SWEEP * (i / 4);
             const sin = Math.sin(a), cos = Math.cos(a);
-            const rIn = r - 26, rOut = r - 10;
-            ctx.strokeStyle = "#b0c4de"; ctx.lineWidth = 2.5;
+            const rIn = r - 24, rOut = r - 9;
+            ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3;
             ctx.beginPath();
             ctx.moveTo(cx + sin * rIn, cy - cos * rIn);
             ctx.lineTo(cx + sin * rOut, cy - cos * rOut);
             ctx.stroke();
-
-            const rText = rIn - 14;
-            ctx.fillStyle = (i === 0 || i === 4) ? "#b0c4de" : "#6a8aaa";
-            ctx.font = (i === 0 || i === 4) ? "bold 16px Consolas, monospace" : "12px Consolas, monospace";
+            const rText = r - 44;
+            ctx.fillStyle = (i === 0 || i === 4) ? "#ffffff" : "#a9c0dd";
+            ctx.font = (i === 0 || i === 4) ? "bold 22px Consolas, monospace" : "bold 13px Consolas, monospace";
             ctx.textAlign = "center"; ctx.textBaseline = "middle";
             ctx.fillText(labels[i], cx + sin * rText, cy - cos * rText);
         }
-        // Dấu đỏ vùng cạn
+        // Vệt đỏ vùng cạn
         const aE = START;
-        ctx.strokeStyle = "#cc3333"; ctx.lineWidth = 3;
+        ctx.strokeStyle = "#ff4545"; ctx.lineWidth = 4;
         ctx.beginPath();
-        ctx.arc(cx, cy, r - 14, aE, aE + 0.15, false);
+        ctx.arc(cx, cy, r - 15, aE, aE + 0.22, false);
         ctx.stroke();
-
-        ctx.fillStyle = "#5a7a9a"; ctx.font = "11px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText("FUEL", cx, cy + 42);
+        ctx.fillStyle = "#7a97b8"; ctx.font = "bold 13px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("FUEL", cx, cy + 36);
     }
+
+    // Hub trung tâm (nơi lắp kim 3D)
+    ctx.fillStyle = "#0e1219";
+    ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#3a4a60"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI * 2); ctx.stroke();
 
     texture.anisotropy = 4;
     return texture;
@@ -359,17 +364,17 @@ export function createDriverCabin(groups) {
 
     const M = {
         shell: trackMat(new THREE.MeshStandardMaterial({ color: 0x2f323a, roughness: 0.84 })),
-        soft: trackMat(new THREE.MeshStandardMaterial({ color: 0x1a1d25, map: softMap, emissive: 0x080b12, emissiveIntensity: 0.22, roughness: 0.92, metalness: 0.02 })),
-        softTop: trackMat(new THREE.MeshStandardMaterial({ color: 0x242730, map: softMap, emissive: 0x0a0e16, emissiveIntensity: 0.24, roughness: 0.88 })),
-        piano: trackMat(new THREE.MeshStandardMaterial({ color: 0x0a0b11, emissive: 0x05070b, emissiveIntensity: 0.18, roughness: 0.20, metalness: 0.30 })),
+        soft: trackMat(new THREE.MeshStandardMaterial({ color: 0x2a2f3a, map: softMap, emissive: 0x0d1119, emissiveIntensity: 0.60, roughness: 0.92, metalness: 0.02 })),
+        softTop: trackMat(new THREE.MeshStandardMaterial({ color: 0x3a404e, map: softMap, emissive: 0x141a26, emissiveIntensity: 0.75, roughness: 0.88 })),
+        piano: trackMat(new THREE.MeshStandardMaterial({ color: 0x101219, emissive: 0x0a0d14, emissiveIntensity: 0.40, roughness: 0.20, metalness: 0.30 })),
         carbon: trackMat(new THREE.MeshStandardMaterial({ color: 0x14161d, map: carbonMap, roughness: 0.43, metalness: 0.18 })),
         dark: trackMat(new THREE.MeshStandardMaterial({ color: 0x11131a, roughness: 0.76 })),
         vent: trackMat(new THREE.MeshStandardMaterial({ color: 0x07070d, roughness: 0.65 })),
         brushed: trackMat(new THREE.MeshStandardMaterial({ color: 0xc3cad4, map: brushMap, roughness: 0.30, metalness: 0.76 })),
         chrome: trackMat(new THREE.MeshStandardMaterial({ color: 0xd9dee7, roughness: 0.22, metalness: 0.88 })),
         glass: trackMat(new THREE.MeshBasicMaterial({ color: 0x17283a, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide })),
-        gaugeFace: trackMat(new THREE.MeshStandardMaterial({ color: 0x111820, map: speedGaugeFace, emissive: 0x0a1420, emissiveIntensity: 0.30, roughness: 0.85, metalness: 0.05, side: THREE.FrontSide })),
-        gaugeFuelFace: trackMat(new THREE.MeshStandardMaterial({ color: 0x111820, map: fuelGaugeFace, emissive: 0x0a1420, emissiveIntensity: 0.30, roughness: 0.85, metalness: 0.05, side: THREE.FrontSide })),
+        gaugeFace: trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, map: speedGaugeFace, emissive: 0x5a7ab8, emissiveMap: speedGaugeFace, emissiveIntensity: 1.35, roughness: 0.85, metalness: 0.05, side: THREE.FrontSide })),
+        gaugeFuelFace: trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, map: fuelGaugeFace, emissive: 0x5a7ab8, emissiveMap: fuelGaugeFace, emissiveIntensity: 1.35, roughness: 0.85, metalness: 0.05, side: THREE.FrontSide })),
         gaugeBezel: trackMat(new THREE.MeshStandardMaterial({ color: 0x2a3040, roughness: 0.45, metalness: 0.60 })),
         needleSpeed: trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x4488cc, emissiveIntensity: 0.8, roughness: 0.25, metalness: 0.40 })),
         needleFuel: trackMat(new THREE.MeshStandardMaterial({ color: 0xffcc44, emissive: 0xcc8800, emissiveIntensity: 0.8, roughness: 0.25, metalness: 0.40 })),
@@ -468,62 +473,192 @@ export function createDriverCabin(groups) {
         return geo;
     }
 
-    function makeDashShell() {
-        return makeCurvedDashBand(2.24, 0.60, 5.94, 2.18, {
-            thickness: 0.060, radiusX: 4.50, bend: 1, corner: 0.045, segments: 28
-        });
-    }
+    // MAIN DASH BODY — slab táp-lô chính.
+    // Khác biệt thiết kế: chiều CAO biến thiên theo x — thấp phía phụ xe (x<0),
+    // cao lên ở phía tài xế (x>0.2) → tạo cảm giác "ôm lấy" cụm vô lăng + đồng hồ.
+    // Mặt trước có S-curve (lồi ở 60% chiều cao, lõm ở đỉnh) thay vì phẳng.
+    // Mặt trên nghiêng về phía sau ~20° (không phải ngang).
+    function makeMainDashBody() {
+        const width = 2.24, segX = 28;
+        const thickness = 0.058;
+        const radiusX = 4.50;
+        const corner = 0.045;
+        const arcSteps = 5;
+        const segP = 20;
 
-    function makeLowerDash() {
-        return makeCurvedDashBand(2.18, 0.24, 5.82, 1.79, {
-            thickness: 0.050, radiusX: 4.35, bend: 0.85, corner: 0.035, segments: 26
-        });
-    }
-
-    // Mặt trên táp-lô: dải nghiêng có chiều sâu z thật, vòm nhẹ theo chiều ngang.
-    // Đây là phần khiến cockpit nhìn "ôm người" thay vì một tấm phẳng đứng.
-    function makeDashTopPad() {
-        const width = 2.24, zFront = 5.74, zBack = 6.06;
-        const yFront = 2.26, yBack = 2.36, thickness = 0.045;
-        const segX = 28, segZ = 8;
         const positions = [], uvs = [], indices = [];
-        const layerSize = (segX + 1) * (segZ + 1);
-        for (let layer = 0; layer < 2; layer++) {
-            for (let ix = 0; ix <= segX; ix++) {
-                const x = -width / 2 + width * (ix / segX);
-                const wrap = (4.50 - Math.sqrt(Math.max(0, 4.50 * 4.50 - x * x))) * 0.95;
-                const crown = 0.020 * (1 - Math.pow(x / (width / 2), 2));
-                for (let iz = 0; iz <= segZ; iz++) {
-                    const t = iz / segZ;
-                    const smooth = t * t * (3 - 2 * t);
-                    const z = zFront + (zBack - zFront) * t - wrap;
-                    const y = yFront + (yBack - yFront) * smooth + crown * Math.sin(Math.PI * t) - layer * thickness;
-                    positions.push(x, y, z);
-                    uvs.push(ix / segX, t);
-                }
+        for (let ix = 0; ix <= segX; ix++) {
+            const tx = ix / segX;
+            const x = -width / 2 + width * tx;
+            // Height gradient: low passenger → high driver
+            const driverRise = Math.max(0, (x - 0.0) / 1.12) * 0.10;
+            const yBot = 1.92;
+            const yTop = 2.44 + driverRise;
+            const hy = (yTop - yBot) / 2, yC = (yTop + yBot) / 2;
+            const zBack = 5.58;
+            // S-curve: front face bulges forward at ~60% height
+            const zFrontPeak = 5.96 + 0.06 * Math.sin(Math.PI * 0.6);
+            const zFrontBot = 5.85;
+            const zFrontTop = 5.88;
+            const wrap = (radiusX - Math.sqrt(Math.max(0.01, radiusX * radiusX - x * x))) * 0.95;
+            // Closed cross-section (y, z): S-curve liền mượt (không nhảy bậc giữa các đoạn
+            // như bản cũ — biên đoạn tạo zigzag che khuất đồng hồ/màn hình).
+            // - Đáy (t=0): mép front lùi (5.85), cong ra lồi S ở giữa (peak ~6.01 tại 55% cao)
+            // - Đỉnh (t=1): nghiêng về sau 3.6cm → che bớt gió, không chắn tầm nhìn.
+            const profile = [];
+            for (let j = 0; j <= segP; j++) {
+                const t = j / segP;
+                const dy = -hy + hy * 2 * t;
+                const bulge = 0.06 * Math.sin(Math.PI * Math.min(t / 0.55, 1)); // S-lồi, peak t≈0.275
+                const tilt = t * t * 0.036;                                        // đỉnh nghiêng sau
+                const dz = zFrontBot - wrap + bulge - tilt;
+                profile.push([dy, dz]);
+            }
+            // Add thickness (inner layer offset)
+            const pc = profile.length;
+            for (let j = 0; j < pc; j++) {
+                const [dy, dz] = profile[j];
+                positions.push(x, yC + dy, zBack + dz + thickness / 2);
+                uvs.push(tx, j / pc);
+            }
+            for (let j = pc - 1; j >= 0; j--) {
+                const [dy, dz] = profile[j];
+                positions.push(x, yC + dy, zBack + dz - thickness / 2);
+                uvs.push(tx, j / pc);
             }
         }
-        const idx = (layer, ix, iz) => layer * layerSize + ix * (segZ + 1) + iz;
+        const ptsPerX = (segP + 1) * 2;
         for (let ix = 0; ix < segX; ix++) {
-            for (let iz = 0; iz < segZ; iz++) {
-                const t0 = idx(0, ix, iz), t1 = idx(0, ix + 1, iz);
-                const t2 = idx(0, ix + 1, iz + 1), t3 = idx(0, ix, iz + 1);
-                indices.push(t0, t2, t1, t0, t3, t2); // mặt trên hướng +y
-                const b0 = idx(1, ix, iz), b1 = idx(1, ix + 1, iz);
-                const b2 = idx(1, ix + 1, iz + 1), b3 = idx(1, ix, iz + 1);
-                indices.push(b0, b1, b2, b0, b2, b3);
-            }
-            // viền trước/sau nối 2 lớp
-            for (const iz of [0, segZ]) {
-                const a = idx(0, ix, iz), b = idx(0, ix + 1, iz);
-                const c = idx(1, ix + 1, iz), d = idx(1, ix, iz);
-                indices.push(a, b, c, a, c, d);
+            for (let j = 0; j < ptsPerX; j++) {
+                const jn = (j + 1) % ptsPerX;
+                const a = ix * ptsPerX + j, b = (ix + 1) * ptsPerX + j;
+                const c = (ix + 1) * ptsPerX + jn, d = ix * ptsPerX + jn;
+                indices.push(a, c, b, a, d, c);
             }
         }
-        for (const ix of [0, segX]) {
-            for (let iz = 0; iz < segZ; iz++) {
-                const a = idx(0, ix, iz), b = idx(0, ix, iz + 1);
-                const c = idx(1, ix, iz + 1), d = idx(1, ix, iz);
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+        geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+        geo.setIndex(indices);
+        geo.computeVertexNormals();
+        return geo;
+    }
+
+    // DRIVER COWL — "nắp" cong nổi trên cụm đồng hồ (THACO wrap-around signature).
+    // Hình dạng: nửa vòm (arch/half) sweep dọc x — MỞ Ở MẶT TRƯỚC (driver hướng nhìn)
+    // để gauges thấy được. Phía trên cong vòm + hai bên ôm → "ôm lấy" tài xế.
+    // Bottom edge nằm trên top của main dash body → không che tầm nhìn.
+    function makeDriverCowl() {
+        const xMin = 0.22, xMax = 1.08;
+        const yBase = 2.36;      // đáy cowl (hạ xuống khỏi mép táp-lô → đường ngắm gauges không bị chắn lip trước)
+        const yPeak = 2.72;      // đỉnh vòm
+        const zBack = 5.60;
+        const zFront = 5.80;     // vòm lùi về sau 0.18m → gauges (z 5.82) nằm MẶT TRƯỚC cowl, nhìn thẳng được
+        const thickness = 0.050;
+        const segX = 14, segP = 16;
+
+        const positions = [], uvs = [], indices = [];
+        for (let ix = 0; ix <= segX; ix++) {
+            const tx = ix / segX;
+            const x = xMin + (xMax - xMin) * tx;
+            // Wraparound: center curves forward
+            const mid = (xMin + xMax) / 2;
+            const dist = Math.abs(x - mid) / ((xMax - xMin) / 2);
+            const wrapZ = 0.06 * (1 - dist * dist);
+            // HALF arch cross-section (top only, bottom open):
+            // Parametric: angle 0→π (from left base to right base via top)
+            const hY = (yPeak - yBase);
+            const hZ = (zFront - zBack) * 0.5;
+            const zMid = zBack + (zFront - zBack) * 0.5;
+            for (let j = 0; j <= segP; j++) {
+                const t = j / segP;
+                // "Super-ellipse" arch nhưng TRIM đầu trước (0.70π → 0.30π) thay vì π kín:
+                // miệng cowl mở về phía tài xế (kiểu hood), gauges nhìn thẳng không bị
+                // mặt trước vòm che (bug bản cũ: lip trước che đường ngắm đồng hồ).
+                const angle = t * Math.PI * 0.60; // 0.70π (trái) → 0.30π (phải)
+                const n = 4;
+                const cAbs = Math.pow(Math.abs(Math.cos(angle)), 2/n);
+                const sAbs = Math.pow(Math.abs(Math.sin(angle)), 2/n);
+                const dy = hY * sAbs;
+                const dz = hZ * cAbs;
+                const y = yBase + dy;
+                const z = zMid + dz + wrapZ;
+                // Outer shell
+                positions.push(x, y, z + thickness / 2);
+                uvs.push(tx, t);
+            }
+            // Inner shell (offset back)
+            for (let j = segP; j >= 0; j--) {
+                const t = j / segP;
+                const angle = t * Math.PI * 0.60;
+                const n = 4;
+                const cAbs = Math.pow(Math.abs(Math.cos(angle)), 2/n);
+                const sAbs = Math.pow(Math.abs(Math.sin(angle)), 2/n);
+                const dy = hY * sAbs;
+                const dz = hZ * cAbs;
+                const y = yBase + dy;
+                const z = zMid + dz + wrapZ;
+                positions.push(x, y, z - thickness / 2);
+                uvs.push(tx, t);
+            }
+        }
+        const ptsPerX = (segP + 1) * 2;
+        for (let ix = 0; ix < segX; ix++) {
+            for (let j = 0; j < ptsPerX; j++) {
+                const jn = (j + 1) % ptsPerX;
+                const a = ix * ptsPerX + j, b = (ix + 1) * ptsPerX + j;
+                const c = (ix + 1) * ptsPerX + jn, d = ix * ptsPerX + jn;
+                indices.push(a, c, b, a, d, c);
+            }
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+        geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+        geo.setIndex(indices);
+        geo.computeVertexNormals();
+        return geo;
+    }
+
+    // KNEE WRAP — dải cong bọc khu đầu gối, S-curve concave (lõm vào trong).
+    function makeKneeWrap() {
+        const width = 2.18, segX = 26;
+        const yC = 1.78;
+        const zBack = 5.52;
+        const zFront = 5.80;
+        const hy = 0.12;
+        const thickness = 0.045;
+        const segP = 16;
+
+        const positions = [], uvs = [], indices = [];
+        for (let ix = 0; ix <= segX; ix++) {
+            const tx = ix / segX;
+            const x = -width / 2 + width * tx;
+            const wrap = (4.35 - Math.sqrt(Math.max(0.01, 4.35 * 4.35 - x * x))) * 0.80;
+            const pc = segP + 1;
+            for (let j = 0; j < pc; j++) {
+                const t = j / segP;
+                // S-curve concave: z goes forward in middle, back at top/bottom
+                const concave = 0.05 * Math.sin(Math.PI * t);
+                const dy = -hy + 2 * hy * t;
+                const dz = (zFront - zBack) * t - concave - wrap;
+                positions.push(x, yC + dy, zBack + dz + thickness / 2);
+                uvs.push(tx, t);
+            }
+            for (let j = segP; j >= 0; j--) {
+                const t = j / segP;
+                const concave = 0.05 * Math.sin(Math.PI * t);
+                const dy = -hy + 2 * hy * t;
+                const dz = (zFront - zBack) * t - concave - wrap;
+                positions.push(x, yC + dy, zBack + dz - thickness / 2);
+                uvs.push(tx, t);
+            }
+        }
+        const ptsPerX = (segP + 1) * 2;
+        for (let ix = 0; ix < segX; ix++) {
+            for (let j = 0; j < ptsPerX; j++) {
+                const jn = (j + 1) % ptsPerX;
+                const a = ix * ptsPerX + j, b = (ix + 1) * ptsPerX + j;
+                const c = (ix + 1) * ptsPerX + jn, d = ix * ptsPerX + jn;
                 indices.push(a, c, b, a, d, c);
             }
         }
@@ -582,42 +717,54 @@ export function createDriverCabin(groups) {
     //   + TOP PAD: slab 2 lớp nghiêng có chiều sâu z + vòm nhẹ → bề mặt táp-lô.
     //   + LOWER KNEE: dải cong bọc khu đầu gối.
     // Đồng hồ/màn/gear được "lấp" lên mặt shell nên đọc như hốc thật.
-    // PERFORMANCE: 3 mesh swept + bucket merge cho chi tiết nhỏ — draw call thấp.
-    
-    // UPPER SHELL — slab táp-lô chính (swept solid, có chiều dày thật).
-    const dashShell = new THREE.Mesh(makeDashShell(), M.softTop);
-    dashShell.name = "cabinDashWrapShell";
-    dashShell.updateMatrix(); dashShell.matrixAutoUpdate = false;
-    DashboardUpper.add(dashShell);
+    // PERFORMANCE: 3 mesh swept (body + cowl + knee) + bucket merge chi tiết nhỏ.
+    // Driver Cowl tạo "ôm" 3D rõ nét — không phải dải bằng.
 
-    // TOP PAD — mặt trên 2 lớp nghiêng, vòm nhẹ; tạo chiều sâu z cho táp-lô.
-    const topPad = new THREE.Mesh(makeDashTopPad(), M.softTop);
-    topPad.name = "cabinDashTopPad";
-    topPad.updateMatrix(); topPad.matrixAutoUpdate = false;
-    DashboardUpper.add(topPad);
+    // MAIN DASH BODY — slab táp-lô chính, chiều cao biến thiên (low pax → high driver).
+    const dashBody = new THREE.Mesh(makeMainDashBody(), M.softTop);
+    dashBody.name = "cabinDashWrapShell";
+    dashBody.updateMatrix(); dashBody.matrixAutoUpdate = false;
+    DashboardUpper.add(dashBody);
 
-    // LOWER KNEE — dải cong bọc khu đầu gối, thấp hơn shell chính.
-    const lower = new THREE.Mesh(makeLowerDash(), M.soft);
-    lower.name = "cabinDashLowerWrap";
-    lower.updateMatrix(); lower.matrixAutoUpdate = false;
-    DashboardLower.add(lower);
+    // DRIVER COWL — khối vòm nổi bao quanh cụm đồng hồ (THACO wrap-around signature).
+    const driverCowl = new THREE.Mesh(makeDriverCowl(), M.softTop);
+    driverCowl.name = "cabinDashTopPad";
+    driverCowl.updateMatrix(); driverCowl.matrixAutoUpdate = false;
+    DashboardUpper.add(driverCowl);
 
-    // Màn trung tâm 10.1" VERIFIED: 0.225×0.126m (16:9), đặt lõm trong viền mềm.
-    rounded(DashboardUpper, M.piano, 0.29, 0.185, 0.055, 0.035, 0.008, -0.02, 2.19, 5.89, -0.08, 0, 0, "cabinCenterDisplayHousing");
-    rounded(DashboardUpper, M.soft, 0.34, 0.225, 0.075, 0.055, 0.012, -0.02, 2.19, 5.90, -0.08, 0, 0, "cabinCenterDisplaySurround");
+    // KNEE WRAP — dải cong S-profile vùng đầu gối.
+    const kneeWrap = new THREE.Mesh(makeKneeWrap(), M.soft);
+    kneeWrap.name = "cabinDashLowerWrap";
+    kneeWrap.updateMatrix(); kneeWrap.matrixAutoUpdate = false;
+    DashboardLower.add(kneeWrap);
+
+    // Màn trung tâm 10.1" VERIFIED: 0.225×0.126m (16:9), THACO Mobihome 120: center stack dạng bậc thềm (stepped)
+    // Stack trước→sau (góc nhìn tài xế): 
+    //   Tầng 3 (mặt phẳng): screen + bezel (piano) nổi nhất (z 5.92)
+    //   Tầng 2 (mép): housing trung gian (piano) lùi vào (z 5.895)
+    //   Tầng 1 (nền): surround (soft) sâu nhất, găm vào mặt táp-lô (z 5.87)
+    // Viền cong sáng (chrome ring) bao quanh center stack signature
+    // Thaco Mobihome 120 center stack: 3 tầng piano + 1 chrome rim, đồng tâm stepping.
+// Z-order (z nhỏ = gần driver = trước cùng): SCREEN(5.822) → Top(0.28,5.87) → Mid(0.32,5.895)
+// → Surround(0.36,5.92) → Chrome ring(0.38,5.95, sâu + to nhất → rim ngoài cùng).
+// Mỗi tầng lùi sau + to hơn → viền đồng tâm như bậc thềm.
+rounded(DashboardUpper, M.chrome, 0.38, 0.25, 0.09, 0.07, 0.018, -0.02, 2.19, 5.95, -0.08, 0, 0, "cabinCenterStackChromeRing");
+    rounded(DashboardUpper, M.soft, 0.36, 0.23, 0.08, 0.06, 0.014, -0.02, 2.19, 5.92, -0.08, 0, 0, "cabinCenterDisplaySurround");
+    rounded(DashboardUpper, M.piano, 0.32, 0.19, 0.07, 0.05, 0.010, -0.02, 2.19, 5.895, -0.08, 0, 0, "cabinCenterDisplayHousingMid");
+    rounded(DashboardUpper, M.piano, 0.28, 0.16, 0.06, 0.045, 0.008, -0.02, 2.19, 5.87, -0.08, 0, 0, "cabinCenterDisplayHousingTop");
 
     // Passenger-side upper dash pad
     rounded(PassengerSection, M.softTop, 0.62, 0.16, 0.34, 0.07, 0.015, -0.68, 2.12, 5.78, -0.10, 0.06, 0, "cabinPassengerDashPad");
 
-    // Metallic/ambient sweep nằm TRƯỚC mặt táp-lô, đi cong theo dải (không bị chìm vào trong).
+    // Metallic/ambient sweep nằm TRƯỚC mặt táp-lô, đi cong theo S-curve mới.
     const brushedSweep = new THREE.Mesh(
-        makeCurvedDashBand(2.04, 0.012, 5.735, 2.27, { thickness: 0.006, radiusX: 4.50, bend: 0.95, corner: 0.002, segments: 28 }),
+        makeCurvedDashBand(2.04, 0.012, 5.990, 2.24, { thickness: 0.006, radiusX: 4.50, bend: 0.95, corner: 0.002, segments: 28 }),
         M.brushed
     );
     brushedSweep.name = "cabinDashBrushedSweep"; brushedSweep.updateMatrix(); brushedSweep.matrixAutoUpdate = false;
     DashboardUpper.add(brushedSweep);
     const accentSweep = new THREE.Mesh(
-        makeCurvedDashBand(2.00, 0.007, 5.730, 2.25, { thickness: 0.005, radiusX: 4.50, bend: 0.95, corner: 0.002, segments: 28 }),
+        makeCurvedDashBand(2.00, 0.007, 5.985, 2.22, { thickness: 0.005, radiusX: 4.50, bend: 0.95, corner: 0.002, segments: 28 }),
         M.accent
     );
     accentSweep.name = "cabinDashAccentLine"; accentSweep.updateMatrix(); accentSweep.matrixAutoUpdate = false;
@@ -625,7 +772,8 @@ export function createDriverCabin(groups) {
     glowStrip(DashboardLower, 1.70, 0.005, 0.010, 0.00, 1.62, 5.62, "cabinDashAmbientLower", -0.18, 0, 0);
 
     // Defrost vent strip near windshield base (đặt cao hơn mép táp-lô để không bị nuốt)
-    rounded(DashboardUpper, M.dark, 1.75, 0.03, 0.10, 0.012, 0.004, 0.0, 2.50, 5.98, 0.12, 0, 0, "cabinDefrostVent");
+    // Defrost vent — hẹp hơn, lệch sang phía phụ xe để không đụng cowl (cowl x >= 0.22).
+    rounded(DashboardUpper, M.dark, 0.84, 0.03, 0.10, 0.012, 0.004, -0.42, 2.50, 5.98, 0.12, 0, 0, "cabinDefrostVent");
 
     // Side AC vents / round vents
     for (const [vx,vy,vz,ry] of [[-0.92,2.18,5.66,0.35],[0.98,2.02,5.58,-0.25],[0.30,2.10,5.66,0.0],[-0.34,2.10,5.66,0.0]]) {
@@ -639,8 +787,8 @@ export function createDriverCabin(groups) {
     //    Mặt số: CanvasTexture tĩnh; kim: mesh BoxGeometry xoay theo trục z.
     //    Vị trí: sau vô lăng, trong hốc hood (z≈5.70, y≈2.30).
     // -----------------------------------------------------------------
-    const CLUSTER_Y = 2.30;
-    const CLUSTER_Z = 5.70;
+    const CLUSTER_Y = 2.52;
+    const CLUSTER_Z = 5.82;
     const CLUSTER_TILT = -0.08;
     const GAUGE_R = 0.065; // bán kính mặt đồng hồ (m)
     const GAUGE_H = 0.030; // chiều cao vỏ
@@ -650,8 +798,8 @@ export function createDriverCabin(groups) {
 
     // Helper: dựng 1 đồng hồ analog (vỏ + mặt + kim + trục + kính)
     function buildAnalogGauge(parent, x, y, z, faceMat, needleMat, name, needleStartAngle, needleEndAngle, needlePivotRef) {
-        // Khoang lắp (hốc) — cylinder ngắn chìm vào tablo
-        const housingGeo = new THREE.CylinderGeometry(GAUGE_R + 0.008, GAUGE_R + 0.008, GAUGE_DEPTH, 24);
+        // Khoang lắp (hốc) — ống hở, không cap đè lên face
+        const housingGeo = new THREE.CylinderGeometry(GAUGE_R + 0.008, GAUGE_R + 0.008, GAUGE_DEPTH, 24, 1, true);
         housingGeo.rotateX(Math.PI / 2);
         const housing = new THREE.Mesh(housingGeo, M.dark);
         housing.position.set(x, y, z + GAUGE_DEPTH * 0.5);
@@ -659,28 +807,29 @@ export function createDriverCabin(groups) {
         housing.updateMatrix(); housing.matrixAutoUpdate = false;
         parent.add(housing);
 
-        // Mặt số (cylinder ngắn, texture)
-        const faceGeo = new THREE.CylinderGeometry(GAUGE_R, GAUGE_R, 0.004, 32);
-        faceGeo.rotateX(Math.PI / 2);
+        // Mặt số (disc tròn, texture 1:1 — cap CylinderGeometry bị corona-UV → "bánh xe"; đổi sang CircleGeometry)
+        // Đặt TRƯỚC hốc (z - 0.008) để không bị housing che
+        const faceGeo = new THREE.CircleGeometry(GAUGE_R, 48);
         const face = new THREE.Mesh(faceGeo, faceMat);
-        face.position.set(x, y, z + 0.002);
+        face.position.set(x, y, z - 0.008);
+        face.rotation.y = Math.PI; // hướng mặt số về phía tài xế (-Z)
         face.name = name + "Face";
         face.updateMatrix(); face.matrixAutoUpdate = false;
         parent.add(face);
 
-        // Viền bezel (torus)
+        // Viền bezel (torus) — ngay trước face
         const bezelGeo = new THREE.TorusGeometry(GAUGE_R + 0.003, 0.004, 8, 32);
         const bezel = new THREE.Mesh(bezelGeo, M.brushed);
-        bezel.position.set(x, y, z + 0.004);
+        bezel.position.set(x, y, z - 0.006);
         bezel.name = name + "Bezel";
         bezel.updateMatrix(); bezel.matrixAutoUpdate = false;
         parent.add(bezel);
 
-        // Kim (needle) — box mỏng, pivot ở trung tâm
+        // Kim (needle) — box mỏng, pivot ở trung tâm, trước face
         const needleGeo = new THREE.BoxGeometry(0.006, GAUGE_R * 0.78, 0.004);
         needleGeo.translate(0, GAUGE_R * 0.39, 0); // dịch để pivot ở đáy
         const needle = new THREE.Mesh(needleGeo, needleMat);
-        needle.position.set(x, y, z + 0.006);
+        needle.position.set(x, y, z - 0.004);
         needle.rotation.z = needleStartAngle;
         needle.name = name + "Needle";
         // Kim PHẢI có matrixAutoUpdate = true để xoay theo dữ liệu game
@@ -690,15 +839,15 @@ export function createDriverCabin(groups) {
         const capGeo = new THREE.CylinderGeometry(0.008, 0.008, 0.008, 12);
         capGeo.rotateX(Math.PI / 2);
         const cap = new THREE.Mesh(capGeo, M.chrome);
-        cap.position.set(x, y, z + 0.006);
+        cap.position.set(x, y, z - 0.004);
         cap.name = name + "NeedleCap";
         cap.updateMatrix(); cap.matrixAutoUpdate = false;
         parent.add(cap);
 
-        // Kính bảo vệ (mặt phẳng trong suốt)
+        // Kính bảo vệ (mặt phẳng trong suốt) — trước kim
         const glassGeo = new THREE.CircleGeometry(GAUGE_R, 32);
         const glass = new THREE.Mesh(glassGeo, M.gaugeGlass);
-        glass.position.set(x, y, z + 0.008);
+        glass.position.set(x, y, z - 0.002);
         glass.rotation.y = Math.PI; // hướng về phía tài xế
         glass.name = name + "Glass";
         glass.updateMatrix(); glass.matrixAutoUpdate = false;
@@ -719,31 +868,41 @@ export function createDriverCabin(groups) {
     buildAnalogGauge(DriverSection, speedGaugeX, CLUSTER_Y, CLUSTER_Z, M.gaugeFace, M.needleSpeed, "cabinSpeedGauge", NEEDLE_START, NEEDLE_END, speedNeedle);
     buildAnalogGauge(DriverSection, fuelGaugeX,  CLUSTER_Y, CLUSTER_Z, M.gaugeFuelFace, M.needleFuel, "cabinFuelGauge", NEEDLE_START, NEEDLE_END, fuelNeedle);
 
-    // Hood trên đồng hồ (giữ lại) — che trên cùng, không chắn tầm nhìn đường
-    rounded(DashboardUpper, M.softTop, 0.48, 0.23, 0.12, 0.08, 0.015, 0.66, 2.55, 6.25, -0.08, 0, 0, "cabinClusterHood");
+    // Central trip-computer LCD (between two gauges, slightly below)
+    const lcdX = (speedGaugeX + fuelGaugeX) / 2, lcdY = CLUSTER_Y - 0.045, lcdZ = CLUSTER_Z - 0.005;
+    rounded(DriverSection, M.dark, 0.110, 0.055, 0.014, 0.010, 0.003, lcdX, lcdY, lcdZ, CLUSTER_TILT, 0, 0, "cabinTripLCD");
+    // LCD face (emissive green/amber text visible)
+    const lcdFaceMat = new THREE.MeshStandardMaterial({ color: 0x0a1a0a, emissive: 0x00aa44, emissiveIntensity: 0.35, roughness: 0.3, metalness: 0 });
+    trackMat(lcdFaceMat);
+    const lcdFace = new THREE.Mesh(new THREE.PlaneGeometry(0.085, 0.035), lcdFaceMat);
+    lcdFace.position.set(lcdX, lcdY, lcdZ - 0.009);
+    lcdFace.rotation.x = CLUSTER_TILT;
+    lcdFace.name = "cabinTripLCDFace";
+    lcdFace.updateMatrix(); lcdFace.matrixAutoUpdate = false;
+    DriverSection.add(lcdFace);
 
     // -----------------------------------------------------------------
     // 4) CENTER 10.1" screen (VERIFIED) — integrated in center housing
     // -----------------------------------------------------------------
-    const tvX = -0.02, tvY = 2.19, tvZ = 5.85;
+    const tvX = -0.02, tvY = 2.19, tvZ = 5.84; // screen = tvZ-0.018 = 5.822 → flush với gauge cluster (5.82), glass = 5.818 trước screen
     const TV_TILT = -0.08;
     plane(CenterConsole, 0.225, 0.126, tvScreenMat, tvX, tvY, tvZ - 0.018, "cabinInfoScreen", TV_TILT, Math.PI, 0);
     plane(CenterConsole, 0.232, 0.133, M.screenGlass, tvX, tvY, tvZ - 0.022, "cabinInfoScreenGlass", TV_TILT, Math.PI, 0);
 
     // Control row under center screen (Start/Stop, hazard, USB markers) — VERIFIED features exist
-    rounded(CenterConsole, M.piano, 0.44, 0.09, 0.05, 0.02, 0.005, tvX, 1.98, 5.74, -0.35, 0, 0, "cabinControlBank");
+    rounded(CenterConsole, M.piano, 0.44, 0.09, 0.05, 0.02, 0.005, tvX, 1.94, 5.84, -0.35, 0, 0, "cabinControlBank");
     for (let i=0;i<5;i++) {
         const bx = tvX - 0.15 + i*0.075;
-        cyl(CenterConsole, i===2?M.accent:M.dark, 0.018,0.018,0.012,14, bx,1.985,5.72, Math.PI/2-0.35,0,0);
-        if (i===2) cyl(CenterConsole, M.chrome, 0.022,0.022,0.004,14, bx,1.983,5.728, Math.PI/2-0.35,0,0);
+        cyl(CenterConsole, i===2?M.accent:M.dark, 0.018,0.018,0.012,14, bx,1.945,5.87, Math.PI/2-0.35,0,0);
+        if (i===2) cyl(CenterConsole, M.chrome, 0.022,0.022,0.004,14, bx,1.943,5.878, Math.PI/2-0.35,0,0);
     }
     // Start/Stop label implied by accent button center
 
     // Gear selector on dashboard area (VERIFIED: dashboard-mounted gear lever) - small lever
-    rounded(CenterConsole, M.piano, 0.20, 0.06, 0.20, 0.03, 0.005, 0.30, 1.80, 5.52, -0.10, 0, 0, "cabinGearBase");
-    cyl(CenterConsole, M.chrome, 0.012,0.016,0.14,10, 0.30, 1.90, 5.50, -0.25,0,0);
+    rounded(CenterConsole, M.piano, 0.20, 0.06, 0.20, 0.03, 0.005, 0.30, 1.80, 5.84, -0.10, 0, 0, "cabinGearBase");
+    cyl(CenterConsole, M.chrome, 0.012,0.016,0.14,10, 0.30, 1.90, 5.82, -0.25,0,0);
     const knob = new THREE.Mesh(new THREE.SphereGeometry(0.032,12,10), M.soft);
-    knob.position.set(0.30, 1.97, 5.47); knob.name="cabinGearKnob"; CenterConsole.add(knob);
+    knob.position.set(0.30, 1.97, 5.79); knob.name="cabinGearKnob"; CenterConsole.add(knob);
 
     // Storage tray / lower console
     rounded(CenterConsole, M.piano, 0.56, 0.05, 0.34, 0.03, 0.005, 0.0, 1.62, 5.34, 0,0,0, "cabinCenterTray");

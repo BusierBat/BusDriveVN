@@ -88,6 +88,10 @@ try {
 
     window.__render = render;
     window.__cam = cam;
+    // expose cho CDP debug (chỉ preview, không đụng game code)
+    window.__scene = scene;
+    window.__api = api;
+    window.__renderer = renderer;
     // cho phép CDP đổi góc nhìn
     window.__setCam = (px,py,pz,lx,ly,lz,f) => {
         if (px!==undefined){ cam.position.set(px,py,pz); }
