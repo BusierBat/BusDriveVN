@@ -363,14 +363,14 @@ export function createDriverCabin(groups) {
     const fuelGaugeFace  = trackTex(makeGaugeFaceTexture("fuel"));
 
     const M = {
-        shell: trackMat(new THREE.MeshStandardMaterial({ color: 0x2f323a, roughness: 0.84 })),
-        soft: trackMat(new THREE.MeshStandardMaterial({ color: 0x2a2f3a, map: softMap, emissive: 0x0d1119, emissiveIntensity: 0.60, roughness: 0.92, metalness: 0.02 })),
-        softTop: trackMat(new THREE.MeshStandardMaterial({ color: 0x5a6070, map: softMap, emissive: 0x141a26, emissiveIntensity: 0.90, roughness: 0.88 })),
-        piano: trackMat(new THREE.MeshStandardMaterial({ color: 0x101219, emissive: 0x0a0d14, emissiveIntensity: 0.40, roughness: 0.20, metalness: 0.30 })),
-        carbon: trackMat(new THREE.MeshStandardMaterial({ color: 0x14161d, map: carbonMap, roughness: 0.43, metalness: 0.18 })),
-        dark: trackMat(new THREE.MeshStandardMaterial({ color: 0x11131a, roughness: 0.76 })),
-        vent: trackMat(new THREE.MeshStandardMaterial({ color: 0x07070d, roughness: 0.65 })),
-        brushed: trackMat(new THREE.MeshStandardMaterial({ color: 0xc3cad4, map: brushMap, roughness: 0.30, metalness: 0.76 })),
+        shell: trackMat(new THREE.MeshStandardMaterial({ color: 0x252028, roughness: 0.84 })),
+        soft: trackMat(new THREE.MeshStandardMaterial({ color: 0x20252d, map: softMap, emissive: 0x0a0d10, emissiveIntensity: 0.55, roughness: 0.92, metalness: 0.02 })),
+        softTop: trackMat(new THREE.MeshStandardMaterial({ color: 0x3a404e, map: softMap, emissive: 0x141a26, emissiveIntensity: 0.80, roughness: 0.88 })),
+        piano: trackMat(new THREE.MeshStandardMaterial({ color: 0x0d0f14, emissive: 0x05060a, emissiveIntensity: 0.35, roughness: 0.25, metalness: 0.35 })),
+        carbon: trackMat(new THREE.MeshStandardMaterial({ color: 0x10131a, map: carbonMap, roughness: 0.43, metalness: 0.18 })),
+        dark: trackMat(new THREE.MeshStandardMaterial({ color: 0x0f1015, roughness: 0.76 })),
+        vent: trackMat(new THREE.MeshStandardMaterial({ color: 0x04040d, roughness: 0.65 })),
+        brushed: trackMat(new THREE.MeshStandardMaterial({ color: 0xa8adb9, map: brushMap, roughness: 0.30, metalness: 0.76 })),
         chrome: trackMat(new THREE.MeshStandardMaterial({ color: 0xd9dee7, roughness: 0.22, metalness: 0.88 })),
         glass: trackMat(new THREE.MeshBasicMaterial({ color: 0x17283a, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide })),
         gaugeFace: trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, map: speedGaugeFace, emissive: 0x5a7ab8, emissiveMap: speedGaugeFace, emissiveIntensity: 1.35, roughness: 0.85, metalness: 0.05, side: THREE.FrontSide })),
@@ -896,7 +896,15 @@ rounded(DashboardUpper, M.chrome, 0.38, 0.25, 0.09, 0.07, 0.018, -0.02, 2.19, 5.
         cyl(CenterConsole, i===2?M.accent:M.dark, 0.018,0.018,0.012,14, bx,1.945,5.87, Math.PI/2-0.35,0,0);
         if (i===2) cyl(CenterConsole, M.chrome, 0.022,0.022,0.004,14, bx,1.943,5.878, Math.PI/2-0.35,0,0);
     }
-    // Start/Stop label implied by accent button center
+    // Start/Stop button — vừa vặn trên cylinder accent i=2
+const startStopBtn = new THREE.Mesh(
+    roundedBoxGeometry(0.030, 0.020, 0.010, 0.015, 0.005),
+    M.accent
+);
+startStopBtn.position.set(tvX, 1.965, 5.89);
+startStopBtn.name = "cabinStartStopButton";
+CenterConsole.add(startStopBtn);
+// Phản hồi nhẹ khi hover (optional — giữ nguyên material M.accent đã có emissive)
 
     // Gear selector on dashboard area (VERIFIED: dashboard-mounted gear lever) - small lever
     rounded(CenterConsole, M.piano, 0.20, 0.06, 0.20, 0.03, 0.005, 0.30, 1.80, 5.84, -0.10, 0, 0, "cabinGearBase");
@@ -908,6 +916,16 @@ rounded(DashboardUpper, M.chrome, 0.38, 0.25, 0.09, 0.07, 0.018, -0.02, 2.19, 5.
     rounded(CenterConsole, M.piano, 0.56, 0.05, 0.34, 0.03, 0.005, 0.0, 1.62, 5.34, 0,0,0, "cabinCenterTray");
     // Cup / small slot
     rounded(CenterConsole, M.dark, 0.16, 0.03, 0.12, 0.02, 0.004, -0.10, 1.65, 5.34, 0,0,0, "cabinTraySlot");
+    // Gear position LED indicator (3 tiny LEDs: P/N/D or Power/Ready/Drive)
+    const gearLedColor = 0x00ff00; // green for "ready/Drive"
+    for (let i = 0; i < 3; i++) {
+        const ledGeom = new THREE.CylinderGeometry(0.008, 0.008, 0.025, 12);
+        ledGeom.rotateX(Math.PI / 2);
+        const led = new THREE.Mesh(ledGeom, M.led);
+        led.position.set(0.32 + i*0.025, 1.78, 5.80);
+        led.name = "cabinGearLed" + i;
+        CenterConsole.add(led);
+    }
 
     // -----------------------------------------------------------------
     // 5) STEERING (rebuild) — rounded hub/spokes/rim
@@ -920,6 +938,23 @@ rounded(DashboardUpper, M.chrome, 0.38, 0.25, 0.09, 0.07, 0.018, -0.02, 2.19, 5.
     // column
     cyl(SteeringColumn, M.dark, 0.055,0.075,0.62,16, WHEEL_X, 1.78, 5.72, -0.45,0,0);
     cyl(SteeringColumn, M.rubber, 0.08,0.10,0.08,16, WHEEL_X, 1.58, 5.80, -0.45,0,0);
+    // Turn signal stalks (left + right) behind the column
+    const stalkLen = 0.10;
+    const stalkTh = 0.015;
+    // Left turn signal stalk
+    const leftStalkGeom = new THREE.CylinderGeometry(stalkTh, stalkTh, stalkLen, 12);
+    leftStalkGeom.rotateX(Math.PI / 2);
+    const leftStalk = new THREE.Mesh(leftStalkGeom, M.dark);
+    leftStalk.position.set(WHEEL_X - 0.03, 1.85, 5.65); // slightly left of column
+    leftStalk.name = "cabinTurnSignalLeft";
+    SteeringColumn.add(leftStalk);
+    // Right wiper stalk
+    const rightStalkGeom = new THREE.CylinderGeometry(stalkTh, stalkTh, stalkLen, 12);
+    rightStalkGeom.rotateX(Math.PI / 2);
+    const rightStalk = new THREE.Mesh(rightStalkGeom, M.dark);
+    rightStalk.position.set(WHEEL_X + 0.03, 1.85, 5.65); // slightly right of column
+    rightStalk.name = "cabinWiperRight";
+    SteeringColumn.add(rightStalk);
 
     const wheel = group(SteeringAssembly, "SteeringWheel");
     wheel.position.set(WHEEL_X, WHEEL_Y, WHEEL_Z);
