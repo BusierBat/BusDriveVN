@@ -119,9 +119,9 @@ function brushedTexture() {
     return texture;
 }
 
-function seatFabricTexture() {
+function seatFabricTexture(base = "#26272e") {
     const { ctx, texture } = makeCanvas(64, 64);
-    ctx.fillStyle = "#26272e";
+    ctx.fillStyle = base;
     ctx.fillRect(0, 0, 64, 64);
     ctx.strokeStyle = "rgba(190,198,210,0.10)";
     ctx.lineWidth = 1;
@@ -179,12 +179,12 @@ function makeGaugeFaceTexture(type) {
     const { ctx, texture } = makeCanvas(256, 256);
     const cx = 128, cy = 128, r = 118;
 
-    // Nền mặt đồng hồ — gradient xanh xám, đủ sáng để đọc
-    ctx.fillStyle = "#0e1119"; ctx.fillRect(0, 0, 256, 256);
+    // Nền mặt đồng hồ — BACKLIT blue-white (light-up, đọc như đồng hồ LED)
+    ctx.fillStyle = "#0a0f18"; ctx.fillRect(0, 0, 256, 256);
     const grad = ctx.createRadialGradient(cx, cy, 8, cx, cy, r);
-    grad.addColorStop(0, "#3a4456");
-    grad.addColorStop(0.7, "#242d3d");
-    grad.addColorStop(1, "#141922");
+    grad.addColorStop(0, "#5f7ba8");
+    grad.addColorStop(0.55, "#33465f");
+    grad.addColorStop(1, "#141d2c");
     ctx.fillStyle = grad;
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
 
@@ -358,6 +358,11 @@ export function createDriverCabin(groups) {
     const softMap = trackTex(grainTexture("#171920", "rgba(255,255,255,0.04)", "rgba(0,0,0,0.16)", 3171));
     const carbonMap = trackTex(grainTexture("#0c0d12", "rgba(120,140,170,0.10)", "rgba(0,0,0,0.22)", 9117, 3, 3));
     const seatMap = trackTex(seatFabricTexture());
+    // Ghế Mobihome 120 (ref THACO): thân xanh + nệm điểm xuyến kem,
+    // bolster/headrest xanh đậm để tạo khối. Texture 64×64 — VRAM bỏ được.
+    const seatBlueMap = trackTex(seatFabricTexture("#3b6ea5"));
+    const seatBlueDarkMap = trackTex(seatFabricTexture("#1f3a58"));
+    const seatCreamMap = trackTex(seatFabricTexture("#e9dfc8"));
     const brushMap = trackTex(brushedTexture());
     const speedGaugeFace = trackTex(makeGaugeFaceTexture("speed"));
     const fuelGaugeFace  = trackTex(makeGaugeFaceTexture("fuel"));
@@ -373,8 +378,8 @@ export function createDriverCabin(groups) {
         brushed: trackMat(new THREE.MeshStandardMaterial({ color: 0xa8adb9, map: brushMap, roughness: 0.30, metalness: 0.76 })),
         chrome: trackMat(new THREE.MeshStandardMaterial({ color: 0xd9dee7, roughness: 0.22, metalness: 0.88 })),
         glass: trackMat(new THREE.MeshBasicMaterial({ color: 0x17283a, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide })),
-        gaugeFace: trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, map: speedGaugeFace, emissive: 0x5a7ab8, emissiveMap: speedGaugeFace, emissiveIntensity: 1.35, roughness: 0.85, metalness: 0.05, side: THREE.FrontSide })),
-        gaugeFuelFace: trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, map: fuelGaugeFace, emissive: 0x5a7ab8, emissiveMap: fuelGaugeFace, emissiveIntensity: 1.35, roughness: 0.85, metalness: 0.05, side: THREE.FrontSide })),
+        gaugeFace: trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, map: speedGaugeFace, emissive: 0x8fb4e8, emissiveMap: speedGaugeFace, emissiveIntensity: 1.9, roughness: 0.85, metalness: 0.05, side: THREE.FrontSide })),
+        gaugeFuelFace: trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, map: fuelGaugeFace, emissive: 0x8fb4e8, emissiveMap: fuelGaugeFace, emissiveIntensity: 1.9, roughness: 0.85, metalness: 0.05, side: THREE.FrontSide })),
         gaugeBezel: trackMat(new THREE.MeshStandardMaterial({ color: 0x2a3040, roughness: 0.45, metalness: 0.60 })),
         needleSpeed: trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x4488cc, emissiveIntensity: 0.8, roughness: 0.25, metalness: 0.40 })),
         needleFuel: trackMat(new THREE.MeshStandardMaterial({ color: 0xffcc44, emissive: 0xcc8800, emissiveIntensity: 0.8, roughness: 0.25, metalness: 0.40 })),
@@ -384,9 +389,9 @@ export function createDriverCabin(groups) {
         led: trackMat(new THREE.MeshStandardMaterial({ color: 0x06182b, emissive: new THREE.Color(ICE_BLUE), emissiveIntensity: 3.2 })),
         cabinLed: trackMat(new THREE.MeshStandardMaterial({ color: new THREE.Color(CABIN_LED_COLOR), emissive: new THREE.Color(CABIN_LED_COLOR), emissiveIntensity: 0 })),
 
-        seat: trackMat(new THREE.MeshStandardMaterial({ color: 0x2a2b34, map: seatMap, emissive: 0x08090e, emissiveIntensity: 0.12, roughness: 0.94 })),
-        seatDark: trackMat(new THREE.MeshStandardMaterial({ color: 0x191b22, map: seatMap, emissive: 0x06070b, emissiveIntensity: 0.10, roughness: 0.95 })),
-        seatAccent: trackMat(new THREE.MeshStandardMaterial({ color: 0xd35b1a, map: seatMap, emissive: 0x1a0d00, emissiveIntensity: 0.08, roughness: 0.92 })),
+        seat: trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, map: seatBlueMap, emissive: 0x0a1524, emissiveIntensity: 0.12, roughness: 0.94 })),
+        seatDark: trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, map: seatBlueDarkMap, emissive: 0x060a12, emissiveIntensity: 0.10, roughness: 0.95 })),
+        seatAccent: trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, map: seatCreamMap, emissive: 0x141008, emissiveIntensity: 0.06, roughness: 0.92 })),
         stitch: trackMat(new THREE.MeshStandardMaterial({ color: 0xc9ced8, roughness: 0.82 })),
         belt: trackMat(new THREE.MeshStandardMaterial({ color: 0x0b0b10, roughness: 0.96 })),
         rubber: trackMat(new THREE.MeshStandardMaterial({ color: 0x0d0d12, roughness: 0.99 })),
@@ -738,7 +743,7 @@ export function createDriverCabin(groups) {
     DashboardUpper.add(dashBody);
 
     // DRIVER COWL — khối vòm nổi bao quanh cụm đồng hồ (THACO wrap-around signature).
-    const driverCowl = new THREE.Mesh(makeDriverCowl(), M.softTop);
+    const driverCowl = new THREE.Mesh(makeDriverCowl(), M.piano);
     driverCowl.name = "cabinDashTopPad";
     driverCowl.updateMatrix(); driverCowl.matrixAutoUpdate = false;
     DashboardUpper.add(driverCowl);
@@ -760,7 +765,7 @@ export function createDriverCabin(groups) {
     rounded(DashboardUpper, M.piano, 0.31, 0.18, 0.06, 0.05, 0.008, -0.02, 2.15, 6.04, -0.08, 0, 0, "cabinCenterDisplayPocket");
 
     // Passenger-side upper dash pad
-    rounded(PassengerSection, M.softTop, 0.62, 0.16, 0.34, 0.07, 0.015, -0.68, 2.32, 5.95, -0.10, 0.06, 0, "cabinPassengerDashPad");
+    rounded(PassengerSection, M.piano, 0.62, 0.16, 0.34, 0.07, 0.015, -0.68, 2.32, 5.95, -0.10, 0.06, 0, "cabinPassengerDashPad");
 
     // Metallic/ambient sweep nổi TRƯỚC mặt táp-lô mới (faceZ(0,2.24)≈6.058), đi cong theo S-curve.
     const brushedSweep = new THREE.Mesh(
@@ -999,9 +1004,21 @@ CenterConsole.add(startStopBtn);
         const b = new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,0.009,12), M.dark);
         b.rotation.x = Math.PI/2; b.position.set(sx, 0.018, 0.028); wheel.add(b);
     }
-    // THACO badge circle
-    const badge = new THREE.Mesh(new THREE.CircleGeometry(0.028, 20), M.brushed);
-    badge.position.set(0, -0.01, 0.031); badge.name="steeringBadge"; wheel.add(badge);
+    // THACO badge — vành chrome + đĩa xanh phát quang (branding Mobihome),
+    // "THACO" khắc trên canvas nhỏ.
+    const badgeTex = (() => {
+        const c = document.createElement("canvas"); c.width = 128; c.height = 128;
+        const g = c.getContext("2d");
+        g.fillStyle = "#173a6b"; g.beginPath(); g.arc(64,64,64,0,Math.PI*2); g.fill();
+        g.strokeStyle = "#d9dee7"; g.lineWidth = 8; g.beginPath(); g.arc(64,64,58,0,Math.PI*2); g.stroke();
+        g.fillStyle = "#eaf1fb"; g.font = "bold 30px Arial"; g.textAlign="center"; g.textBaseline="middle";
+        g.fillText("THACO", 64, 64);
+        const t = new THREE.CanvasTexture(c); t.anisotropy = 4; trackTex(t);
+        return t;
+    })();
+    const badgeCore = new THREE.Mesh(new THREE.CircleGeometry(0.030, 24),
+        trackMat(new THREE.MeshStandardMaterial({ map: badgeTex, emissive: 0x3a5f9c, emissiveMap: badgeTex, emissiveIntensity: 0.5, roughness: 0.35, metalness: 0.4 })));
+    badgeCore.position.set(0, -0.01, 0.031); badgeCore.name = "steeringBadge"; wheel.add(badgeCore);
 
     // Hands attach to steering wheel (separate from NPC hands model in bus.js)
     const hands = buildDriverHands();
@@ -1204,14 +1221,36 @@ CenterConsole.add(startStopBtn);
         ctx.save(); ctx.scale(W/320, H/192);
         if (tvMode === 0 && nowMs >= tvNextAt) { const order=[1,2,3]; tvMode = order[tvCycle % order.length]; tvCycle++; tvUntil = nowMs + 14000 + (tvCycle%2)*3000; }
         if (tvMode === 0) {
-            ctx.fillStyle="#0b1220"; ctx.fillRect(0,0,320,192);
-            ctx.fillStyle="#121d30"; ctx.fillRect(0,0,320,22); ctx.fillStyle=neonColor; ctx.fillRect(0,0,3,22);
-            ctx.textAlign="left"; ctx.font="bold 12px Segoe UI, Arial"; ctx.fillStyle="#dce8f5"; ctx.fillText("THACO BUS  •  Android 8.1",12,15);
+            // Home head-unit (ref THACO: màn 10.1" Android): wallpaper gradient xanh SÁNG
+            // + media card + app grid — "màn đang bật" rõ cả ở ghế tài (không khối đen).
+            const wg=ctx.createLinearGradient(0,0,320,192);
+            wg.addColorStop(0,"#5a86d6"); wg.addColorStop(0.5,"#2f4d82"); wg.addColorStop(1,"#16294a");
+            ctx.fillStyle=wg; ctx.fillRect(0,0,320,192);
+            ctx.fillStyle="rgba(10,18,34,0.55)"; ctx.fillRect(0,0,320,26);
+            ctx.textAlign="left"; ctx.font="bold 12px Segoe UI, Arial"; ctx.fillStyle="#ffffff";
+            ctx.fillText("THACO BUS  •  Android 8.1",10,17);
             const hh=String(Math.floor(lastMinutes/60)%24).padStart(2,"0"); const mm=String(lastMinutes%60).padStart(2,"0");
-            ctx.textAlign="right"; ctx.fillStyle=neonColor; ctx.fillText(`${hh}:${mm}`,310,15);
+            ctx.textAlign="right"; ctx.font="bold 14px Consolas, monospace"; ctx.fillStyle="#ffffff";
+            ctx.fillText(`${hh}:${mm}`,312,17);
+            ctx.fillStyle=neonColor; ctx.fillRect(0,26,320,2);
+            // Media card (trái) — nhạc hành trình, SÁNG dễ đọc
+            ctx.fillStyle="rgba(255,255,255,0.18)"; roundRect(ctx,12,38,150,66,8); ctx.fill();
+            ctx.fillStyle="#ffffff"; ctx.beginPath(); ctx.arc(44,71,17,0,Math.PI*2); ctx.fill();
+            ctx.fillStyle="#1f3d6b"; ctx.beginPath(); ctx.moveTo(40,64); ctx.lineTo(40,78); ctx.lineTo(51,71); ctx.closePath(); ctx.fill();
+            ctx.textAlign="left"; ctx.fillStyle="#ffffff"; ctx.font="bold 11px Segoe UI, Arial";
+            ctx.fillText("SAO LIMOUSINE • Nhạc hành trình",68,64);
+            ctx.fillStyle="#cfe0f4"; ctx.font="10px Segoe UI, Arial";
+            ctx.fillText("Pleiku FM 98.1 MHz",68,80);
+            ctx.fillStyle="rgba(255,255,255,0.30)"; ctx.fillRect(68,90,86,3);
+            ctx.fillStyle=neonColor; ctx.fillRect(68,90,34,3);
+            // App grid (phải)
             const apps=[["CAM","#4b8dff"],["BT","#3ddc84"],["RAD","#ffb74d"],["SET","#8e9eaa"],["USB","#26c6da"],["MAP","#7e57c2"],["DVR","#ef5350"],["TB","#ffd54f"]];
-            for (let i=0;i<apps.length;i++){ const x=18+(i%4)*74, y=40+Math.floor(i/4)*58; ctx.fillStyle="rgba(255,255,255,0.06)"; ctx.fillRect(x-4,y-4,62,50); ctx.fillStyle=apps[i][1]; ctx.beginPath(); ctx.arc(x+27,y+17,15,0,Math.PI*2); ctx.fill(); ctx.fillStyle="#0b1220"; ctx.font="bold 11px Arial"; ctx.textAlign="center"; ctx.fillText(apps[i][0],x+27,y+21); ctx.fillStyle="#aebdd0"; ctx.font="10px Arial"; ctx.fillText(apps[i][0]==="TB"?"trust me bro":"",x+27,y+42); }
-            ctx.fillStyle="#162033"; ctx.fillRect(0,168,320,24); ctx.fillStyle="#7f8da0"; ctx.font="10px Arial"; ctx.textAlign="left"; ctx.fillText("● Đã kết nối xe",12,183); ctx.textAlign="right"; ctx.fillText("4G  ▮▮▮",308,183);
+            for (let i=0;i<apps.length;i++){ const x=178+(i%2)*72, y=36+Math.floor(i/2)*54; ctx.fillStyle="rgba(255,255,255,0.08)"; roundRect(ctx,x,y,64,46,8); ctx.fill(); ctx.fillStyle=apps[i][1]; ctx.beginPath(); ctx.arc(x+32,y+17,12,0,Math.PI*2); ctx.fill(); ctx.fillStyle="#0b1220"; ctx.font="bold 9px Arial"; ctx.textAlign="center"; ctx.fillText(apps[i][0],x+32,y+20); if(apps[i][0]==="TB"){ ctx.fillStyle="#c8b060"; ctx.font="9px Arial"; ctx.fillText("trust me bro",x+32,y+38); } }
+            // Dock
+            ctx.fillStyle="rgba(8,14,26,0.65)"; ctx.fillRect(0,168,320,24);
+            ctx.fillStyle="#8fa2ba"; ctx.font="10px Segoe UI, Arial"; ctx.textAlign="left";
+            ctx.fillText("● Đã kết nối xe",10,183);
+            ctx.textAlign="right"; ctx.fillText("4G  ▮▮▮  24°C",310,183);
             if (reverseActive){ ctx.fillStyle="rgba(2,8,6,0.72)"; ctx.fillRect(0,22,320,146); ctx.strokeStyle="#39ff88"; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(118,168); ctx.lineTo(150,74); ctx.moveTo(202,168); ctx.lineTo(170,74); ctx.moveTo(160,74); ctx.lineTo(160,168); ctx.stroke(); ctx.fillStyle="#39ff88"; ctx.font="bold 13px Arial"; ctx.textAlign="center"; ctx.fillText("CAMERA LÙI",160,48); }
         } else if (tvMode===1) {
             ctx.fillStyle="#0078d7"; ctx.fillRect(0,0,320,192); ctx.fillStyle="#fff"; ctx.textAlign="left"; ctx.font="bold 42px Arial"; ctx.fillText(":(",26,60);

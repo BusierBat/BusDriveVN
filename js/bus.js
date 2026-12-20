@@ -249,9 +249,17 @@ function getShared() {
 
   const mir = [];
   for (const side of [1, -1]) {
-    const arm = new THREE.BoxGeometry(0.5, 0.08, 0.08); arm.translate(side * (W / 2 + 0.2), H - 0.55, L / 2 - 0.05);
-    const hd = new THREE.BoxGeometry(0.1, 0.55, 0.3); hd.translate(side * (W / 2 + 0.45), H - 0.75, L / 2 + 0.1);
-    mir.push(arm, hd);
+    // Slender arm (modern coach wing-mirror)
+    const arm = new THREE.BoxGeometry(0.5, 0.06, 0.06); arm.translate(side * (W / 2 + 0.22), H - 0.52, L / 2 - 0.03);
+    // Upper main mirror — SHAPED pod (ellipsoid, tapered front), not a box
+    const hd = new THREE.SphereGeometry(1, 20, 14);
+    hd.scale(0.09, 0.24, 0.17);
+    hd.translate(side * (W / 2 + 0.47), H - 0.72, L / 2 + 0.08);
+    // Lower blind-spot pod (smaller, lower)
+    const lo = new THREE.SphereGeometry(1, 16, 12);
+    lo.scale(0.065, 0.15, 0.12);
+    lo.translate(side * (W / 2 + 0.40), H - 0.98, L / 2 + 0.03);
+    mir.push(arm, hd, lo);
   }
   g.mirrors = mergeGeos(mir);
 
