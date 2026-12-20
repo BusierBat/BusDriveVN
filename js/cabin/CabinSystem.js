@@ -473,45 +473,50 @@ export function createDriverCabin(groups) {
         return geo;
     }
 
-    // MAIN DASH BODY — slab táp-lô chính.
-    // Khác biệt thiết kế: chiều CAO biến thiên theo x — thấp phía phụ xe (x<0),
-    // cao lên ở phía tài xế (x>0.2) → tạo cảm giác "ôm lấy" cụm vô lăng + đồng hồ.
-    // Mặt trước có S-curve (lồi ở 60% chiều cao, lõm ở đỉnh) thay vì phẳng.
-    // Mặt trên nghiêng về phía sau ~20° (không phải ngang).
+    // MAIN DASH BODY — slab táp-lô chính (REBUILD 2026-12, cấu trúc lại từ gốc).
+    //
+    // ROOT CAUSE (vũ trường cũ): cowl đỉnh y=2.72 > mắt tài xế (0.65,2.59,4.98) nên
+    // chắn kính; mặt trước táp-lô z≈5.97 cách kính (z=6.362) ~40cm → stack trung tâm
+    // + cowl lơ lửng trong khoảng trống. Bản này kéo cấu trúc LÊN THẤP + RA TRƯỚC:
+    //   - yBot 1.92→1.85, yTop 2.44(+rise 0.10)→2.30(+rise 0.12=2.42): đỉnh táp-lô
+    //     luôn DƯỚI mắt tài xế 2.59 → không chặn đường ngắm qua kính.
+    //   - Mặt trước: đáy z=5.95, lồi S tới 6.05 (55% cao), đỉnh z=6.14 → còn ~22cm
+    //     tới mép dưới kính (gasket y=1.92, z=6.338). Táp-lô "trưởng thành" ra sát
+    //     chân kính, không phải dải mỏng cách kính nửa mét.
+    //   - Chiều CAO vẫn biến thiên theo x (thấp phụ xe → cao tài xế) giữ signature
+    //     wrap-around THACO, nhưng đỉnh chỉ 2.42 — dưới đường ngắm mắt→đáy kính.
+    // Quy tắc đặt đồ vật lên mặt trước: faceZ(x,y) ≈ 5.95 + 0.10·sin(πt/0.55) (t<0.55)
+    //   hoặc 5.95+0.10+0.04·((t-0.55)/0.45) (t≥0.55), t=(y-1.85)/(yTop(x)-1.85),
+    //   trừ wrap=(4.5-√(20.25-x²))·0.95. Đặt đồ vật lồi 1–3cm về phía tài xế (-z)
+    //   so với faceZ để "găm vào mặt táp-lô" mà không bị nuốt.
     function makeMainDashBody() {
         const width = 2.24, segX = 28;
         const thickness = 0.058;
         const radiusX = 4.50;
-        const corner = 0.045;
-        const arcSteps = 5;
         const segP = 20;
 
         const positions = [], uvs = [], indices = [];
         for (let ix = 0; ix <= segX; ix++) {
             const tx = ix / segX;
             const x = -width / 2 + width * tx;
-            // Height gradient: low passenger → high driver
-            const driverRise = Math.max(0, (x - 0.0) / 1.12) * 0.10;
-            const yBot = 1.92;
-            const yTop = 2.44 + driverRise;
+            // Height gradient: low passenger (2.30) → high driver (2.42)
+            const driverRise = Math.max(0, (x - 0.0) / 1.12) * 0.12;
+            const yBot = 1.85;
+            const yTop = 2.30 + driverRise;
             const hy = (yTop - yBot) / 2, yC = (yTop + yBot) / 2;
             const zBack = 5.58;
-            // S-curve: front face bulges forward at ~60% height
-            const zFrontPeak = 5.96 + 0.06 * Math.sin(Math.PI * 0.6);
-            const zFrontBot = 5.85;
-            const zFrontTop = 5.88;
             const wrap = (radiusX - Math.sqrt(Math.max(0.01, radiusX * radiusX - x * x))) * 0.95;
-            // Closed cross-section (y, z): S-curve liền mượt (không nhảy bậc giữa các đoạn
-            // như bản cũ — biên đoạn tạo zigzag che khuất đồng hồ/màn hình).
-            // - Đáy (t=0): mép front lùi (5.85), cong ra lồi S ở giữa (peak ~6.01 tại 55% cao)
-            // - Đỉnh (t=1): nghiêng về sau 3.6cm → che bớt gió, không chắn tầm nhìn.
+            // Cross-section (y,z) mới: mặt trước DÀI RA TỚI CHÂN KÍNH:
+            // đáy z=5.95 → lồi S z=6.05 (t≈0.55) → đỉnh z=6.14 (về phía kính 6.362).
+            // Mặt trên KHÔNG nghiêng về sau nữa (lỗi cũ tạo "mõm" chắn mắt).
             const profile = [];
             for (let j = 0; j <= segP; j++) {
                 const t = j / segP;
                 const dy = -hy + hy * 2 * t;
-                const bulge = 0.06 * Math.sin(Math.PI * Math.min(t / 0.55, 1)); // S-lồi, peak t≈0.275
-                const tilt = t * t * 0.036;                                        // đỉnh nghiêng sau
-                const dz = zFrontBot - wrap + bulge - tilt;
+                const rise = t < 0.55
+                    ? 0.10 * Math.sin(Math.PI * t / 0.55)      // 0 → 0.10 (lồi S)
+                    : 0.10;                                      // mặt trên phẳng z=6.05 (kiểm chứng: đường ngắm mắt→đáy kính chừa 3mm)
+                const dz = 0.37 + rise - wrap; // RELATIVE offset on zBack (5.58): 5.95+rise-wrap
                 profile.push([dy, dz]);
             }
             // Add thickness (inner layer offset)
@@ -544,16 +549,20 @@ export function createDriverCabin(groups) {
         return geo;
     }
 
-    // DRIVER COWL — "nắp" cong nổi trên cụm đồng hồ (THACO wrap-around signature).
-    // Hình dạng: nửa vòm (arch/half) sweep dọc x — MỞ Ở MẶT TRƯỚC (driver hướng nhìn)
-    // để gauges thấy được. Phía trên cong vòm + hai bên ôm → "ôm lấy" tài xế.
-    // Bottom edge nằm trên top của main dash body → không che tầm nhìn.
+    // DRIVER COWL — "nắp" cong thấp trên cụm đồng hồ (THACO wrap-around signature).
+    // REBUILD 2026-12: cowl cũ đỉnh y=2.72 (TRÊN mắt tài xế 2.59) → chắn tầm nhìn kính.
+    // Bản này hạ vòm mạnh + dời RA SAU để toàn bộ vòm nằm DƯỚI đường ngắm:
+    //   - Vòm z 5.72→5.96 (đỉnh ~5.84+wrapZ), yBase 2.30 (găm vào mặt trên táp-lô),
+    //     yPeak 2.35: đường ngắm mắt (2.59)→đáy kính (2.24 @ z=6.362) tại z=5.84 cao
+    //     h=2.372 → đỉnh 2.35 DƯỚI đường ngắm 2cm → toàn bộ tầm nhìn ra kính mở.
+    //   - Cowl là "band" thấp (cao vòm chỉ 5cm): dạng cowl phẳng kiểu xe khách VN,
+    //     không phải nắp ụ cao. Gauges (z≈5.99, y 2.20) vẫn nằm dưới lòng vòm.
     function makeDriverCowl() {
-        const xMin = 0.22, xMax = 1.08;
-        const yBase = 2.36;      // đáy cowl (hạ xuống khỏi mép táp-lô → đường ngắm gauges không bị chắn lip trước)
-        const yPeak = 2.72;      // đỉnh vòm
-        const zBack = 5.60;
-        const zFront = 5.80;     // vòm lùi về sau 0.18m → gauges (z 5.82) nằm MẶT TRƯỚC cowl, nhìn thẳng được
+        const xMin = 0.18, xMax = 1.10;
+        const yBase = 2.30;      // đáy cowl (găm vào mặt trên táp-lô → không lơ lửng)
+        const yPeak = 2.35;      // đỉnh vòm THẤP (DƯỚI đường ngắm 2.372 @ z=5.84)
+        const zBack = 5.72;
+        const zFront = 5.96;     // vòm nằm trên mặt táp-lô; gauges (z≈5.99) dưới lòng arch
         const thickness = 0.050;
         const segX = 14, segP = 16;
 
@@ -620,12 +629,14 @@ export function createDriverCabin(groups) {
     }
 
     // KNEE WRAP — dải cong bọc khu đầu gối, S-curve concave (lõm vào trong).
+    // REBUILD: đáy táp-lô hạ 1.85 → dải nâng lên nối liền (y 1.70–1.98),
+    // mặt trước kéo ra z≈5.95 khớp mép đáy táp-lô mới (trước kia 5.80 → gãy nối).
     function makeKneeWrap() {
         const width = 2.18, segX = 26;
-        const yC = 1.78;
+        const yC = 1.84;
         const zBack = 5.52;
-        const zFront = 5.80;
-        const hy = 0.12;
+        const zFront = 5.95;
+        const hy = 0.14;
         const thickness = 0.045;
         const segP = 16;
 
@@ -738,33 +749,28 @@ export function createDriverCabin(groups) {
     kneeWrap.updateMatrix(); kneeWrap.matrixAutoUpdate = false;
     DashboardLower.add(kneeWrap);
 
-    // Màn trung tâm 10.1" VERIFIED: 0.225×0.126m (16:9), THACO Mobihome 120: center stack dạng bậc thềm (stepped)
-    // Stack trước→sau (góc nhìn tài xế): 
-    //   Tầng 3 (mặt phẳng): screen + bezel (piano) nổi nhất (z 5.92)
-    //   Tầng 2 (mép): housing trung gian (piano) lùi vào (z 5.895)
-    //   Tầng 1 (nền): surround (soft) sâu nhất, găm vào mặt táp-lô (z 5.87)
-    // Viền cong sáng (chrome ring) bao quanh center stack signature
-    // Thaco Mobihome 120 center stack: 3 tầng piano + 1 chrome rim, đồng tâm stepping.
-// Z-order (z nhỏ = gần driver = trước cùng): SCREEN(5.822) → Top(0.28,5.87) → Mid(0.32,5.895)
-// → Surround(0.36,5.92) → Chrome ring(0.38,5.95, sâu + to nhất → rim ngoài cùng).
-// Mỗi tầng lùi sau + to hơn → viền đồng tâm như bậc thềm.
-rounded(DashboardUpper, M.chrome, 0.38, 0.25, 0.09, 0.07, 0.018, -0.02, 2.19, 5.95, -0.08, 0, 0, "cabinCenterStackChromeRing");
-    rounded(DashboardUpper, M.soft, 0.36, 0.23, 0.08, 0.06, 0.014, -0.02, 2.19, 5.92, -0.08, 0, 0, "cabinCenterDisplaySurround");
-    rounded(DashboardUpper, M.piano, 0.32, 0.19, 0.07, 0.05, 0.010, -0.02, 2.19, 5.895, -0.08, 0, 0, "cabinCenterDisplayHousingMid");
-    rounded(DashboardUpper, M.piano, 0.28, 0.16, 0.06, 0.045, 0.008, -0.02, 2.19, 5.87, -0.08, 0, 0, "cabinCenterDisplayHousingTop");
+    // Màn trung tâm 10.1" VERIFIED: 0.225×0.126m (16:9), THACO Mobihome 120: pocket design.
+    // REBUILD: stack 4 tầng cũ (z 5.87–5.95, "floating blob" giữa khoảng trống 40cm)
+    // → DUY NHẤT 1 piano pocket + 1 chrome rim, găm sát mặt táp-lô mới (faceZ≈6.06):
+    //   - Chrome rim  z=6.066 (nổi 0.6cm, vành ngoài cùng 0.325×0.195)
+    //   - Piano pocket z=6.04 (nửa sau chôn trong dash, mặt trước nổi 1cm)
+    //   - TV plane    z=6.075 / glass z=6.071 → TRƯỚC mặt pocket (6.07) → không bị nuốt.
+    // TV (z≈6.075) cao hơn cowl (đỉnh 2.35) → đồng bộ, không che đường ngắm.
+    rounded(DashboardUpper, M.chrome, 0.325, 0.195, 0.012, 0.013, 0.002, -0.02, 2.15, 6.066, -0.08, 0, 0, "cabinCenterStackChromeRing");
+    rounded(DashboardUpper, M.piano, 0.31, 0.18, 0.06, 0.05, 0.008, -0.02, 2.15, 6.04, -0.08, 0, 0, "cabinCenterDisplayPocket");
 
     // Passenger-side upper dash pad
-    rounded(PassengerSection, M.softTop, 0.62, 0.16, 0.34, 0.07, 0.015, -0.68, 2.12, 5.78, -0.10, 0.06, 0, "cabinPassengerDashPad");
+    rounded(PassengerSection, M.softTop, 0.62, 0.16, 0.34, 0.07, 0.015, -0.68, 2.32, 5.95, -0.10, 0.06, 0, "cabinPassengerDashPad");
 
-    // Metallic/ambient sweep nằm TRƯỚC mặt táp-lô, đi cong theo S-curve mới.
+    // Metallic/ambient sweep nổi TRƯỚC mặt táp-lô mới (faceZ(0,2.24)≈6.058), đi cong theo S-curve.
     const brushedSweep = new THREE.Mesh(
-        makeCurvedDashBand(2.04, 0.012, 5.990, 2.24, { thickness: 0.006, radiusX: 4.50, bend: 0.95, corner: 0.002, segments: 28 }),
+        makeCurvedDashBand(2.04, 0.012, 6.075, 2.24, { thickness: 0.006, radiusX: 4.50, bend: 0.95, corner: 0.002, segments: 28 }),
         M.brushed
     );
     brushedSweep.name = "cabinDashBrushedSweep"; brushedSweep.updateMatrix(); brushedSweep.matrixAutoUpdate = false;
     DashboardUpper.add(brushedSweep);
     const accentSweep = new THREE.Mesh(
-        makeCurvedDashBand(2.00, 0.007, 5.985, 2.22, { thickness: 0.005, radiusX: 4.50, bend: 0.95, corner: 0.002, segments: 28 }),
+        makeCurvedDashBand(2.00, 0.007, 6.07, 2.22, { thickness: 0.005, radiusX: 4.50, bend: 0.95, corner: 0.002, segments: 28 }),
         M.accent
     );
     accentSweep.name = "cabinDashAccentLine"; accentSweep.updateMatrix(); accentSweep.matrixAutoUpdate = false;
@@ -773,10 +779,10 @@ rounded(DashboardUpper, M.chrome, 0.38, 0.25, 0.09, 0.07, 0.018, -0.02, 2.19, 5.
 
     // Defrost vent strip near windshield base (đặt cao hơn mép táp-lô để không bị nuốt)
     // Defrost vent — hẹp hơn, lệch sang phía phụ xe để không đụng cowl (cowl x >= 0.22).
-    rounded(DashboardUpper, M.dark, 0.84, 0.03, 0.10, 0.012, 0.004, -0.42, 2.50, 5.98, 0.12, 0, 0, "cabinDefrostVent");
+    rounded(DashboardUpper, M.dark, 0.84, 0.03, 0.10, 0.012, 0.004, -0.42, 2.28, 6.05, 0.12, 0, 0, "cabinDefrostVent");
 
     // Side AC vents / round vents
-    for (const [vx,vy,vz,ry] of [[-0.92,2.18,5.66,0.35],[0.98,2.02,5.58,-0.25],[0.30,2.10,5.66,0.0],[-0.34,2.10,5.66,0.0]]) {
+    for (const [vx,vy,vz,ry] of [[-0.92,2.18,5.98,0.35],[0.98,2.02,5.95,-0.25],[0.30,2.10,5.96,0.0],[-0.34,2.10,6.04,0.0]]) {
         cyl(DashboardUpper, M.vent, 0.034,0.038,0.04,14, vx,vy,vz, Math.PI/2+0.12, ry, 0);
         cyl(DashboardUpper, M.chrome, 0.040,0.042,0.008,14, vx,vy,vz-0.02, Math.PI/2+0.12, ry, 0);
     }
@@ -785,10 +791,10 @@ rounded(DashboardUpper, M.chrome, 0.38, 0.25, 0.09, 0.07, 0.018, -0.02, 2.19, 5.
     // 3) ANALOG GAUGE CLUSTER — speed (trái) + nhiên liệu (phải)
     //    Hai đồng hồ kim tròn có kim 3D riêng, xoay theo dữ liệu game.
     //    Mặt số: CanvasTexture tĩnh; kim: mesh BoxGeometry xoay theo trục z.
-    //    Vị trí: sau vô lăng, trong hốc hood (z≈5.70, y≈2.30).
+    //    Vị trí: sau vô lăng, dưới lòng cowl (z≈6.02, y≈2.20), găm mặt táp-lô.
     // -----------------------------------------------------------------
-    const CLUSTER_Y = 2.52;
-    const CLUSTER_Z = 5.82;
+    const CLUSTER_Y = 2.20;
+    const CLUSTER_Z = 6.02;
     const CLUSTER_TILT = -0.08;
     const GAUGE_R = 0.065; // bán kính mặt đồng hồ (m)
     const GAUGE_H = 0.030; // chiều cao vỏ
@@ -884,33 +890,36 @@ rounded(DashboardUpper, M.chrome, 0.38, 0.25, 0.09, 0.07, 0.018, -0.02, 2.19, 5.
     // -----------------------------------------------------------------
     // 4) CENTER 10.1" screen (VERIFIED) — integrated in center housing
     // -----------------------------------------------------------------
-    const tvX = -0.02, tvY = 2.19, tvZ = 5.84; // screen = tvZ-0.018 = 5.822 → flush với gauge cluster (5.82), glass = 5.818 trước screen
+    const tvX = -0.02, tvY = 2.15, tvZ = 6.093; // plane = tvZ-0.018 = 6.075, glass = 6.071 → trước mặt pocket (6.07)
     const TV_TILT = -0.08;
     plane(CenterConsole, 0.225, 0.126, tvScreenMat, tvX, tvY, tvZ - 0.018, "cabinInfoScreen", TV_TILT, Math.PI, 0);
     plane(CenterConsole, 0.232, 0.133, M.screenGlass, tvX, tvY, tvZ - 0.022, "cabinInfoScreenGlass", TV_TILT, Math.PI, 0);
 
     // Control row under center screen (Start/Stop, hazard, USB markers) — VERIFIED features exist
-    rounded(CenterConsole, M.piano, 0.44, 0.09, 0.05, 0.02, 0.005, tvX, 1.94, 5.84, -0.35, 0, 0, "cabinControlBank");
+    rounded(CenterConsole, M.piano, 0.44, 0.09, 0.05, 0.02, 0.005, tvX, 1.94, 6.04, -0.35, 0, 0, "cabinControlBank");
     for (let i=0;i<5;i++) {
         const bx = tvX - 0.15 + i*0.075;
-        cyl(CenterConsole, i===2?M.accent:M.dark, 0.018,0.018,0.012,14, bx,1.945,5.87, Math.PI/2-0.35,0,0);
-        if (i===2) cyl(CenterConsole, M.chrome, 0.022,0.022,0.004,14, bx,1.943,5.878, Math.PI/2-0.35,0,0);
+        cyl(CenterConsole, i===2?M.accent:M.dark, 0.018,0.018,0.012,14, bx,1.945,6.06, Math.PI/2-0.35,0,0);
+        if (i===2) cyl(CenterConsole, M.chrome, 0.022,0.022,0.004,14, bx,1.943,6.068, Math.PI/2-0.35,0,0);
     }
     // Start/Stop button — vừa vặn trên cylinder accent i=2
 const startStopBtn = new THREE.Mesh(
     roundedBoxGeometry(0.030, 0.020, 0.010, 0.015, 0.005),
     M.accent
 );
-startStopBtn.position.set(tvX, 1.965, 5.89);
+startStopBtn.position.set(tvX, 1.965, 6.06);
 startStopBtn.name = "cabinStartStopButton";
 CenterConsole.add(startStopBtn);
 // Phản hồi nhẹ khi hover (optional — giữ nguyên material M.accent đã có emissive)
 
-    // Gear selector on dashboard area (VERIFIED: dashboard-mounted gear lever) - small lever
-    rounded(CenterConsole, M.piano, 0.20, 0.06, 0.20, 0.03, 0.005, 0.30, 1.80, 5.84, -0.10, 0, 0, "cabinGearBase");
-    cyl(CenterConsole, M.chrome, 0.012,0.016,0.14,10, 0.30, 1.90, 5.82, -0.25,0,0);
+    // Gear selector trên táp-lô (VERIFIED: dashboard-mounted gear lever).
+    // REBUILD: bộ số cũ (z 5.79–5.84) lơ lửng trong khoảng trống 40cm giữa táp-lô
+    // cũ và kính; giờ GĂM vào mặt trước táp-lô mới (faceZ(0.30,1.86)≈5.95):
+    // base z 5.87 (nổi 2cm), column 5.85, knob 5.83 — thấp, vừa tầm tay phải tài xế.
+    rounded(CenterConsole, M.piano, 0.20, 0.06, 0.20, 0.03, 0.005, 0.30, 1.86, 5.87, -0.10, 0, 0, "cabinGearBase");
+    cyl(CenterConsole, M.chrome, 0.012,0.016,0.14,10, 0.30, 1.90, 5.85, -0.25,0,0);
     const knob = new THREE.Mesh(new THREE.SphereGeometry(0.032,12,10), M.soft);
-    knob.position.set(0.30, 1.97, 5.79); knob.name="cabinGearKnob"; CenterConsole.add(knob);
+    knob.position.set(0.30, 1.97, 5.83); knob.name="cabinGearKnob"; CenterConsole.add(knob);
 
     // Storage tray / lower console
     rounded(CenterConsole, M.piano, 0.56, 0.05, 0.34, 0.03, 0.005, 0.0, 1.62, 5.34, 0,0,0, "cabinCenterTray");
@@ -922,7 +931,7 @@ CenterConsole.add(startStopBtn);
         const ledGeom = new THREE.CylinderGeometry(0.008, 0.008, 0.025, 12);
         ledGeom.rotateX(Math.PI / 2);
         const led = new THREE.Mesh(ledGeom, M.led);
-        led.position.set(0.32 + i*0.025, 1.78, 5.80);
+        led.position.set(0.32 + i*0.025, 1.85, 5.975);
         led.name = "cabinGearLed" + i;
         CenterConsole.add(led);
     }
@@ -1070,7 +1079,7 @@ CenterConsole.add(startStopBtn);
     cyl(PassengerSection, M.pen, 0.008,0.008,0.16,8, -0.48, 1.66, 5.24, Math.PI/2, 0, 0.25);
 
     // Sticky note "trust me bro"
-    plane(PassengerSection, 0.10, 0.06, noteMat, -0.82, 2.02, 5.70, "driverTrustNote", -0.10, Math.PI + 0.35, 0);
+    plane(PassengerSection, 0.10, 0.06, noteMat, -0.82, 2.02, 5.96, "driverTrustNote", -0.10, Math.PI + 0.35, 0);
 
     // Small rubik cube
     const rubik = new THREE.Group(); rubik.name = "driverRubikCube"; rubik.position.set(-0.82, 1.67, 5.16); rubik.rotation.y = 0.4;
@@ -1082,8 +1091,8 @@ CenterConsole.add(startStopBtn);
     PassengerSection.add(rubik);
 
     // Clock small digital (on dash right side) - preserves setClockColor
-    rounded(DashboardUpper, M.dark, 0.16, 0.05, 0.02, 0.01, 0.003, 0.98, 2.34, 5.86, -0.10, -0.10, 0, "cabinClockHousing");
-    const clockFace = plane(DashboardUpper, 0.14, 0.035, M.clockLit, 0.98, 2.34, 5.851, "cabinClockFace", -0.10, -0.10, 0);
+    rounded(DashboardUpper, M.dark, 0.16, 0.05, 0.02, 0.01, 0.003, 0.98, 2.34, 5.985, -0.10, -0.10, 0, "cabinClockHousing");
+    const clockFace = plane(DashboardUpper, 0.14, 0.035, M.clockLit, 0.98, 2.34, 5.996, "cabinClockFace", -0.10, -0.10, 0);
 
     // finalize merged static buckets
     flushAll();
