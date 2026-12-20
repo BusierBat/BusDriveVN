@@ -126,8 +126,8 @@ let gameSettings = {
     lightingQuality: 'MEDIUM', godRays: 'high',
     // --- Cấu hình mới (mọi giá trị đều có tác dụng THẬT) ---
     interior: 'BED20',        // 'BED20' = 20 phòng VIP | 'BED34' = 34 giường VIP
-    neonColor: '#2fb6ff',     // màu neon tùy chỉnh (dải LED cabin + dải ngoài thân xe)
-    clockColor: '#5cffd6',    // màu 2 đồng hồ LED 7 đoạn trong cabin (chỉ 2 đồng hồ)
+    neonColor: '#ff8c42',     // màu neon tùy chỉnh (dải LED cabin + dải ngoài thân xe) — cam THACO
+    clockColor: '#ffd699',    // màu 2 đồng hồ LED 7 đoạn trong cabin (chỉ 2 đồng hồ) — cam nhạt
     theme: 'dark',            // 'dark' | 'light' — lưu chung busdrivevn_settings
     keySens: 1.0,             // độ nhạy lái xe bằng bàn phím (A/D)
     audioVolume: 0.6,         // âm lượng (0..1)

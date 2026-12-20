@@ -40,10 +40,10 @@ export const CABIN_GEOMETRY = Object.freeze({
     DASH_FACE_Z: 5.900
 });
 
-const NEON_DEFAULT = "#2fb6ff";
-const CLOCK_DEFAULT = "#5cffd6";
-const CABIN_LED_COLOR = "#e8c9a0"; // ấm, không theo neon
-const ICE_BLUE = "#4a9fd8";
+const NEON_DEFAULT = "#ff8c42";
+const CLOCK_DEFAULT = "#ffd699";
+const CABIN_LED_COLOR = "#e8a080"; // cam nhạt, không theo neon
+const ICE_BLUE = "#ff8c42";
 
 function parseHex(value, fallback) {
     const h = typeof value === "string" ? value.trim().replace(/^#/, "") : "";
@@ -358,39 +358,39 @@ export function createDriverCabin(groups) {
     const softMap = trackTex(grainTexture("#171920", "rgba(255,255,255,0.04)", "rgba(0,0,0,0.16)", 3171));
     const carbonMap = trackTex(grainTexture("#0c0d12", "rgba(120,140,170,0.10)", "rgba(0,0,0,0.22)", 9117, 3, 3));
     const seatMap = trackTex(seatFabricTexture());
-    // Ghế Mobihome 120 (ref THACO): thân xanh + nệm điểm xuyến kem,
-    // bolster/headrest xanh đậm để tạo khối. Texture 64×64 — VRAM bỏ được.
-    const seatBlueMap = trackTex(seatFabricTexture("#3b6ea5"));
-    const seatBlueDarkMap = trackTex(seatFabricTexture("#1f3a58"));
-    const seatCreamMap = trackTex(seatFabricTexture("#e9dfc8"));
+    // Ghế Mobihome 120 (ref THACO thật): thân CAM + nệm điểm xuyến kem,
+    // bolster/headrest cam đậm để tạo khối. Texture 64×64 — VRAM bỏ được.
+    const seatOrangeMap = trackTex(seatFabricTexture("#d85a2a"));   // thân ghế cam THACO
+    const seatOrangeDarkMap = trackTex(seatFabricTexture("#a83a1a")); // bolster/headrest cam đậm
+    const seatCreamMap = trackTex(seatFabricTexture("#e9dfc8"));   // nệm điểm xuyến kem (giữ nguyên)
     const brushMap = trackTex(brushedTexture());
     const speedGaugeFace = trackTex(makeGaugeFaceTexture("speed"));
     const fuelGaugeFace  = trackTex(makeGaugeFaceTexture("fuel"));
 
     const M = {
-        shell: trackMat(new THREE.MeshStandardMaterial({ color: 0x252028, roughness: 0.84 })),
-        soft: trackMat(new THREE.MeshStandardMaterial({ color: 0x20252d, map: softMap, emissive: 0x0a0d10, emissiveIntensity: 0.55, roughness: 0.92, metalness: 0.02 })),
-        softTop: trackMat(new THREE.MeshStandardMaterial({ color: 0x3a404e, map: softMap, emissive: 0x141a26, emissiveIntensity: 0.80, roughness: 0.88 })),
-        piano: trackMat(new THREE.MeshStandardMaterial({ color: 0x0d0f14, emissive: 0x05060a, emissiveIntensity: 0.35, roughness: 0.25, metalness: 0.35 })),
+        shell: trackMat(new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.84 })),
+        soft: trackMat(new THREE.MeshStandardMaterial({ color: 0x1a1a1a, map: softMap, emissive: 0x0a0d10, emissiveIntensity: 0.55, roughness: 0.92, metalness: 0.02 })),
+        softTop: trackMat(new THREE.MeshStandardMaterial({ color: 0x2a2a2a, map: softMap, emissive: 0x141a26, emissiveIntensity: 0.80, roughness: 0.88 })),
+        piano: trackMat(new THREE.MeshStandardMaterial({ color: 0x0a0a0a, emissive: 0x05060a, emissiveIntensity: 0.35, roughness: 0.25, metalness: 0.35 })),
         carbon: trackMat(new THREE.MeshStandardMaterial({ color: 0x10131a, map: carbonMap, roughness: 0.43, metalness: 0.18 })),
-        dark: trackMat(new THREE.MeshStandardMaterial({ color: 0x0f1015, roughness: 0.76 })),
+        dark: trackMat(new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.76 })),
         vent: trackMat(new THREE.MeshStandardMaterial({ color: 0x04040d, roughness: 0.65 })),
         brushed: trackMat(new THREE.MeshStandardMaterial({ color: 0xa8adb9, map: brushMap, roughness: 0.30, metalness: 0.76 })),
         chrome: trackMat(new THREE.MeshStandardMaterial({ color: 0xd9dee7, roughness: 0.22, metalness: 0.88 })),
         glass: trackMat(new THREE.MeshBasicMaterial({ color: 0x17283a, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide })),
-        gaugeFace: trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, map: speedGaugeFace, emissive: 0x8fb4e8, emissiveMap: speedGaugeFace, emissiveIntensity: 1.9, roughness: 0.85, metalness: 0.05, side: THREE.FrontSide })),
-        gaugeFuelFace: trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, map: fuelGaugeFace, emissive: 0x8fb4e8, emissiveMap: fuelGaugeFace, emissiveIntensity: 1.9, roughness: 0.85, metalness: 0.05, side: THREE.FrontSide })),
+        gaugeFace: trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, map: speedGaugeFace, emissive: 0xff8c42, emissiveMap: speedGaugeFace, emissiveIntensity: 1.9, roughness: 0.85, metalness: 0.05, side: THREE.FrontSide })),
+        gaugeFuelFace: trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, map: fuelGaugeFace, emissive: 0xff8c42, emissiveMap: fuelGaugeFace, emissiveIntensity: 1.9, roughness: 0.85, metalness: 0.05, side: THREE.FrontSide })),
         gaugeBezel: trackMat(new THREE.MeshStandardMaterial({ color: 0x2a3040, roughness: 0.45, metalness: 0.60 })),
-        needleSpeed: trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x4488cc, emissiveIntensity: 0.8, roughness: 0.25, metalness: 0.40 })),
-        needleFuel: trackMat(new THREE.MeshStandardMaterial({ color: 0xffcc44, emissive: 0xcc8800, emissiveIntensity: 0.8, roughness: 0.25, metalness: 0.40 })),
-        gaugeGlass: trackMat(new THREE.MeshBasicMaterial({ color: 0x4488cc, transparent: true, opacity: 0.06, depthWrite: false, side: THREE.DoubleSide })),
+        needleSpeed: trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xff8c42, emissiveIntensity: 0.8, roughness: 0.25, metalness: 0.40 })),
+        needleFuel: trackMat(new THREE.MeshStandardMaterial({ color: 0xffcc44, emissive: 0xcc5500, emissiveIntensity: 0.8, roughness: 0.25, metalness: 0.40 })),
+        gaugeGlass: trackMat(new THREE.MeshBasicMaterial({ color: 0xff8c42, transparent: true, opacity: 0.06, depthWrite: false, side: THREE.DoubleSide })),
         ambient: trackMat(new THREE.MeshBasicMaterial({ color: new THREE.Color(ICE_BLUE), transparent: true, opacity: 0.16, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })),
         accent: trackMat(new THREE.MeshStandardMaterial({ color: new THREE.Color(ICE_BLUE), emissive: new THREE.Color(ICE_BLUE), emissiveIntensity: 1.2, roughness: 0.35 })),
         led: trackMat(new THREE.MeshStandardMaterial({ color: 0x06182b, emissive: new THREE.Color(ICE_BLUE), emissiveIntensity: 3.2 })),
         cabinLed: trackMat(new THREE.MeshStandardMaterial({ color: new THREE.Color(CABIN_LED_COLOR), emissive: new THREE.Color(CABIN_LED_COLOR), emissiveIntensity: 0 })),
 
-        seat: trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, map: seatBlueMap, emissive: 0x0a1524, emissiveIntensity: 0.12, roughness: 0.94 })),
-        seatDark: trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, map: seatBlueDarkMap, emissive: 0x060a12, emissiveIntensity: 0.10, roughness: 0.95 })),
+        seat: trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, map: seatOrangeMap, emissive: 0x0a1524, emissiveIntensity: 0.12, roughness: 0.94 })),
+        seatDark: trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, map: seatOrangeDarkMap, emissive: 0x060a12, emissiveIntensity: 0.10, roughness: 0.95 })),
         seatAccent: trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, map: seatCreamMap, emissive: 0x141008, emissiveIntensity: 0.06, roughness: 0.92 })),
         stitch: trackMat(new THREE.MeshStandardMaterial({ color: 0xc9ced8, roughness: 0.82 })),
         belt: trackMat(new THREE.MeshStandardMaterial({ color: 0x0b0b10, roughness: 0.96 })),
@@ -1224,7 +1224,7 @@ CenterConsole.add(startStopBtn);
             // Home head-unit (ref THACO: màn 10.1" Android): wallpaper gradient xanh SÁNG
             // + media card + app grid — "màn đang bật" rõ cả ở ghế tài (không khối đen).
             const wg=ctx.createLinearGradient(0,0,320,192);
-            wg.addColorStop(0,"#5a86d6"); wg.addColorStop(0.5,"#2f4d82"); wg.addColorStop(1,"#16294a");
+            wg.addColorStop(0,"#ff8c42"); wg.addColorStop(0.5,"#cc5a2a"); wg.addColorStop(1,"#7a3a1a");
             ctx.fillStyle=wg; ctx.fillRect(0,0,320,192);
             ctx.fillStyle="rgba(10,18,34,0.55)"; ctx.fillRect(0,0,320,26);
             ctx.textAlign="left"; ctx.font="bold 12px Segoe UI, Arial"; ctx.fillStyle="#ffffff";

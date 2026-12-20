@@ -657,7 +657,7 @@ export function createBus({ textureUrl = BUS_TEXTURE_URL } = {}) {
 
   // Neon cấu hình CHỈ tô điểm taplo + cụm tốc kế HUD (ui.js). Dải LED cabin,
   // LED thân xe, đèn và ánh sáng môi trường là hệ thống riêng: KHÔNG đổi ở đây.
-  let neonColorHex = 0x2fb6ff;
+  let neonColorHex = 0xff8c42;
   const accentHex = () => `#${neonColorHex.toString(16).padStart(6, '0')}`;
   function setNeonColor(value) {
     const h = typeof value === 'string' ? value.trim().replace(/^#/, '') : '';
@@ -676,7 +676,7 @@ export function createBus({ textureUrl = BUS_TEXTURE_URL } = {}) {
   let cabinTvTexture = null;
 
   // Màu neon RIÊNG cho đồng hồ LED 7 đoạn (chỉ đồng hồ cabin, không đụng dải LED).
-  let cabinClockColor = '#5cffd6';
+  let cabinClockColor = '#ffd699';
   const lastTelemetry = { speed: 0, rpm: 800, gear: 1, powerKW: 0, fuel: null };
   let lastTimeMinutes = 18 * 60;
 
