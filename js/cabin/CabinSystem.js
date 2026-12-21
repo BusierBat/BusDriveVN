@@ -370,7 +370,7 @@ export function createDriverCabin(groups) {
     const M = {
         shell: trackMat(new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.84 })),
         soft: trackMat(new THREE.MeshStandardMaterial({ color: 0x1a1a1a, map: softMap, emissive: 0x0a0d10, emissiveIntensity: 0.55, roughness: 0.92, metalness: 0.02 })),
-        softTop: trackMat(new THREE.MeshStandardMaterial({ color: 0x2a2a2a, map: softMap, emissive: 0x141a26, emissiveIntensity: 0.80, roughness: 0.88 })),
+        softTop: trackMat(new THREE.MeshStandardMaterial({ color: 0x2a2a2a, map: softMap, emissive: 0x0a0d10, emissiveIntensity: 0.15, roughness: 0.88 })), // 2026: giảm glow blue -> hub/spokes/dash không còn xanh
         piano: trackMat(new THREE.MeshStandardMaterial({ color: 0x0a0a0a, emissive: 0x05060a, emissiveIntensity: 0.35, roughness: 0.25, metalness: 0.35 })),
         carbon: trackMat(new THREE.MeshStandardMaterial({ color: 0x10131a, map: carbonMap, roughness: 0.43, metalness: 0.18 })),
         dark: trackMat(new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.76 })),
