@@ -1017,7 +1017,7 @@ CenterConsole.add(startStopBtn);
         return t;
     })();
     const badgeCore = new THREE.Mesh(new THREE.CircleGeometry(0.030, 24),
-        trackMat(new THREE.MeshStandardMaterial({ map: badgeTex, emissive: 0x14203a, emissiveMap: badgeTex, emissiveIntensity: 0.12, roughness: 0.5, metalness: 0.25 }))); // 2026: giảm glow xanh -> mờ, không phá palette cam/đen
+        trackMat(new THREE.MeshStandardMaterial({ map: badgeTex, emissive: 0x000000, roughness: 0.55, metalness: 0.3 }))); // 2026: badge KHÔNG glow (emissive=0), chỉ texture phản xạ ánh sáng
     badgeCore.position.set(0, -0.01, 0.031); badgeCore.name = "steeringBadge"; wheel.add(badgeCore);
 
     // Hands attach to steering wheel (separate from NPC hands model in bus.js)
