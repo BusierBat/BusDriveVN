@@ -385,7 +385,7 @@ export function createDriverCabin(groups) {
         needleFuel: trackMat(new THREE.MeshStandardMaterial({ color: 0xffcc44, emissive: 0xcc5500, emissiveIntensity: 0.8, roughness: 0.25, metalness: 0.40 })),
         gaugeGlass: trackMat(new THREE.MeshBasicMaterial({ color: 0xff8c42, transparent: true, opacity: 0.06, depthWrite: false, side: THREE.DoubleSide })),
         ambient: trackMat(new THREE.MeshBasicMaterial({ color: new THREE.Color(ICE_BLUE), transparent: true, opacity: 0.16, depthWrite: false, toneMapped: false, side: THREE.DoubleSide })),
-        accent: trackMat(new THREE.MeshStandardMaterial({ color: new THREE.Color(ICE_BLUE), emissive: new THREE.Color(ICE_BLUE), emissiveIntensity: 1.2, roughness: 0.35 })),
+        accent: trackMat(new THREE.MeshStandardMaterial({ color: new THREE.Color(ICE_BLUE), emissive: new THREE.Color(ICE_BLUE), emissiveIntensity: 2.5, roughness: 0.35 })),
         led: trackMat(new THREE.MeshStandardMaterial({ color: 0x06182b, emissive: new THREE.Color(ICE_BLUE), emissiveIntensity: 3.2 })),
         cabinLed: trackMat(new THREE.MeshStandardMaterial({ color: new THREE.Color(CABIN_LED_COLOR), emissive: new THREE.Color(CABIN_LED_COLOR), emissiveIntensity: 0 })),
 
@@ -775,7 +775,7 @@ export function createDriverCabin(groups) {
     brushedSweep.name = "cabinDashBrushedSweep"; brushedSweep.updateMatrix(); brushedSweep.matrixAutoUpdate = false;
     DashboardUpper.add(brushedSweep);
     const accentSweep = new THREE.Mesh(
-        makeCurvedDashBand(2.00, 0.007, 6.07, 2.22, { thickness: 0.005, radiusX: 4.50, bend: 0.95, corner: 0.002, segments: 28 }),
+        makeCurvedDashBand(2.00, 0.014, 6.07, 2.22, { thickness: 0.008, radiusX: 4.50, bend: 0.95, corner: 0.002, segments: 28 }),
         M.accent
     );
     accentSweep.name = "cabinDashAccentLine"; accentSweep.updateMatrix(); accentSweep.matrixAutoUpdate = false;
@@ -897,8 +897,8 @@ export function createDriverCabin(groups) {
     // -----------------------------------------------------------------
     const tvX = -0.02, tvY = 2.15, tvZ = 6.093; // plane = tvZ-0.018 = 6.075, glass = 6.071 → trước mặt pocket (6.07)
     const TV_TILT = -0.08;
-    plane(CenterConsole, 0.225, 0.126, tvScreenMat, tvX, tvY, tvZ - 0.018, "cabinInfoScreen", TV_TILT, Math.PI, 0);
-    plane(CenterConsole, 0.232, 0.133, M.screenGlass, tvX, tvY, tvZ - 0.022, "cabinInfoScreenGlass", TV_TILT, Math.PI, 0);
+    plane(CenterConsole, 0.145, 0.08, tvScreenMat, tvX, tvY, tvZ - 0.018, "cabinInfoScreen", TV_TILT, Math.PI, 0);
+    plane(CenterConsole, 0.152, 0.087, M.screenGlass, tvX, tvY, tvZ - 0.022, "cabinInfoScreenGlass", TV_TILT, Math.PI, 0);
 
     // Control row under center screen (Start/Stop, hazard, USB markers) — VERIFIED features exist
     rounded(CenterConsole, M.piano, 0.44, 0.09, 0.05, 0.02, 0.005, tvX, 1.94, 6.04, -0.35, 0, 0, "cabinControlBank");
@@ -1017,7 +1017,7 @@ CenterConsole.add(startStopBtn);
         return t;
     })();
     const badgeCore = new THREE.Mesh(new THREE.CircleGeometry(0.030, 24),
-        trackMat(new THREE.MeshStandardMaterial({ map: badgeTex, emissive: 0x3a5f9c, emissiveMap: badgeTex, emissiveIntensity: 0.5, roughness: 0.35, metalness: 0.4 })));
+        trackMat(new THREE.MeshStandardMaterial({ map: badgeTex, emissive: 0x14203a, emissiveMap: badgeTex, emissiveIntensity: 0.12, roughness: 0.5, metalness: 0.25 }))); // 2026: giảm glow xanh -> mờ, không phá palette cam/đen
     badgeCore.position.set(0, -0.01, 0.031); badgeCore.name = "steeringBadge"; wheel.add(badgeCore);
 
     // Hands attach to steering wheel (separate from NPC hands model in bus.js)
@@ -1221,37 +1221,48 @@ CenterConsole.add(startStopBtn);
         ctx.save(); ctx.scale(W/320, H/192);
         if (tvMode === 0 && nowMs >= tvNextAt) { const order=[1,2,3]; tvMode = order[tvCycle % order.length]; tvCycle++; tvUntil = nowMs + 14000 + (tvCycle%2)*3000; }
         if (tvMode === 0) {
-            // Home head-unit (ref THACO: màn 10.1" Android): wallpaper gradient xanh SÁNG
-            // + media card + app grid — "màn đang bật" rõ cả ở ghế tài (không khối đen).
-            const wg=ctx.createLinearGradient(0,0,320,192);
-            wg.addColorStop(0,"#ff8c42"); wg.addColorStop(0.5,"#cc5a2a"); wg.addColorStop(1,"#7a3a1a");
-            ctx.fillStyle=wg; ctx.fillRect(0,0,320,192);
-            ctx.fillStyle="rgba(10,18,34,0.55)"; ctx.fillRect(0,0,320,26);
-            ctx.textAlign="left"; ctx.font="bold 12px Segoe UI, Arial"; ctx.fillStyle="#ffffff";
-            ctx.fillText("THACO BUS  •  Android 8.1",10,17);
-            const hh=String(Math.floor(lastMinutes/60)%24).padStart(2,"0"); const mm=String(lastMinutes%60).padStart(2,"0");
-            ctx.textAlign="right"; ctx.font="bold 14px Consolas, monospace"; ctx.fillStyle="#ffffff";
-            ctx.fillText(`${hh}:${mm}`,312,17);
-            ctx.fillStyle=neonColor; ctx.fillRect(0,26,320,2);
-            // Media card (trái) — nhạc hành trình, SÁNG dễ đọc
-            ctx.fillStyle="rgba(255,255,255,0.18)"; roundRect(ctx,12,38,150,66,8); ctx.fill();
-            ctx.fillStyle="#ffffff"; ctx.beginPath(); ctx.arc(44,71,17,0,Math.PI*2); ctx.fill();
-            ctx.fillStyle="#1f3d6b"; ctx.beginPath(); ctx.moveTo(40,64); ctx.lineTo(40,78); ctx.lineTo(51,71); ctx.closePath(); ctx.fill();
-            ctx.textAlign="left"; ctx.fillStyle="#ffffff"; ctx.font="bold 11px Segoe UI, Arial";
-            ctx.fillText("SAO LIMOUSINE • Nhạc hành trình",68,64);
-            ctx.fillStyle="#cfe0f4"; ctx.font="10px Segoe UI, Arial";
-            ctx.fillText("Pleiku FM 98.1 MHz",68,80);
-            ctx.fillStyle="rgba(255,255,255,0.30)"; ctx.fillRect(68,90,86,3);
-            ctx.fillStyle=neonColor; ctx.fillRect(68,90,34,3);
-            // App grid (phải)
-            const apps=[["CAM","#4b8dff"],["BT","#3ddc84"],["RAD","#ffb74d"],["SET","#8e9eaa"],["USB","#26c6da"],["MAP","#7e57c2"],["DVR","#ef5350"],["TB","#ffd54f"]];
-            for (let i=0;i<apps.length;i++){ const x=178+(i%2)*72, y=36+Math.floor(i/2)*54; ctx.fillStyle="rgba(255,255,255,0.08)"; roundRect(ctx,x,y,64,46,8); ctx.fill(); ctx.fillStyle=apps[i][1]; ctx.beginPath(); ctx.arc(x+32,y+17,12,0,Math.PI*2); ctx.fill(); ctx.fillStyle="#0b1220"; ctx.font="bold 9px Arial"; ctx.textAlign="center"; ctx.fillText(apps[i][0],x+32,y+20); if(apps[i][0]==="TB"){ ctx.fillStyle="#c8b060"; ctx.font="9px Arial"; ctx.fillText("trust me bro",x+32,y+38); } }
-            // Dock
-            ctx.fillStyle="rgba(8,14,26,0.65)"; ctx.fillRect(0,168,320,24);
-            ctx.fillStyle="#8fa2ba"; ctx.font="10px Segoe UI, Arial"; ctx.textAlign="left";
-            ctx.fillText("● Đã kết nối xe",10,183);
-            ctx.textAlign="right"; ctx.fillText("4G  ▮▮▮  24°C",310,183);
-            if (reverseActive){ ctx.fillStyle="rgba(2,8,6,0.72)"; ctx.fillRect(0,22,320,146); ctx.strokeStyle="#39ff88"; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(118,168); ctx.lineTo(150,74); ctx.moveTo(202,168); ctx.lineTo(170,74); ctx.moveTo(160,74); ctx.lineTo(160,168); ctx.stroke(); ctx.fillStyle="#39ff88"; ctx.font="bold 13px Arial"; ctx.textAlign="center"; ctx.fillText("CAMERA LÙI",160,48); }
+            // REBUILD 2026-12: DARK/OFF khi xe đứng (ref THACO: màn tắt, không cam sáng).
+            // Android interface chỉ hiện khi xe CHẠY (speed > 3 km/h).
+            const isMoving = Math.abs(lastTelemetry.speed) > 3;
+            if (!isMoving) {
+                // Màn TẮT — nền đen + logo THACO mờ, không block view tài xế
+                ctx.fillStyle="#0a0a0a"; ctx.fillRect(0,0,320,192);
+                ctx.fillStyle="rgba(255,140,66,0.10)"; ctx.font="bold 22px Segoe UI"; ctx.textAlign="center";
+                ctx.fillText("THACO BUS", 160, 96);
+                ctx.fillStyle="rgba(255,255,255,0.05)"; ctx.font="9px Consolas";
+                ctx.fillText("STANDBY", 160, 114);
+            } else {
+                // Home head-unit (ref THACO: màn 10.1" Android) — chạy xe mới bật
+                const wg=ctx.createLinearGradient(0,0,320,192);
+                wg.addColorStop(0,"#ff8c42"); wg.addColorStop(0.5,"#cc5a2a"); wg.addColorStop(1,"#7a3a1a");
+                ctx.fillStyle=wg; ctx.fillRect(0,0,320,192);
+                ctx.fillStyle="rgba(10,18,34,0.55)"; ctx.fillRect(0,0,320,26);
+                ctx.textAlign="left"; ctx.font="bold 12px Segoe UI, Arial"; ctx.fillStyle="#ffffff";
+                ctx.fillText("THACO BUS  •  Android 8.1",10,17);
+                const hh=String(Math.floor(lastMinutes/60)%24).padStart(2,"0"); const mm=String(lastMinutes%60).padStart(2,"0");
+                ctx.textAlign="right"; ctx.font="bold 14px Consolas, monospace"; ctx.fillStyle="#ffffff";
+                ctx.fillText(`${hh}:${mm}`,312,17);
+                ctx.fillStyle=neonColor; ctx.fillRect(0,26,320,2);
+                // Media card (trái) — nhạc hành trình
+                ctx.fillStyle="rgba(255,255,255,0.18)"; roundRect(ctx,12,38,150,66,8); ctx.fill();
+                ctx.fillStyle="#ffffff"; ctx.beginPath(); ctx.arc(44,71,17,0,Math.PI*2); ctx.fill();
+                ctx.fillStyle="#1f3d6b"; ctx.beginPath(); ctx.moveTo(40,64); ctx.lineTo(40,78); ctx.lineTo(51,71); ctx.closePath(); ctx.fill();
+                ctx.textAlign="left"; ctx.fillStyle="#ffffff"; ctx.font="bold 11px Segoe UI, Arial";
+                ctx.fillText("SAO LIMOUSINE • Nhạc hành trình",68,64);
+                ctx.fillStyle="#cfe0f4"; ctx.font="10px Segoe UI, Arial";
+                ctx.fillText("Pleiku FM 98.1 MHz",68,80);
+                ctx.fillStyle="rgba(255,255,255,0.30)"; ctx.fillRect(68,90,86,3);
+                ctx.fillStyle=neonColor; ctx.fillRect(68,90,34,3);
+                // App grid (phải)
+                const apps=[["CAM","#4b8dff"],["BT","#3ddc84"],["RAD","#ffb74d"],["SET","#8e9eaa"],["USB","#26c6da"],["MAP","#7e57c2"],["DVR","#ef5350"],["TB","#ffd54f"]];
+                for (let i=0;i<apps.length;i++){ const x=178+(i%2)*72, y=36+Math.floor(i/2)*54; ctx.fillStyle="rgba(255,255,255,0.08)"; roundRect(ctx,x,y,64,46,8); ctx.fill(); ctx.fillStyle=apps[i][1]; ctx.beginPath(); ctx.arc(x+32,y+17,12,0,Math.PI*2); ctx.fill(); ctx.fillStyle="#0b1220"; ctx.font="bold 9px Arial"; ctx.textAlign="center"; ctx.fillText(apps[i][0],x+32,y+20); if(apps[i][0]==="TB"){ ctx.fillStyle="#c8b060"; ctx.font="9px Arial"; ctx.fillText("trust me bro",x+32,y+38); } }
+                // Dock
+                ctx.fillStyle="rgba(8,14,26,0.65)"; ctx.fillRect(0,168,320,24);
+                ctx.fillStyle="#8fa2ba"; ctx.font="10px Segoe UI, Arial"; ctx.textAlign="left";
+                ctx.fillText("● Đã kết nối xe",10,183);
+                ctx.textAlign="right"; ctx.fillText("4G  ▮▮▮  24°C",310,183);
+                if (reverseActive){ ctx.fillStyle="rgba(2,8,6,0.72)"; ctx.fillRect(0,22,320,146); ctx.strokeStyle="#39ff88"; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(118,168); ctx.lineTo(150,74); ctx.moveTo(202,168); ctx.lineTo(170,74); ctx.moveTo(160,74); ctx.lineTo(160,168); ctx.stroke(); ctx.fillStyle="#39ff88"; ctx.font="bold 13px Arial"; ctx.textAlign="center"; ctx.fillText("CAMERA LÙI",160,48); }
+            }
         } else if (tvMode===1) {
             ctx.fillStyle="#0078d7"; ctx.fillRect(0,0,320,192); ctx.fillStyle="#fff"; ctx.textAlign="left"; ctx.font="bold 42px Arial"; ctx.fillText(":(",26,60);
             ctx.font="14px Arial"; ctx.fillText("Your PC ran into a problem and needs to restart.",26,88); ctx.fillText("We're just collecting some error info, and then",26,106); ctx.fillText("we'll restart for you.",26,124);

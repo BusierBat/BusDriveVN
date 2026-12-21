@@ -316,7 +316,13 @@ export class CameraSystem {
     // Quy ước: đầu xe +z, phải xe = -x => +x = TRÁI xe. LHD Việt Nam: tài xế TRÁI (+x), phụ PHẢI (-x).
     // Đặt mắt gần đầu người, hơi trước tựa đầu/ghế, không dùng FOV để vá vị trí.
     // Nâng mắt lên thêm để nhìn rõ táp-lô/đường (user feedback: góc trong xe thấp).
-    if (mode === 'driver') this.targetPos = new THREE.Vector3(0.65, 2.59, 4.98);
+    if (mode === 'driver') {
+      this.targetPos = new THREE.Vector3(0.65, 2.42, 4.98);
+      // Nghỉ mắt nhìn xuống nhẹ vào cụm đồng hồ + vô lăng (ref THACO: tài xế liếc cluster).
+      // Wheel (0.65,1.95,5.58) nằm ~38° dưới đường ngang -> pitch -0.25 đưa wheel vào
+      // 1/3 dưới frame mà vẫn thấy đường ở phần trên (half-FOV 35°).
+      this.cabinPitch = -0.25;
+    }
     else if (mode === 'copilot') this.targetPos = new THREE.Vector3(-0.35, 2.57, 4.98);
     else if (mode === 'cabin') this.targetPos = new THREE.Vector3(0, 2.64, 3.2);
     else if (mode === 'outside') { /* nhanh orbit: update() dung orbitYaw/Pitch/Distance, khong dung targetPos */ }
