@@ -798,14 +798,14 @@ export function createDriverCabin(groups) {
     //    Mặt số: CanvasTexture tĩnh; kim: mesh BoxGeometry xoay theo trục z.
     //    Vị trí: sau vô lăng, dưới lòng cowl (z≈6.02, y≈2.20), găm mặt táp-lô.
     // -----------------------------------------------------------------
-    const CLUSTER_Y = 2.20;
+    const CLUSTER_Y = 2.28; // 2026: 2.20->2.28, gauges cao hơn, tránh wheel rim che nửa
     const CLUSTER_Z = 6.02;
     const CLUSTER_TILT = -0.08;
     const GAUGE_R = 0.078; // 2026: tăng từ 0.065 -> 0.078, gauges rõ hơn ở driver cam
     const GAUGE_H = 0.030; // chiều cao vỏ
     const GAUGE_DEPTH = 0.018; // chiều sâu lắp vào tablo
-    const speedGaugeX = 0.54;
-    const fuelGaugeX  = 0.78;
+    const speedGaugeX = 0.58; // 2026: 0.54->0.58, sát center hơn
+    const fuelGaugeX  = 0.72; // 2026: 0.78->0.72, sát center hơn
 
     // Helper: dựng 1 đồng hồ analog (vỏ + mặt + kim + trục + kính)
     function buildAnalogGauge(parent, x, y, z, faceMat, needleMat, name, needleStartAngle, needleEndAngle, needlePivotRef) {
