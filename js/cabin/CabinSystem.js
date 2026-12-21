@@ -369,7 +369,7 @@ export function createDriverCabin(groups) {
 
     const M = {
         shell: trackMat(new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.84 })),
-        soft: trackMat(new THREE.MeshStandardMaterial({ color: 0x1a1a1a, map: softMap, emissive: 0x0a0d10, emissiveIntensity: 0.55, roughness: 0.92, metalness: 0.02 })),
+        soft: trackMat(new THREE.MeshStandardMaterial({ color: 0x1a1a1a, map: softMap, emissive: 0x05070a, emissiveIntensity: 0.20, roughness: 0.92, metalness: 0.02 })), // 2026: 0.55->0.20, rim wheel hết tint xanh
         softTop: trackMat(new THREE.MeshStandardMaterial({ color: 0x2a2a2a, map: softMap, emissive: 0x0a0d10, emissiveIntensity: 0.15, roughness: 0.88 })), // 2026: giảm glow blue -> hub/spokes/dash không còn xanh
         piano: trackMat(new THREE.MeshStandardMaterial({ color: 0x0a0a0a, emissive: 0x05060a, emissiveIntensity: 0.35, roughness: 0.25, metalness: 0.35 })),
         carbon: trackMat(new THREE.MeshStandardMaterial({ color: 0x10131a, map: carbonMap, roughness: 0.43, metalness: 0.18 })),
@@ -1012,15 +1012,18 @@ CenterConsole.add(startStopBtn);
     const badgeTex = (() => {
         const c = document.createElement("canvas"); c.width = 128; c.height = 128;
         const g = c.getContext("2d");
-        g.fillStyle = "#173a6b"; g.beginPath(); g.arc(64,64,64,0,Math.PI*2); g.fill();
-        g.strokeStyle = "#d9dee7"; g.lineWidth = 8; g.beginPath(); g.arc(64,64,58,0,Math.PI*2); g.stroke();
-        g.fillStyle = "#eaf1fb"; g.font = "bold 30px Arial"; g.textAlign="center"; g.textBaseline="middle";
+        // 2026: badge bạc thật (không phải đĩa xanh phát quang) — THACO Mobihome wheel có huy hiệu bạc, không glow
+        const grad = g.createRadialGradient(48,48,8, 64,64,64);
+        grad.addColorStop(0, "#e8ebf0"); grad.addColorStop(0.6, "#b9bfc9"); grad.addColorStop(1, "#7d8590");
+        g.fillStyle = grad; g.beginPath(); g.arc(64,64,64,0,Math.PI*2); g.fill();
+        g.strokeStyle = "#4a4f58"; g.lineWidth = 5; g.beginPath(); g.arc(64,64,60,0,Math.PI*2); g.stroke();
+        g.fillStyle = "#1c1f24"; g.font = "bold 28px Arial"; g.textAlign="center"; g.textBaseline="middle";
         g.fillText("THACO", 64, 64);
         const t = new THREE.CanvasTexture(c); t.anisotropy = 4; trackTex(t);
         return t;
     })();
     const badgeCore = new THREE.Mesh(new THREE.CircleGeometry(0.030, 24),
-        trackMat(new THREE.MeshStandardMaterial({ map: badgeTex, emissive: 0x000000, roughness: 0.55, metalness: 0.3 }))); // 2026: badge KHÔNG glow (emissive=0), chỉ texture phản xạ ánh sáng
+        trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, map: badgeTex, emissive: 0x000000, roughness: 0.35, metalness: 0.75 }))); // 2026: badge bạc chrome (không glow), THACO thật
     badgeCore.position.set(0, -0.01, 0.031); badgeCore.name = "steeringBadge"; wheel.add(badgeCore);
 
     // Hands attach to steering wheel (separate from NPC hands model in bus.js)
