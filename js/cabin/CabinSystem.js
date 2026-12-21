@@ -378,8 +378,8 @@ export function createDriverCabin(groups) {
         brushed: trackMat(new THREE.MeshStandardMaterial({ color: 0xa8adb9, map: brushMap, roughness: 0.30, metalness: 0.76 })),
         chrome: trackMat(new THREE.MeshStandardMaterial({ color: 0xd9dee7, roughness: 0.22, metalness: 0.88 })),
         glass: trackMat(new THREE.MeshBasicMaterial({ color: 0x17283a, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide })),
-        gaugeFace: trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, map: speedGaugeFace, emissive: 0xff8c42, emissiveMap: speedGaugeFace, emissiveIntensity: 1.9, roughness: 0.85, metalness: 0.05, side: THREE.FrontSide })),
-        gaugeFuelFace: trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, map: fuelGaugeFace, emissive: 0xff8c42, emissiveMap: fuelGaugeFace, emissiveIntensity: 1.9, roughness: 0.85, metalness: 0.05, side: THREE.FrontSide })),
+        gaugeFace: trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, map: speedGaugeFace, emissive: 0xff8c42, emissiveMap: speedGaugeFace, emissiveIntensity: 3.0, roughness: 0.85, metalness: 0.05, side: THREE.FrontSide })), // 2026: 1.9->3.0, gauges sáng rõ trong cabin tối
+        gaugeFuelFace: trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, map: fuelGaugeFace, emissive: 0xff8c42, emissiveMap: fuelGaugeFace, emissiveIntensity: 3.0, roughness: 0.85, metalness: 0.05, side: THREE.FrontSide })), // 2026: 1.9->3.0
         gaugeBezel: trackMat(new THREE.MeshStandardMaterial({ color: 0x2a3040, roughness: 0.45, metalness: 0.60 })),
         needleSpeed: trackMat(new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xff8c42, emissiveIntensity: 0.8, roughness: 0.25, metalness: 0.40 })),
         needleFuel: trackMat(new THREE.MeshStandardMaterial({ color: 0xffcc44, emissive: 0xcc5500, emissiveIntensity: 0.8, roughness: 0.25, metalness: 0.40 })),
@@ -801,7 +801,7 @@ export function createDriverCabin(groups) {
     const CLUSTER_Y = 2.20;
     const CLUSTER_Z = 6.02;
     const CLUSTER_TILT = -0.08;
-    const GAUGE_R = 0.065; // bán kính mặt đồng hồ (m)
+    const GAUGE_R = 0.078; // 2026: tăng từ 0.065 -> 0.078, gauges rõ hơn ở driver cam
     const GAUGE_H = 0.030; // chiều cao vỏ
     const GAUGE_DEPTH = 0.018; // chiều sâu lắp vào tablo
     const speedGaugeX = 0.54;
@@ -812,7 +812,7 @@ export function createDriverCabin(groups) {
         // Khoang lắp (hốc) — ống hở, không cap đè lên face
         const housingGeo = new THREE.CylinderGeometry(GAUGE_R + 0.008, GAUGE_R + 0.008, GAUGE_DEPTH, 24, 1, true);
         housingGeo.rotateX(Math.PI / 2);
-        const housing = new THREE.Mesh(housingGeo, M.dark);
+        const housing = new THREE.Mesh(housingGeo, M.piano); // 2026: M.dark->M.piano, housing đỡ đen, gauge nổi hơn
         housing.position.set(x, y, z + GAUGE_DEPTH * 0.5);
         housing.name = name + "Housing";
         housing.updateMatrix(); housing.matrixAutoUpdate = false;
@@ -897,15 +897,15 @@ export function createDriverCabin(groups) {
     // -----------------------------------------------------------------
     const tvX = -0.02, tvY = 2.15, tvZ = 6.093; // plane = tvZ-0.018 = 6.075, glass = 6.071 → trước mặt pocket (6.07)
     const TV_TILT = -0.08;
-    plane(CenterConsole, 0.145, 0.08, tvScreenMat, tvX, tvY, tvZ - 0.018, "cabinInfoScreen", TV_TILT, Math.PI, 0);
-    plane(CenterConsole, 0.152, 0.087, M.screenGlass, tvX, tvY, tvZ - 0.022, "cabinInfoScreenGlass", TV_TILT, Math.PI, 0);
+    plane(CenterConsole, 0.22, 0.13, tvScreenMat, tvX, tvY, tvZ - 0.018, "cabinInfoScreen", TV_TILT, Math.PI, 0); // 2026: TV 0.145x0.08->0.22x0.13, rõ hơn
+    plane(CenterConsole, 0.228, 0.137, M.screenGlass, tvX, tvY, tvZ - 0.022, "cabinInfoScreenGlass", TV_TILT, Math.PI, 0); // 2026: glass theo TV mới
 
     // Control row under center screen (Start/Stop, hazard, USB markers) — VERIFIED features exist
     rounded(CenterConsole, M.piano, 0.44, 0.09, 0.05, 0.02, 0.005, tvX, 1.94, 6.04, -0.35, 0, 0, "cabinControlBank");
     for (let i=0;i<5;i++) {
         const bx = tvX - 0.15 + i*0.075;
-        cyl(CenterConsole, i===2?M.accent:M.dark, 0.018,0.018,0.012,14, bx,1.945,6.06, Math.PI/2-0.35,0,0);
-        if (i===2) cyl(CenterConsole, M.chrome, 0.022,0.022,0.004,14, bx,1.943,6.068, Math.PI/2-0.35,0,0);
+        cyl(CenterConsole, M.accent, 0.025,0.025,0.014,14, bx,1.945,6.06, Math.PI/2-0.35,0,0); // 2026: all buttons glow M.accent (amber), radius 0.018->0.025
+        if (i===2) cyl(CenterConsole, M.chrome, 0.028,0.028,0.004,14, bx,1.943,6.068, Math.PI/2-0.35,0,0); // center button chrome top
     }
     // Start/Stop button — vừa vặn trên cylinder accent i=2
 const startStopBtn = new THREE.Mesh(
@@ -1219,6 +1219,7 @@ CenterConsole.add(startStopBtn);
     function drawTv(nowMs) {
         const ctx = screens.tv.ctx; const W = screens.tv.canvas.width, H = screens.tv.canvas.height;
         ctx.save(); ctx.scale(W/320, H/192);
+        const hh=String(Math.floor(lastMinutes/60)%24).padStart(2,"0"); const mm=String(lastMinutes%60).padStart(2,"0"); // 2026: hoist lên top, cả standby+moving dùng
         if (tvMode === 0 && nowMs >= tvNextAt) { const order=[1,2,3]; tvMode = order[tvCycle % order.length]; tvCycle++; tvUntil = nowMs + 14000 + (tvCycle%2)*3000; }
         if (tvMode === 0) {
             // REBUILD 2026-12: DARK/OFF khi xe đứng (ref THACO: màn tắt, không cam sáng).
@@ -1227,10 +1228,12 @@ CenterConsole.add(startStopBtn);
             if (!isMoving) {
                 // Màn TẮT — nền đen + logo THACO mờ, không block view tài xế
                 ctx.fillStyle="#0a0a0a"; ctx.fillRect(0,0,320,192);
-                ctx.fillStyle="rgba(255,140,66,0.10)"; ctx.font="bold 22px Segoe UI"; ctx.textAlign="center";
-                ctx.fillText("THACO BUS", 160, 96);
-                ctx.fillStyle="rgba(255,255,255,0.05)"; ctx.font="9px Consolas";
-                ctx.fillText("STANDBY", 160, 114);
+                ctx.fillStyle="rgba(255,140,66,0.45)"; ctx.font="bold 22px Segoe UI"; ctx.textAlign="center"; // 2026: 0.10->0.45, standby rõ
+                ctx.fillText("THACO BUS", 160, 90);
+                ctx.fillStyle="rgba(255,255,255,0.30)"; ctx.font="10px Consolas"; // 2026: 0.05->0.30
+                ctx.fillText("STANDBY  •  "+hh+":"+mm, 160, 112);
+                ctx.fillStyle="rgba(255,140,66,0.15)"; ctx.font="8px Consolas";
+                ctx.fillText("Press START to activate", 160, 130);
             } else {
                 // Home head-unit (ref THACO: màn 10.1" Android) — chạy xe mới bật
                 const wg=ctx.createLinearGradient(0,0,320,192);
@@ -1239,8 +1242,7 @@ CenterConsole.add(startStopBtn);
                 ctx.fillStyle="rgba(10,18,34,0.55)"; ctx.fillRect(0,0,320,26);
                 ctx.textAlign="left"; ctx.font="bold 12px Segoe UI, Arial"; ctx.fillStyle="#ffffff";
                 ctx.fillText("THACO BUS  •  Android 8.1",10,17);
-                const hh=String(Math.floor(lastMinutes/60)%24).padStart(2,"0"); const mm=String(lastMinutes%60).padStart(2,"0");
-                ctx.textAlign="right"; ctx.font="bold 14px Consolas, monospace"; ctx.fillStyle="#ffffff";
+                ctx.textAlign="right"; ctx.font="bold 14px Consolas, monospace"; ctx.fillStyle="#ffffff"; // 2026: hh/mm đã hoist lên top drawTv
                 ctx.fillText(`${hh}:${mm}`,312,17);
                 ctx.fillStyle=neonColor; ctx.fillRect(0,26,320,2);
                 // Media card (trái) — nhạc hành trình
