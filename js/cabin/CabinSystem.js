@@ -897,8 +897,11 @@ export function createDriverCabin(groups) {
     // -----------------------------------------------------------------
     const tvX = -0.02, tvY = 2.15, tvZ = 6.093; // plane = tvZ-0.018 = 6.075, glass = 6.071 → trước mặt pocket (6.07)
     const TV_TILT = -0.08;
-    plane(CenterConsole, 0.22, 0.13, tvScreenMat, tvX, tvY, tvZ - 0.018, "cabinInfoScreen", TV_TILT, Math.PI, 0); // 2026: TV 0.145x0.08->0.22x0.13, rõ hơn
-    plane(CenterConsole, 0.228, 0.137, M.screenGlass, tvX, tvY, tvZ - 0.022, "cabinInfoScreenGlass", TV_TILT, Math.PI, 0); // 2026: glass theo TV mới
+    // 2026: TV chrome bezel (frame nổi, không lẫn vào dash đen)
+    rounded(CenterConsole, M.chrome, 0.244, 0.152, 0.008, 0.012, 0.003, tvX, tvY, tvZ - 0.030, TV_TILT, 0, 0, "cabinTVCasing");
+    rounded(CenterConsole, M.brushed, 0.236, 0.144, 0.006, 0.010, 0.002, tvX, tvY, tvZ - 0.026, TV_TILT, 0, 0, "cabinTVBezel");
+    plane(CenterConsole, 0.22, 0.13, tvScreenMat, tvX, tvY, tvZ - 0.018, "cabinInfoScreen", TV_TILT, Math.PI, 0); // 2026: TV 0.22x0.13
+    plane(CenterConsole, 0.228, 0.137, M.screenGlass, tvX, tvY, tvZ - 0.022, "cabinInfoScreenGlass", TV_TILT, Math.PI, 0);
 
     // Control row under center screen (Start/Stop, hazard, USB markers) — VERIFIED features exist
     rounded(CenterConsole, M.piano, 0.44, 0.09, 0.05, 0.02, 0.005, tvX, 1.94, 6.04, -0.35, 0, 0, "cabinControlBank");
@@ -1228,12 +1231,16 @@ CenterConsole.add(startStopBtn);
             if (!isMoving) {
                 // Màn TẮT — nền đen + logo THACO mờ, không block view tài xế
                 ctx.fillStyle="#0a0a0a"; ctx.fillRect(0,0,320,192);
-                ctx.fillStyle="rgba(255,140,66,0.45)"; ctx.font="bold 22px Segoe UI"; ctx.textAlign="center"; // 2026: 0.10->0.45, standby rõ
-                ctx.fillText("THACO BUS", 160, 90);
-                ctx.fillStyle="rgba(255,255,255,0.30)"; ctx.font="10px Consolas"; // 2026: 0.05->0.30
-                ctx.fillText("STANDBY  •  "+hh+":"+mm, 160, 112);
-                ctx.fillStyle="rgba(255,140,66,0.15)"; ctx.font="8px Consolas";
-                ctx.fillText("Press START to activate", 160, 130);
+                ctx.fillStyle="rgba(255,140,66,0.70)"; ctx.font="bold 26px Segoe UI"; ctx.textAlign="center"; // 2026: 0.45->0.70, standby rõ hơn
+                ctx.fillText("THACO BUS", 160, 88);
+                ctx.fillStyle="rgba(255,255,255,0.60)"; ctx.font="bold 14px Consolas"; // 2026: clock rõ
+                ctx.fillText(hh+":"+mm, 160, 112);
+                ctx.fillStyle="rgba(255,140,66,0.35)"; ctx.font="10px Consolas";
+                ctx.fillText("STANDBY", 160, 132);
+                // Power LED (đèn standby nhỏ)
+                ctx.fillStyle="rgba(255,80,40,0.9)"; ctx.beginPath(); ctx.arc(300, 175, 4, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle="rgba(255,255,255,0.4)"; ctx.font="8px Consolas"; ctx.textAlign="right";
+                ctx.fillText("PWR", 312, 178);
             } else {
                 // Home head-unit (ref THACO: màn 10.1" Android) — chạy xe mới bật
                 const wg=ctx.createLinearGradient(0,0,320,192);
