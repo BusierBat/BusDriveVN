@@ -26,7 +26,8 @@ const mod = (v, m) => ((v % m) + m) % m;
 // Các class đáng có vạch kẻ. Đường nội bộ/hẻm/đồng ruộng KHÔNG vẽ vạch.
 const MARKED_CLASSES = new Set([
     "EXPRESSWAY", "RAMP", "NATIONAL", "ARTERIAL", "COLLECTOR",
-    "PROVINCIAL_ROAD", "INDUSTRIAL_ACCESS", "COMMERCIAL", "INTER_VILLAGE"
+    "PROVINCIAL_ROAD", "INDUSTRIAL_ACCESS", "COMMERCIAL", "INTER_VILLAGE",
+    "RESIDENTIAL", "LOCAL"
 ]);
 const MEDIAN_CLASSES = new Set(["EXPRESSWAY"]); // median đã chiếm trục giữa
 
@@ -161,12 +162,12 @@ export class RoadMarkingSystem {
     // Đẩy quad vào accumulator. `ctx` gồm:
     //   p1x,p1z,p2x,p2z,y1,y2,ux,uz,nx,nz,len,minX,maxX,minZ,maxZ,
     //   trimA,trimB,clipRect,getAcc,lift
-    emitSegment(seg, ctx) {
+        emitSegment(seg, ctx) {
         const plan = this.plan(seg);
         if (!plan.marked) return;
 
         const len = ctx.len;
-        // Trim topology-aware, KHÔNG nhân 0.9: vạch dừng đúng miệng giao lộ.
+        // Trim topology-aware: kh?ng cho v?ch chui v?o v?ng junction.
         const s0 = Math.max(0, ctx.trimA);
         const s1 = Math.min(len, len - ctx.trimB);
         if (s1 - s0 < 1.2) return;
@@ -175,10 +176,18 @@ export class RoadMarkingSystem {
             p1x, p1z, ux, uz, nx, nz, y1, y2,
             minX, maxX, minZ, maxZ, clipRect, getAcc, lift
         } = ctx;
+        const isInsideJunction = ctx.isInsideJunction || null;
 
-        // IMPORTANT: dùng ux/uz (vector ĐƠN VỊ), không dùng dx/dz (dài len).
-        // Bản cũ nhân dx*x0 => dash ở mét 20 của đoạn 100m bị đẩy 2000m.
+        // IMPORTANT: dA1ng ux/uz (vector ????N V??S), khA'ng dA1ng dx/dz (dA?i len).
+        // B???n c?c nhA?n dx*x0 => dash ??Y mAct 20 c??a ?`o???n 100m b??< ?`??cy 2000m.
         const quad = (offset, halfW, x0, x1, yOff) => {
+            // Phase 3: n?u t?m v?ch n?m trong polygon junction c?ng m?c th? b?.
+            if (isInsideJunction) {
+                const mx = p1x + ux * ((x0 + x1) * 0.5) + nx * offset;
+                const mz = p1z + uz * ((x0 + x1) * 0.5) + nz * offset;
+                const my = y1 + (y2 - y1) * (((x0 + x1) * 0.5) / len) + lift;
+                if (isInsideJunction(mx, mz, my)) return;
+            }
             const c = [
                 [p1x + ux * x0 + nx * (offset + halfW), p1z + uz * x0 + nz * (offset + halfW)],
                 [p1x + ux * x1 + nx * (offset + halfW), p1z + uz * x1 + nz * (offset + halfW)],
@@ -194,15 +203,21 @@ export class RoadMarkingSystem {
             getAcc("__LINE__").poly(poly);
         };
 
-        // Vạch lề + vạch giữa: liền. Gom chung bucket __LINE__ (1 mesh/chunk).
+        // V???ch l??? + v???ch gi??_a: li???n. Gom chung bucket __LINE__ (1 mesh/chunk).
         for (const off of plan.edge) quad(off, EDGE_HALF_W, s0, s1, 0.028);
         for (const off of plan.solid) quad(off, LINE_HALF_W, s0, s1, 0.030);
 
-        // Vạch đứt: phase liên tục, mỗi cặp ÷2 chu kỳ. Gom __LDASH__.
+        // V???ch ?`??ct: phase liA?n t???c, m??-i c???p A?2 chu k??3. Gom __LDASH__.
         const dashAcc = getAcc("__LDASH__");
         for (let i = 0; i < plan.dash.length; i++) {
             const off = plan.dash[i];
             for (const [a, b] of this.dashSpans(seg.id, s0, s1, i)) {
+                if (isInsideJunction) {
+                    const mx = p1x + ux * ((a + b) * 0.5) + nx * off;
+                    const mz = p1z + uz * ((a + b) * 0.5) + nz * off;
+                    const my = y1 + (y2 - y1) * (((a + b) * 0.5) / len) + lift;
+                    if (isInsideJunction(mx, mz, my)) continue;
+                }
                 const c = [
                     [p1x + ux * a + nx * (off + LINE_HALF_W), p1z + uz * a + nz * (off + LINE_HALF_W)],
                     [p1x + ux * b + nx * (off + LINE_HALF_W), p1z + uz * b + nz * (off + LINE_HALF_W)],

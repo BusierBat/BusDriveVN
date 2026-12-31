@@ -2175,12 +2175,11 @@ export class MapLoader {
             if (!n) continue;
 
             // PHASE 2: Grade-separated guard.
-            // Nếu các nhánh tại node có chênh cao độ lớn (cầu vượt/đường dưới),
-            // KHÔNG tạo junction mặt bằng. Chỉ cho phép khi tất cả nhánh trong
-            // cùng "lớp" cao độ (hoặc chênh nhỏ). Ngăn mặt đường/vạch cắt xuyên
-            // qua cầu vượt và ngăn nối sai tầng.
-            const nodeYs = [];
-            let hasBridge = false, hasGround = false;
+            // N?u c?c nh?nh t?i node c? ch?nh cao ?? l?n (c?u v??t/???ng d??i),
+            // KH?NG t?o junction m?t b?ng chung. Ch? x? l? c?c nh?nh c?ng l?p cao ??
+            // (n?u c? >=2 nh?nh c?ng l?p) ?? tr?nh m?t ???ng/v?ch c?t xuy?n c?u v??t
+            // nh?ng v?n gi? n?i t?i ramp/c?ng t?ng.
+            const elevInfos = [];
             for (const e0 of arr) {
                 const sg0 = this.roadGraph.getSegment(e0.id);
                 if (!sg0) continue;
@@ -2188,22 +2187,31 @@ export class MapLoader {
                 const b0 = this.roadGraph.getNode(sg0.to);
                 if (!a0 || !b0) continue;
                 const other = (sg0.from === nid) ? b0 : a0;
-                nodeYs.push(nodeY(other));
-                const isElev = !!(sg0.bridge || sg0.class === 'TUNNEL' || sg0.type === 'bridge');
-                if (isElev) hasBridge = true; else hasGround = true;
+                elevInfos.push({ e: e0, y: nodeY(other), isElev: !!(sg0.bridge || sg0.class === 'TUNNEL' || sg0.type === 'bridge' || sg0.class === 'RAMP') });
             }
-            if (nodeYs.length >= 2) {
+            let filteredArr = arr;
+            if (elevInfos.length >= 2) {
                 let minY = Infinity, maxY = -Infinity;
-                for (let yi = 0; yi < nodeYs.length; yi++) { const vy = nodeYs[yi]; if (vy < minY) minY = vy; if (vy > maxY) maxY = vy; }
+                for (const it of elevInfos) { if (it.y < minY) minY = it.y; if (it.y > maxY) maxY = it.y; }
                 const spread = maxY - minY;
-                // Bỏ junction khi khác tầng rõ rệt. Ngưỡng bảo thủ để không phá ramp thật.
+                const hasBridge = elevInfos.some(v => v.isElev);
+                const hasGround = elevInfos.some(v => !v.isElev);
                 if (spread > 6.0 || (hasBridge && hasGround && spread > 4.0)) {
-                    continue;
+                    // Chia theo l?p cao ?? g?n node.y; gi? l?p c? nhi?u nh?nh nh?t
+                    const refY = nodeY(n);
+                    const low = elevInfos.filter(v => Math.abs(v.y - refY) <= 3.5);
+                    const hi  = elevInfos.filter(v => Math.abs(v.y - refY) > 3.5);
+                    const pick = low.length >= 2 ? low : (hi.length >= 2 ? hi : []);
+                    if (pick.length >= 2) {
+                        filteredArr = pick.map(v => v.e);
+                    } else {
+                        continue;
+                    }
                 }
             }
 
             const branches = [];
-            for (const e of arr) {
+            for (const e of filteredArr) {
                 const seg = this.roadGraph.getSegment(e.id);
                 if (!seg) continue;
                 // Bug "z-fighting đầu cầu": trước đây cầu/hầm bị LOẠI khỏi
@@ -2240,7 +2248,7 @@ export class MapLoader {
                 // trên đường lớn, 3.5×3.5m trên phố) + chồng nhau ở góc
                 // trong. Vá ĐÚNG miếng thiếu (không cắt lùi quad gốc => giữ
                 // nguyên quy tắc hiển thị bề rộng/hình dạng đường).
-                if (branches.length === 2 && arr.length === 2) {
+                if (branches.length === 2 && filteredArr.length === 2) {
                     this._addBendFill(nid, n, branches, HIER);
                 }
                 continue;
@@ -2546,6 +2554,39 @@ export class MapLoader {
         return bestY;
     }
 
+    _pointInPolyXZ(poly, x, z) {
+        let inside = false;
+        for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+            const xi = poly[i][0], zi = poly[i][1];
+            const xj = poly[j][0], zj = poly[j][1];
+            const intersect = ((zi > z) !== (zj > z)) &&
+                (x < (xj - xi) * (z - zi) / ((zj - zi) || 1e-9) + xi);
+            if (intersect) inside = !inside;
+        }
+        return inside;
+    }
+
+    // Phase 3: d?ng polygon junction c?ng m?c ?? c?t marking d?.
+    _pointInsideJunctionPatch(x, z, y = null) {
+        if (!this._junctionByChunk || !this._junctions) return false;
+        const cx = Math.floor(x / CHUNK_SIZE);
+        const cz = Math.floor(z / CHUNK_SIZE);
+        for (let dx = -1; dx <= 1; dx++) {
+            for (let dz = -1; dz <= 1; dz++) {
+                const arr = this._junctionByChunk.get((cx + dx) + "," + (cz + dz));
+                if (!arr) continue;
+                for (let i = 0; i < arr.length; i++) {
+                    const J = this._junctions.get(arr[i]);
+                    if (!J || !J.poly || J.poly.length < 3) continue;
+                    if (y != null && Math.abs((J.y || 0) - y) > 4.0) continue;
+                    if (this._pointInPolyXZ(J.poly, x, z)) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+
     // Trích các CẠNH GÓC của đa giác giao lỡ (cạnh không phải miệng đường).
     // Miệng đường = cặp 2 đỉnh là 2 miệng của CÙNG một nhánh.
     _cornerEdges(poly, branches, n) {
@@ -2745,7 +2786,10 @@ export class MapLoader {
             // bend — `_segTrim`/`_bendDecorr`).
             const [tA_, tB_] = this._trimOf(seg.id);
             const [bA_, bB_] = this._bendDecorrTrimOf(seg.id);
-            const trA = Math.max(tA_, bA_), trB = Math.max(tB_, bB_);
+            // Phase 3: th?m buffer nh? ?? kh?ng v?ch ch?m m?p junction polygon.
+            const jBufA = tA_ > 0 ? 0.8 : 0;
+            const jBufB = tB_ > 0 ? 0.8 : 0;
+            const trA = Math.max(tA_ + jBufA, bA_), trB = Math.max(tB_ + jBufB, bB_);
 
             // VỈA HÈ ở vùng đô thị + khu dân cư + khu công nghiệp — chi tiết phố VN
                         // Vỉa hè theo profile + context đô thị (Phase 2)
@@ -2787,12 +2831,14 @@ export class MapLoader {
             // Không dùng bán kính cố định, không reset phase ở mỗi segment.
             if (this._markings && !this._markings.shouldSkip(
                     seg, p1, p2, (x, z) => this._insideStationYard(x, z))) {
+                const junctionTest = (x, z, y) => this._pointInsideJunctionPatch(x, z, y);
                 this._markings.emitSegment(seg, {
                     p1x, p1z, p2x, p2z, y1, y2,
                     ux, uz, nx, nz, len,
                     minX, maxX, minZ, maxZ,
                     trimA: trA, trimB: trB,
-                    clipRect, getAcc, lift: 0   // y1/y2 đã gồm roadLift
+                    clipRect, getAcc, lift: 0,   // y1/y2 ?`A? g??"m roadLift
+                    isInsideJunction: junctionTest
                 });
             }
 
@@ -4446,66 +4492,75 @@ export class MapLoader {
             g.add(m);
             return m;
         };
+        const v = this._hash01(s.id || s.name || s.type);
 
-        // mặt sàn
+        // m?t s?n
         const pad = new THREE.Mesh(new THREE.PlaneGeometry(W, D), M.concrete);
         pad.rotation.x = -Math.PI / 2;
         pad.position.y = 0.08;
+        pad.receiveShadow = true;
         g.add(pad);
 
         if (s.type === "SCHOOL") {
-            // Trường học: nhà chính 3 tầng + sân trường + nhà xe
-            box(W * 0.5, 9.0, D * 0.4, 0, 4.5, -D * 0.2, M.wall);
-            box(W * 0.55, 0.6, D * 0.45, 0, 9.3, -D * 0.2, M.roof);
-            box(W * 0.2, 6.0, D * 0.3, -W * 0.3, 3.0, D * 0.25, M.wall);
-            box(W * 0.25, 0.5, D * 0.35, -W * 0.3, 6.3, D * 0.25, M.roof);
-            // sân trường
-            box(W * 0.3, 0.06, D * 0.3, W * 0.25, 0.12, D * 0.2, M.grass);
-            // nhà xe
-            box(W * 0.15, 4.0, D * 0.25, W * 0.35, 2.0, -D * 0.3, M.metal);
+            // Tr??ng h?c: c?ng + t??ng r?o + d?y l?p + s?n + c?
+            box(W * 0.55, 9.0, D * 0.35, -W * 0.05, 4.5, -D * 0.18, M.wall);
+            box(W * 0.6, 0.55, D * 0.4, -W * 0.05, 9.2, -D * 0.18, M.roof);
+            box(W * 0.22, 6.0, D * 0.25, W * 0.3, 3.0, -D * 0.15, M.wallLight);
+            box(W * 0.26, 0.45, D * 0.3, W * 0.3, 6.2, -D * 0.15, M.roof);
+            box(W * 0.35, 0.06, D * 0.28, W * 0.18, 0.12, D * 0.22, M.grass);
+            for (const sx of [-W/2+0.4, W/2-0.4]) box(0.25, 1.8, D*0.9, sx, 0.9, 0, M.concreteBarrier);
+            box(W*0.9, 1.2, 0.25, 0, 0.6, -D/2+0.3, M.concreteBarrier);
+            box(0.35, 3.2, 0.35, -4, 1.6, D/2-0.4, M.metal); box(0.35,3.2,0.35,4,1.6,D/2-0.4,M.metal);
+            box(8.8, 0.4, 0.4, 0, 3.2, D/2-0.4, M.metal);
+            const gate = this._makeTextSign(s.name || 'TR??NG H?C', { bg:'#1f6b3a', w:320, h:96, mw:7.5, mh:1.8, font:'bold 28px sans-serif' });
+            gate.position.set(0, 4.2, D/2-0.2); g.add(gate);
+            const pole = new THREE.Mesh(GEO.pole, M.metal); pole.scale.set(0.12,8,0.12); pole.position.set(W*0.2,4.0,D*0.05); g.add(pole);
+            box(1.4,0.8,0.05,W*0.2+0.75,7.2,D*0.05,M.fuelBrandB);
         } else if (s.type === "HOSPITAL") {
-            // Bệnh viện: nhà chính 5 tầng + nhà phụ + bãi đỗ
-            box(W * 0.6, 15.0, D * 0.5, 0, 7.5, -D * 0.15, M.wall);
-            box(W * 0.65, 0.8, D * 0.55, 0, 15.4, -D * 0.15, M.roof);
-            box(W * 0.25, 8.0, D * 0.35, -W * 0.35, 4.0, D * 0.2, M.wall);
-            box(W * 0.3, 0.6, D * 0.4, -W * 0.35, 8.3, D * 0.2, M.roof);
-            // bãi đỗ
-            for (let i = 0; i < 4; i++) {
-                box(4.5, 0.06, 0.25, W * 0.3 + i * 5.5, 0.12, D * 0.25, M.paintWhite);
-            }
+            box(W * 0.62, 14.0, D * 0.48, 0, 7.0, -D * 0.12, M.wallLight);
+            box(W * 0.66, 0.7, D * 0.52, 0, 14.3, -D * 0.12, M.roof);
+            box(W * 0.28, 5.0, D * 0.24, W * 0.26, 2.5, D * 0.2, M.wall);
+            box(W * 0.32, 0.4, D * 0.28, W * 0.26, 5.2, D * 0.2, M.roof);
+            box(1.2, 3.2, 0.2, -W*0.05, 9.0, D*0.12+0.1, M.fuelBrandB);
+            box(3.2, 1.2, 0.2, -W*0.05, 9.0, D*0.12+0.1, M.fuelBrandB);
+            for (let i = 0; i < 4; i++) box(4.8, 0.06, 0.25, -W*0.2 + i * 5.6, 0.12, D * 0.35, M.paintWhite);
+            const er = this._makeTextSign('C?P C?U', { bg:'#c62828', w:256, h:96, mw:4.5, mh:1.4, font:'bold 34px sans-serif' });
+            er.position.set(W*0.26, 3.6, D*0.33); g.add(er);
         } else if (s.type === "MARKET") {
-            // Chợ: nhà chính 2 tầng + mái hiên + quầy hàng
-            box(W * 0.7, 6.0, D * 0.6, 0, 3.0, 0, M.wall);
-            box(W * 0.75, 0.5, D * 0.65, 0, 6.3, 0, M.roof);
-            // mái hiên
-            box(W * 0.8, 0.3, D * 0.2, 0, 4.5, D * 0.35, M.awning);
-            // quầy hàng
-            for (let i = 0; i < 3; i++) {
-                box(W * 0.15, 2.5, D * 0.15, -W * 0.25 + i * W * 0.25, 1.25, D * 0.3, M.wall);
+            box(W * 0.72, 5.4, D * 0.55, 0, 2.7, -D * 0.05, M.wall);
+            box(W * 0.78, 0.45, D * 0.62, 0, 5.7, -D * 0.05, M.roof);
+            box(W * 0.84, 0.25, D * 0.18, 0, 4.1, D * 0.33, M.awning);
+            const stalls = 3 + Math.floor(v * 2);
+            for (let i = 0; i < stalls; i++) {
+                const x = -W*0.28 + i * (W*0.56/Math.max(1,stalls-1));
+                box(W * 0.12, 2.2, D * 0.12, x, 1.1, D * 0.28, M.wallLight);
+                box(W * 0.14, 0.18, D * 0.14, x, 2.3, D * 0.28, M.awning);
             }
+            const gate = this._makeTextSign(s.name || 'CH?', { bg:'#d97706', w:256, h:96, mw:6.0, mh:1.8, font:'bold 34px sans-serif' });
+            gate.position.set(0, 4.8, D*0.42); g.add(gate);
         } else if (s.type === "INDUSTRIAL") {
-            // Khu công nghiệp: nhà máy + kho hàng + bãi đỗ
-            box(W * 0.5, 8.0, D * 0.4, 0, 4.0, -D * 0.2, M.metal);
-            box(W * 0.55, 0.5, D * 0.45, 0, 8.3, -D * 0.2, M.roof);
-            box(W * 0.3, 6.0, D * 0.3, -W * 0.35, 3.0, D * 0.2, M.metal);
-            box(W * 0.35, 0.5, D * 0.35, -W * 0.35, 6.3, D * 0.2, M.roof);
-            // bãi đỗ
-            for (let i = 0; i < 5; i++) {
-                box(5.0, 0.06, 0.3, W * 0.3 + i * 6.0, 0.12, D * 0.25, M.paintWhite);
-            }
+            box(W * 0.52, 8.0, D * 0.42, -W*0.05, 4.0, -D * 0.18, M.metal);
+            box(W * 0.56, 0.5, D * 0.46, -W*0.05, 8.3, -D * 0.18, M.roofDark);
+            box(W * 0.28, 6.0, D * 0.28, W * 0.28, 3.0, D * 0.1, M.wallLight);
+            box(W * 0.32, 0.45, D * 0.32, W * 0.28, 6.2, D * 0.1, M.roof);
+            for (let i = 0; i < 4; i++) box(5.2, 0.06, 0.3, -W*0.1 + i * 6.0, 0.12, D * 0.36, M.paintWhite);
+            box(0.35,3.0,0.35,-5,1.5,D/2-0.3,M.metal); box(0.35,3.0,0.35,5,1.5,D/2-0.3,M.metal);
+            box(10.5,0.35,0.35,0,3.0,D/2-0.3,M.metal);
+            const gate = this._makeTextSign(s.name || 'KHU C?NG NGHI?P', { bg:'#455a64', w:320, h:96, mw:8.0, mh:1.8, font:'bold 24px sans-serif' });
+            gate.position.set(0, 4.0, D/2-0.1); g.add(gate);
         }
 
-        // biển tên
-        if (s.name) {
-            const sm = this._getSignMat(s.name, "#1f6fb2");
+        // bi?n t?n ph?
+        if (s.name && !["SCHOOL","MARKET","INDUSTRIAL"].includes(s.type)) {
+            const sm = this._getSignMat(s.name, s.type === 'HOSPITAL' ? '#1a73b8' : '#1f6fb2');
             const board = new THREE.Mesh(GEO.unitBox, sm);
-            board.scale.set(Math.min(40, W * 0.8), Math.min(40, W * 0.8) * 0.25, 0.5);
-            board.position.set(0, 10.0, D * 0.48);
+            board.scale.set(Math.min(28, W * 0.7), Math.min(28, W * 0.7) * 0.25, 0.5);
+            board.position.set(-W*0.2, 8.0, D * 0.48);
             g.add(board);
             for (const sx of [-1, 1]) {
                 const post = new THREE.Mesh(GEO.pole, M.metal);
-                post.scale.set(1.0, 10.0, 1.0);
-                post.position.set(sx * Math.min(40, W * 0.8) * 0.42, 5.0, D * 0.48);
+                post.scale.set(0.8, 8.0, 0.8);
+                post.position.set(-W*0.2 + sx * Math.min(28, W * 0.7) * 0.42, 4.0, D * 0.48);
                 g.add(post);
             }
         }
@@ -4530,40 +4585,44 @@ export class MapLoader {
         g.name = `landmark_${s.id}`;
         g.position.set(s.x, s.y, s.z);
         g.rotation.y = s.rot || 0;
+        const v = this._hash01(s.id || s.name || 'lm');
+        const styles = ['gate', 'monument', 'plaza'];
+        const style = styles[Math.floor(v * styles.length)];
 
-        // 1) MẶT BÊ TÔNG dừng xe (nằm ngang, không vênh theo đường)
+        // S?n n?n
         const apron = new THREE.Mesh(G.unitBox, M.concrete);
-        apron.scale.set(13.0, 0.14, 7.0);
+        apron.scale.set(16.0, 0.14, 9.0);
         apron.position.set(0, 0.07, 0);
         g.add(apron);
 
-        // 2) BẢNG TÊN: 2 cột thép
-        for (const sx of [-1.9, 1.9]) {
-            const post = new THREE.Mesh(G.pole, M.metal);
-            post.scale.set(0.16, 3.4, 0.16);
-            post.position.set(sx, 1.7, -1.4);
-            g.add(post);
+        // Bi?n t?n chung (d?ng t?n d? li?u th?t)
+        const title = (s.name || '??A DANH').toUpperCase();
+        const signMatBg = style === 'monument' ? '#6b4f2a' : (style === 'plaza' ? '#2e7d6b' : '#1f5fa8');
+        const boardFace = this._makeTextSign(title, { bg: signMatBg, w:384, h:128, mw:7.2, mh:2.2, font:'bold 34px sans-serif' });
+        boardFace.position.set(0, 4.2, -1.4);
+        g.add(boardFace);
+
+        if (style === 'gate') {
+            for (const sx of [-2.8, 2.8]) {
+                const post = new THREE.Mesh(G.pole, M.metal); post.scale.set(0.22,4.2,0.22); post.position.set(sx,2.1,-1.4); g.add(post);
+            }
+            const beam = new THREE.Mesh(G.unitBox, M.metal); beam.scale.set(6.2,0.28,0.28); beam.position.set(0,4.2,-1.4); g.add(beam);
+            const roof = new THREE.Mesh(G.unitBox, M.roofDark); roof.scale.set(7.2,0.2,2.4); roof.position.set(0,5.2,-1.0); g.add(roof);
+        } else if (style === 'monument') {
+            const base = new THREE.Mesh(G.unitBox, M.concrete); base.scale.set(3.6,0.8,3.6); base.position.set(0,0.4,1.2); g.add(base);
+            const body = new THREE.Mesh(G.unitBox, M.wallLight); body.scale.set(1.8,3.6,1.8); body.position.set(0,2.6,1.2); g.add(body);
+            const cap = new THREE.Mesh(G.unitBox, M.roofDark); cap.scale.set(2.2,0.3,2.2); cap.position.set(0,4.55,1.2); g.add(cap);
+            for (const sx of [-3.2,3.2]) { const p = new THREE.Mesh(G.pole, M.metal); p.scale.set(0.14,3.6,0.14); p.position.set(sx,1.8,-1.4); g.add(p); }
+        } else {
+            // plaza / welcome
+            for (const sx of [-2.4, 2.4]) { const p = new THREE.Mesh(G.pole, M.metal); p.scale.set(0.18,3.8,0.18); p.position.set(sx,1.9,-1.4); g.add(p); }
+            const arch = new THREE.Mesh(G.unitBox, M.fuelBrandA); arch.scale.set(5.8,0.35,0.35); arch.position.set(0,3.9,-1.4); g.add(arch);
+            const planterL = new THREE.Mesh(G.unitBox, M.grass); planterL.scale.set(1.4,0.5,1.4); planterL.position.set(-4.5,0.25,1.8); g.add(planterL);
+            const planterR = planterL.clone(); planterR.position.x = 4.5; g.add(planterR);
         }
-        // 3) Tấm bảng (bảng xanh dương có chữ ở bản texture, ở đây là khối
-        //    trắng — KHÔNG dựng chữ giả)
-        const board = new THREE.Mesh(G.unitBox, M.paintWhite);
-        board.scale.set(5.2, 1.5, 0.12);
-        board.position.set(0, 3.4, -1.4);
-        g.add(board);
-        // viền bảng
-        const frame = new THREE.Mesh(G.unitBox, M.metal);
-        frame.scale.set(5.5, 1.8, 0.08);
-        frame.position.set(0, 3.4, -1.48);
-        g.add(frame);
 
-        // 4) MÁI ĐỌT nhỏ che bảng (nắng/hạt mưa miền Nam)
-        const hood = new THREE.Mesh(G.unitBox, M.metal);
-        hood.scale.set(5.6, 0.10, 1.1);
-        hood.position.set(0, 4.4, -1.1);
-        g.add(hood);
-
-        // 5) 4 CỌC CHẮN mép bê tông (xe khách không lao xuống bờ)
-        for (const [cx, cz] of [[-5.4, -2.6], [5.4, -2.6], [-5.4, 2.6], [5.4, 2.6]]) {
+        // 4 c?c ch?n m?p (gi? t?nh n?ng an to?n ?ang c?)
+        for (const [cx, cz] of [[-6.2, -3.2], [6.2, -3.2], [-6.2, 3.2], [6.2, 3.2]]) {
             const bol = new THREE.Mesh(G.pole, M.paintWhite);
             bol.scale.set(0.18, 0.85, 0.18);
             bol.position.set(cx, 0.42, cz);
@@ -4898,57 +4957,189 @@ export class MapLoader {
         });
     }
 
+    _hash01(str) {
+        let h = 2166136261;
+        const s = String(str || '');
+        for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+        return ((h >>> 0) % 10000) / 10000;
+    }
+
+    _makeTextSign(text, opts = {}) {
+        const w = opts.w || 256, h = opts.h || 96;
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = opts.bg || '#1f5fa8';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = opts.border || '#f5f5f5';
+        ctx.lineWidth = 8;
+        ctx.strokeRect(4, 4, w - 8, h - 8);
+        ctx.fillStyle = opts.fg || '#ffffff';
+        ctx.font = opts.font || 'bold 28px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const lines = String(text || '').split('\n').slice(0, 2);
+        lines.forEach((line, i) => ctx.fillText(line, w / 2, h / 2 + (i - (lines.length - 1) / 2) * 28));
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: false });
+        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(opts.mw || 6, opts.mh || 2.2), mat);
+        mesh.userData.__billboardTex = tex;
+        return mesh;
+    }
+
     _addTollPlaza(s) {
         const M = this._mats, G = this._geos;
         const g = new THREE.Group();
         g.name = `toll_${s.id}`;
         g.position.set(s.x, s.y, s.z);
-        g.rotation.y = s.rot || 0;
 
-        // sàn trạm + 3 làn (2 vào không barie, 1 ra có barie)
-        const pad = new THREE.Mesh(this._geos.unitBox, M.concrete);
-        pad.scale.set(26, 0.16, 40);
-        pad.position.set(0, 0.08, 0);
-        g.add(pad);
-        for (let i = -1; i <= 1; i++) {
-            const lane = new THREE.Mesh(this._geos.unitBox, M.laneLine);
-            lane.scale.set(0.25, 0.06, 34);
-            lane.position.set(i * 8, 0.18, 0);
-            g.add(lane);
+        // Canh theo h??ng segment g?n nh?t ?? tr?m n?m ngang qua l?n ???ng.
+        const near = this.roadGraph && this.roadGraph.nearestSegment ? this.roadGraph.nearestSegment(s.x, s.z) : null;
+        let dir = s.rot || 0;
+        let roadW = 18;
+        let lanes = 3;
+        if (near && near.seg) {
+            const a = this.roadGraph.getNode(near.seg.from);
+            const b = this.roadGraph.getNode(near.seg.to);
+            if (a && b) {
+                dir = Math.atan2(b.x - a.x, b.z - a.z); // tr?c d?c ???ng
+                roadW = Math.max(12, near.seg.width || roadW);
+                lanes = Math.max(2, Math.min(6, Math.round(near.seg.lanes || (roadW / 3.5))));
+            }
         }
-        // mái che toàn trạm
-        const canopy = new THREE.Mesh(this._geos.unitBox, M.metal);
-        canopy.scale.set(26, 0.5, 9);
-        canopy.position.set(0, 6.2, 2);
+        g.rotation.y = dir;
+
+        const laneW = Math.max(3.2, Math.min(3.8, roadW / Math.max(lanes, 2)));
+        const laneCount = Math.max(2, Math.min(5, lanes > 4 ? 4 : lanes));
+        const totalW = laneCount * laneW + (laneCount - 1) * 1.2 + 3.0;
+        const depth = 22;
+        const islandW = 1.1;
+
+        // N?n tr?m (kh?ng ph?i nh? k?n gi?a ???ng) + v?ch d?n h??ng.
+        const pad = new THREE.Mesh(G.unitBox, M.concrete);
+        pad.scale.set(totalW + 4, 0.16, depth);
+        pad.position.set(0, 0.08, 0);
+        pad.receiveShadow = true;
+        g.add(pad);
+
+        // V?ch k?nh l?n (??t ?o?n) ?? t?o c?m gi?c m?/thu h?p, kh?ng t?o h?p ??c.
+        for (let i = 0; i < laneCount; i++) {
+            const x = (i - (laneCount - 1) / 2) * (laneW + islandW);
+            for (let z = -8; z <= 8; z += 4) {
+                const dash = new THREE.Mesh(G.unitBox, M.laneLine);
+                dash.scale.set(0.22, 0.05, 1.8);
+                dash.position.set(x - laneW * 0.45, 0.17, z);
+                g.add(dash);
+                const dash2 = dash.clone();
+                dash2.position.x = x + laneW * 0.45;
+                g.add(dash2);
+            }
+        }
+
+        // Canopy l?n (b? c?c BOT)
+        const canopy = new THREE.Mesh(G.unitBox, M.metal);
+        canopy.scale.set(totalW + 2, 0.55, 8.5);
+        canopy.position.set(0, 6.4, -1.2);
+        canopy.castShadow = true;
         g.add(canopy);
-        for (const sx of [-11, 11]) {
-            for (const sz of [-1, 1]) {
+        const canopyRoof = new THREE.Mesh(G.unitBox, M.roofDark);
+        canopyRoof.scale.set(totalW + 2.4, 0.25, 9.0);
+        canopyRoof.position.set(0, 6.75, -1.2);
+        g.add(canopyRoof);
+
+        // C?t canopy theo nh?p
+        for (let i = 0; i <= laneCount; i++) {
+            const cx = (i - laneCount / 2) * (laneW + islandW);
+            for (const cz of [-4.2, 1.8]) {
                 const col = new THREE.Mesh(G.pole, M.metal);
-                col.scale.set(0.6, 6.2, 0.6);
-                col.position.set(sx, 3.1, 2 + sz * 3.5);
+                col.scale.set(0.45, 6.3, 0.45);
+                col.position.set(cx, 3.15, cz);
                 g.add(col);
             }
         }
-        // nhà thu phí
-        const office = new THREE.Mesh(this._geos.unitBox, M.wall);
-        office.scale.set(10, 4.2, 7);
-        office.position.set(-15, 2.1, 6);
-        g.add(office);
-        const officeRoof = new THREE.Mesh(this._geos.unitBox, M.roof);
-        officeRoof.scale.set(10.6, 0.4, 7.6);
-        officeRoof.position.set(-15, 4.35, 6);
-        g.add(officeRoof);
-        // gạt xe ở làn ra
-        for (let i = -1; i <= 1; i++) {
-            const booth = new THREE.Mesh(this._geos.unitBox, M.wall);
-            booth.scale.set(1.6, 2.6, 2.2);
-            booth.position.set(i * 8, 1.3, 6);
+
+        // Bi?n b?o tr?m thu ph? ph?a tr??c
+        const gantryL = new THREE.Mesh(G.pole, M.metal); gantryL.scale.set(0.35,7.2,0.35); gantryL.position.set(-totalW/2-1.2,3.6,-9.5); g.add(gantryL);
+        const gantryR = gantryL.clone(); gantryR.position.x = totalW/2+1.2; g.add(gantryR);
+        const gantryBeam = new THREE.Mesh(G.unitBox, M.metal); gantryBeam.scale.set(totalW+3.2,0.45,0.45); gantryBeam.position.set(0,7.1,-9.5); g.add(gantryBeam);
+        const sign = this._makeTextSign((s.name || 'TR?M THU PH?') + '\nGI?M T?C ??', { bg:'#0f4f9a', w:320, h:128, mw:8.5, mh:3.2, font:'bold 30px sans-serif' });
+        sign.position.set(0, 5.2, -9.2);
+        g.add(sign);
+        const signBack = sign.clone(); signBack.rotation.y = Math.PI; signBack.position.z = -9.8; g.add(signBack);
+
+        // Cabin + ??o + barrier cho t?ng l?n
+        for (let i = 0; i < laneCount; i++) {
+            const x = (i - (laneCount - 1) / 2) * (laneW + islandW);
+            const isEtc = (i % 2 === 0);
+            const island = new THREE.Mesh(G.unitBox, M.concreteBarrier);
+            island.scale.set(islandW, 0.55, 8.8);
+            island.position.set(x + laneW * 0.55, 0.28, -0.8);
+            g.add(island);
+
+            const booth = new THREE.Mesh(G.unitBox, isEtc ? M.wallLight : M.wall);
+            booth.scale.set(1.9, 2.5, 2.4);
+            booth.position.set(x + laneW * 0.55, 1.45, -0.5);
             g.add(booth);
-            const bar = new THREE.Mesh(this._geos.unitBox, M.fuelBrandB);
-            bar.scale.set(0.18, 0.9, 7.0);
-            bar.position.set(i * 8 + 1.2, 1.0, 1.0);
-            g.add(bar);
+            const boothRoof = new THREE.Mesh(G.unitBox, M.roofDark);
+            boothRoof.scale.set(2.1, 0.2, 2.6);
+            boothRoof.position.set(x + laneW * 0.55, 2.78, -0.5);
+            g.add(boothRoof);
+            const win = new THREE.Mesh(G.unitBox, M.glass);
+            win.scale.set(1.2, 0.9, 0.08);
+            win.position.set(x + laneW * 0.55, 1.7, 0.72);
+            g.add(win);
+
+            // Barrier (??t l?ch sang ??o, kh?ng ch?n full l?n b?ng kh?i ??c)
+            const pivot = new THREE.Mesh(G.pole, M.metal);
+            pivot.scale.set(0.16, 1.1, 0.16);
+            pivot.position.set(x + laneW * 0.2, 0.75, 2.8);
+            g.add(pivot);
+            const arm = new THREE.Mesh(G.unitBox, isEtc ? M.fuelBrandA : M.fuelBrandB);
+            arm.scale.set(laneW * 0.95, 0.16, 0.22);
+            arm.position.set(x - laneW * 0.15, 1.02, 2.8);
+            g.add(arm);
+
+            // ??n t?n hi?u nh? tr?n cabin
+            const lamp = new THREE.Mesh(G.unitBox, isEtc ? M.grass : M.fuelBrandB);
+            lamp.scale.set(0.35, 0.35, 0.2);
+            lamp.position.set(x + laneW * 0.55, 2.35, 0.78);
+            g.add(lamp);
+
+            // V?ch d?ng tr??c barrier
+            const stop = new THREE.Mesh(G.unitBox, M.laneLine);
+            stop.scale.set(laneW * 0.85, 0.05, 0.45);
+            stop.position.set(x, 0.17, 3.8);
+            g.add(stop);
+
+            const laneSign = this._makeTextSign(isEtc ? 'ETC' : 'THU PH?', { bg: isEtc ? '#1b7f4a' : '#1d5ea8', w:192, h:96, mw:2.2, mh:1.1, font:'bold 36px sans-serif' });
+            laneSign.position.set(x, 4.7, -1.2);
+            g.add(laneSign);
         }
+
+        // Nh? ?i?u h?nh ??t l?i ra m?p ph?i (kh?ng n?m gi?a l?ng ???ng)
+        const office = new THREE.Mesh(G.unitBox, M.wall);
+        office.scale.set(7.5, 3.4, 5.2);
+        office.position.set(totalW / 2 + 5.2, 1.7, 0.5);
+        g.add(office);
+        const officeRoof = new THREE.Mesh(G.unitBox, M.roofDark);
+        officeRoof.scale.set(8.0, 0.35, 5.8);
+        officeRoof.position.set(totalW / 2 + 5.2, 3.6, 0.5);
+        g.add(officeRoof);
+        const officeSign = this._makeTextSign('PH?NG ?I?U H?NH', { bg:'#2d3e50', w:256, h:96, mw:4.2, mh:1.4, font:'bold 24px sans-serif' });
+        officeSign.position.set(totalW / 2 + 5.2, 2.5, 3.2);
+        g.add(officeSign);
+
+        // C?c ti?u gi?m t?c 2 ??u
+        for (const side of [-1, 1]) {
+            for (let k = 0; k < 3; k++) {
+                const cone = new THREE.Mesh(G.pole, M.fuelBrandB);
+                cone.scale.set(0.18, 0.7, 0.18);
+                cone.position.set(side * (totalW * 0.25 + k * 0.8), 0.35, 9.2 + k * 0.8);
+                g.add(cone);
+            }
+        }
+
         this.stationGroup.add(g);
     }
 

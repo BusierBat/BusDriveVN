@@ -279,6 +279,25 @@ export class TrafficAI {
     _getSegment(id) { return this.roadGraph.getSegment(id); }
     _getNode(id) { return this.roadGraph.getNode(id); }
 
+    _seg() { return this._getSegment(this.currentSegmentId); }
+
+    _canTraverseConnection(fromSeg, toSeg) {
+        if (!toSeg) return false;
+        if (!fromSeg) return true;
+        const fa = this._getNode(fromSeg.from);
+        const fb = this._getNode(fromSeg.to);
+        const ta = this._getNode(toSeg.from);
+        const tb = this._getNode(toSeg.to);
+        if (!fa || !fb || !ta || !tb) return true;
+        const fromConn = fromSeg.class === 'RAMP' || fromSeg.class === 'TUNNEL' || fromSeg.type === 'highway_ramp';
+        const toConn = toSeg.class === 'RAMP' || toSeg.class === 'TUNNEL' || toSeg.type === 'highway_ramp';
+        if (fromConn || toConn) return true;
+        const fy = ((fa.y ?? 0) + (fb.y ?? 0)) * 0.5;
+        const ty = ((ta.y ?? 0) + (tb.y ?? 0)) * 0.5;
+        if (Math.abs(fy - ty) > 4.0) return false;
+        return true;
+    }
+
     // ---------------------------------------------------------- metadata
     _refreshMeta() {
         const seg = this._getSegment(this.currentSegmentId);
