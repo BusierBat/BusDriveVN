@@ -391,6 +391,10 @@ export class TrafficManager {
         ai.vehicleColorIndex = colorIndex;
         if (drv.speedScale !== 1.0) ai.profile.speedFactor *= drv.speedScale;
         ai.speak = (t) => this._emitDialogue(t);   // NPC GDCD mở mồm qua HUD
+        ai.onHonk = (dur) => {
+            const as = window.audioSystem || window._audioSystem;
+            if (typeof as?.horn === 'function') as.horn(dur);
+        };
         if (!ai.placeOnSegment(candidate.seg.id, candidate.dir, candidate.progress, null)) {
             this._retireToPool(vehicle, kind, colorIndex);   // không đặt được -> trả pool
             return null;

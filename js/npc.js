@@ -266,7 +266,7 @@ export function createHumanoidNPC(seed, opts = {}) {
 }
 
 // ---- Animation state per-NPC (procedural, không AnimationMixer nặng) ----
-const ANIM_STATES = ["IDLE", "WALK", "RUN", "SIT", "LOOK_AROUND", "PHONE", "TALK", "WAIT"];
+const ANIM_STATES = ["IDLE", "WALK", "RUN", "SIT", "LOOK_AROUND", "PHONE", "TALK", "WAIT", "DRIVE"];
 export function animateNPC(npc, state, time) {
     const p = npc.parts;
     const t = time + (npc.seed % 100) * 0.1; // phase offset, không đồng bộ
@@ -296,6 +296,15 @@ export function animateNPC(npc, state, time) {
     } else if (state === "SIT") {
         p.legL.rotation.x = -1.35; p.legR.rotation.x = -1.35;
         p.armL.rotation.x = -0.5; p.armR.rotation.x = -0.5;
+        bt.rotation.x = 0.1;
+    } else if (state === "DRIVE") {
+        // PHASE 6 — tài xế ngồi lái: chân gập như SIT, hai tay đưa ra trước
+        // lên vô lăng (rotation.x âm đẩy cánh tay từ -y ra trước +z theo
+        // Rx: y'=-cosθ, z'=-sinθ với θ âm → z' dương). rotation.z nghiêng nhẹ
+        // tay trái/phải ôm vành vô lăng 9h/3h.
+        p.legL.rotation.x = -1.35; p.legR.rotation.x = -1.35;
+        p.armL.rotation.x = -1.05; p.armR.rotation.x = -1.05;
+        p.armL.rotation.z = 0.25;  p.armR.rotation.z = -0.25;
         bt.rotation.x = 0.1;
     } else if (state === "PHONE") {
         p.armR.rotation.x = -1.5; p.armR.rotation.z = -0.4;
@@ -332,7 +341,7 @@ export function animateNPC(npc, state, time) {
         hd.rotation.x = Math.sin(t * 0.8) * 0.03;
     }
 }
-function setBaseY(npc) {
+export function setBaseY(npc) {
     // Chỉ set MỘT LẦN (userData.baseY sống qua pool reuse). Nếu đọc lại
     // position.y khi respawn thì sẽ bắt đúng giá trị đang dính bob动画 ±0.02m
     // -> drift tích lũy qua nhiều lần reuse (NPC dần bay lên/sụp xuống).

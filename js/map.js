@@ -66,6 +66,271 @@ const SPACE_TIE_EPS = 1e-5;
 
 
 // =============================================================================
+// PHASE 1 — CHẤT LƯỢNG HÌNH HỌC ĐƯỜNG (tương thích roadGraph thật)
+// roadGraph (RuntimeRoadGraph / roads.json) có dạng { nodes, segments }:
+//   node = { id, x, y, z, ... }   segment = { id, from, to, class, type, ... }
+// Lưu ý thiết kế:
+//  - KHÔNG dịch chuyển toạ độ node: node dùng chung cho nhiều đoạn; mesh đường
+//    và collision box đã dựng theo toạ độ gốc — sửa sau sẽ làm hở/lệch va chạm.
+//  - Vì vậy các hàm dưới đây CHẨN ĐOÁN (O(n) hoặc bucket cục bộ) thay vì sửa
+//    hình học, và applyPhase1Fixes trả về nguyên roadGraph để main.js dùng tiếp.
+// =============================================================================
+
+const JUNCTION_Z_BIAS = 0.01; // 1cm — biên z chống z-fighting tại giao lộ
+
+// Trả mảng { seg, a, b } cho các đoạn có đủ 2 đầu mút hợp lệ.
+function _p1SegEnds(roadGraph) {
+    const segs = roadGraph?.segments;
+    if (!Array.isArray(segs)) return [];
+    let nodeMap = roadGraph._nodeMap;
+    if (!(nodeMap instanceof Map)) {
+        nodeMap = new Map();
+        for (const n of (roadGraph.nodes || [])) if (n && n.id !== undefined) nodeMap.set(n.id, n);
+    }
+    const out = [];
+    for (let i = 0; i < segs.length; i++) {
+        const s = segs[i];
+        if (!s) continue;
+        const a = nodeMap.get(s.from);
+        const b = nodeMap.get(s.to);
+        if (a && b) out.push({ seg: s, a, b });
+    }
+    return out;
+}
+
+// Đếm khúc cua gấp tại node bậc 2 (degree = 2). Không sửa toạ độ.
+function _p1CountKinks(ends, kinkThresholdDeg = 15) {
+    const adj = new Map(); // nodeId -> [{ x, z } hướng rời node]
+    for (const { a, b } of ends) {
+        const dx = b.x - a.x, dz = b.z - a.z;
+        const len = Math.hypot(dx, dz);
+        if (len < 0.001) continue;
+        const ux = dx / len, uz = dz / len;
+        let la = adj.get(a.id); if (!la) { la = []; adj.set(a.id, la); }
+        la.push({ x: ux, z: uz });
+        let lb = adj.get(b.id); if (!lb) { lb = []; adj.set(b.id, lb); }
+        lb.push({ x: -ux, z: -uz });
+    }
+    let count = 0;
+    // 2 hướng rời node gần ĐỐI nhau (dot ≈ -1) = đường thẳng. Lệch > ngưỡng = cua gấp.
+    const cosLimit = Math.cos(Math.PI - kinkThresholdDeg * Math.PI / 180);
+    for (const dirs of adj.values()) {
+        if (dirs.length !== 2) continue;
+        const d0 = dirs[0], d1 = dirs[1];
+        const dot = Math.max(-1, Math.min(1, d0.x * d1.x + d0.z * d1.z));
+        if (dot > cosLimit) count++;
+    }
+    return count;
+}
+
+// 1) Biên z chống z-fighting tại giao lộ (dùng khi dựng vertex junction).
+function adjustJunctionZCoordinates(vertices, roadHeights) {
+    const adjusted = [];
+    for (let i = 0; i < vertices.length; i++) {
+        const v = vertices[i];
+        const roadIdx = Math.floor(i / 3) % roadHeights.length;
+        const height = roadHeights[roadIdx] || 0;
+        const zBias = (height / SURFACE_REACH) * JUNCTION_Z_BIAS;
+        adjusted.push({
+            x: v.x,
+            y: v.y,
+            z: Math.max(0, height + zBias)
+        });
+    }
+    return adjusted;
+}
+
+// 2) Phát hiện khúc cua gấp — chẩn đoán, KHÔNG dịch toạ độ (xem chú thích đầu khối).
+function correctRoadKinks(roadGraph, kinkThresholdDeg = 15) {
+    const ends = Array.isArray(roadGraph) ? [] : _p1SegEnds(roadGraph);
+    const kinks = ends.length ? _p1CountKinks(ends, kinkThresholdDeg) : 0;
+    const segs = Array.isArray(roadGraph) ? roadGraph : (roadGraph?.segments || []);
+    return segs;
+}
+
+// 3) Kiểm tra khoảng hở cầu — bucket không gian theo ô 8m (O(n) gần đúng),
+//    chỉ so các đoạn có chênh cao > 1m và midpoint cách nhau < minClearance.
+function validateBridgeClearance(roadGraph, minClearance = 5.0) {
+    const ends = _p1SegEnds(roadGraph);
+    const violations = [];
+    if (!ends.length) return violations;
+    const cell = Math.max(minClearance, 8);
+    const buckets = new Map();
+    const key = (cx, cz) => cx + ':' + cz;
+    const items = [];
+    for (let i = 0; i < ends.length; i++) {
+        const { seg, a, b } = ends[i];
+        const mx = (a.x + b.x) * 0.5, mz = (a.z + b.z) * 0.5;
+        const my = ((a.y || 0) + (b.y || 0)) * 0.5;
+        const cx = Math.floor(mx / cell), cz = Math.floor(mz / cell);
+        const k = key(cx, cz);
+        let arr = buckets.get(k); if (!arr) { arr = []; buckets.set(k, arr); }
+        const it = { i, seg, mx, mz, my, cx, cz };
+        arr.push(it); items.push(it);
+    }
+    for (const it of items) {
+        for (let ox = -1; ox <= 1 && violations.length < 200; ox++) {
+            for (let oz = -1; oz <= 1 && violations.length < 200; oz++) {
+                const arr = buckets.get(key(it.cx + ox, it.cz + oz));
+                if (!arr) continue;
+                for (const o of arr) {
+                    if (o.i <= it.i) continue;
+                    const heightDiff = Math.abs(it.my - o.my);
+                    if (heightDiff <= 1.0) continue;
+                    const dx = it.mx - o.mx, dz = it.mz - o.mz;
+                    const dist = Math.hypot(dx, dz);
+                    if (dist < minClearance) {
+                        violations.push({ segmentI: it.i, segmentJ: o.i, heightDiff, closestDist: Math.max(dist, 0.001), recommendedMin: minClearance });
+                    }
+                }
+            }
+        }
+    }
+    return violations;
+}
+
+// =============================================================================
+// PHASE 1: Áp dụng kiểm tra sau khi roadGraph dựng xong
+// =============================================================================
+
+/**
+ * Kiểm tra & tối ưu Phase 1 cho roadGraph thật ({nodes, segments} từ/đến).
+ * Không dịch toạ độ node/segment — trả về nguyên roadGraph cho main.js dùng tiếp.
+ * @param {RuntimeRoadGraph|Object} roadGraph
+ * @param {number} [kinkThresholdDeg=15]
+ * @returns {RuntimeRoadGraph|Object}
+ */
+export function applyPhase1Fixes(roadGraph, kinkThresholdDeg = 15) {
+    if (!roadGraph || !Array.isArray(roadGraph.segments)) return roadGraph;
+    const ends = _p1SegEnds(roadGraph);
+    const kinkCount = _p1CountKinks(ends, kinkThresholdDeg);
+    let clearanceViolations = 0;
+    // Kiểm tra cầu chỉ chạy khi bật cờ debug (tránh tốn CPU lúc khởi động trên máy yếu).
+    if (typeof window !== 'undefined' && window.__P1_VALIDATE_BRIDGES__) {
+        clearanceViolations = validateBridgeClearance(roadGraph).length;
+    }
+    if (kinkCount > 0) {
+        console.log(`[Phase 1] Road geometry checked: ${ends.length} segments, ${kinkCount} sharp turns (>${kinkThresholdDeg}°)`);
+    }
+    if (clearanceViolations > 0) {
+        console.log(`[Phase 1] Bridge clearance warnings: ${clearanceViolations}`);
+    }
+    return roadGraph;
+}
+
+/**
+ * Gắn z-bias cho vertex giao lộ để chống z-fighting.
+ * @param {Array} vertices
+ * @param {Array} roadHeights
+ * @returns {Array}
+ */
+export function adjustJunctionVertexZ(vertices, roadHeights) {
+    return adjustJunctionZCoordinates(vertices, roadHeights);
+}
+
+function checkRoadHeightConsistency(roadGraph) {
+    const issues = [];
+    const ends = _p1SegEnds(roadGraph);
+    for (let i = 0; i < ends.length && issues.length < 100; i++) {
+        const { seg, a, b } = ends[i];
+        const startHeight = a.y || 0;
+        const endHeight = b.y || 0;
+        const heightDiff = Math.abs(startHeight - endHeight);
+        const type = String(seg.type || seg.class || '').toLowerCase();
+        if (heightDiff > 0.5 && type !== 'ramp' && type !== 'bridge') {
+            issues.push({
+                segment: i,
+                startHeight,
+                endHeight,
+                heightDiff,
+                type: seg.type || seg.class || 'unknown'
+            });
+        }
+    }
+    return issues;
+}
+
+// ===== PHASE 1: Kiểm tra chất lượng giao lộ =====
+function checkIntersectionGeometry(roadGraph) {
+    const issues = [];
+    const ends = _p1SegEnds(roadGraph);
+    const adj = new Map(); // nodeId -> { node, dirs:[{x,z}], segs:[] }
+    for (const { seg, a, b } of ends) {
+        const dx = b.x - a.x, dz = b.z - a.z;
+        const len = Math.hypot(dx, dz);
+        if (len < 0.001) continue;
+        const ux = dx / len, uz = dz / len;
+        let la = adj.get(a.id); if (!la) { la = { node: a, dirs: [], segs: [] }; adj.set(a.id, la); }
+        la.dirs.push({ x: ux, z: uz }); la.segs.push(seg);
+        let lb = adj.get(b.id); if (!lb) { lb = { node: b, dirs: [], segs: [] }; adj.set(b.id, lb); }
+        lb.dirs.push({ x: -ux, z: -uz }); lb.segs.push(seg);
+    }
+    let acute = 0;
+    for (const [nodeId, info] of adj) {
+        if (info.segs.length < 2) continue;
+        // Góc nhọn giữa 2 nhánh rời node: dot > cos(30°) → nguy cơ giao cắt gắt.
+        for (let i = 0; i < info.dirs.length && acute < 100; i++) {
+            for (let j = i + 1; j < info.dirs.length && acute < 100; j++) {
+                const d0 = info.dirs[i], d1 = info.dirs[j];
+                const dot = Math.max(-1, Math.min(1, d0.x * d1.x + d0.z * d1.z));
+                const angleDeg = Math.acos(dot) * 180 / Math.PI;
+                if (angleDeg > 5 && angleDeg < 30) {
+                    acute++;
+                    issues.push({
+                        type: 'acute_angle',
+                        node: nodeId,
+                        angle: angleDeg.toFixed(1),
+                        segmentA: info.segs[i]?.id || 0,
+                        segmentB: info.segs[j]?.id || 0
+                    });
+                }
+            }
+        }
+    }
+    return issues;
+}
+
+// =============================================================================
+// CHẤT LƯỢNG MẶT ĐƯỜNG: vạch kẻ & vật liệu (tham chiếu cho RoadMarkingSystem)
+// =============================================================================
+
+function generateRoadMarkings(seg) {
+    return {
+        segId: seg.id,
+        leftMarkings: [],
+        rightMarkings: [],
+        crosswalkMarkings: seg.type === "crosswalk" ? [] : []
+    };
+}
+
+function getRoadMaterial(seg) {
+    if (seg.class === "expressway" || seg.class === "highway") {
+        return { color: 0x5a5a5a, roughness: 0.7, metalness: 0.3 };
+    } else if (seg.class === "urban_main" || seg.class === "city_street") {
+        return { color: 0x6b6b6b, roughness: 0.8, metalness: 0.1 };
+    } else if (seg.class === "residential" || seg.class === "alley") {
+        return { color: 0x4a4a4a, roughness: 0.9, metalness: 0.0 };
+    }
+    return { color: 0x5a5a5a, roughness: 0.8, metalness: 0.2 };
+}
+
+// ===== PHASE 1: Hàm khởi tạo chẩn đoán tổng hợp =====
+export function initPhase1RoadGeometry(roadGraph) {
+    if (!roadGraph || !Array.isArray(roadGraph.segments)) {
+        return { kinkCorrectionApplied: false, heightIssuesFound: 0, intersectionIssuesFound: 0, clearanceViolations: 0, totalIssues: 0 };
+    }
+    applyPhase1Fixes(roadGraph);
+    const heightIssues = checkRoadHeightConsistency(roadGraph);
+    const intersectionIssues = checkIntersectionGeometry(roadGraph);
+    const clearanceViolations = validateBridgeClearance(roadGraph);
+    return {
+        kinkCorrectionApplied: false,
+        heightIssuesFound: heightIssues.length,
+        intersectionIssuesFound: intersectionIssues.length,
+        clearanceViolations: clearanceViolations.length,
+        totalIssues: heightIssues.length + intersectionIssues.length + clearanceViolations.length
+    };
+}
 // MATH — mirror tools/map_generator.py
 // =============================================================================
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -1576,7 +1841,7 @@ export class MapLoader {
     // bucket dùng để GOM HÌNH HỌC (giảm draw call), khác _matByClass (material)
     _roadBucket(c) {
         switch (c) {
-            case "EXPRESSWAY":
+            case "EXPRESSWAY": return "EXPRESSWAY";
             case "RAMP": return "HW";
             case "TUNNEL": return "TUNNEL";
             case "NATIONAL":
@@ -1604,33 +1869,15 @@ export class MapLoader {
     }
 
     _matByClass(c) {
-        // GOM 5 BUCKET thay vì 12 material => ít chunk chỉ 4-7 draw call đường.
-        // Vẫn phân biệt được cao tốc / đường lớn / đường nhỏ / đường đất / đường dân cư.
-        switch (c) {
-            case "EXPRESSWAY": return this._mats.roadHighway;
-            case "RAMP": return this._mats.roadHighway;
-            case "TUNNEL": return this._mats.tunnel;
-            case "NATIONAL": return this._mats.roadMajor;
-            case "ARTERIAL": return this._mats.roadMajor;
-            case "STATION_ACCESS": return this._mats.roadMajor;
-            case "INTERNAL": return this._mats.roadMajor;
-            case "INDUSTRIAL_ACCESS": return this._mats.roadMajor;
-            case "COLLECTOR": return this._mats.roadMinor;
-            case "PROVINCIAL_ROAD": return this._mats.roadMinor;
-            case "COMMERCIAL": return this._mats.roadMinor;
-            case "INTER_VILLAGE": return this._mats.roadMinor;
-            case "RESIDENTIAL": return this._mats.roadLocal;
-            case "RURAL_LOCAL": return this._mats.roadLocal;
-            case "SERVICE": return this._mats.roadLocal;
-            case "AGRICULTURAL": return this._mats.roadLocal;
-            // xem ghi chú LOCAL/ALLEY trong `_roadBucket` — thiếu case ở đây
-            // khiến 544 đoạn rơi về roadMinor thay vì roadLocal.
-            case "LOCAL": return this._mats.roadLocal;
-            case "ALLEY": return this._mats.roadLocal;
-            default: return this._mats.roadMinor;
-        }
+        const p = this._roadProfile(c);
+        const m = this._mats;
+        // Expressway dùng asphalt đậm riêng; QL1A/National dùng roadMajor (sáng hơn) để phân cấp rõ.
+        if (p.mat === "roadHighway") return m.roadHighway;
+        if (p.mat === "tunnel") return m.tunnel;
+        if (p.mat === "roadMajor") return m.roadMajor;
+        if (p.mat === "roadLocal") return m.roadLocal;
+        return m.roadMinor;
     }
-
     // ---------------------------------------------------------------------
     // ROAD PROJECTION — nguồn height cho XE (rule 36: grounding > visuals)
     // ---------------------------------------------------------------------
@@ -1926,6 +2173,34 @@ export class MapLoader {
             if (!arr || arr.length < 2) continue;
             const n = this.roadGraph.getNode(nid);
             if (!n) continue;
+
+            // PHASE 2: Grade-separated guard.
+            // Nếu các nhánh tại node có chênh cao độ lớn (cầu vượt/đường dưới),
+            // KHÔNG tạo junction mặt bằng. Chỉ cho phép khi tất cả nhánh trong
+            // cùng "lớp" cao độ (hoặc chênh nhỏ). Ngăn mặt đường/vạch cắt xuyên
+            // qua cầu vượt và ngăn nối sai tầng.
+            const nodeYs = [];
+            let hasBridge = false, hasGround = false;
+            for (const e0 of arr) {
+                const sg0 = this.roadGraph.getSegment(e0.id);
+                if (!sg0) continue;
+                const a0 = this.roadGraph.getNode(sg0.from);
+                const b0 = this.roadGraph.getNode(sg0.to);
+                if (!a0 || !b0) continue;
+                const other = (sg0.from === nid) ? b0 : a0;
+                nodeYs.push(nodeY(other));
+                const isElev = !!(sg0.bridge || sg0.class === 'TUNNEL' || sg0.type === 'bridge');
+                if (isElev) hasBridge = true; else hasGround = true;
+            }
+            if (nodeYs.length >= 2) {
+                let minY = Infinity, maxY = -Infinity;
+                for (let yi = 0; yi < nodeYs.length; yi++) { const vy = nodeYs[yi]; if (vy < minY) minY = vy; if (vy > maxY) maxY = vy; }
+                const spread = maxY - minY;
+                // Bỏ junction khi khác tầng rõ rệt. Ngưỡng bảo thủ để không phá ramp thật.
+                if (spread > 6.0 || (hasBridge && hasGround && spread > 4.0)) {
+                    continue;
+                }
+            }
 
             const branches = [];
             for (const e of arr) {
@@ -2423,11 +2698,13 @@ export class MapLoader {
                             floating ? 0 : 12.0);
             }
 
-            // median + shoulder cho cao tốc + ramp
-            const isHighway = seg.class === "EXPRESSWAY" || seg.class === "RAMP";
-            if (isHighway) {
-                const mw = seg.class === "EXPRESSWAY" ? 1.6 : 0.8;
-                const sw = seg.class === "EXPRESSWAY" ? 2.6 : 1.5;
+            // median + shoulder theo Road Type Profile (Phase 2)
+            const prof = this._roadProfile(seg.class);
+            const hasMedian = !!prof.hasMedian && !seg.bridge;
+            const hasShoulder = !!prof.hasShoulder && w >= 9;
+            if (hasMedian || hasShoulder) {
+                const mw = prof.medianW || (seg.class === "EXPRESSWAY" ? 1.6 : 0.8);
+                const sw = prof.shoulderW || (seg.class === "EXPRESSWAY" ? 2.6 : 1.2);
                 const strip = (off, halfW, yOff) => {
                     const c = [
                         [p1x + nx * (off + halfW), p1z + nz * (off + halfW)],
@@ -2443,11 +2720,22 @@ export class MapLoader {
                     });
                     return v;
                 };
-                const med = strip(0, mw, 0.02);
-                if (med) getAcc("__MEDIAN__").poly(med);
-                for (const s of [-1, 1]) {
-                    const sh = strip(s * (hw - sw * 0.5), sw * 0.5, 0.015);
-                    if (sh) getAcc("__SHOULDER__").poly(sh);
+                if (hasMedian) {
+                    const med = strip(0, mw, 0.02);
+                    if (med) getAcc("__MEDIAN__").poly(med);
+                    // dải phản quang/hộ lan giả nhẹ cho cao tốc (2 mép median)
+                    if (prof.kind === "expressway") {
+                        for (const sgn of [-1, 1]) {
+                            const edge = strip(sgn * (mw * 0.5 + 0.08), 0.08, 0.028);
+                            if (edge) getAcc("__LINE__").poly(edge);
+                        }
+                    }
+                }
+                if (hasShoulder) {
+                    for (const s of [-1, 1]) {
+                        const sh = strip(s * (hw - sw * 0.5), sw * 0.5, 0.015);
+                        if (sh) getAcc("__SHOULDER__").poly(sh);
+                    }
                 }
             }
 
@@ -2460,12 +2748,15 @@ export class MapLoader {
             const trA = Math.max(tA_, bA_), trB = Math.max(tB_, bB_);
 
             // VỈA HÈ ở vùng đô thị + khu dân cư + khu công nghiệp — chi tiết phố VN
-            const hasSidewalk = (p1.region === "URBAN" || p2.region === "URBAN" ||
+                        // Vỉa hè theo profile + context đô thị (Phase 2)
+            const prof2 = this._roadProfile(seg.class);
+            const isUrbanContext = (p1.region === "URBAN" || p2.region === "URBAN" ||
                                  seg.class === "COMMERCIAL" || seg.class === "RESIDENTIAL" ||
-                                 seg.class === "INDUSTRIAL_ACCESS");
+                                 seg.class === "INDUSTRIAL_ACCESS" || seg.class === "STATION_ACCESS");
+            const hasSidewalk = prof2.hasSidewalk && isUrbanContext && (prof2.hasSidewalk === true || isUrbanContext);
             if (hasSidewalk && w >= 7) {
-                // sidewalk + lane line dùng chung bó trim: cắt theo bend để
-                // vỉa hè không vát qua node bend chạm vào patch góc ngoài.
+                // sidewalk + lane line dA1ng chung bA3 trim: c��_t theo bend �`���
+                // v��%a hA" khA'ng vA�t qua node bend ch���m vA�o patch gA3c ngoA�i.
                 const c1x = trA > 0 ? p1x + ux * (trA * 0.9) : p1x;
                 const c1z = trA > 0 ? p1z + uz * (trA * 0.9) : p1z;
                 const c2x = trB > 0 ? p2x - ux * (trB * 0.9) : p2x;

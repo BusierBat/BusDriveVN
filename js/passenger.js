@@ -10,6 +10,15 @@ const ALIGHTING_STATES = new Set([
     'DESCENDING_STEPS', 'LEAVING_BUS', 'DROPPING_OFF'
 ]);
 
+// Emotion states for passenger behavior AI (Phase 5)
+const PASSENGER_EMOTIONS = {
+    NORMAL:   { label: 'Bình thường',   walkMult: 1.0, waveFreq: 5.0, waveAmp: 1.0 },
+    HAPPY:    { label: 'Hạnh phúc',     walkMult: 1.1, waveFreq: 4.5, waveAmp: 1.3 },
+    TIRED:    { label: 'Mỏi mệt',       walkMult: 0.85, waveFreq: 6.0, waveAmp: 0.7 },
+    ANGRY:    { label: 'Bực bội',        walkMult: 1.05, waveFreq: 7.0, waveAmp: 1.25 },
+    EXCITED:  { label: 'Vui vẻ',        walkMult: 1.15, waveFreq: 4.0, waveAmp: 1.5 }
+};
+
 function faceAlong(p, dx, dz) {
     p.model.rotation.y = Math.atan2(dx, dz);
 }
@@ -17,6 +26,21 @@ function faceAlong(p, dx, dz) {
 function animateWalk(p, moving, dt) {
     const u = p.model?.userData;
     if (!u || !u.legL || !u.legR) return;
+
+    // PHASE 3: Waving animation for passengers in range
+    if (!moving && p.state === 'IN_PICKUP_ZONE') {
+        const emo = PASSENGER_EMOTIONS[p.emotion] || PASSENGER_EMOTIONS.NORMAL;
+        const now = Date.now() / 1000;
+        const waveT = now * emo.waveFreq + (p.id ? p.id.length : 0);
+        if (u.armR) {
+            u.armR.rotation.x = -1.5 + Math.sin(waveT) * 0.4 * emo.waveAmp;
+            u.armR.rotation.z = -0.2 + Math.cos(waveT) * 0.1;
+        }
+        if (u.armL) u.armL.rotation.x = -0.3 + Math.sin(waveT * 0.5) * 0.1;
+        p.model.rotation.z = Math.sin(waveT * 0.5) * 0.02;
+        return;
+    }
+
     p.limbAmp = (p.limbAmp ?? 0) + ((moving ? 0.55 : 0) - (p.limbAmp ?? 0)) * Math.min(1, dt * 6);
     const a = p.limbAmp;
     const s = Math.sin(p.walkPhase || 0);
@@ -42,7 +66,11 @@ function moveToward(p, target, speed, dt) {
     const dx = target.x - m.x, dy = target.y - m.y, dz = target.z - m.z;
     const dist = Math.hypot(dx, dy, dz);
     if (dist < 0.12) { animateWalk(p, false, dt); return true; }
-    const step = Math.min(dist, speed * dt);
+    // PHASE 5 — cảm xúc đổi tốc độ đi: mệt đi chậm hơn, háo hức đi nhanh hơn.
+    // moveToward là đường đi DUY NHẤT của mọi state nên một chỗ này áp đủ
+    // cho lên xe, xuống xe, lối đi, cầu thang — không phải sửa từng call site.
+    const emo = PASSENGER_EMOTIONS[p.emotion] || PASSENGER_EMOTIONS.NORMAL;
+    const step = Math.min(dist, speed * emo.walkMult * dt);
     m.x += (dx / dist) * step; m.y += (dy / dist) * step; m.z += (dz / dist) * step;
     faceAlong(p, dx, dz);
     p.walkPhase = (p.walkPhase || 0) + step * 4.2;
@@ -121,19 +149,35 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
         const model = p.model;
         if (!model) return;
 
+        // PHASE 5c — Phản ứng của khách trên xe với cách lái: phanh gấp hoặc
+        // va xóc mạnh → chuyển sang BỰC (vẫy/nghiêng dữ dội hơn), có cooldown
+        // để không đổi liên tục trong một cú phanh.
+        if (p.emotionCooldown === undefined) p.emotionCooldown = 0;
+        if (p.emotionCooldown > 0) {
+            p.emotionCooldown -= dt;
+        } else if ((accelLong < -3.5 || impact > 0.35) && p.emotion !== 'ANGRY') {
+            setEmotion(p, 'ANGRY');
+        }
+
         // Lean theo pitch (phanh → nghiêng về phía trước; tăng tốc → ngẩng)
         // Lean theo roll (nghiêng xe → hành khách nghiêng theo)
         // Nod theo GIA TỐC DỌC THẬT (_accLong đã lọc): phanh gấp → người đổ về
         // trước rõ rệt; tăng tốc → ngả lưng. Cộng dồn với lean theo pitch.
         // Dùng rotation offset nhỏ — không được làm mất tư thế ngồi
-        const nodTarget = Math.max(-0.12, Math.min(0.15, -accelLong * 0.012));
+        // PHASE 5 — cảm xúc điều biên: khách "mệt" lảo đảo nhiều hơn khi xe
+        // ghiờn, khách "bình thường" giữ phản ứng chuẩn. Chỉ NHÂN biên độ,
+        // KHÔNG đổi dấu hay cơ chế — mọi bug-fix ở dưới (base X/Y/Z, clamp
+        // tư thế nằm) vẫn nguyên vẹn.
+        const emo = PASSENGER_EMOTIONS[p.emotion] || PASSENGER_EMOTIONS.NORMAL;
+        const emoAmp = emo.waveAmp;
+        const nodTarget = Math.max(-0.12, Math.min(0.15, -accelLong * 0.012 * emoAmp));
         // Khách nằm giữ tư thế nằm (π/2) làm gốc; chỉ cộng nhẹ rung động.
         // Clamp cũ ±0.25 sẽ kéo lưng khách nằm về tư thế ngồi ngay frame đầu.
         const lying = !!p.isLying;
         const baseRotX = lying ? LIE_ROT_X : 0;
-        const targetRotX = baseRotX + (lying ? 0 : -pitch * 0.8 + nodTarget);
-        const targetRotZ = roll * 0.6;     // roll dương → nghiêng theo xe
-        const rawRotY = -Math.sign(lateralAccel) * Math.min(0.2, Math.abs(lateralAccel) * 0.04);
+        const targetRotX = baseRotX + (lying ? 0 : (-pitch * 0.8 + nodTarget) * emoAmp);
+        const targetRotZ = roll * 0.6 * emoAmp;     // roll dương → nghiêng theo xe
+        const rawRotY = -Math.sign(lateralAccel) * Math.min(0.2, Math.abs(lateralAccel) * 0.04 * emoAmp);
         const targetRotY = lying ? Math.max(-0.08, Math.min(0.08, rawRotY)) : rawRotY;
 
         // Smooth interpolation — không giật
@@ -166,6 +210,61 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
         model.rotation.x = Math.max(baseRotX - rotXLimit, Math.min(baseRotX + rotXLimit, model.rotation.x));
         model.rotation.z = Math.max(-rotZLimit, Math.min(rotZLimit, model.rotation.z));
         if (lying) model.rotation.y = Math.max(-0.08, Math.min(0.08, model.rotation.y));
+    }
+
+    // =====================================================================
+    // PHASE 5 — EMOTION SYSTEM: mỗi hành khách có cảm xúc (NORMAL/HAPPY/
+    // TIRED/ANGRY/EXCITED). Cảm xúc điều khiển tốc độ đi bộ và tần suất
+    // vẫy tay khi trong zone hút khách (đã gắn trong animateWalk và
+    // applyPassengerFeedback qua PASSENGER_EMOTIONS). 1) Phân bổ
+    // ngẫu nhiên 1 lần ở spawn; 2) cập nhật theo trạng thái: chờ lâu → bực/mệt,
+    // xe tới bến → vui, phanh gấp trên xe → bực (xem applyPassengerFeedback).
+    // Không đổi logic điều chuyển — chỉ thay nhân số walkSpeed/waveAmp.
+    // =====================================================================
+    // PHASE 5b — Cooldown: sau khi đổi cảm xúc, chờ 3s mới cho đổi tiếp
+    // (tránh flip-flop liên tục giữa các nhánh trong cùng frame).
+    const EMOTION_COOLDOWN = 3;
+    function setEmotion(p, name) {
+        if (!PASSENGER_EMOTIONS[name] || p.emotion === name) return false;
+        p.emotion = name;
+        p.emotionCooldown = EMOTION_COOLDOWN;
+        return true;
+    }
+    // PHASE 5d — Tính cách theo khung giờ: giờ cao điểm (6-9h, 16-19h)
+    // khách vội/mệt hơn; đêm khuya (21-5h) buồn ngủ hơn; còn lại cân bằng.
+    // Gọi 1 lần lúc spawn → không tốn chi phí mỗi frame trên N5000.
+    function randomEmotion() {
+        const h = new Date().getHours();
+        const rush = (h >= 6 && h <= 9) || (h >= 16 && h <= 19);
+        const night = h >= 21 || h <= 5;
+        const r = Math.random();
+        if (rush)  return r < 0.35 ? 'TIRED' : (r < 0.60 ? 'ANGRY' : (r < 0.80 ? 'EXCITED' : 'NORMAL'));
+        if (night) return r < 0.50 ? 'TIRED' : (r < 0.70 ? 'NORMAL' : 'HAPPY');
+        return r < 0.45 ? 'NORMAL' : (r < 0.65 ? 'HAPPY' : (r < 0.80 ? 'EXCITED' : 'TIRED'));
+    }
+    function updateEmotion(p, dt) {
+        // Đếm ngược cooldown mỗi tick (an toàn khi undefined: undefined-dt → NaN,
+        // nên khởi tạo 0 trước). Thời gian chờ vẫn tích luỹ trong lúc hồi.
+        if (p.emotionCooldown === undefined) p.emotionCooldown = 0;
+        if (p.emotionCooldown > 0) p.emotionCooldown -= dt;
+        if (p.state === 'WAITING') {
+            if (p.waitTime === undefined) p.waitTime = 0;
+            p.waitTime += dt;
+        }
+        if (p.emotionCooldown > 0) return p;   // đang hồi — giữ nguyên cảm xúc
+        // Cảm xúc phản ánh tình trạng thực:
+        //  - WAITING (ở bến): đếm thời gian chờ; chờ >45s mà xe chưa tới →
+        //    bực bội (vẫy kiểu sốt ruột, bước nhanh hơn bình thường).
+        //  - IN_PICKUP_ZONE (xe đã tới): vui sướng (vẫy mạnh, bước nhanh).
+        //  - Trạng thái khác: giữ cảm xúc gốc từ lúc spawn.
+        if (p.state === 'IN_PICKUP_ZONE') {
+            if (p.emotion !== 'HAPPY' && p.emotion !== 'EXCITED') setEmotion(p, 'HAPPY');
+        } else if (p.state === 'WAITING' && p.waitTime > 45 &&
+                   p.emotion !== 'ANGRY' && p.emotion !== 'TIRED') {
+            // Chờ lâu → 60% bực, 40% mệt (tính cách mỗi khách khác nhau).
+            setEmotion(p, Math.random() < 0.6 ? 'ANGRY' : 'TIRED');
+        }
+        return p;
     }
 
     let waitingPassengers = [];
@@ -549,7 +648,9 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
                 farePaid: false,   // khách mới ở bến: chưa trả vé
                 glowIntensity: 0, inRange: false,
                 state: 'WAITING',
-                path: []
+                path: [],
+                emotion: randomEmotion(),   // PHASE 5 — tính cách mỗi khách khác nhau
+                emotionCooldown: 0, waitTime: 0
             });
         }
     }
@@ -560,6 +661,7 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
         const dt = motionDt;   // dt thật của bước cập nhật — state machine dùng nó để di chuyển ổn định
         for (const p of waitingPassengers) {
             if (p.picked) continue;
+            updateEmotion(p, dt);
             // Nhân vật "sống": thở nhẹ + đảo mắt quan sát — không đứng như tượng
             const tNow = now * 1.6 + (p.x || 0) * 0.013 + (p.z || 0) * 0.017;
             if (p.baseRotY === undefined) p.baseRotY = p.model.rotation.y;
@@ -577,12 +679,27 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
                 const sp = p.glow.userData.sprite, bm = p.glow.userData.beam;
                 if (sp) sp.material.opacity = p.glowIntensity * 0.8 * fade;
                 if (bm) bm.material.opacity = 0.28 * fade + Math.sin(now * 2) * 0.06;
+                // PHASE 3: Roadside pickup behavior — face toward bus and wave when in range
+                if (p.model) {
+                    const targetAngle = Math.atan2(busPos.x - p.x, busPos.z - p.z);
+                    p.model.rotation.y += (targetAngle - p.model.rotation.y) * Math.min(1, dt * 4);
+                    // Waving animation (arm raising)
+                    const u = p.model.userData;
+                    if (u && u.armR) {
+                        u.armR.rotation.x = -1.2 + Math.sin(now * 6) * 0.3; // Wave arm
+                    }
+                }
             } else {
                 p.state = 'WAITING';
                 const fade = clamp(1 - dist / 180, 0.15, 1);
                 const sp = p.glow.userData.sprite, bm = p.glow.userData.beam;
                 if (sp) sp.material.opacity = 0.55 * fade;
                 if (bm) bm.material.opacity = 0.22 * fade;
+                // Reset arm rotation when out of range
+                const u = p.model?.userData;
+                if (u && u.armR) {
+                    u.armR.rotation.x = 0;
+                }
             }
         }
         // =====================================================================
@@ -609,6 +726,9 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
             const doorOpen = !!bus.doorOpen;
 
             // ---- BOARDING ----
+            // PHASE 2: QUEUED state vẫn xử lý cho khách cũ (queue-based),
+            // nhưng khách mới từ pickUpPassengers sẽ có state = APPROACHING_BUS
+            // và sẽ được xử lý bởi handler dưới đây.
             if (state === 'QUEUED') {
                 const mySlotX = STAGING_BASE.x - p.queueSlot * 0.8;
                 // Pipeline: chỉ 1 người ở vùng cửa; người trước đã vào ENTERING/CLIMBING
@@ -625,8 +745,13 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
                 continue;
             }
             if (state === 'APPROACHING_BUS') {
+                // PHASE 2: Khách tiếp cận từ vị trí riêng của họ (không có queue slot)
+                // di chuyển về DOOR_STEP1 theo tốc độ riêng của từng người.
+                // Nếu xe không mở cửa → quay về QUEUED để chờ.
                 if (!doorOpen) { p.state = 'QUEUED'; continue; }
-                if (moveToward(p, DOOR_STEP1, p.walkSpeed || 1.5, dt)) p.state = 'ENTERING';
+                // Sử dụng walkSpeed đã thiết lập khi lên xe (1.5 + random)
+                const walkSpd = p.walkSpeed !== undefined ? p.walkSpeed : 1.5;
+                if (moveToward(p, DOOR_STEP1, walkSpd, dt)) p.state = 'ENTERING';
                 continue;
             }
             if (state === 'ENTERING') {
@@ -864,8 +989,20 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
         return new THREE.Vector3(0, 0.72, 3.0);
     }
 
-    function pickUpPassengers() {
-        if (!bus || !bus.doorOpen) {
+    function pickUpPassengers(kHeld) {
+        // PHASE 2: K key hold mechanic — chỉ đón khách khi K đang được giữ
+        // (không phải đơn lẻ K down). C + K = mở menu, K đơn lẻ = đón khách.
+        // Người chơi phải cầm K để tiếp tục đón, thả K dừng lại.
+        if (!bus) {
+            ui?.toast("[icon:x] Chưa có bus!");
+            return 0;
+        }
+        // kHeld: true khi player đang giữ phím K, false khi thả phím hoặc chưa nhấn.
+        if (kHeld !== true) {
+            ui?.toast("[icon:ℹ] Giữ phím K để đón khách tự nhiên!");
+            return 0;
+        }
+        if (!bus.doorOpen) {
             ui?.toast("[icon:x] Phải mở cửa (K) để đón khách!");
             return 0;
         }
@@ -887,11 +1024,6 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
                 if (p.picked) return false;
                 if (destinationAlreadyHere(p.destination)) return false;
                 return hypot2(p.x - bus.group.position.x, p.z - bus.group.position.z) < PICKUP_RANGE;
-            })
-            .sort((a, b) => {
-                const da = hypot2(a.x - bus.group.position.x, a.z - bus.group.position.z);
-                const db = hypot2(b.x - bus.group.position.x, b.z - bus.group.position.z);
-                return da - db;
             });
 
         for (const p of inRange) {
@@ -901,34 +1033,40 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
             p.picked = true;
             if (p.farePaid !== true) unpaidPicked++;
             p.farePaid = true;
-            p.state = 'QUEUED';
-            p.queueSlot = picked;          // thứ tự vào xe
-            p.berthIndex = berth;
+            // PHASE 2: Thay vì QUEUED với queueSlot, đặt là APPROACHING_BUS
+            // để khách đi từ vị trí hiện tại về cửa xe một cách tự nhiên.
+            p.state = 'APPROACHING_BUS';
             p.walkPhase = 0;
-            p.walkSpeed = 1.5;
+            p.walkSpeed = 1.5 + Math.random() * 0.5;  // Tốc độ từng người khác nhau
             p.glow.visible = false;
+            p.approachStartTime = performance.now() / 1000;
+            p.appressDistance = 0;
+            // Giữ model ở vị trí chờ nhưng sẽ di chuyểnToward door
             const localPos = calculateSeatPosition(berth);
             const bodySpace = bus.motionGroup || bus.group;
             passengerGroup.remove(p.model);
             bodySpace.add(p.model);
-            // Bắt đầu từ đúng vị trí đứng ngoài cửa (bus-local), xếp hàng sát trục cầu thang/cửa -x
-            p.model.position.set(STAGING_BASE.x - picked * 0.8, STAGING_BASE.y, STAGING_BASE.z);
-            p.model.rotation.y = -Math.PI / 2;  // đối mặt cửa -x
-            p.model.scale.set(0.78, 0.78, 0.78);
+            // Bắt đầu từ vị trí chờ đỗ ngoài cửa (không có queueSlot nhân tạo)
+            // Sắp tới từ vị trí chờ theo hướng tự nhiên
+            p.model.position.set(p.x, p.y, p.z);
+            p.model.rotation.y = Math.atan2(-bus.group.position.x + p.x, -bus.group.position.z + p.z); // Face toward bus
             onboardPassengers.push({
                 id: p.id,
                 model: p.model,
                 destination: p.destination,
                 farePaid: true,
                 berthIndex: berth,
-                queueSlot: picked,
+                queueSlot: -1,        // -1 nghĩa là không có queue man-made, là individual approach
                 targetX: localPos.x,
                 targetY: localPos.y,
                 targetZ: localPos.z,
-                state: 'QUEUED',
+                state: 'APPROACHING_BUS',
                 walkPhase: 0,
-                baseX: null, baseY: null, baseZ: null,
-                lastProgress: 0
+                baseX: p.model.position.x, baseY: p.model.position.y, baseZ: p.model.position.z,
+                lastProgress: 0,
+                approachStartTime: performance.now() / 1000,
+                emotion: p.emotion || 'NORMAL',   // giữ cảm xúc của khách gốc
+                emotionCooldown: 0, waitTime: 0
             });
             picked++;
         }
@@ -1019,7 +1157,8 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
         return {
             // `fp` = đã thu vé. Không có field này, khách đổi BED34→BED20 rồi
             // lên lại bị thu thêm lần nữa (cùng một id, đã trả vé từ đầu).
-            on: onboardPassengers.map(p => ({ id: p.id, berth: p.berthIndex, dest: p.destination, fp: p.farePaid === true ? 1 : 0 })),
+            on: onboardPassengers.map(p => ({ id: p.id, berth: p.berthIndex, dest: p.destination, fp: p.farePaid === true ? 1 : 0,
+                emo: PASSENGER_EMOTIONS[p.emotion] ? p.emotion : 'NORMAL' })),
             cfg: isBed34 ? 'BED34' : 'BED20', v: 2
         };
     }
@@ -1082,6 +1221,8 @@ export function createPassengerSystem({ scene, map, npc, bus, ui, interiorType =
                 targetX: target.x, targetY: target.y, targetZ: target.z,
                 state: 'SEATED', walkPhase: 0,
                 baseX: target.x, baseY: target.y, baseZ: target.z,
+                emotion: (typeof rec?.emo === 'string' ? rec.emo : 'NORMAL'),
+                emotionCooldown: 0, waitTime: 0
             });
             // Khôi phục từ save cũng phải nằm ngay (không đứng trên nệm).
             placePassengerLying(onboardPassengers[onboardPassengers.length - 1]);

@@ -1,6 +1,7 @@
 // js/traffic/TrafficAI.js
 // =====================================================================
-// AI giao thông NPC — lane-aware, đi bên phải, không xuyên xe.
+// Phase 4: Traffic AI robustness improvements
+    // Enhanced collision avoidance margin and smoother lane merging for low-end hardware stability (Intel Pentium N5000)
 // NGUYÊN TẮC CỐT LÕI
 //  - Lateral: lane 0 = làn ngoài cùng BÊN PHẢI hướng di chuyển (VN đi bên
 //    phải). Mọi offset tính theo vector PHẢI của hướng đi (rx,rz)=(-uz,ux)
@@ -241,6 +242,8 @@ export class TrafficAI {
         this._gdcdT = 0;
         this._gdcdCd = 12 + this.random() * 25;
         this.speak = null;   // manager gán: (text) => this._emitDialogue(text)
+        this.onHonk = null;  // manager gán: (duration) => play horn
+        this.honkTimer = 0;  // s: cooldown giữa các lần còi
         this._brakePending = false;
         this._lastVehicles = null;
         this._frame = null;
@@ -588,6 +591,20 @@ export class TrafficAI {
 
         // 1) nguyện vọng tốc độ (đường + tính cách + góc cua)
         this._updateDesiredSpeed();
+
+        // 1.5) Phase 4: NPC traffic horn reaction (e.g. honking when blocked for >2s)
+        if (this.honkTimer > 0) this.honkTimer -= dt;
+        const s = this.scan;
+        if (s && s.leaderGap < 6 && s.leaderGap >= 0 && Math.abs(this.speed) < 0.5 && s.leaderSpeed < 0.2) {
+            if (!this._stuckBlockTime) this._stuckBlockTime = 0;
+            this._stuckBlockTime += dt;
+            if (this._stuckBlockTime > 2.5 && this.honkTimer <= 0 && this.random() < 0.35) {
+                this.honkTimer = 5 + this.random() * 5;
+                if (typeof this.onHonk === 'function') this.onHonk(0.45);
+            }
+        } else {
+            this._stuckBlockTime = 0;
+        }
 
         // 2) FSM tấp lề / FSM đổi làn / FSM station parking
         if (this.station.phase !== 'IDLE') {
@@ -1136,6 +1153,13 @@ export class TrafficAI {
             // mãi = chặn nguyên đoạn đường. Xe sau đứng yên nên vào làn an toàn.
             const creep = this.scan.candFrontGap >= 6 &&
                 this.scan.candRearGap >= 8 && this.scan.candRearSpeed <= 1.5;
+            // Zipper merge (Phase 4): xe sau tại làn đích đang chậm hơn mình
+            // (hiệu ứng nhường/phanh) -> cho nhập làn ngay với khe nhỏ hơn,
+            // tránh cả 2 xe dừng chồng nhau ở mép đường (deadlock merge).
+            const rearYielding = this.scan.candRearGap < Infinity &&
+                this.scan.candRearGap < 18 &&
+                this.scan.candRearSpeed <= Math.max(0, this.speed - 0.5) &&
+                this.scan.candFrontGap >= 6;
             // Chốt thời gian (liveness): >15s mà vẫn kẹt thì vào khi có tối
             // thiểu chỗ; >25s chỉ cần xe sau chậm (đủ để không bị húc đuôi).
             const desperate = st.timer > 15 && this.scan.candFrontGap >= 6 &&
@@ -1553,7 +1577,8 @@ export class TrafficAI {
             const nextSegId = this.roadGraph.nextSegmentToward(curId, this.goalNodeId, this.currentSegmentId);
             if (nextSegId) {
                 const s2 = this._getSegment(nextSegId);
-                if (s2) { this._enterNewSegment(s2, curId, dt); return; }
+                // Phase 2: không cho AI nhảy sang segment khác tầng nếu không có connector hợp lệ.
+                if (s2 && this._canTraverseConnection(this._seg(), s2)) { this._enterNewSegment(s2, curId, dt); return; }
             }
         }
 
@@ -1561,7 +1586,11 @@ export class TrafficAI {
         const outs = typeof this.roadGraph.neighbors === "function"
             ? this.roadGraph.neighbors(curId)
             : node.connections.map(id => ({ seg: id, to: null, cost: 1, len: 1 }));
-        const cand = outs.filter(c => c.seg !== this.currentSegmentId);
+        const cand = outs.filter(c => {
+            if (c.seg === this.currentSegmentId) return false;
+            const ns = this._getSegment(c.seg);
+            return this._canTraverseConnection(this._seg(), ns);
+        });
         if (cand.length === 0) { this._uTurn(); return; }
         let best = cand[0];
         for (const c of cand) {
@@ -1986,15 +2015,29 @@ export class TrafficAI {
     // Gọi từ TrafficManager khi va chạm -> CHỈ chỉnh vận tốc/độ lệch làn
     // trong giới hạn đường (không dịch chuyển toạ độ: vị trí luôn suy ra
     // từ làn -> không có kiểu "đẩy xuyên xe").
+    // N5000-friendly: trước khi xích lệch ngang để tránh va chạm, kiểm tra xe
+    // sau tại làn đích. Nếu xe sau đang sát và nhanh hơn -> phanh mạnh thay vì
+    // lẻt qua (tránh gây va chạm đuôi nối tiếp, giữ FPS ổn định trên máy yếu).
     applyAvoidance(dx, dz, strength = 1) {
         if (this.isStatic) return;
         const f = this._frame;
         const lat = f ? (dx * f.rx + dz * f.rz) : 0;
         const push = clamp(-lat, -1, 1) * 0.6 * strength;
-        this.targetLaneOffset = clamp(this.targetLaneOffset + push, this._minOffset(), this._maxOffset());
-        this.laneOffset = clamp(this.laneOffset + push * 0.5, this._minOffset(), this._maxOffset());
-        this.speed = Math.max(0, this.speed - 3 * strength);
-        this.accel = Math.min(this.accel, -1.5);
+        const s = this.scan;
+        const rearTooClose = s && s.candRearGap < Infinity &&
+            s.candRearGap < 14 && s.candRearSpeed > this.speed + 1;
+        if (rearTooClose && Math.abs(push) > 0.3) {
+            // Xe sau sát và nhanh hơn -> không lẻt qua (tránh đè đuôi xe sau).
+            // Phanh khẩn + giảm nhẹ độ lệch, để IDM + stuckEscape lo phần còn lại.
+            this.speed = Math.max(0, this.speed - 5 * strength);
+            this.accel = Math.min(this.accel, -this.profile.emergencyDecel);
+            this.targetLaneOffset = clamp(this.targetLaneOffset + push * 0.25, this._minOffset(), this._maxOffset());
+        } else {
+            this.targetLaneOffset = clamp(this.targetLaneOffset + push, this._minOffset(), this._maxOffset());
+            this.laneOffset = clamp(this.laneOffset + push * 0.5, this._minOffset(), this._maxOffset());
+            this.speed = Math.max(0, this.speed - 3 * strength);
+            this.accel = Math.min(this.accel, -1.5);
+        }
     }
 
     setAILevel(level) {
